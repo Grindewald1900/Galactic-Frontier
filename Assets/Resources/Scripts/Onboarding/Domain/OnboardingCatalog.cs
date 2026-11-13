@@ -1,106 +1,36 @@
 using System.Collections.Generic;
+using Assets.Resources.Scripts.Quest.Domain;
 
 namespace Assets.Resources.Scripts.Onboarding.Domain
 {
-    /// <summary>Static onboarding_v1 step table (systems/10).</summary>
+    /// <summary>
+    /// Compatibility projection of onboarding quests. Authoritative table is <see cref="QuestCatalog"/>.
+    /// Do not duplicate rewards or hints here.
+    /// </summary>
     public static class OnboardingCatalog
     {
         public const string ChainId = "onboarding_v1";
-        public const string StepFormation = "ob_formation";
-        public const string StepFirstBattle = "ob_first_battle";
-        public const string StepGather = "ob_gather";
-        public const string StepCraft = "ob_craft";
-        public const string StepNpcShop = "ob_npc_shop";
+        public const string StepFormation = QuestIds.ObFormation;
+        public const string StepFirstBattle = QuestIds.ObFirstBattle;
+        public const string StepGather = QuestIds.ObGather;
+        public const string StepCraft = QuestIds.ObCraft;
+        public const string StepNpcShop = QuestIds.ObNpcShop;
 
-        private static readonly List<OnboardingStepDef> Steps = new List<OnboardingStepDef>
+        private static List<OnboardingStepDef> _cache;
+
+        public static IReadOnlyList<OnboardingStepDef> All
         {
-            new OnboardingStepDef
+            get
             {
-                stepId = StepFormation,
-                order = 1,
-                titleEn = "Form a Deck",
-                titleZh = "编成首支队伍",
-                hintEn = "Open Formation and put at least one card into an unlocked deck.",
-                hintZh = "打开编队，向任意已解锁卡组放入至少 1 名角色。",
-                targetScreen = "Formation",
-                rewards = new[]
-                {
-                    new OnboardingRewardGrant { kind = "credits", credits = 50 }
-                }
-            },
-            new OnboardingStepDef
-            {
-                stepId = StepFirstBattle,
-                order = 2,
-                titleEn = "First Battle",
-                titleZh = "完成首场区域战",
-                hintEn = "From Explore, challenge a region and win (AFK farm does not count).",
-                hintZh = "从探索发起区域挑战并获胜（挂机刷取不算）。",
-                targetScreen = "Battle",
-                rewards = new[]
-                {
-                    new OnboardingRewardGrant
-                    {
-                        kind = "item", itemDefId = "mat_scrap", quantity = 10, quality = 2
-                    }
-                }
-            },
-            new OnboardingStepDef
-            {
-                stepId = StepGather,
-                order = 3,
-                titleEn = "Start Gathering",
-                titleZh = "开始采集",
-                hintEn = "Start a Gather action from Explore.",
-                hintZh = "在探索开始一次采集行动。",
-                targetScreen = "Battle",
-                rewards = new[]
-                {
-                    new OnboardingRewardGrant
-                    {
-                        kind = "item", itemDefId = "mat_iron_ore", quantity = 6, quality = 2
-                    }
-                }
-            },
-            new OnboardingStepDef
-            {
-                stepId = StepCraft,
-                order = 4,
-                titleEn = "Craft Once",
-                titleZh = "完成一次制造",
-                hintEn = "Open Crafting and successfully start a recipe (output goes to Inventory).",
-                hintZh = "打开制造并成功开始一次配方（产出会进入仓库）。",
-                targetScreen = "Crafting",
-                rewards = new[]
-                {
-                    new OnboardingRewardGrant
-                    {
-                        kind = "item", itemDefId = "con_repair_kit", quantity = 1, quality = 2
-                    }
-                }
-            },
-            new OnboardingStepDef
-            {
-                stepId = StepNpcShop,
-                order = 5,
-                titleEn = "Visit Starport",
-                titleZh = "星港购或售",
-                hintEn = "Buy or sell once at the Starport NPC shop.",
-                hintZh = "在星港 NPC 商店完成一次购买或出售。",
-                targetScreen = "Market",
-                rewards = new[]
-                {
-                    new OnboardingRewardGrant { kind = "credits", credits = 100 }
-                }
+                EnsureCache();
+                return _cache;
             }
-        };
-
-        public static IReadOnlyList<OnboardingStepDef> All => Steps;
+        }
 
         public static OnboardingStepDef Get(string stepId)
         {
             if (string.IsNullOrEmpty(stepId)) return null;
-            foreach (var s in Steps)
+            foreach (var s in All)
             {
                 if (s != null && s.stepId == stepId)
                     return s;
@@ -113,13 +43,60 @@ namespace Assets.Resources.Scripts.Onboarding.Domain
         {
             var current = Get(stepId);
             if (current == null) return null;
-            foreach (var s in Steps)
+            foreach (var s in All)
             {
                 if (s != null && s.order == current.order + 1)
                     return s;
             }
 
             return null;
+        }
+
+        private static void EnsureCache()
+        {
+            if (_cache != null) return;
+            _cache = new List<OnboardingStepDef>(5);
+            foreach (var def in QuestCatalog.OfType(QuestType.Onboarding))
+            {
+                if (def == null) continue;
+                _cache.Add(FromQuest(def));
+            }
+        }
+
+        private static OnboardingStepDef FromQuest(QuestDef def) =>
+            new OnboardingStepDef
+            {
+                stepId = def.questId,
+                order = def.order,
+                titleEn = def.titleEn,
+                titleZh = def.titleZh,
+                hintEn = def.hintEn,
+                hintZh = def.hintZh,
+                targetScreen = def.targetScreen,
+                rewards = MapRewards(def.rewards)
+            };
+
+        private static OnboardingRewardGrant[] MapRewards(QuestRewardGrant[] rewards)
+        {
+            if (rewards == null || rewards.Length == 0)
+                return System.Array.Empty<OnboardingRewardGrant>();
+            var mapped = new OnboardingRewardGrant[rewards.Length];
+            for (int i = 0; i < rewards.Length; i++)
+            {
+                var r = rewards[i];
+                mapped[i] = r == null
+                    ? new OnboardingRewardGrant()
+                    : new OnboardingRewardGrant
+                    {
+                        kind = r.kind,
+                        credits = r.credits,
+                        itemDefId = r.itemDefId,
+                        quantity = r.quantity,
+                        quality = r.quality
+                    };
+            }
+
+            return mapped;
         }
     }
 }

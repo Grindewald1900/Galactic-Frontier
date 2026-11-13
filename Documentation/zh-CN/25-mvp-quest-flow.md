@@ -139,7 +139,7 @@ LP-* 在对应节点 R2（挂机解锁）之后可接
 
 序章遭遇 `enc_prologue_sweep` 不写入常规区域 clear。科尔保底：`gacha.json` → `starterColeGranted`。
 
-### 5.2 Wave B / C（契约，代码未接）
+### 5.2 Wave B / C（已接 `QuestCatalog`；下文保留契约说明）
 
 | 编号 | stepId | 类型 | 中文 / 英文 | 描述 | 目标屏 | 触发 | 完成条件 | 依赖 | 镜像教学 | 奖励 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -242,14 +242,18 @@ N 默认：**战斗挂机 3 周期**、**采集 3 周期**、**商店 1 次买�
 
 ## 9. 数量核对
 
-| 类型 | 条数 | 落地 |
+权威目录：**仅** `Assets/Resources/Scripts/Quest/Domain/QuestCatalog.cs`（`QuestCatalog.Build()`）。  
+`ChapterQuestCatalog` / `OnboardingCatalog` 是兼容投影，**不得**再维护第二份奖励表。  
+`quests.json` 是玩家存档，不是任务目录。
+
+| 类型 | 条数 | 落地（代码） |
 | --- | ---: | --- |
-| Onboarding | 5 | 5 |
-| Story | 11 | 6 |
-| Expedition | 18 | 0（阶段战斗已有，任务层未接） |
-| Ship | 4 | 0（门检已有，任务层未接） |
-| Loop | 13 | 0 |
-| **合计** | **51** | **11** |
+| Onboarding | 5 | 5（`QuestType.Onboarding` + `QuestRules`） |
+| Story | 11 | 11（`CH-00`…`CH-10` 全接；Claim 经 `QuestService`） |
+| Expedition | 18 | 18（阶段/航标完成条件已接线） |
+| Ship | 4 | 4（舰船门检已接线） |
+| Loop | 13 | 13（可重复计数 + Claim） |
+| **合计** | **51** | **51** |
 
 与玩法内容对齐：43 个战斗阶段由远征环 + 剧情拐点覆盖，不需要 43 条独立剧情。循环任务把挂机时间变成可追踪目标，撑满 3 小时首圈与链后自由刷取。
 
@@ -274,10 +278,11 @@ Go 目标屏：与各表「目标屏」列一致；舰船门失败走现有 Expl
 
 | 项 | 说明 |
 | --- | --- |
-| Wave A | `CH-00`…`CH-05`、`OB-01`…`OB-05` 已接 `chapter_quests.json` / `onboarding.json` |
-| 远征环 | 完成条件可读 `RegionRuntimeState.highestClearedStage` 与航标状态；需新链或扩展 Quest 服务，勿把 43 阶段逐条写成 Story |
-| 循环 | 计数应写在独立 `quest_loops.json`（或 `onboarding` 扩展字段），Claim 清零；挂机结算处 +1 |
-| 旧档 | 已完成 onboarding 且无章节档：沿用 `SkipChapterForLegacySave`；远征/循环对旧档从当前星图进度 Evaluate，可直接 Ready 已满足的环 |
+| 目录单源 | 定义与奖励只写 `QuestCatalog`；章节/教学 Catalog 只投影字段 |
+| 存档 | 统一 `quests.json`；旧 `onboarding.json` / `chapter_quests.json` 由 `QuestService` 迁移 |
+| 远征环 | 完成条件读 `RegionRuntimeState.highestClearedStage` 与航标；勿把 43 阶段逐条写成 Story |
+| 循环 | 计数在 `QuestState` 循环进度里；Claim 后重置；挂机结算处 +1 |
+| 旧档 | 已完成 onboarding 且无章节档：沿用 `SkipChapterForLegacySave`；远征/循环从当前星图 Evaluate |
 | 非目标 | 日周常日历、阵营声望、多结局、Online 市场任务、第二星域 |
 
 ---

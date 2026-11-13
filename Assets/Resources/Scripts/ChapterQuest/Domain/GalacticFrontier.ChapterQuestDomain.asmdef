@@ -1,7 +1,9 @@
 {
     "name": "GalacticFrontier.ChapterQuestDomain",
     "rootNamespace": "Assets.Resources.Scripts.ChapterQuest.Domain",
-    "references": [],
+    "references": [
+        "GalacticFrontier.QuestDomain"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
