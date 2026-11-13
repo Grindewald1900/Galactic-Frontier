@@ -19,6 +19,8 @@ using Assets.Resources.Scripts.ChapterQuest;
 using Assets.Resources.Scripts.Progression;
 using Assets.Resources.Scripts.Progression.Domain;
 using Assets.Resources.Scripts.Quest;
+using Assets.Resources.Scripts.Economy;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.World.Domain;
 using Assets.Resources.Scripts.Scene;
 using TMPro;
@@ -376,13 +378,16 @@ namespace Assets.Resources.Scripts.Battle
             EnsureBattleRng();
             var pEntity = playerCard.cardEntity;
             var eEntity = enemyCard.cardEntity;
+            var items = ItemFactory.ToStacks(ProductionService.GetLocalItems());
+            var atkGear = EquipmentCombatRules.ForCard(pEntity.id, items);
+            var defGear = EquipmentCombatRules.ForCard(eEntity.id, items);
             var roll = CombatMath.ResolveAttack(
-                attackerAccuracy: pEntity.Accuracy,
-                defenderDodge: eEntity.Dodge,
+                attackerAccuracy: pEntity.Accuracy + atkGear.accuracy,
+                defenderDodge: eEntity.Dodge + defGear.dodge,
                 criticalChance: pEntity.Critical,
                 criticalDamageMultiplier: pEntity.CriticalDamage,
-                battleAttack: pEntity.GetBattleAttack(),
-                battleDefense: eEntity.GetBattleDefense(),
+                battleAttack: pEntity.GetBattleAttack() + atkGear.attack,
+                battleDefense: eEntity.GetBattleDefense() + defGear.defense,
                 fixedDamageReduction: eEntity.DamageReduction,
                 attackMultiplier: attackMultiplier,
                 rng: battleRng);

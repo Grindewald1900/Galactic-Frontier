@@ -5,6 +5,8 @@ using Assets.Resources.Scripts.Battle.Domain;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Deck;
 using Assets.Resources.Scripts.Deck.Domain;
+using Assets.Resources.Scripts.Economy;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Main;
 using Assets.Resources.Scripts.Progression;
@@ -254,13 +256,16 @@ namespace Assets.Resources.Scripts.Battle
                 if (actor.entity == null || target.entity == null)
                     continue;
 
+                var items = ItemFactory.ToStacks(ProductionService.GetLocalItems());
+                var atkGear = EquipmentCombatRules.ForCard(actor.entity.id, items);
+                var defGear = EquipmentCombatRules.ForCard(target.entity.id, items);
                 var roll = CombatMath.ResolveAttack(
-                    actor.entity.Accuracy,
-                    target.entity.Dodge,
+                    actor.entity.Accuracy + atkGear.accuracy,
+                    target.entity.Dodge + defGear.dodge,
                     actor.entity.Critical,
                     actor.entity.CriticalDamage,
-                    actor.entity.GetBattleAttack(),
-                    target.entity.GetBattleDefense(),
+                    actor.entity.GetBattleAttack() + atkGear.attack,
+                    target.entity.GetBattleDefense() + defGear.defense,
                     target.entity.DamageReduction,
                     multiplier,
                     rng);

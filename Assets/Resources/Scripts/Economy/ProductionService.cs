@@ -174,8 +174,9 @@ namespace Assets.Resources.Scripts.Economy
             {
                 var node = GatherNodeCatalog.Get(deck.action.targetId);
                 var baseCycle = node != null ? node.cycleSeconds : EconomyConstants.GatherCycleSeconds;
-                return ProgressionService.AdjustedCycleSeconds(
+                var adjusted = ProgressionService.AdjustedCycleSeconds(
                     baseCycle, members, ProfessionSkill.Gather, 0);
+                return adjusted * GatherDrillCycleMul(members);
             }
 
             if (deck.action.actionType == DeckActionType.Process
@@ -549,6 +550,22 @@ namespace Assets.Resources.Scripts.Economy
             }
 
             return 0;
+        }
+
+        /// <summary>Best equipped gather-drill multiplier across the deck (1 = no drill).</summary>
+        private static float GatherDrillCycleMul(IList<CardEntity> members)
+        {
+            if (members == null || members.Count == 0) return 1f;
+            var items = ItemFactory.ToStacks(GetLocalItems());
+            float best = 1f;
+            foreach (var card in members)
+            {
+                if (card == null) continue;
+                float mul = EquipmentCombatRules.ForCard(card.id, items).gatherCycleMul;
+                if (mul < best) best = mul;
+            }
+
+            return best <= 0f ? 1f : best;
         }
 
         public static List<ItemEntity> GetLocalItems()
