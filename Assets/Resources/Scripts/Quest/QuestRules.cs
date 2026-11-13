@@ -73,7 +73,7 @@ namespace Assets.Resources.Scripts.Quest
                         QuestIds.ChIdleGather => f.gatherCycleSettled,
                         QuestIds.ChHullLeak => f.craftedOnce && (f.heldRepairKit || HasItem(EconomyConstants.RepairKitDefId)),
                         QuestIds.ChTwoRoutes => f.riftBeaconRestored || BeaconRestored(WorldConstants.QuantumRiftId),
-                        QuestIds.ChExpeditionPrep => f.pendingLootClaimed && (HasTwoUnlockedDecks() || ShipMeetsRegion(WorldConstants.QuantumRiftId)),
+                        QuestIds.ChExpeditionPrep => f.pendingLootClaimed && HasExpeditionSupplies(),
                         QuestIds.ChOpenTheLock => f.frontierBossWon || BeaconRestored(WorldConstants.FrontierBossId),
                         _ => QuestFlagRules.IsStoryFlagMet(f, def.questId)
                     };
@@ -197,6 +197,27 @@ namespace Assets.Resources.Scripts.Quest
             return n >= 2;
         }
 
+        /// <summary>CH-09 supply prep: stock kits beyond the starter cache, or raise cargo capacity.</summary>
+        public const int ExpeditionPrepRepairKitMin = 3;
+
+        public static bool HasExpeditionSupplies() =>
+            CountItem(EconomyConstants.RepairKitDefId) >= ExpeditionPrepRepairKitMin
+            || ShipCargoModuleLevel() >= 1;
+
+        public static int CountItem(string defId)
+        {
+            if (string.IsNullOrEmpty(defId)) return 0;
+            var items = ProductionService.GetLocalItems();
+            if (items == null) return 0;
+            return InventoryRules.CountOf(ItemFactory.ToStacks(items), defId, 1);
+        }
+
+        public static int ShipCargoModuleLevel()
+        {
+            ShipService.EnsureReady();
+            return ShipService.GetModuleLevel("mod_cargo");
+        }
+
         /// <summary>Front row is slot 0–1; back row is 2–4. Formation lesson wants Asra front + Cole back.</summary>
         public static bool ColeInBackRow(IList<CardEntity> cards)
         {
@@ -235,13 +256,7 @@ namespace Assets.Resources.Scripts.Quest
         public static bool MeetsFormationLayout(IList<CardEntity> cards) =>
             AsraInFrontRow(cards) && ColeInBackRow(cards);
 
-        public static bool HasItem(string defId)
-        {
-            if (string.IsNullOrEmpty(defId)) return false;
-            var items = ProductionService.GetLocalItems();
-            if (items == null) return false;
-            return InventoryRules.CountOf(ItemFactory.ToStacks(items), defId, 1) > 0;
-        }
+        public static bool HasItem(string defId) => CountItem(defId) > 0;
 
         public static bool StageAtLeast(string regionId, int stage)
         {

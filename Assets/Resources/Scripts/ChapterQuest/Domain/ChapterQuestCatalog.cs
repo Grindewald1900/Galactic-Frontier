@@ -166,9 +166,9 @@ namespace Assets.Resources.Scripts.ChapterQuest.Domain
                 order = 9,
                 titleEn = "Prep the Push",
                 titleZh = "为远征准备补给",
-                hintEn = "Unlock a second deck or meet the next ship gate, and claim pending loot once.",
-                hintZh = "解锁第二卡组或满足下一区舰船门，并领取一次挂机待领。",
-                targetScreen = "Formation",
+                hintEn = "Stock at least 3 repair kits or raise Cargo Bay to Lv.1, and claim pending idle loot once.",
+                hintZh = "库存至少 3 个维修包或将货舱升到 1 级，并领取一次挂机待领。",
+                targetScreen = "Crafting",
                 rewards = new[]
                 {
                     new ChapterQuestRewardGrant { kind = "credits", credits = 150 },

@@ -146,7 +146,7 @@ LP-* 在对应节点 R2（挂机解锁）之后可接
 | CH-06 | `ch1_idle_gather` | Story | 让机器替我们工作 / Let Machines Work | 在已解锁采集的节点挂机至少一个完整周期 | Explore | Claim CH-05 且外缘或矿脉阶段 ≥2 | 采集结算成功 ≥1；建议引导 15s / 2min 节奏 | CH-05 | `ob_gather` | 信用点 +80；对应节点产出 ×8 Q2 |
 | CH-07 | `ch1_hull_leak` | Story | 舰体仍在漏气 / Hull Still Leaking | 制造 1 个维修包并理解材料缺口 | Crafting | Claim CH-06 | `craftedOnce` 且仓库曾持有 `con_repair_kit` | CH-06 | `ob_craft` | 信用点 +100；`con_repair_kit` ×1 Q2 |
 | CH-08 | `ch1_two_routes` | Story | 裂隙航标 / Rift Beacon | 推进量子裂隙战役并恢复裂隙航标 | Explore | Claim CH-07 | `riftBeaconRestored` 或量子裂隙航标已恢复 | CH-07 | — | 信用点 +120 |
-| CH-09 | `ch1_expedition_prep` | Story | 为远征准备补给 / Prep the Push | 第二卡组解锁或占用检查；离线/挂机规划 | Formation / Ship | Claim CH-08 | 至少 2 个解锁卡组 **或** 舰船任意模块升到满足下一区门；并领取一次离线/挂机 Pending | CH-08 | — | 信用点 +150；`mat_scrap` ×20 Q2 |
+| CH-09 | `ch1_expedition_prep` | Story | 为远征准备补给 / Prep the Push | 库存维修包 ≥3 或货舱升到 1 级，并领取一次挂机待领 | Crafting / Ship | Claim CH-08 | `pendingLootClaimed` 且（`con_repair_kit` ≥3 **或** `mod_cargo` ≥1） | CH-08 | — | 信用点 +150；`mat_scrap` ×20 Q2 |
 | CH-10 | `ch1_open_the_lock` | Story | 你打开了一道锁 / You Opened a Lock | 击败边境锚点 Boss，恢复航标 | Explore | 锚点挑战已开放 | `sec01_frontier_boss` 末阶段胜利 / 航标恢复 | CH-09 + EX-rift-R3 | — | 信用点 +400；`con_recruit_ticket` ×2；航标核心叙事道具（展示，无第二星域传送） |
 
 `CH-08` 不再假装分叉：地图与远征依赖仍是线性的，中段只给一个空间目标「恢复裂隙航标」。`routeChoice` 在恢复裂隙航标时自动记为 `rift`，供追踪器优先显示。

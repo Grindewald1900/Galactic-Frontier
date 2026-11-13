@@ -100,9 +100,9 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 "Battle", new[] { QuestIds.ChHullLeak }, "", "", "",
                 Credit(120)));
             list.Add(Story(QuestIds.ChExpeditionPrep, "CH-09", 9, "Prep the Push", "为远征准备补给",
-                "Unlock a second deck or meet the next ship gate, and claim pending loot once.",
-                "解锁第二卡组或满足下一区舰船门，并领取一次挂机待领。",
-                "Formation", new[] { QuestIds.ChTwoRoutes }, "", "", "",
+                "Stock at least 3 repair kits or raise Cargo Bay to Lv.1, and claim pending idle loot once.",
+                "库存至少 3 个维修包或将货舱升到 1 级，并领取一次挂机待领。",
+                "Crafting", new[] { QuestIds.ChTwoRoutes }, "", "", "",
                 Credit(150), Item("mat_scrap", 20)));
             list.Add(Story(QuestIds.ChOpenTheLock, "CH-10", 10, "You Opened a Lock", "你打开了一道锁",
                 "Defeat the Frontier Anchor boss and restore the beacon.",

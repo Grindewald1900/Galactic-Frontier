@@ -30,7 +30,7 @@ namespace Assets.Resources.Scripts.ChapterQuest
                 ChapterQuestCatalog.StepHullLeak => (f.craftedOnce && f.heldRepairKit),
                 ChapterQuestCatalog.StepTwoRoutes => f.routeChoiceMade
                     || QuestRules.BeaconRestored(WorldConstants.QuantumRiftId),
-                ChapterQuestCatalog.StepExpeditionPrep => f.pendingLootClaimed,
+                ChapterQuestCatalog.StepExpeditionPrep => f.pendingLootClaimed && QuestRules.HasExpeditionSupplies(),
                 ChapterQuestCatalog.StepOpenTheLock => f.frontierBossWon || RegionCleared(WorldConstants.FrontierBossId),
                 _ => false
             };

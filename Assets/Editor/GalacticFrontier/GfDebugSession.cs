@@ -468,6 +468,15 @@ namespace GalacticFrontier.DebugTools
                         : "Quantum Rift campaign is missing.";
                 }
                 case QuestIds.ChExpeditionPrep:
+                    if (!QuestRules.HasExpeditionSupplies())
+                    {
+                        int need = QuestRules.ExpeditionPrepRepairKitMin
+                            - QuestRules.CountItem(EconomyConstants.RepairKitDefId);
+                        if (need > 0
+                            && !ProductionService.TryAddLocal(
+                                ItemFactory.FromDef(EconomyConstants.RepairKitDefId, need)))
+                            return "Could not stock repair kits for expedition prep.";
+                    }
                     QuestService.NotifyPendingLootClaimed();
                     return null;
                 case QuestIds.ChOpenTheLock:
