@@ -135,7 +135,7 @@ LP-* 在对应节点 R2（挂机解锁）之后可接
 | CH-02 | `ch1_formation` | Story | 拼凑出的舰队 / Patchwork Fleet | 阿斯拉前排、科尔后排、战术 ≠ Balanced | Formation | Claim CH-01 | `formationReady` 或 `MeetsFormationLayout` | CH-01 | `ob_formation` | 信用点 +100 | `ch1_asra_formation` |
 | CH-03 | `ch1_outer_cleanup` | Story | 外缘港清理令 / Outer Haven Cleanup | 赢得外缘带**挑战**（非挂机） | Explore | Claim CH-02 | `outerCleanupWon` 或 `sec01_outer_belt` 至少 1 阶段已清 | CH-02 | `ob_first_battle` | 信用点 +150；`mat_scrap` ×15 Q2 | 战后 `StrategyComparePopup` |
 | CH-04 | `ch1_scan_signal` | Story | 熵雾中的周期信号 / Periodic Signal | 探测矿脉支线至至少 Fogged/Located | Explore | Claim CH-03 | `miningSignalScanned` 或 `body_mining_spur` ≥ Fogged | CH-03 | — | 信用点 +80 | `ch1_sernia_signal` |
-| CH-05 | `ch1_mining_spur` | Story | 无人矿场 / Abandoned Mine | 清剿矿脉支线至少第 1 阶段 | Explore | Claim CH-04 | `miningSpurWon` 或矿脉 `highestClearedStage >= 1` | CH-04 | — | 信用点 +200；`mat_iron` ×20 Q2 | `ch1_magki_armor` |
+| CH-05 | `ch1_mining_spur` | Story | 无人矿场 / Abandoned Mine | 清剿矿脉支线至少第 1 阶段 | Explore | Claim CH-04 | `miningSpurWon` 或矿脉 `highestClearedStage >= 1` | CH-04 | — | 信用点 +200；`mat_iron_ore` ×20 Q2 | `ch1_magki_armor` |
 
 序章遭遇 `enc_prologue_sweep` 不写入常规区域 clear。科尔保底：`gacha.json` → `starterColeGranted`。
 
@@ -174,7 +174,7 @@ LP-* 在对应节点 R2（挂机解锁）之后可接
 | EX-outer-R1 | `ex_outer_r1` | 外缘港 | 1 | 残骸中的采集权 | 打到可采集 | 外缘阶段 ≥2 | CH-03 或外缘可挑战 | 信用点 +40；`mat_iron_ore` ×8 Q2 | 80–90 |
 | EX-outer-R2 | `ex_outer_r2` | 外缘港 | 2 | 航道驻留 | 解锁战斗挂机 | 外缘阶段 ≥3 | R1 | 信用点 +50；`mat_scrap` ×12 Q2 | 100 |
 | EX-outer-R3 | `ex_outer_r3` | 外缘港 | 3 | 修复外缘航标 | 击败劫掠旗舰 | 外缘末阶段 / 航标恢复 | R2 | 信用点 +120；`con_recruit_ticket` ×1 | 160 |
-| EX-mining-R1 | `ex_mining_r1` | 矿脉支线 | 1 | 矿口采集权 | 打到可采集 | 矿脉阶段 ≥2 | CH-05 或矿脉可挑战 | 信用点 +50；`mat_iron` ×10 Q2 | 120–135 |
+| EX-mining-R1 | `ex_mining_r1` | 矿脉支线 | 1 | 矿口采集权 | 打到可采集 | 矿脉阶段 ≥2 | CH-05 或矿脉可挑战 | 信用点 +50；`mat_iron_ore` ×10 Q2 | 120–135 |
 | EX-mining-R2 | `ex_mining_r2` | 矿脉支线 | 2 | 矿道驻留 | 解锁战斗挂机 | 矿脉阶段 ≥3 | R1 | 信用点 +60；`mat_scrap` ×16 Q2 | 150 |
 | EX-mining-R3 | `ex_mining_r3` | 矿脉支线 | 3 | 修复矿脉航标 | 击败矿核巨兽 | 矿脉航标恢复 | R2 | 信用点 +160；能源/矿类材料 ×12 Q2 | 230 |
 | EX-rift-R1 | `ex_rift_r1` | 量子裂隙 | 1 | 雾中采集权 | 打到可采集 | 裂隙阶段 ≥2 | 矿脉航标恢复 + 舰船门（裂隙） | 信用点 +70；`mat_energy_cell` ×6 Q2 | 200–220 |

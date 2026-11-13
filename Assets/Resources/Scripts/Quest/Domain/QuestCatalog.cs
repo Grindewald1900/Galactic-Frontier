@@ -83,7 +83,7 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 "Clear Mining Spur — Magki's armor break shines here.",
                 "清剿矿脉支线，发挥玛吉破甲优势。",
                 "Battle", new[] { QuestIds.ChScanSignal }, "", "ch1_magki_armor", "",
-                Credit(200), Item("mat_iron", 20)));
+                Credit(200), Item("mat_iron_ore", 20)));
             list.Add(Story(QuestIds.ChIdleGather, "CH-06", 6, "Let Machines Work", "让机器替我们工作",
                 "Complete at least one gather cycle on an unlocked node.",
                 "在已解锁采集的节点完成至少一个采集周期。",
@@ -122,7 +122,7 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 new[] { QuestIds.ExMiningR1, QuestIds.ExMiningR2, QuestIds.ExMiningR3 },
                 new[] { "Spur Claim", "Shaft Garrison", "Restore Mining Beacon" },
                 new[] { "矿口采集权", "矿道驻留", "修复矿脉航标" },
-                new[] { new[] { Credit(50), Item("mat_iron", 10) }, new[] { Credit(60), Item("mat_scrap", 16) }, new[] { Credit(160), Item("mat_energy_cell", 12) } },
+                new[] { new[] { Credit(50), Item("mat_iron_ore", 10) }, new[] { Credit(60), Item("mat_scrap", 16) }, new[] { Credit(160), Item("mat_energy_cell", 12) } },
                 new[] { QuestIds.ChMiningSpur });
             AddExpedition(list, "rift", WorldConstants.QuantumRiftId, QuestIds.BodyRift, 9,
                 new[] { "EX-rift-R1", "EX-rift-R2", "EX-rift-R3" },

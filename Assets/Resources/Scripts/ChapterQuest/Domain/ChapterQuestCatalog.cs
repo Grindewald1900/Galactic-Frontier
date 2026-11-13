@@ -111,7 +111,7 @@ namespace Assets.Resources.Scripts.ChapterQuest.Domain
                 rewards = new[]
                 {
                     new ChapterQuestRewardGrant { kind = "credits", credits = 200 },
-                    new ChapterQuestRewardGrant { kind = "item", itemDefId = "mat_iron", quantity = 20, quality = 2 }
+                    new ChapterQuestRewardGrant { kind = "item", itemDefId = "mat_iron_ore", quantity = 20, quality = 2 }
                 }
             },
             new ChapterQuestStepDef
