@@ -92,6 +92,8 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public bool gatherCycleSettled;
         public bool heldRepairKit;
         public bool routeChoiceMade;
+        /// <summary>CH-08: Quantum Rift beacon restored (single mid-game spatial goal; replaces fake route fork).</summary>
+        public bool riftBeaconRestored;
         public bool pendingLootClaimed;
         public bool frontierBossWon;
     }

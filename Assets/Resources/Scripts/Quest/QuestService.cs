@@ -511,6 +511,14 @@ namespace Assets.Resources.Scripts.Quest
                 State.flags.miningSpurWon = true;
             if (regionId == WorldConstants.FrontierBossId)
                 State.flags.frontierBossWon = true;
+            if (regionId == WorldConstants.QuantumRiftId)
+            {
+                State.flags.riftBeaconRestored = true;
+                // Prefer rift expedition tracking without a fake mid-game fork UI.
+                if (string.IsNullOrEmpty(State.routeChoice))
+                    State.routeChoice = "rift";
+                State.flags.routeChoiceMade = true;
+            }
             Evaluate(persist: true);
         }
 

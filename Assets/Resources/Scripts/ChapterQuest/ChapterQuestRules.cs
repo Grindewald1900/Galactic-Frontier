@@ -28,7 +28,8 @@ namespace Assets.Resources.Scripts.ChapterQuest
                 ChapterQuestCatalog.StepMiningSpur => f.miningSpurWon || RegionCleared(WorldConstants.MiningSpurId),
                 ChapterQuestCatalog.StepIdleGather => f.gatherCycleSettled,
                 ChapterQuestCatalog.StepHullLeak => (f.craftedOnce && f.heldRepairKit),
-                ChapterQuestCatalog.StepTwoRoutes => f.routeChoiceMade,
+                ChapterQuestCatalog.StepTwoRoutes => f.routeChoiceMade
+                    || QuestRules.BeaconRestored(WorldConstants.QuantumRiftId),
                 ChapterQuestCatalog.StepExpeditionPrep => f.pendingLootClaimed,
                 ChapterQuestCatalog.StepOpenTheLock => f.frontierBossWon || RegionCleared(WorldConstants.FrontierBossId),
                 _ => false

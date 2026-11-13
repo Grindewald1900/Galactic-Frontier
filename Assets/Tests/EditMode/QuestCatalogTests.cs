@@ -24,12 +24,12 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
-        public void Story_OpenTheLock_DependsOnConvoyBeaconRing()
+        public void Story_OpenTheLock_DependsOnRiftBeaconRing()
         {
             var def = QuestCatalog.Get(QuestIds.ChOpenTheLock);
             Assert.NotNull(def);
             CollectionAssert.Contains(def.dependsOn, QuestIds.ChExpeditionPrep);
-            CollectionAssert.Contains(def.dependsOn, QuestIds.ExConvoyR3);
+            CollectionAssert.Contains(def.dependsOn, QuestIds.ExRiftR3);
         }
 
         [Test]
@@ -75,7 +75,7 @@ namespace GalacticFrontier.Tests.EditMode
             flags.craftedOnce = true;
             flags.heldRepairKit = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChHullLeak));
-            flags.routeChoiceMade = true;
+            flags.riftBeaconRestored = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChTwoRoutes));
             flags.pendingLootClaimed = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChExpeditionPrep));

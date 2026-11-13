@@ -745,29 +745,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 actionY += 40f;
             }
 
-            if (!ChapterQuestService.IsChapterComplete
-                && ChapterQuestService.ActiveStep?.stepId == ChapterQuestCatalog.StepTwoRoutes
-                && QuestRules.BothRoutesFogged()
-                && QuestService.State?.flags?.routeChoiceMade != true)
-            {
-                var routeHint = NexusUiFactory.CreateText(
-                    side, "RouteHint", UiText.QuestRouteHint,
-                    new Vector2(20f, actionY), new Vector2(420f, 40f), 11f, NexusTheme.Cyan);
-                routeHint.textWrappingMode = TextWrappingModes.Normal;
-                actionY += 44f;
-                NexusUiFactory.CreateButton(
-                    side, "RouteConvoy", UiText.QuestRouteConvoy,
-                    new Vector2(20f, actionY), new Vector2(200f, 40f),
-                    () => ChooseRoute("convoy"),
-                    NexusTheme.WithAlpha(NexusTheme.Gold, 0.18f), NexusTheme.Gold, 12f);
-                NexusUiFactory.CreateButton(
-                    side, "RouteRift", UiText.QuestRouteRift,
-                    new Vector2(232f, actionY), new Vector2(208f, 40f),
-                    () => ChooseRoute("rift"),
-                    NexusTheme.WithAlpha(NexusTheme.Purple, 0.18f), NexusTheme.Purple, 12f);
-                actionY += 48f;
-            }
-
             if (fogged)
             {
                 var probe = NexusUiFactory.CreateButton(
@@ -1074,17 +1051,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
             else
                 NexusSnackbar.Show(result.Message);
-
-            Rebuild();
-        }
-
-        private void ChooseRoute(string route)
-        {
-            if (!QuestService.TryChooseRoute(route))
-            {
-                NexusSnackbar.Show(UiText.QuestRouteNeedProbe);
-                return;
-            }
 
             Rebuild();
         }

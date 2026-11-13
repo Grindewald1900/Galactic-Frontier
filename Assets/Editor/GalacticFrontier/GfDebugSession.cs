@@ -460,9 +460,13 @@ namespace GalacticFrontier.DebugTools
                     QuestService.NotifyCraftedOnce(EconomyConstants.RepairKitDefId);
                     return null;
                 case QuestIds.ChTwoRoutes:
-                    return QuestService.TryChooseRoute("convoy")
-                        ? null
-                        : "Route choice is not available until both routes are fogged.";
+                {
+                    var rift = NodeCampaignCatalog.Get(WorldConstants.QuantumRiftId);
+                    int stages = rift != null ? rift.StageCount : 0;
+                    return stages > 0
+                        ? AdvanceRegion(WorldConstants.QuantumRiftId, stages)
+                        : "Quantum Rift campaign is missing.";
+                }
                 case QuestIds.ChExpeditionPrep:
                     QuestService.NotifyPendingLootClaimed();
                     return null;

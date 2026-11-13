@@ -72,7 +72,7 @@ namespace Assets.Resources.Scripts.Quest
                         QuestIds.ChMiningSpur => f.miningSpurWon || StageAtLeast(WorldConstants.MiningSpurId, 1),
                         QuestIds.ChIdleGather => f.gatherCycleSettled,
                         QuestIds.ChHullLeak => f.craftedOnce && (f.heldRepairKit || HasItem(EconomyConstants.RepairKitDefId)),
-                        QuestIds.ChTwoRoutes => f.routeChoiceMade && BothRoutesFogged(),
+                        QuestIds.ChTwoRoutes => f.riftBeaconRestored || BeaconRestored(WorldConstants.QuantumRiftId),
                         QuestIds.ChExpeditionPrep => f.pendingLootClaimed && (HasTwoUnlockedDecks() || ShipMeetsRegion(WorldConstants.QuantumRiftId)),
                         QuestIds.ChOpenTheLock => f.frontierBossWon || BeaconRestored(WorldConstants.FrontierBossId),
                         _ => QuestFlagRules.IsStoryFlagMet(f, def.questId)

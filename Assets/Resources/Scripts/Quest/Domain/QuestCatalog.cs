@@ -94,9 +94,9 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 "制造 1 个维修包并使其进入仓库。",
                 "Crafting", new[] { QuestIds.ChIdleGather }, QuestIds.ObCraft, "", "",
                 Credit(100), Item("con_repair_kit", 1)));
-            list.Add(Story(QuestIds.ChTwoRoutes, "CH-08", 8, "Two Routes", "两条航路",
-                "Chart Convoy Lane and Quantum Rift, then choose which to emphasize.",
-                "在星图将护航航道与量子裂隙探至轮廓，并选择先强调的一条。",
+            list.Add(Story(QuestIds.ChTwoRoutes, "CH-08", 8, "Rift Beacon", "裂隙航标",
+                "Push the Quantum Rift campaign and restore its navigation beacon.",
+                "推进量子裂隙战役并恢复裂隙航标。",
                 "Battle", new[] { QuestIds.ChHullLeak }, "", "", "",
                 Credit(120)));
             list.Add(Story(QuestIds.ChExpeditionPrep, "CH-09", 9, "Prep the Push", "为远征准备补给",
@@ -107,7 +107,7 @@ namespace Assets.Resources.Scripts.Quest.Domain
             list.Add(Story(QuestIds.ChOpenTheLock, "CH-10", 10, "You Opened a Lock", "你打开了一道锁",
                 "Defeat the Frontier Anchor boss and restore the beacon.",
                 "击败边境锚点 Boss，恢复航标。",
-                "Battle", new[] { QuestIds.ChExpeditionPrep, QuestIds.ExConvoyR3 }, "", "", "",
+                "Battle", new[] { QuestIds.ChExpeditionPrep, QuestIds.ExRiftR3 }, "", "", "",
                 Credit(400), Item("con_recruit_ticket", 2, 1)));
 
             AddExpedition(list, "outer", WorldConstants.OuterBeltId, QuestIds.BodyOuter, 3,

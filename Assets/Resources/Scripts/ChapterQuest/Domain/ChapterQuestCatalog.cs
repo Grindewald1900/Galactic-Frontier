@@ -150,10 +150,10 @@ namespace Assets.Resources.Scripts.ChapterQuest.Domain
             {
                 stepId = StepTwoRoutes,
                 order = 8,
-                titleEn = "Two Routes",
-                titleZh = "两条航路",
-                hintEn = "Probe Convoy Lane and Quantum Rift, then choose which to emphasize.",
-                hintZh = "探测护航航道与量子裂隙，并选择先强调的一条。",
+                titleEn = "Rift Beacon",
+                titleZh = "裂隙航标",
+                hintEn = "Push the Quantum Rift campaign and restore its navigation beacon.",
+                hintZh = "推进量子裂隙战役并恢复裂隙航标。",
                 targetScreen = "Battle",
                 rewards = new[]
                 {
