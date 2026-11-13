@@ -80,7 +80,10 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public bool chapterFormationReady;
         /// <summary>Player has entered a battle while Patchwork Fleet was the current story quest.</summary>
         public bool formationLessonSeen;
-        /// <summary>Player moved Cole into the front row after <see cref="formationLessonSeen"/>.</summary>
+        /// <summary>
+        /// Player stationed Cole in the back row after <see cref="formationLessonSeen"/>.
+        /// Field name kept for save compatibility; meaning is back-row (assassin) placement.
+        /// </summary>
         public bool coleFrontAdjusted;
         public bool outerCleanupWon;
         public bool miningSignalScanned;

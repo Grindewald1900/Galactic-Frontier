@@ -2302,8 +2302,8 @@
     },
     {
       "id": "ui.battle.log_formation_bad",
-      "en": "Lineup is wrong: Asra is in the back row and the front is empty. After the fight, move Cole to the front.",
-      "zh": "阵容不合适：阿斯拉在后排，前排空着。打完后把科尔调到前排。"
+      "en": "Lineup is incomplete: Asra holds the front, but Cole is not covering the back. After the fight, station Cole in the back row.",
+      "zh": "阵容不完整：阿斯拉守着前排，但后排还没有科尔。打完后把科尔编到后排。"
     },
     {
       "id": "ui.battle.log_ended",

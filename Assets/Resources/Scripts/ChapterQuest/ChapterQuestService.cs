@@ -296,10 +296,10 @@ namespace Assets.Resources.Scripts.ChapterQuest
                 }
             }
 
-            // Asra starts in the back row so recruiting Cole does not finish Patchwork Fleet.
-            // Front row (0–1) stays empty until the player moves Cole forward after the lesson battle.
-            PlaceStarter(cards, CharacterName.Asra, 2);
-            PlaceStarter(cards, CharacterName.Magki, 3);
+            // Asra holds the front; rear slots stay open so Patchwork Fleet only completes
+            // after the player stations Cole in the back row (assassin role).
+            PlaceStarter(cards, CharacterName.Asra, 0);
+            PlaceStarter(cards, CharacterName.Magki, 1);
             PlaceStarter(cards, CharacterName.Sernia, 4);
         }
 

@@ -331,8 +331,8 @@ namespace Assets.Resources.Scripts.Deck
 #endif
                 SyncLegacyLineupPositions(allCards);
                 Save();
-                if (slotIndex < 2 && !string.IsNullOrEmpty(cardId))
-                    QuestService.NotifyColePlacedInFront(cardId, allCards);
+                if (slotIndex >= 2 && !string.IsNullOrEmpty(cardId))
+                    QuestService.NotifyColePlacedInBack(cardId, allCards);
                 if (GetDecks() != null)
                 {
                     foreach (var d in GetDecks())

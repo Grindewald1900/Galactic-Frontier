@@ -197,15 +197,14 @@ namespace Assets.Resources.Scripts.Quest
             return n >= 2;
         }
 
-        /// <summary>Front row is slot 0–1. Used by the formation lesson; quest completion also requires the post-lesson flag.</summary>
-        public static bool ColeInFrontRow(IList<CardEntity> cards)
+        /// <summary>Front row is slot 0–1; back row is 2–4. Formation lesson wants Asra front + Cole back.</summary>
+        public static bool ColeInBackRow(IList<CardEntity> cards)
         {
             if (!DeckService.IsLoaded) return false;
             var deck = DeckService.GetActiveCombatDeck();
             if (deck?.slotCardIds == null) return false;
-            for (int i = 0; i < deck.slotCardIds.Length; i++)
+            for (int i = 2; i < deck.slotCardIds.Length; i++)
             {
-                if (i >= 2) break;
                 var id = deck.slotCardIds[i];
                 if (string.IsNullOrEmpty(id)) continue;
                 var entity = FindCard(cards, id);
@@ -216,7 +215,25 @@ namespace Assets.Resources.Scripts.Quest
             return false;
         }
 
-        public static bool MeetsFormationLayout(IList<CardEntity> cards) => ColeInFrontRow(cards);
+        public static bool AsraInFrontRow(IList<CardEntity> cards)
+        {
+            if (!DeckService.IsLoaded) return false;
+            var deck = DeckService.GetActiveCombatDeck();
+            if (deck?.slotCardIds == null) return false;
+            for (int i = 0; i < deck.slotCardIds.Length && i < 2; i++)
+            {
+                var id = deck.slotCardIds[i];
+                if (string.IsNullOrEmpty(id)) continue;
+                var entity = FindCard(cards, id);
+                if (entity != null && entity.characterName == CharacterName.Asra)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public static bool MeetsFormationLayout(IList<CardEntity> cards) =>
+            AsraInFrontRow(cards) && ColeInBackRow(cards);
 
         public static bool HasItem(string defId)
         {

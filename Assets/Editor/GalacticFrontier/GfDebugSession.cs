@@ -437,7 +437,7 @@ namespace GalacticFrontier.DebugTools
                     SatisfyFormationLayout();
                     return QuestRules.IsCompleteWhen(QuestService.State, def, Cards())
                         ? null
-                        : "Formation lesson is not met (Cole must be moved to the front row after the battle hint).";
+                        : "Formation lesson is not met (Asra front + Cole back after the battle hint).";
                 case QuestIds.ChOuterCleanup:
                     QuestService.NotifyOuterCleanupWon();
                     return null;
@@ -510,7 +510,17 @@ namespace GalacticFrontier.DebugTools
 
             if (string.IsNullOrEmpty(cole))
                 return;
-            Place(cards, cole, 0);
+            string asra = null;
+            foreach (var card in cards)
+            {
+                if (card == null) continue;
+                if (asra == null && card.characterName == CharacterName.Asra)
+                    asra = card.id;
+            }
+
+            if (!string.IsNullOrEmpty(asra))
+                Place(cards, asra, 0);
+            Place(cards, cole, 3);
         }
 
         private static void Place(IList<CardEntity> cards, string cardId, int slot)

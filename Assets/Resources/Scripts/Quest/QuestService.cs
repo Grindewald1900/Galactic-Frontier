@@ -385,8 +385,8 @@ namespace Assets.Resources.Scripts.Quest
             return Assets.Resources.Scripts.UI.Nexus.UiText.BattleLogFormationBad;
         }
 
-        /// <summary>Counts only a player assign of Cole into the front row after the formation battle hint.</summary>
-        public static void NotifyColePlacedInFront(string cardId, System.Collections.Generic.IList<Assets.Resources.Scripts.Entity.CardEntity> cards)
+        /// <summary>Counts only a player assign of Cole into the back row after the formation battle hint.</summary>
+        public static void NotifyColePlacedInBack(string cardId, System.Collections.Generic.IList<Assets.Resources.Scripts.Entity.CardEntity> cards)
         {
             EnsureLoaded();
             if (State?.flags == null || string.IsNullOrEmpty(cardId)) return;
@@ -409,11 +409,17 @@ namespace Assets.Resources.Scripts.Quest
 
             if (entity == null || entity.characterName != Assets.Resources.Scripts.CharacterPanel.CharacterName.Cole)
                 return;
+            if (!QuestRules.MeetsFormationLayout(cards))
+                return;
 
             State.flags.coleFrontAdjusted = true;
             State.flags.chapterFormationReady = true;
             Evaluate(persist: true);
         }
+
+        /// <summary>Legacy name for <see cref="NotifyColePlacedInBack"/>.</summary>
+        public static void NotifyColePlacedInFront(string cardId, System.Collections.Generic.IList<Assets.Resources.Scripts.Entity.CardEntity> cards) =>
+            NotifyColePlacedInBack(cardId, cards);
 
         public static string LocalizedHint(QuestDef def)
         {
@@ -422,11 +428,11 @@ namespace Assets.Resources.Scripts.Quest
             {
                 if (State.flags.formationLessonSeen)
                     return Assets.Resources.Scripts.UI.Nexus.UiText.T(
-                        "The fight showed this lineup cannot hold. Move Cole to the front row.",
-                        "这场战斗说明当前阵容站不住。把科尔调到前排。");
+                        "Asra holds the front. Station Cole in the back row so he can strike their rear.",
+                        "阿斯拉守前排。把科尔编到后排，让他去打敌方后排。");
                 return Assets.Resources.Scripts.UI.Nexus.UiText.T(
-                    "Asra is in the back row. Fight once and see why this lineup fails.",
-                    "阿斯拉在后排。先打一场，看清这套阵容为什么不行。");
+                    "Asra is already in the front. Fight once, then station Cole in the back row.",
+                    "阿斯拉已在前排。先打一场，再把科尔编到后排。");
             }
 
             return Assets.Resources.Scripts.UI.Nexus.UiText.T(def.hintEn ?? "", def.hintZh ?? "");

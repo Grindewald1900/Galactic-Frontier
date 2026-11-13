@@ -5,6 +5,7 @@ using Assets.Resources.Scripts.CharacterPanel;
 using Assets.Resources.Scripts.Deck;
 using Assets.Resources.Scripts.Deck.Domain;
 using Assets.Resources.Scripts.Entity;
+using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.World;
 using Assets.Resources.Scripts.World.Domain;
 
@@ -34,22 +35,8 @@ namespace Assets.Resources.Scripts.ChapterQuest
             };
         }
 
-        public static bool MeetsFormationLayout(IList<CardEntity> cards)
-        {
-            if (!DeckService.IsLoaded) return false;
-            var deck = DeckService.GetActiveCombatDeck();
-            if (deck?.slotCardIds == null) return false;
-            for (int i = 0; i < deck.slotCardIds.Length && i < 2; i++)
-            {
-                var id = deck.slotCardIds[i];
-                if (string.IsNullOrEmpty(id)) continue;
-                var entity = FindCard(cards, id);
-                if (entity != null && entity.characterName == CharacterName.Cole)
-                    return true;
-            }
-
-            return false;
-        }
+        public static bool MeetsFormationLayout(IList<CardEntity> cards) =>
+            QuestRules.MeetsFormationLayout(cards);
 
         public static bool OwnsCharacter(IList<CardEntity> cards, CharacterName name)
         {

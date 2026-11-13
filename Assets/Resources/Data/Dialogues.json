@@ -90,8 +90,8 @@
           "speakerNameEn": "Asra",
           "speakerNameZh": "阿斯拉",
           "portraitId": "Asra",
-          "textEn": "I am stuck in the back row. Fight once, then put Cole on the front line.",
-          "textZh": "我现在被放在后排。先打一场，再把科尔调到前排。"
+          "textEn": "I will hold the front. Fight once, then station Cole in the back row.",
+          "textZh": "我守前排。先打一场，再把科尔编到后排。"
         }
       ]
     },
@@ -258,8 +258,8 @@
           "speakerNameEn": "Asra",
           "speakerNameZh": "阿斯拉",
           "portraitId": "Asra",
-          "textEn": "Take this lineup into a fight. I am in the back — you will see it fail.",
-          "textZh": "就用现在这套阵容打一场。我在后排，你会看到它站不住。"
+          "textEn": "Take this lineup into a fight. I hold the front — next, station Cole in the back.",
+          "textZh": "就用现在这套阵容打一场。我守前排——接下来把科尔编到后排。"
         }
       ]
     },
@@ -270,8 +270,8 @@
           "speakerNameEn": "Asra",
           "speakerNameZh": "阿斯拉",
           "portraitId": "Asra",
-          "textEn": "That fight proved it. Move Cole to the front row.",
-          "textZh": "这场已经说明问题了。把科尔调到前排。"
+          "textEn": "That fight proved it. Station Cole in the back row.",
+          "textZh": "这场已经说明问题了。把科尔编到后排。"
         }
       ]
     },

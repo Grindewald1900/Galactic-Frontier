@@ -65,8 +65,8 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 "Recruit", new[] { QuestIds.ChPrologue }, "", "ch1_mita_recruit", "",
                 Credit(80)));
             list.Add(Story(QuestIds.ChFormation, "CH-02", 2, "Patchwork Fleet", "拼凑出的舰队",
-                "Fight once with Asra in the back, then move Cole to the front row.",
-                "阿斯拉先站后排打一场，再把科尔调到前排。",
+                "Fight once with Asra in the front, then station Cole in the back row.",
+                "阿斯拉站前排打一场，再把科尔编到后排。",
                 "Formation", new[] { QuestIds.ChRecruitCole }, QuestIds.ObFormation, "ch1_asra_formation", "",
                 Credit(100)));
             list.Add(Story(QuestIds.ChOuterCleanup, "CH-03", 3, "Outer Haven Cleanup Order", "外缘港清理令",
