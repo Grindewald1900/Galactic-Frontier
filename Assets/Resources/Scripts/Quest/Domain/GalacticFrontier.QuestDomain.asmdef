@@ -2,7 +2,8 @@
     "name": "GalacticFrontier.QuestDomain",
     "rootNamespace": "Assets.Resources.Scripts.Quest.Domain",
     "references": [
-        "GalacticFrontier.WorldDomain"
+        "GalacticFrontier.WorldDomain",
+        "GalacticFrontier.EconomyDomain"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

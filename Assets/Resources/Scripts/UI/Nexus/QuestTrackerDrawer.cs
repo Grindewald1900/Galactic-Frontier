@@ -77,8 +77,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     if (view?.Def == null) continue;
                     if (lastType != view.Def.type)
                     {
+                        string head = view.Def.type == QuestType.Story
+                            ? UiText.QuestPrimaryGoal
+                            : LayerTitle(view.Def.type);
                         NexusUiFactory.CreateText(
-                            content, "Head_" + view.Def.type, LayerTitle(view.Def.type),
+                            content, "Head_" + view.Def.type, head,
                             new Vector2(12f, y), new Vector2(320f, 18f), 11f, LayerColor(view.Def.type),
                             TextAlignmentOptions.Left, FontStyles.Bold);
                         y += 22f;
@@ -86,6 +89,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     }
 
                     DrawQuest(view, ref y);
+                    if (view.Def.type == QuestType.Story)
+                        DrawAbsorbedOnboarding(ref y);
+                    if (view.Def.type == QuestType.Expedition)
+                        DrawExpeditionProgress(view, ref y);
                 }
             }
 
@@ -100,7 +107,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
             bool showGo = active && !claimable && view.Def.type != QuestType.Loop
                 && view.Status != QuestStatus.Claimed
                 && !string.IsNullOrEmpty(view.Def.targetScreen);
+            bool hasTeach = view.Def.type == QuestType.Story
+                && (!string.IsNullOrEmpty(view.Def.teachingIntentEn) || !string.IsNullOrEmpty(view.Def.teachingIntentZh));
             float height = claimable || showGo || view.Def.type == QuestType.Loop ? 88f : 64f;
+            if (hasTeach) height += 18f;
 
             Color row = ready
                 ? NexusTheme.WithAlpha(NexusTheme.Green, 0.18f)
@@ -113,12 +123,23 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 new Vector2(8f, y), new Vector2(344f, height),
                 row, NexusTheme.BorderSoft);
 
-            string title = UiText.T(view.Def.titleEn, view.Def.titleZh);
+            string chapterTag = view.Def.chapterGroup > 0 ? $"Ch{view.Def.chapterGroup} · " : "";
+            string title = chapterTag + UiText.T(view.Def.titleEn, view.Def.titleZh);
             NexusUiFactory.CreateText(
                 content, "QT_" + view.Def.questId, title,
                 new Vector2(16f, y + 8f), new Vector2(320f, 20f), 11f,
                 active ? NexusTheme.Text : NexusTheme.MutedText,
                 TextAlignmentOptions.Left, FontStyles.Bold);
+
+            float lineY = y + 30f;
+            if (hasTeach)
+            {
+                NexusUiFactory.CreateText(
+                    content, "QI_" + view.Def.questId,
+                    UiText.T(view.Def.teachingIntentEn, view.Def.teachingIntentZh),
+                    new Vector2(16f, lineY), new Vector2(320f, 16f), 9f, NexusTheme.Cyan);
+                lineY += 18f;
+            }
 
             string status = ready
                 ? UiText.QuestStepReady
@@ -127,13 +148,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     : UiText.QuestStepLocked;
             NexusUiFactory.CreateText(
                 content, "QS_" + view.Def.questId, status,
-                new Vector2(16f, y + 30f), new Vector2(320f, 18f), 10f, NexusTheme.DimText);
+                new Vector2(16f, lineY), new Vector2(320f, 18f), 10f, NexusTheme.DimText);
 
+            float btnY = y + height - 38f;
             if (claimable)
             {
                 NexusUiFactory.CreateButton(
                     content, "QC_" + view.Def.questId, UiText.QuestClaim,
-                    new Vector2(16f, y + 50f), new Vector2(120f, 28f),
+                    new Vector2(16f, btnY), new Vector2(120f, 28f),
                     () =>
                     {
                         QuestService.TryClaim(view.Def.questId);
@@ -146,7 +168,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 var target = MapTarget(QuestService.TargetScreen(view.Def));
                 NexusUiFactory.CreateButton(
                     content, "QG_" + view.Def.questId, UiText.QuestGo,
-                    new Vector2(16f, y + 50f), new Vector2(120f, 28f),
+                    new Vector2(16f, btnY), new Vector2(120f, 28f),
                     () =>
                     {
                         SetOpen(false);
@@ -159,6 +181,54 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
 
             y += height + 8f;
+        }
+
+        private void DrawAbsorbedOnboarding(ref float y)
+        {
+            var ob = QuestService.GetAbsorbedOnboarding();
+            if (ob?.Def == null) return;
+
+            bool ready = ob.Status == QuestStatus.Ready || ob.CanClaim;
+            string mark = ready ? "☑" : "☐";
+            string line = $"{mark} {UiText.T(ob.Def.titleEn, ob.Def.titleZh)}";
+            NexusUiFactory.CreateText(
+                content, "OB_" + ob.Def.questId, line,
+                new Vector2(24f, y), new Vector2(300f, 18f), 10f,
+                ready ? NexusTheme.Green : NexusTheme.MutedText);
+            y += 20f;
+
+            if (ob.CanClaim)
+            {
+                NexusUiFactory.CreateButton(
+                    content, "OBC_" + ob.Def.questId, UiText.QuestClaim,
+                    new Vector2(24f, y), new Vector2(100f, 24f),
+                    () =>
+                    {
+                        QuestService.TryClaim(ob.Def.questId);
+                        Rebuild();
+                    },
+                    NexusTheme.WithAlpha(NexusTheme.Green, 0.2f), NexusTheme.Green, 10f);
+                y += 32f;
+            }
+            else
+                y += 4f;
+        }
+
+        private void DrawExpeditionProgress(QuestView view, ref float y)
+        {
+            if (string.IsNullOrEmpty(view.Def.regionId)) return;
+            var region = WorldService.GetRegionView(view.Def.regionId);
+            if (region?.Config == null) return;
+            int cleared = region.HighestClearedStage;
+            int total = region.StageCount > 0 ? region.StageCount : 0;
+            string name = UiText.T(region.Config.displayNameEn, region.Config.displayNameZh);
+            string progress = total > 0
+                ? UiText.QuestExpeditionProgress(name, cleared, total)
+                : name;
+            NexusUiFactory.CreateText(
+                content, "EXPROG_" + view.Def.questId, progress,
+                new Vector2(24f, y), new Vector2(300f, 18f), 10f, NexusTheme.Gold);
+            y += 22f;
         }
 
         private static string LoopStatus(QuestView view)

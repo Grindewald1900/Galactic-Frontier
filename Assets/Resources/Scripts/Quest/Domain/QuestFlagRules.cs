@@ -31,7 +31,7 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 QuestIds.ChIdleGather => flags.gatherCycleSettled,
                 QuestIds.ChHullLeak => flags.craftedOnce && flags.heldRepairKit,
                 QuestIds.ChTwoRoutes => flags.riftBeaconRestored || flags.routeChoiceMade,
-                QuestIds.ChExpeditionPrep => flags.pendingLootClaimed,
+                QuestIds.ChExpeditionPrep => flags.pendingLootClaimed && flags.shopTradedOnce,
                 QuestIds.ChOpenTheLock => flags.frontierBossWon,
                 _ => false
             };

@@ -104,10 +104,15 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public string displayId;
         public QuestType type;
         public int order;
+        /// <summary>Story chapter bucket: 1 = launch, 2 = industry, 3 = rift push. 0 = not chapter-scoped.</summary>
+        public int chapterGroup;
         public string titleEn;
         public string titleZh;
         public string hintEn;
         public string hintZh;
+        /// <summary>One-line teaching intent shown under the primary tracker goal.</summary>
+        public string teachingIntentEn = "";
+        public string teachingIntentZh = "";
         public string targetScreen;
         public string[] dependsOn;
         public string regionId = "";

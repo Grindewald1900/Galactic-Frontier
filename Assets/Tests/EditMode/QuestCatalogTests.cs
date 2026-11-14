@@ -78,6 +78,8 @@ namespace GalacticFrontier.Tests.EditMode
             flags.riftBeaconRestored = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChTwoRoutes));
             flags.pendingLootClaimed = true;
+            Assert.IsFalse(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChExpeditionPrep));
+            flags.shopTradedOnce = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChExpeditionPrep));
             flags.frontierBossWon = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChOpenTheLock));

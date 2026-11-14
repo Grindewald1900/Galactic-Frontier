@@ -204,6 +204,10 @@ namespace GalacticFrontier.DebugTools
         [MenuItem("Tools/Galactic Frontier/Debug/New Player (Sandbox)")]
         public static void MenuNewPlayer() => Debug.Log(JsonConvert.SerializeObject(GfDebugSession.NewPlayer(), Formatting.Indented));
 
+        [MenuItem("Tools/Galactic Frontier/Debug/Validate Quest Catalog")]
+        public static void MenuValidateQuests() =>
+            Debug.Log(JsonConvert.SerializeObject(GfDebugSession.ValidateQuests(), Formatting.Indented));
+
         private void OnGUI()
         {
             EditorGUILayout.LabelField("Sandbox saves go to Temp/gf-debug-saves. Play Mode is required.", EditorStyles.wordWrappedLabel);

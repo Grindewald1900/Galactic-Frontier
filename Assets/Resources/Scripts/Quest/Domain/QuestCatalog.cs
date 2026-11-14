@@ -33,80 +33,117 @@ namespace Assets.Resources.Scripts.Quest.Domain
         private static List<QuestDef> Build()
         {
             var list = new List<QuestDef>(51);
-            list.Add(Ob(QuestIds.ObFormation, "OB-01", 1, "Form a Deck", "编成首支队伍",
+            // Chapter 1 — launch & first win (OB absorbed as checkboxes under CH)
+            list.Add(Ob(QuestIds.ObFormation, "OB-01", 1, 1, "Form a Deck", "编成首支队伍",
                 "Open Formation and put at least one card into an unlocked deck.",
                 "打开编队，向任意已解锁卡组放入至少 1 名角色。",
+                "Put anyone on the combat deck so Explore challenges unlock.",
+                "先把任何人放进战斗卡组，才能发起探索挑战。",
                 "Formation", null, Credit(50)));
-            list.Add(Ob(QuestIds.ObFirstBattle, "OB-02", 2, "First Battle", "完成首场区域战",
+            list.Add(Ob(QuestIds.ObFirstBattle, "OB-02", 2, 1, "First Battle", "完成首场区域战",
                 "From Explore, challenge a region and win (AFK farm does not count).",
                 "从探索发起区域挑战并获胜（挂机刷取不算）。",
+                "Learn that only manual challenges count for story progress.",
+                "学会：只有手动挑战才推进主线，挂机不算。",
                 "Battle", new[] { QuestIds.ObFormation }, Item("mat_scrap", 10)));
-            list.Add(Ob(QuestIds.ObGather, "OB-03", 3, "Start Gathering", "开始采集",
+            list.Add(Ob(QuestIds.ObGather, "OB-03", 3, 2, "Start Gathering", "开始采集",
                 "Start a Gather action from Explore.",
                 "在探索开始一次采集行动。",
+                "Unlock the gather → warehouse loop.",
+                "打通采集→仓库的资源入口。",
                 "Battle", new[] { QuestIds.ObFirstBattle }, Item("mat_iron_ore", 6)));
-            list.Add(Ob(QuestIds.ObCraft, "OB-04", 4, "Craft Once", "完成一次制造",
+            list.Add(Ob(QuestIds.ObCraft, "OB-04", 4, 2, "Craft Once", "完成一次制造",
                 "Open Crafting and successfully start a recipe.",
                 "打开制造并成功开始一次配方。",
+                "Turn scrap + parts into a usable repair kit.",
+                "用废料+零件做出能用的维修包。",
                 "Crafting", new[] { QuestIds.ObGather }, Item("con_repair_kit", 1)));
-            list.Add(Ob(QuestIds.ObNpcShop, "OB-05", 5, "Visit Starport", "星港购或售",
+            list.Add(Ob(QuestIds.ObNpcShop, "OB-05", 5, 3, "Visit Starport", "星港购或售",
                 "Buy or sell once at the Starport NPC shop.",
                 "在星港 NPC 商店完成一次购买或出售。",
+                "Close the loop with a sink/source at the starport.",
+                "在星港完成一次买卖，闭合资源出口/入口。",
                 "Market", new[] { QuestIds.ObCraft }, Credit(100)));
 
-            list.Add(Story(QuestIds.ChPrologue, "CH-00", 0, "Runaway Return", "失控的返航",
+            list.Add(Story(QuestIds.ChPrologue, "CH-00", 0, 1, "Runaway Return", "失控的返航",
                 "Survive the sweep drone attack and dock at Outer Haven.",
                 "击退清扫无人机，在外缘港临时停靠。",
+                "First combat and dock — enter the frontier loop.",
+                "首战与停靠，进入边境循环。",
                 "Battle", null, "", "ch1_wake", "ch1_prologue_clear",
                 Credit(120), Item("con_recruit_ticket", 1, 1)));
-            list.Add(Story(QuestIds.ChRecruitCole, "CH-01", 1, "Failed Personnel Beacon", "失效的人员信标",
+            list.Add(Story(QuestIds.ChRecruitCole, "CH-01", 1, 1, "Failed Personnel Beacon", "失效的人员信标",
                 "Use emergency recruit — Cole is guaranteed on your first pull.",
                 "使用紧急招募，首次必得科尔。",
+                "Recruit fills the backline assassin role.",
+                "招募补齐后排刺客位。",
                 "Recruit", new[] { QuestIds.ChPrologue }, "", "ch1_mita_recruit", "",
                 Credit(80)));
-            list.Add(Story(QuestIds.ChFormation, "CH-02", 2, "Patchwork Fleet", "拼凑出的舰队",
+            list.Add(Story(QuestIds.ChFormation, "CH-02", 2, 1, "Patchwork Fleet", "拼凑出的舰队",
                 "Fight once with Asra in the front, then station Cole in the back row.",
                 "阿斯拉站前排打一场，再把科尔编到后排。",
+                "Front tank / back assassin — formation matters.",
+                "前排坦克/后排刺客，站位有意义。",
                 "Formation", new[] { QuestIds.ChRecruitCole }, QuestIds.ObFormation, "ch1_asra_formation", "",
                 Credit(100)));
-            list.Add(Story(QuestIds.ChOuterCleanup, "CH-03", 3, "Outer Haven Cleanup Order", "外缘港清理令",
+            list.Add(Story(QuestIds.ChOuterCleanup, "CH-03", 3, 1, "Outer Haven Cleanup Order", "外缘港清理令",
                 "Win the Outer Belt battle with your adjusted formation.",
                 "用调整后的编队赢得外缘带战斗。",
+                "Prove the adjusted deck in a real challenge.",
+                "用调整后的编队打赢一场真实挑战。",
                 "Battle", new[] { QuestIds.ChFormation }, QuestIds.ObFirstBattle, "", "",
-                Credit(150), Item("mat_scrap", 15)));
-            list.Add(Story(QuestIds.ChScanSignal, "CH-04", 4, "Periodic Signal in the Fog", "熵雾中的周期信号",
-                "Probe the mining spur signal on Explore.",
-                "在探索界面探测矿脉支线信号。",
+                Credit(150), Item("mat_scrap", 15), Item("mat_repair_parts", 3)));
+
+            // Chapter 2 — extract & workshop
+            list.Add(Story(QuestIds.ChScanSignal, "CH-04", 4, 2, "Periodic Signal in the Fog", "熵雾中的周期信号",
+                "Probe the mining spur signal on Explore until it is at least Fogged.",
+                "在探索界面探测矿脉支线，至少达到雾锁/定位。",
+                "Probe unlocks the next region on the map.",
+                "探测用来在星图上打开下一区域。",
                 "Battle", new[] { QuestIds.ChOuterCleanup }, "", "ch1_sernia_signal", "",
                 Credit(80)));
-            list.Add(Story(QuestIds.ChMiningSpur, "CH-05", 5, "Abandoned Mine", "无人矿场",
-                "Clear Mining Spur — Magki's armor break shines here.",
-                "清剿矿脉支线，发挥玛吉破甲优势。",
+            list.Add(Story(QuestIds.ChMiningSpur, "CH-05", 5, 2, "Abandoned Mine", "无人矿场",
+                "Clear Mining Spur stage 1 — Magki's armor break shines here.",
+                "清剿矿脉支线第 1 阶段，发挥玛吉破甲优势。",
+                "Armor break is the mining-spur lesson.",
+                "破甲是矿脉关的教学重点。",
                 "Battle", new[] { QuestIds.ChScanSignal }, "", "ch1_magki_armor", "",
-                Credit(200), Item("mat_iron_ore", 20)));
-            list.Add(Story(QuestIds.ChIdleGather, "CH-06", 6, "Let Machines Work", "让机器替我们工作",
+                Credit(200), Item("mat_iron_ore", 20), Item("mat_scrap", 10)));
+            list.Add(Story(QuestIds.ChIdleGather, "CH-06", 6, 2, "Let Machines Work", "让机器替我们工作",
                 "Complete at least one gather cycle on an unlocked node.",
                 "在已解锁采集的节点完成至少一个采集周期。",
+                "Idle gather is the primary ore source.",
+                "挂机采集是基础矿物的主入口。",
                 "Battle", new[] { QuestIds.ChMiningSpur }, QuestIds.ObGather, "", "",
-                Credit(80), Item("mat_iron_ore", 8)));
-            list.Add(Story(QuestIds.ChHullLeak, "CH-07", 7, "Hull Still Leaking", "舰体仍在漏气",
-                "Craft a repair kit and keep one in cargo.",
-                "制造 1 个维修包并使其进入仓库。",
+                Credit(80), Item("mat_iron_ore", 8), Item("mat_repair_parts", 2)));
+            list.Add(Story(QuestIds.ChHullLeak, "CH-07", 7, 2, "Hull Still Leaking", "舰体仍在漏气",
+                "Craft a repair kit (scrap + parts) and keep one in cargo.",
+                "用废料+零件制造 1 个维修包并留在仓库。",
+                "Craft turns raw mats into a combat sink.",
+                "制造把原料变成战斗可消耗的维修包。",
                 "Crafting", new[] { QuestIds.ChIdleGather }, QuestIds.ObCraft, "", "",
                 Credit(100), Item("con_repair_kit", 1)));
-            list.Add(Story(QuestIds.ChTwoRoutes, "CH-08", 8, "Rift Beacon", "裂隙航标",
+
+            // Chapter 3 — rift push & supplies
+            list.Add(Story(QuestIds.ChTwoRoutes, "CH-08", 8, 3, "Rift Beacon", "裂隙航标",
                 "Push the Quantum Rift campaign and restore its navigation beacon.",
                 "推进量子裂隙战役并恢复裂隙航标。",
+                "One mid-game spatial goal — no fake route fork.",
+                "中段只给一个空间目标，不再假装分叉。",
                 "Battle", new[] { QuestIds.ChHullLeak }, "", "", "",
-                Credit(120)));
-            list.Add(Story(QuestIds.ChExpeditionPrep, "CH-09", 9, "Prep the Push", "为远征准备补给",
-                "Stock at least 3 repair kits or raise Cargo Bay to Lv.1, and claim pending idle loot once.",
-                "库存至少 3 个维修包或将货舱升到 1 级，并领取一次挂机待领。",
-                "Crafting", new[] { QuestIds.ChTwoRoutes }, "", "", "",
-                Credit(150), Item("mat_scrap", 20)));
-            list.Add(Story(QuestIds.ChOpenTheLock, "CH-10", 10, "You Opened a Lock", "你打开了一道锁",
+                Credit(120), Item("mat_energy_cell", 4)));
+            list.Add(Story(QuestIds.ChExpeditionPrep, "CH-09", 9, 3, "Prep the Push", "为远征准备补给",
+                "Stock ≥3 repair kits or raise Cargo Bay to Lv.1, claim pending idle loot, and trade once at Starport.",
+                "库存维修包≥3 或货舱升到 1 级，领取一次挂机待领，并在星港交易一次。",
+                "Supplies + shop close the early economy loop.",
+                "补给+商店闭合前期经济环。",
+                "Crafting", new[] { QuestIds.ChTwoRoutes }, QuestIds.ObNpcShop, "", "",
+                Credit(150), Item("mat_scrap", 20), Item("mat_alloy_plate", 2)));
+            list.Add(Story(QuestIds.ChOpenTheLock, "CH-10", 10, 3, "You Opened a Lock", "你打开了一道锁",
                 "Defeat the Frontier Anchor boss and restore the beacon.",
                 "击败边境锚点 Boss，恢复航标。",
+                "Capstone: combat + supplies + beacon.",
+                "终章：战斗+补给+航标综合验收。",
                 "Battle", new[] { QuestIds.ChExpeditionPrep, QuestIds.ExRiftR3 }, "", "", "",
                 Credit(400), Item("con_recruit_ticket", 2, 1)));
 
@@ -226,22 +263,25 @@ namespace Assets.Resources.Scripts.Quest.Domain
             }
         }
 
-        private static QuestDef Ob(string id, string display, int order, string en, string zh,
-            string hintEn, string hintZh, string screen, string[] depends, params QuestRewardGrant[] rewards) =>
-            new QuestDef
-            {
-                questId = id, displayId = display, type = QuestType.Onboarding, order = order,
-                titleEn = en, titleZh = zh, hintEn = hintEn, hintZh = hintZh, targetScreen = screen,
-                dependsOn = depends, rewards = rewards
-            };
-
-        private static QuestDef Story(string id, string display, int order, string en, string zh,
-            string hintEn, string hintZh, string screen, string[] depends, string linked, string startDlg, string claimDlg,
+        private static QuestDef Ob(string id, string display, int order, int chapter, string en, string zh,
+            string hintEn, string hintZh, string teachEn, string teachZh, string screen, string[] depends,
             params QuestRewardGrant[] rewards) =>
             new QuestDef
             {
-                questId = id, displayId = display, type = QuestType.Story, order = order,
-                titleEn = en, titleZh = zh, hintEn = hintEn, hintZh = hintZh, targetScreen = screen,
+                questId = id, displayId = display, type = QuestType.Onboarding, order = order, chapterGroup = chapter,
+                titleEn = en, titleZh = zh, hintEn = hintEn, hintZh = hintZh,
+                teachingIntentEn = teachEn, teachingIntentZh = teachZh, targetScreen = screen,
+                dependsOn = depends, rewards = rewards
+            };
+
+        private static QuestDef Story(string id, string display, int order, int chapter, string en, string zh,
+            string hintEn, string hintZh, string teachEn, string teachZh, string screen, string[] depends,
+            string linked, string startDlg, string claimDlg, params QuestRewardGrant[] rewards) =>
+            new QuestDef
+            {
+                questId = id, displayId = display, type = QuestType.Story, order = order, chapterGroup = chapter,
+                titleEn = en, titleZh = zh, hintEn = hintEn, hintZh = hintZh,
+                teachingIntentEn = teachEn, teachingIntentZh = teachZh, targetScreen = screen,
                 dependsOn = depends, linkedOnboardingStepId = linked,
                 dialogueIdOnStart = startDlg, dialogueIdOnClaim = claimDlg, rewards = rewards
             };

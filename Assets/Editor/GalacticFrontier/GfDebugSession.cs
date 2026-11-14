@@ -897,6 +897,33 @@ namespace GalacticFrontier.DebugTools
             return path.IndexOf(SandboxFolderName, StringComparison.OrdinalIgnoreCase) >= 0
                 && !IsOfficialSave(path);
         }
+
+        /// <summary>EditMode-safe: validate quest catalog refs, DAG, and reward reachability.</summary>
+        public static GfDebugResult ValidateQuests()
+        {
+            var report = QuestCatalogValidator.Validate();
+            var issues = new List<object>();
+            foreach (var issue in report.Issues)
+            {
+                issues.Add(new Dictionary<string, object>
+                {
+                    ["code"] = issue.Code,
+                    ["questId"] = issue.QuestId ?? "",
+                    ["message"] = issue.Message
+                });
+            }
+
+            var data = new Dictionary<string, object>
+            {
+                ["ok"] = report.Ok,
+                ["issueCount"] = report.Issues.Count,
+                ["issues"] = issues,
+                ["markdown"] = report.ToMarkdown()
+            };
+            return report.Ok
+                ? GfDebugResult.Ok("QuestCatalog validation passed.", data)
+                : GfDebugResult.Fail("QuestCatalog validation failed (" + report.Issues.Count + ").", data);
+        }
     }
 
     public sealed class GfDebugResult

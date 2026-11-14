@@ -755,6 +755,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string StatusCruiseActive => G("ui.status.cruise_active");
         public static string StatusCruiseIdle => G("ui.status.cruise_idle");
         public static string QuestTrackerTitle => G("ui.quest.tracker_title");
+        public static string QuestPrimaryGoal => T("Current Main Goal", "当前主目标");
         public static string QuestNextGoalTitle => G("ui.quest.next_goal_title");
         public static string QuestNextGoalSteps => G("ui.quest.next_goal_steps");
         public static string QuestStepActive => G("ui.quest.step_active");
@@ -772,6 +773,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string QuestTrackerEmpty => G("ui.quest.tracker_empty");
         public static string QuestLoopProgress(int current, int target) =>
             F("ui.quest.loop_progress", current, target);
+        public static string QuestExpeditionProgress(string region, int cleared, int total) =>
+            T($"{region} {cleared}/{total}", $"{region} {cleared}/{total}");
         public static string QuestRouteHint => G("ui.quest.route_hint");
         public static string QuestRouteConvoy => G("ui.quest.route_convoy");
         public static string QuestRouteRift => G("ui.quest.route_rift");

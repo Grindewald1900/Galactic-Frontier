@@ -79,6 +79,11 @@ namespace GalacticFrontier.DebugTools
             [CliArg("height", "Game view height. Optional; must be paired with width.")] int height = 0) =>
             Write(cmd, () => GfDebugSession.CaptureScreen(screenId, width, height));
 
+        [CliGroupCommand(Group, "Validate QuestCatalog: item/region/body/gather/enemy refs, dependency DAG, story reachability.",
+            Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "quest", "validate" })]
+        internal static ExitCode ValidateQuests(CommandContext cmd) =>
+            Write(cmd, GfDebugSession.ValidateQuests);
+
         static ExitCode Write(CommandContext cmd, Func<GfDebugResult> action)
         {
             GfDebugResult result;

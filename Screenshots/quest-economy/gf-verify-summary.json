@@ -1,0 +1,81 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "quest-economy",
+    "recompile":  {
+                      "skipped":  true
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"7a8c46a0-02d3-42e8-bf4f-1cae73ffe467\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "quest:CH-03",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\01-quest-ch1_outer_cleanup.png",
+                       "questId":  "ch1_outer_cleanup",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_outer_cleanup\",\"titleEn\":\"Outer Haven Cleanup Order\",\"titleZh\":\"外缘港清理令\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_outer_cleanup\",\"activeOnboardingId\":\"ob_first_battle\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\7a8c46a0-02d3-42e8-bf4f-1cae73ffe467\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261114-171614-538.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:missions",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\02-screen-missions.png"
+                   },
+                   {
+                       "spec":  "quest:CH-07",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\03-quest-ch1_hull_leak.png",
+                       "questId":  "ch1_hull_leak",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_hull_leak\",\"titleEn\":\"Hull Still Leaking\",\"titleZh\":\"舰体仍在漏气\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_hull_leak\",\"activeOnboardingId\":\"ob_craft\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\7a8c46a0-02d3-42e8-bf4f-1cae73ffe467\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261114-171616-181.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:missions",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\04-screen-missions.png"
+                   },
+                   {
+                       "spec":  "quest:CH-09",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\05-quest-ch1_expedition_prep.png",
+                       "questId":  "ch1_expedition_prep",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_expedition_prep\",\"titleEn\":\"Prep the Push\",\"titleZh\":\"为远征准备补给\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_expedition_prep\",\"activeOnboardingId\":\"ob_npc_shop\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\",\"ch1_two_routes\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\7a8c46a0-02d3-42e8-bf4f-1cae73ffe467\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261114-171617-898.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:missions",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\06-screen-missions.png"
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\01-quest-ch1_outer_cleanup.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\02-screen-missions.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\03-quest-ch1_hull_leak.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\04-screen-missions.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\05-quest-ch1_expedition_prep.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\quest-economy\\06-screen-missions.png"
+              ],
+    "ok":  true
+}

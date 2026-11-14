@@ -167,13 +167,16 @@ namespace Assets.Resources.Scripts.Quest
             EnsureLoaded();
             Evaluate(persist: false);
             var list = new List<QuestView>();
+            // P1: one primary story goal. Linked OB steps render as checkboxes under Story in the UI.
             AddIfCurrent(list, QuestType.Story);
             var ship = GetActiveWithoutEvaluate(QuestType.Ship);
             if (ship != null)
                 list.Add(ship);
             else
                 AddIfCurrent(list, QuestType.Expedition);
-            if (!State.onboardingComplete)
+            var story = FirstActionable(QuestType.Story);
+            bool absorbOb = story?.Def != null && !State.onboardingComplete;
+            if (!absorbOb && !State.onboardingComplete)
                 AddIfCurrent(list, QuestType.Onboarding);
             foreach (var id in State.activeLoopIds ?? new List<string>())
             {
@@ -183,6 +186,16 @@ namespace Assets.Resources.Scripts.Quest
             }
 
             return list;
+        }
+
+        /// <summary>Onboarding step folded under the current story row (checkbox), if any.</summary>
+        public static QuestView GetAbsorbedOnboarding()
+        {
+            EnsureLoaded();
+            Evaluate(persist: false);
+            if (State == null || State.onboardingComplete) return null;
+            if (FirstActionable(QuestType.Story) == null) return null;
+            return FirstActionable(QuestType.Onboarding);
         }
 
         public static bool HasPlayedDialogue(string dialogueId) =>
@@ -795,6 +808,9 @@ namespace Assets.Resources.Scripts.Quest
                     break;
                 case QuestIds.ObCraft:
                     State.flags.craftedOnce = true;
+                    break;
+                case QuestIds.ObNpcShop:
+                    State.flags.shopTradedOnce = true;
                     break;
             }
         }

@@ -73,7 +73,7 @@ namespace Assets.Resources.Scripts.Quest
                         QuestIds.ChIdleGather => f.gatherCycleSettled,
                         QuestIds.ChHullLeak => f.craftedOnce && (f.heldRepairKit || HasItem(EconomyConstants.RepairKitDefId)),
                         QuestIds.ChTwoRoutes => f.riftBeaconRestored || BeaconRestored(WorldConstants.QuantumRiftId),
-                        QuestIds.ChExpeditionPrep => f.pendingLootClaimed && HasExpeditionSupplies(),
+                        QuestIds.ChExpeditionPrep => f.pendingLootClaimed && HasExpeditionSupplies() && f.shopTradedOnce,
                         QuestIds.ChOpenTheLock => f.frontierBossWon || BeaconRestored(WorldConstants.FrontierBossId),
                         _ => QuestFlagRules.IsStoryFlagMet(f, def.questId)
                     };

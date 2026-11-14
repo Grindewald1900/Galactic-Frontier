@@ -1,14 +1,15 @@
 # MVP 任务流程总表
 
-> 文档版本：v1.0  
+> 文档版本：v1.1  
 > 文档类型：**内容契约（任务权威）**  
 > 实现状态见 [PRODUCT-STATUS.md](PRODUCT-STATUS.md)。  
 > 上级约束：[02-core-product-design.md](02-core-product-design.md) §16、[03-worldbuilding.md](03-worldbuilding.md)  
 > 分系统细则：[17-sector-and-onboarding.md](17-sector-and-onboarding.md)（`onboarding_v1`）、[24-early-chapter-experience.md](24-early-chapter-experience.md)（`chapter_v1` 分镜）、[13-region-and-ship.md](13-region-and-ship.md) / [20-stellar-map-and-navigation.md](20-stellar-map-and-navigation.md)（远征阶段）  
-> 更新日期：2026-09-08
+> 更新日期：2026-11-14（quest-economy：第 1–3 章主线流程表 + 校验器）
 
 本文是 MVP **全部任务**的唯一总表：编号、类型、描述、奖励、触发、完成、依赖。  
-叙事口吻以 `03` 为准；完成判定与奖励数值以本文为准。改步骤语义须升本文主版本，并同步 `17` / `24` 中对应行。
+权威实现：`QuestCatalog.cs`。叙事口吻以 `03` 为准；完成判定与奖励数值以本文与 Catalog 同步为准。  
+校验：`unity command gf validate_quests` / `Tools → Galactic Frontier → Debug → Validate Quest Catalog`（`QuestCatalogValidator`）。
 
 ---
 
@@ -20,17 +21,34 @@
 | 内容容器 | 1 星域 `sector_frontier_vii` × 6 战斗节点（阶段合计 **43** 场） |
 | 有向任务数 | **51** 条定义（不含循环的每次重复实例） |
 | 并行上限 | 1 条剧情 Active + 1 条远征环 Active + 最多 **2** 条循环任务 Active |
+| 追踪器 | **只强调一个「当前主目标」**（Story）；OB 折成勾选；远征显示节点进度条 |
 | 终点 | 边境锚点航标恢复（`sec01_frontier_boss` Boss 通关）+ 新手航线 Claim 完毕 |
 
 任务不是「一场战斗一条剧情」。战斗阶段由 `NodeCampaignCatalog` 承载；任务层只在**教学、叙事拐点、开挂机、修航标、舰船门、循环资源**上给可追踪目标。
 
+### 1.1 第 1–3 章主线流程表（权威）
+
+| 章 | 时间 | 主线 | 教学意图 | 关键奖励 | 前置 |
+| --- | --- | --- | --- | --- | --- |
+| **1 起航** | 0–50 min | `CH-00` 序章首战 | 进入边境循环 | 信用 120 + 招募券 | — |
+| | | `CH-01` 招募科尔 | 后排刺客位 | 信用 80 | CH-00 |
+| | | `CH-02` 编队（勾选 OB-01） | 前排坦克 / 后排刺客 | 信用 100 | CH-01 |
+| | | `CH-03` 外缘清理（勾选 OB-02） | 手动挑战才算主线 | 信用 150 + 废料 15 + **零件 3** | CH-02 |
+| **2 工坊** | 50–90 min | `CH-04` 探测矿脉 | 探测开图 | 信用 80 | CH-03 |
+| | | `CH-05` 无人矿场 | 破甲教学 | 信用 200 + 铁矿 20 + 废料 10 | CH-04 |
+| | | `CH-06` 挂机采集（勾选 OB-03） | 采集是矿物主入口 | 信用 80 + 铁矿 8 + **零件 2** | CH-05 |
+| | | `CH-07` 制造维修包（勾选 OB-04） | 原料→可消耗沉 | 信用 100 + 维修包 1 | CH-06 |
+| **3 裂隙** | 90–180 min | `CH-08` 裂隙航标 | 单一中段空间目标（无假分叉） | 信用 120 + 能量芯 4 | CH-07 |
+| | | `CH-09` 远征补给（勾选 OB-05） | 补给 + 星港闭合经济 | 信用 150 + 废料 20 + 合金板 2 | CH-08；完成需挂机待领 +（维修包≥3 或货舱≥1）+ **星港交易一次** |
+| | | `CH-10` 边境锚点 | 综合验收 | 信用 400 + 招募券 2 | CH-09 + EX-rift-R3 |
+
+旁支（不抢主目标标题）：外缘/矿脉 `EX-*-R*` 在对应 CH 之后可推进；`SH-*` 卡在区域门前；`LP-*` 侧栏循环。OB 仍发独立奖励，但追踪器不再用第三条标题抢注意力。
+
 | 阶段 | 玩家时间 | 主要任务 | 玩家应学会 |
 | --- | --- | --- | --- |
-| 序章 + 教学 | 0–15 min | `CH-00`…`CH-02`，`OB-01` | 编队、招募、首胜 |
-| 外缘 + 矿脉 | 15–50 min | `CH-03`…`CH-05`，`OB-02`，外缘/矿脉 R1 | 站位、探测、破甲 |
-| 生产闭环 | 50–90 min | `CH-06`…`CH-07`，`OB-03`…`OB-05`，外缘/矿脉 R2–R3 | 采集、挂机、制造、商店 |
-| 开图后半 | 90–150 min | `CH-08`…`CH-09`，裂隙/深渊/护航三环，舰船门 | 路线、模块门槛、多卡组占用 |
-| 星域首领 | 150–180 min | `CH-10`，锚点三环 | 综合补给与 Boss |
+| 第 1 章起航 | 0–50 min | `CH-00`…`CH-03`（OB-01/02 勾选） | 编队、招募、站位、首胜 |
+| 第 2 章工坊 | 50–90 min | `CH-04`…`CH-07`（OB-03/04 勾选） | 探测、破甲、采集、制造 |
+| 第 3 章裂隙 | 90–180 min | `CH-08`…`CH-10`（OB-05 勾选）+ 裂隙远征 | 航标、补给、商店、Boss |
 | 循环填充 | 全程可并行 | `LP-*` | 同一难度重复刷取，服务升级而非推主线 |
 
 ---
@@ -133,9 +151,9 @@ LP-* 在对应节点 R2（挂机解锁）之后可接
 | CH-00 | `ch1_prologue` | Story | 失控的返航 / Runaway Return | 击退清扫无人机，外缘港临时停靠 | Battle | 新档首次进 Nexus | `flags.prologueWon`（`enc_prologue_sweep`） | — | — | 信用点 +120；`con_recruit_ticket` ×1 | `ch1_wake` / `ch1_prologue_clear` |
 | CH-01 | `ch1_recruit_cole` | Story | 失效的人员信标 / Failed Personnel Beacon | 紧急招募；首次必得科尔 | Recruit | Claim CH-00 | 拥有 Cole **或** `emergencyRecruitDone` | CH-00 | — | 信用点 +80 | `ch1_mita_recruit` |
 | CH-02 | `ch1_formation` | Story | 拼凑出的舰队 / Patchwork Fleet | 阿斯拉前排、科尔后排、战术 ≠ Balanced | Formation | Claim CH-01 | `formationReady` 或 `MeetsFormationLayout` | CH-01 | `ob_formation` | 信用点 +100 | `ch1_asra_formation` |
-| CH-03 | `ch1_outer_cleanup` | Story | 外缘港清理令 / Outer Haven Cleanup | 赢得外缘带**挑战**（非挂机） | Explore | Claim CH-02 | `outerCleanupWon` 或 `sec01_outer_belt` 至少 1 阶段已清 | CH-02 | `ob_first_battle` | 信用点 +150；`mat_scrap` ×15 Q2 | 战后 `StrategyComparePopup` |
+| CH-03 | `ch1_outer_cleanup` | Story | 外缘港清理令 / Outer Haven Cleanup | 赢得外缘带**挑战**（非挂机） | Explore | Claim CH-02 | `outerCleanupWon` 或 `sec01_outer_belt` 至少 1 阶段已清 | CH-02 | `ob_first_battle` | 信用点 +150；`mat_scrap` ×15；`mat_repair_parts` ×3 Q2 | 战后 `StrategyComparePopup` |
 | CH-04 | `ch1_scan_signal` | Story | 熵雾中的周期信号 / Periodic Signal | 探测矿脉支线至至少 Fogged/Located | Explore | Claim CH-03 | `miningSignalScanned` 或 `body_mining_spur` ≥ Fogged | CH-03 | — | 信用点 +80 | `ch1_sernia_signal` |
-| CH-05 | `ch1_mining_spur` | Story | 无人矿场 / Abandoned Mine | 清剿矿脉支线至少第 1 阶段 | Explore | Claim CH-04 | `miningSpurWon` 或矿脉 `highestClearedStage >= 1` | CH-04 | — | 信用点 +200；`mat_iron_ore` ×20 Q2 | `ch1_magki_armor` |
+| CH-05 | `ch1_mining_spur` | Story | 无人矿场 / Abandoned Mine | 清剿矿脉支线至少第 1 阶段 | Explore | Claim CH-04 | `miningSpurWon` 或矿脉 `highestClearedStage >= 1` | CH-04 | — | 信用点 +200；`mat_iron_ore` ×20；`mat_scrap` ×10 Q2 | `ch1_magki_armor` |
 
 序章遭遇 `enc_prologue_sweep` 不写入常规区域 clear。科尔保底：`gacha.json` → `starterColeGranted`。
 
@@ -143,10 +161,10 @@ LP-* 在对应节点 R2（挂机解锁）之后可接
 
 | 编号 | stepId | 类型 | 中文 / 英文 | 描述 | 目标屏 | 触发 | 完成条件 | 依赖 | 镜像教学 | 奖励 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CH-06 | `ch1_idle_gather` | Story | 让机器替我们工作 / Let Machines Work | 在已解锁采集的节点挂机至少一个完整周期 | Explore | Claim CH-05 且外缘或矿脉阶段 ≥2 | 采集结算成功 ≥1；建议引导 15s / 2min 节奏 | CH-05 | `ob_gather` | 信用点 +80；对应节点产出 ×8 Q2 |
+| CH-06 | `ch1_idle_gather` | Story | 让机器替我们工作 / Let Machines Work | 在已解锁采集的节点挂机至少一个完整周期 | Explore | Claim CH-05 且外缘或矿脉阶段 ≥2 | 采集结算成功 ≥1；建议引导 15s / 2min 节奏 | CH-05 | `ob_gather` | 信用点 +80；`mat_iron_ore` ×8；`mat_repair_parts` ×2 Q2 |
 | CH-07 | `ch1_hull_leak` | Story | 舰体仍在漏气 / Hull Still Leaking | 制造 1 个维修包并理解材料缺口 | Crafting | Claim CH-06 | `craftedOnce` 且仓库曾持有 `con_repair_kit` | CH-06 | `ob_craft` | 信用点 +100；`con_repair_kit` ×1 Q2 |
-| CH-08 | `ch1_two_routes` | Story | 裂隙航标 / Rift Beacon | 推进量子裂隙战役并恢复裂隙航标 | Explore | Claim CH-07 | `riftBeaconRestored` 或量子裂隙航标已恢复 | CH-07 | — | 信用点 +120 |
-| CH-09 | `ch1_expedition_prep` | Story | 为远征准备补给 / Prep the Push | 库存维修包 ≥3 或货舱升到 1 级，并领取一次挂机待领 | Crafting / Ship | Claim CH-08 | `pendingLootClaimed` 且（`con_repair_kit` ≥3 **或** `mod_cargo` ≥1） | CH-08 | — | 信用点 +150；`mat_scrap` ×20 Q2 |
+| CH-08 | `ch1_two_routes` | Story | 裂隙航标 / Rift Beacon | 推进量子裂隙战役并恢复裂隙航标 | Explore | Claim CH-07 | `riftBeaconRestored` 或量子裂隙航标已恢复 | CH-07 | — | 信用点 +120；`mat_energy_cell` ×4 Q2 |
+| CH-09 | `ch1_expedition_prep` | Story | 为远征准备补给 / Prep the Push | 库存维修包 ≥3 或货舱升到 1 级，领取一次挂机待领，并星港交易一次 | Crafting / Ship / Market | Claim CH-08 | `pendingLootClaimed` 且（`con_repair_kit` ≥3 **或** `mod_cargo` ≥1）且 `shopTradedOnce` | CH-08 | `ob_npc_shop` | 信用点 +150；`mat_scrap` ×20；`mat_alloy_plate` ×2 Q2 |
 | CH-10 | `ch1_open_the_lock` | Story | 你打开了一道锁 / You Opened a Lock | 击败边境锚点 Boss，恢复航标 | Explore | 锚点挑战已开放 | `sec01_frontier_boss` 末阶段胜利 / 航标恢复 | CH-09 + EX-rift-R3 | — | 信用点 +400；`con_recruit_ticket` ×2；航标核心叙事道具（展示，无第二星域传送） |
 
 `CH-08` 不再假装分叉：地图与远征依赖仍是线性的，中段只给一个空间目标「恢复裂隙航标」。`routeChoice` 在恢复裂隙航标时自动记为 `rift`，供追踪器优先显示。
