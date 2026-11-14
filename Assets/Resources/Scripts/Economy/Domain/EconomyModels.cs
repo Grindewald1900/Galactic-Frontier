@@ -13,6 +13,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public string descriptionEn = "";
         public string descriptionZh = "";
         public ItemCategory category = ItemCategory.Material;
+        public ResourceTier resourceTier = ResourceTier.None;
         public string icon = "Steel";
         public int maxStack = 999;
         public bool stackable = true;

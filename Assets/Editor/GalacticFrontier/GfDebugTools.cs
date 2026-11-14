@@ -208,6 +208,14 @@ namespace GalacticFrontier.DebugTools
         public static void MenuValidateQuests() =>
             Debug.Log(JsonConvert.SerializeObject(GfDebugSession.ValidateQuests(), Formatting.Indented));
 
+        [MenuItem("Tools/Galactic Frontier/Debug/Validate Economy")]
+        public static void MenuValidateEconomy() =>
+            Debug.Log(JsonConvert.SerializeObject(GfDebugSession.ValidateEconomy(), Formatting.Indented));
+
+        [MenuItem("Tools/Galactic Frontier/Debug/Simulate Economy (6h)")]
+        public static void MenuSimulateEconomy() =>
+            Debug.Log(JsonConvert.SerializeObject(GfDebugSession.SimulateEconomy(6), Formatting.Indented));
+
         private void OnGUI()
         {
             EditorGUILayout.LabelField("Sandbox saves go to Temp/gf-debug-saves. Play Mode is required.", EditorStyles.wordWrappedLabel);

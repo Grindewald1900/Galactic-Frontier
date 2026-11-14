@@ -1,10 +1,41 @@
 # 经济：生产、品质、资源表与耐久
-> 文档版本：v1.1
+> 文档版本：v1.2
 > 文档类型：**规则 / 内容契约**
 > 由原 `18-production-and-quality` + `22-resources-and-warehouse` + `19-durability-and-repair` 合并。
 > 状态见 [PRODUCT-STATUS.md](PRODUCT-STATUS.md)。
 > 世界观解释见 `03-worldbuilding.md` §8。
-> 变更：v1.1 对齐 `19` 专业技能——**领队门槛** + **团队能力**；效率与里程碑品质分轨。
+> 变更：v1.1 对齐 `19` 专业技能——**领队门槛** + **团队能力**；效率与里程碑品质分轨。  
+> 变更：v1.2（2026-11-14 quest-economy）锁定资源分层、源/沉表、前 3 章小时预算；删除无实现战剂/纳米膏；合金板/零件可自制；采集周期拍板 30s（第 1–3 章）。
+
+校验与模拟：`unity command gf validate_economy` / `gf simulate_economy -- --hours 6`（`EconomyIntegrityValidator` / `EconomySimulator`）。
+
+---
+
+## 0. 资源分层与源/沉（v1.2 权威）
+
+| 层 | `ResourceTier` | 代表 Id | 主要来源 | 主要去向（沉） |
+| --- | --- | --- | --- | --- |
+| 基础矿物 | `Raw` | `mat_scrap` / `mat_iron_ore` / `mat_crystal_sand` / `mat_fungal` / `mat_energy_cell` / `mat_biofiber` | 采集节点、战斗、商店 | 精炼配方输入 |
+| 精炼材料 | `Refined` | `mat_alloy_plate` / `mat_repair_parts` / `int_refined_ingot` / `int_charged_core` / `int_synth_mesh` | **自制**（`rcp_stamp_alloy` / `rcp_salvage_parts` / 精炼）、商店、掉落 | 组件 / 维修包 / 装甲框架 |
+| 组件 | `Component` | `int_armor_frame` / `int_reactor_coil` / `int_nano_thread` | 工坊加工 | 装备制造 |
+| 装备/补给 | `Gear` | `con_repair_kit` / `con_field_ration` / 装备 / 设施模块 | 制造、商店、任务 | 耐久维修、卖出、装备位、抽卡 |
+
+**拍板：**
+
+- 采集周期第 1–3 章 = **30s**（`EconomyConstants.GatherCycleSeconds`）。
+- 已删除目录项：`con_stim`、`con_nano_paste`（无商店、无配方、无效果）。
+- `eq_plasma_blade`：新增 `rcp_make_plasma_blade`（线圈+合金）。
+- 星港维修包买价 **35**；自制路径（废料+零件）明显更优。
+
+### 0.1 前 3 章每小时产出/消耗预算
+
+| 章 | 铁矿/h | 废料/h | 晶砂/h | 菌毯/h | 能量芯/h | 零件产能/h | 维修包产能/h | 维修包战斗沉/h | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 起航 | 240 | ~24 | 0 | 0 | 0 | 180 | 80 | 2 | 单采外缘铁矿 |
+| 2 工坊 | 240 | ~30 | 240 | 240 | 0 | 180 | 80 | 3 | 矿脉双采 |
+| 3 裂隙 | 240 | ~36 | 240 | 240 | 120 | 180 | 80 | 4 | 裂隙采能 |
+
+数值来自 `EconomyBudgetRules.ChapterBudgets()`；曲线可用 `EconomySimulator.Run(N)` 导出 CSV。
 
 ---
 

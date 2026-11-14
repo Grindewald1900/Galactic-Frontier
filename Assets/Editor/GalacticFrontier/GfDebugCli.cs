@@ -84,6 +84,18 @@ namespace GalacticFrontier.DebugTools
         internal static ExitCode ValidateQuests(CommandContext cmd) =>
             Write(cmd, GfDebugSession.ValidateQuests);
 
+        [CliGroupCommand(Group, "Validate economy catalogs: sources/sinks, acquire tips, recipe I/O.",
+            Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "economy", "validate" })]
+        internal static ExitCode ValidateEconomy(CommandContext cmd) =>
+            Write(cmd, GfDebugSession.ValidateEconomy);
+
+        [CliGroupCommand(Group, "Simulate early resource curve for N hours; writes CSV/Markdown under Temp/gf-economy.",
+            Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "economy", "simulate" })]
+        internal static ExitCode SimulateEconomy(
+            CommandContext cmd,
+            [CliArg("hours", "Hours to simulate (1–72). Default 6.")] int hours = 6) =>
+            Write(cmd, () => GfDebugSession.SimulateEconomy(hours));
+
         static ExitCode Write(CommandContext cmd, Func<GfDebugResult> action)
         {
             GfDebugResult result;

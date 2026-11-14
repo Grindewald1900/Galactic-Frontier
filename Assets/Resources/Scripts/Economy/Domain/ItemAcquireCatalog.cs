@@ -63,6 +63,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
             Add("mat_fungal",
                 Gather("src_fungal_gather", "Spur Fungal Mat", "矿刺菌毯采集", "sec01_mining_spur", "node_spur_fungal"));
             Add("mat_alloy_plate",
+                Craft("src_alloy_craft", "Stamp Alloy Plate", "冲压合金板", "rcp_stamp_alloy"),
                 Combat("src_alloy_combat", "Combat drop", "战斗掉落", "sec01_mining_spur"),
                 Market("src_alloy_shop", "Starport trade", "星港交易"));
             Add("mat_energy_cell",
@@ -72,6 +73,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 Gather("src_bio_gather", "Convoy Biofiber Cache", "护航生物纤维库", "sec01_convoy_lane", "node_convoy_bio"),
                 Market("src_bio_shop", "Starport trade", "星港交易"));
             Add("mat_repair_parts",
+                Craft("src_parts_craft", "Salvage Repair Parts", "拆解维修零件", "rcp_salvage_parts"),
                 Combat("src_parts_combat", "Combat salvage", "战斗打捞", "sec01_outer_belt"),
                 Market("src_parts_shop", "Starport trade", "星港交易"));
 
@@ -88,27 +90,25 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 Craft("src_kit_craft", "Assemble Repair Kit", "组装维修包", "rcp_make_repair_kit"),
                 Market("src_kit_shop", "Starport trade", "星港交易"));
             Add("con_field_ration", Market("src_ration_shop", "Starport trade", "星港交易"));
-            Add("con_stim", Market("src_stim_shop", "Starport trade", "星港交易"));
-            Add("con_nano_paste", Market("src_paste_shop", "Starport trade", "星港交易"));
             Add("con_recruit_ticket",
                 Market("src_ticket_shop", "Starport trade", "星港交易"),
                 Mission("src_ticket_mission", "Mission rewards", "任务奖励"));
 
             // Equipment
             Add("eq_pulse_rifle", Craft("src_rifle", "Assemble Pulse Rifle", "组装脉冲步枪", "rcp_make_rifle"));
-            Add("eq_plasma_blade", Combat("src_blade_combat", "Combat drop", "战斗掉落", "sec01_abyssal_edge"));
+            Add("eq_plasma_blade", Craft("src_blade_craft", "Forge Plasma Blade", "锻造等离子刃", "rcp_make_plasma_blade"));
             Add("eq_composite_armor", Craft("src_armor", "Assemble Composite Armor", "组装复合装甲", "rcp_make_composite"));
             Add("eq_shield_vest", Combat("src_vest_combat", "Combat drop", "战斗掉落", "sec01_quantum_rift"));
-            Add("eq_scope", Market("src_scope_shop", "Starport trade", "星港交易"));
-            Add("eq_gather_drill", Market("src_drill_shop", "Starport trade", "星港交易"));
-            Add("eq_energy_pack", Market("src_pack_shop", "Starport trade", "星港交易"));
+            Add("eq_scope", Combat("src_scope_combat", "Combat drop", "战斗掉落", "sec01_frontier_boss"));
+            Add("eq_gather_drill", Combat("src_drill_combat", "Combat drop", "战斗掉落", "sec01_convoy_lane"));
+            Add("eq_energy_pack", Combat("src_pack_combat", "Combat drop", "战斗掉落", "sec01_quantum_rift"));
             Add("eq_synth_cloak", Craft("src_cloak", "Tailor Synth Cloak", "裁制合成斗篷", "rcp_make_cloak"));
 
-            // Ship module items (warehouse instances)
-            Add("mod_armor", Craft("src_mod_armor", "Armor workshop", "装甲工坊制造", "rcp_make_composite"));
-            Add("mod_reactor", Market("src_mod_reactor", "Starport trade", "星港交易"));
-            Add("mod_cargo", Market("src_mod_cargo", "Starport trade", "星港交易"));
-            Add("mod_synth", Market("src_mod_synth", "Starport trade", "星港交易"));
+            // Facility module items (workshop unlocks / drops — not starport SKUs)
+            Add("mod_armor", Mission("src_mod_armor", "Workshop unlock", "工坊解锁"));
+            Add("mod_reactor", Mission("src_mod_reactor", "Workshop unlock", "工坊解锁"));
+            Add("mod_cargo", Mission("src_mod_cargo", "Ship / boss rewards", "舰船或首领奖励"));
+            Add("mod_synth", Mission("src_mod_synth", "Workshop unlock", "工坊解锁"));
         }
 
         private static void Add(string itemDefId, params ItemAcquireSourceDef[] sources)

@@ -24,6 +24,8 @@
 | `gf open_screen` | 打开真实页面 | `--screen-id` |
 | `gf capture_screen` | 打开页面并截 Game 视图 | `--screen-id` `[--width]` `[--height]` |
 | `gf validate_quests` | 校验任务目录（物品/区域/天体/采集/遭遇引用、依赖无环、剧情可达） | （无） |
+| `gf validate_economy` | 校验经济源/沉与获取提示、配方 I/O | （无） |
+| `gf simulate_economy` | 模拟前 N 小时资源曲线，写 CSV/Markdown 到 Temp/gf-economy | `[--hours]` |
 
 帮助与发现：
 

@@ -924,6 +924,54 @@ namespace GalacticFrontier.DebugTools
                 ? GfDebugResult.Ok("QuestCatalog validation passed.", data)
                 : GfDebugResult.Fail("QuestCatalog validation failed (" + report.Issues.Count + ").", data);
         }
+
+        /// <summary>EditMode-safe: validate economy sources/sinks and acquire tips.</summary>
+        public static GfDebugResult ValidateEconomy()
+        {
+            var report = EconomyIntegrityValidator.Validate();
+            var issues = new List<object>();
+            foreach (var issue in report.Issues)
+            {
+                issues.Add(new Dictionary<string, object>
+                {
+                    ["code"] = issue.Code,
+                    ["itemId"] = issue.ItemId ?? "",
+                    ["message"] = issue.Message
+                });
+            }
+
+            var data = new Dictionary<string, object>
+            {
+                ["ok"] = report.Ok,
+                ["issueCount"] = report.Issues.Count,
+                ["issues"] = issues,
+                ["markdown"] = report.ToMarkdown()
+            };
+            return report.Ok
+                ? GfDebugResult.Ok("Economy integrity passed.", data)
+                : GfDebugResult.Fail("Economy integrity failed (" + report.Issues.Count + ").", data);
+        }
+
+        /// <summary>EditMode-safe: simulate early resource curve for N hours; writes CSV under Temp/gf-economy.</summary>
+        public static GfDebugResult SimulateEconomy(int hours = 6)
+        {
+            var report = EconomySimulator.Run(hours);
+            var dir = Path.Combine(Application.dataPath, "..", "Temp", "gf-economy");
+            Directory.CreateDirectory(dir);
+            var stamp = System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
+            var csvPath = Path.GetFullPath(Path.Combine(dir, "sim-" + stamp + ".csv"));
+            var mdPath = Path.GetFullPath(Path.Combine(dir, "sim-" + stamp + ".md"));
+            File.WriteAllText(csvPath, report.Csv);
+            File.WriteAllText(mdPath, report.Markdown);
+            return GfDebugResult.Ok("Economy simulation for " + hours + "h.", new Dictionary<string, object>
+            {
+                ["hours"] = hours,
+                ["csvPath"] = csvPath,
+                ["markdownPath"] = mdPath,
+                ["markdown"] = report.Markdown,
+                ["last"] = report.Samples.Count > 0 ? report.Samples[report.Samples.Count - 1] : null
+            });
+        }
     }
 
     public sealed class GfDebugResult
