@@ -26,6 +26,7 @@
 | `gf validate_quests` | 校验任务目录（物品/区域/天体/采集/遭遇引用、依赖无环、剧情可达） | （无） |
 | `gf validate_economy` | 校验经济源/沉与获取提示、配方 I/O | （无） |
 | `gf simulate_economy` | 模拟前 N 小时资源曲线，写 CSV/Markdown 到 Temp/gf-economy | `[--hours]` |
+| `gf simulate_battle` | 批量战斗模拟：空 encounter 跑章节曲线表；否则单遭遇。写 Temp/gf-battle | `[--encounter-id]` `[--fights]` `[--seed]` |
 
 帮助与发现：
 

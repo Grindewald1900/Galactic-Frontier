@@ -1,0 +1,369 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace Assets.Resources.Scripts.Battle.Domain
+{
+    /// <summary>
+    /// Headless auto-battle resolver for balance (EditMode / CLI). Mirrors BackgroundBattleHost
+    /// initiative + CombatMath, without Unity presentation.
+    /// </summary>
+    public static class BattleSimulator
+    {
+        public const int DefaultMaxRounds = 15;
+        public const float EnergyPerTurn = 30f;
+        public const float MaxEnergy = 100f;
+        public const float SpecialMultiplier = 1.5f;
+
+        public sealed class Fighter
+        {
+            public string Id;
+            public bool IsPlayer;
+            public int Slot;
+            public float MaxHp;
+            public float Hp;
+            public float Attack;
+            public float Defense;
+            public float Speed;
+            public float Accuracy;
+            public float Dodge;
+            public float Critical;
+            public float CriticalDamage;
+            public float DamageReduction;
+            public float Energy;
+            public float DamageDealt;
+            public float DamageTaken;
+        }
+
+        public sealed class FightResult
+        {
+            public BattleOutcome Outcome;
+            public int Rounds;
+            public float PlayerDamageDealt;
+            public float EnemyDamageDealt;
+            public long Seed;
+        }
+
+        public sealed class BatchReport
+        {
+            public int Fights;
+            public int Wins;
+            public int Losses;
+            public float WinRate;
+            public float AvgRounds;
+            public float AvgPlayerDamage;
+            public float AvgEnemyDamage;
+            public float P10PlayerDamage;
+            public float P50PlayerDamage;
+            public float P90PlayerDamage;
+            public readonly List<FightResult> Samples = new List<FightResult>();
+            public string Csv;
+            public string Markdown;
+        }
+
+        /// <summary>
+        /// Builds a player party whose total power approximates <paramref name="totalPower"/>.
+        /// Stats scale from the Lv1 naked baseline (power 242); member count auto-fits 1–5
+        /// unless <paramref name="count"/> is set (&gt;0).
+        /// </summary>
+        public static List<Fighter> PartyFromPowerBudget(int totalPower, int count = 0)
+        {
+            const float refPower = 242f;
+            if (totalPower < 50) totalPower = 50;
+            if (count <= 0)
+            {
+                count = (int)Math.Round(totalPower / refPower);
+                if (count < 1) count = 1;
+                if (count > 5) count = 5;
+            }
+
+            var share = totalPower / (float)count;
+            var scale = share / refPower;
+            var list = new List<Fighter>(count);
+            for (var i = 0; i < count; i++)
+            {
+                var hp = 100f * scale;
+                var atk = 10f * scale;
+                var def = 10f * scale;
+                list.Add(new Fighter
+                {
+                    Id = "P" + i,
+                    IsPlayer = true,
+                    Slot = i,
+                    MaxHp = hp,
+                    Hp = hp,
+                    Attack = atk,
+                    Defense = def,
+                    Speed = 30f,
+                    Accuracy = 0.8f,
+                    Dodge = 0.1f,
+                    Critical = 0.1f,
+                    CriticalDamage = 1.2f,
+                    DamageReduction = 0f,
+                    Energy = 0f
+                });
+            }
+
+            return list;
+        }
+
+        public static Fighter FromStats(
+            string id, bool isPlayer, int slot,
+            float hp, float attack, float defense, float speed,
+            float accuracy, float dodge, float critical, float criticalDamage,
+            float damageReduction = 0f)
+        {
+            return new Fighter
+            {
+                Id = id ?? (isPlayer ? "P" : "E") + slot,
+                IsPlayer = isPlayer,
+                Slot = slot,
+                MaxHp = hp,
+                Hp = hp,
+                Attack = attack,
+                Defense = defense,
+                Speed = speed,
+                Accuracy = accuracy,
+                Dodge = dodge,
+                Critical = critical,
+                CriticalDamage = criticalDamage,
+                DamageReduction = damageReduction,
+                Energy = 0f
+            };
+        }
+
+        public static FightResult RunOne(
+            IReadOnlyList<Fighter> players,
+            IReadOnlyList<Fighter> enemies,
+            long seed,
+            int maxRounds = DefaultMaxRounds)
+        {
+            var pSide = CloneSide(players, true);
+            var eSide = CloneSide(enemies, false);
+            var rng = new BattleRng(seed);
+            var rounds = 0;
+
+            while (true)
+            {
+                rounds++;
+                if (rounds > maxRounds)
+                {
+                    return Finish(BattleOutcomeRules.Resolve(AnyAlive(pSide), AnyAlive(eSide), true),
+                        rounds, pSide, eSide, seed);
+                }
+
+                var order = BuildOrder(pSide, eSide);
+                foreach (var actor in order)
+                {
+                    if (actor.Hp <= 0f) continue;
+                    var foes = actor.IsPlayer ? eSide : pSide;
+                    var target = PickLowestHp(foes);
+                    if (target == null)
+                        return Finish(BattleOutcomeRules.Resolve(AnyAlive(pSide), AnyAlive(eSide), false),
+                            rounds, pSide, eSide, seed);
+
+                    float mul = 1f;
+                    if (actor.Energy >= MaxEnergy)
+                    {
+                        mul = SpecialMultiplier;
+                        actor.Energy = 0f;
+                    }
+                    else
+                    {
+                        actor.Energy = Math.Min(MaxEnergy, actor.Energy + EnergyPerTurn);
+                    }
+
+                    var roll = CombatMath.ResolveAttack(
+                        actor.Accuracy,
+                        target.Dodge,
+                        actor.Critical,
+                        actor.CriticalDamage,
+                        actor.Attack,
+                        target.Defense,
+                        target.DamageReduction,
+                        mul,
+                        rng);
+                    if (roll.Hit)
+                    {
+                        var dmg = roll.Damage;
+                        target.Hp = Math.Max(0f, target.Hp - dmg);
+                        actor.DamageDealt += dmg;
+                        target.DamageTaken += dmg;
+                    }
+
+                    if (!AnyAlive(pSide) || !AnyAlive(eSide))
+                        return Finish(BattleOutcomeRules.Resolve(AnyAlive(pSide), AnyAlive(eSide), false),
+                            rounds, pSide, eSide, seed);
+                }
+            }
+        }
+
+        public static BatchReport RunBatch(
+            IReadOnlyList<Fighter> players,
+            IReadOnlyList<Fighter> enemies,
+            int fights,
+            long baseSeed = 42,
+            int maxRounds = DefaultMaxRounds)
+        {
+            if (fights < 1) fights = 1;
+            if (fights > 2000) fights = 2000;
+
+            var report = new BatchReport { Fights = fights };
+            var playerDmgs = new List<float>(fights);
+            double roundSum = 0;
+            double pDmgSum = 0;
+            double eDmgSum = 0;
+
+            for (var i = 0; i < fights; i++)
+            {
+                var seed = BattleRng.DeriveFightSeed(baseSeed, i);
+                var result = RunOne(players, enemies, seed, maxRounds);
+                report.Samples.Add(result);
+                if (result.Outcome == BattleOutcome.Victory) report.Wins++;
+                else report.Losses++;
+                roundSum += result.Rounds;
+                pDmgSum += result.PlayerDamageDealt;
+                eDmgSum += result.EnemyDamageDealt;
+                playerDmgs.Add(result.PlayerDamageDealt);
+            }
+
+            report.WinRate = report.Wins / (float)fights;
+            report.AvgRounds = (float)(roundSum / fights);
+            report.AvgPlayerDamage = (float)(pDmgSum / fights);
+            report.AvgEnemyDamage = (float)(eDmgSum / fights);
+            playerDmgs.Sort();
+            report.P10PlayerDamage = Percentile(playerDmgs, 0.10f);
+            report.P50PlayerDamage = Percentile(playerDmgs, 0.50f);
+            report.P90PlayerDamage = Percentile(playerDmgs, 0.90f);
+            report.Csv = ToCsv(report);
+            report.Markdown = ToMarkdown(report);
+            return report;
+        }
+
+        private static FightResult Finish(
+            BattleOutcome outcome, int rounds,
+            List<Fighter> players, List<Fighter> enemies, long seed)
+        {
+            float pDmg = 0f, eDmg = 0f;
+            foreach (var f in players) pDmg += f.DamageDealt;
+            foreach (var f in enemies) eDmg += f.DamageDealt;
+            return new FightResult
+            {
+                Outcome = outcome,
+                Rounds = rounds,
+                PlayerDamageDealt = pDmg,
+                EnemyDamageDealt = eDmg,
+                Seed = seed
+            };
+        }
+
+        private static List<Fighter> CloneSide(IReadOnlyList<Fighter> src, bool isPlayer)
+        {
+            var list = new List<Fighter>(src.Count);
+            foreach (var f in src)
+            {
+                if (f == null) continue;
+                list.Add(new Fighter
+                {
+                    Id = f.Id,
+                    IsPlayer = isPlayer,
+                    Slot = f.Slot,
+                    MaxHp = f.MaxHp,
+                    Hp = f.MaxHp,
+                    Attack = f.Attack,
+                    Defense = f.Defense,
+                    Speed = f.Speed,
+                    Accuracy = f.Accuracy,
+                    Dodge = f.Dodge,
+                    Critical = f.Critical,
+                    CriticalDamage = f.CriticalDamage,
+                    DamageReduction = f.DamageReduction,
+                    Energy = 0f
+                });
+            }
+
+            return list;
+        }
+
+        private static bool AnyAlive(List<Fighter> side)
+        {
+            foreach (var f in side)
+                if (f != null && f.Hp > 0f) return true;
+            return false;
+        }
+
+        private static Fighter PickLowestHp(List<Fighter> foes)
+        {
+            Fighter best = null;
+            foreach (var f in foes)
+            {
+                if (f == null || f.Hp <= 0f) continue;
+                if (best == null || f.Hp < best.Hp || (Math.Abs(f.Hp - best.Hp) < 0.01f && f.Slot < best.Slot))
+                    best = f;
+            }
+
+            return best;
+        }
+
+        private static List<Fighter> BuildOrder(List<Fighter> players, List<Fighter> enemies)
+        {
+            var all = new List<Fighter>();
+            all.AddRange(players);
+            all.AddRange(enemies);
+            all.Sort((a, b) =>
+            {
+                var cmp = b.Speed.CompareTo(a.Speed);
+                if (cmp != 0) return cmp;
+                if (a.IsPlayer != b.IsPlayer) return a.IsPlayer ? -1 : 1;
+                return a.Slot.CompareTo(b.Slot);
+            });
+            return all;
+        }
+
+        private static float Percentile(List<float> sorted, float p)
+        {
+            if (sorted == null || sorted.Count == 0) return 0f;
+            var idx = (int)Math.Round((sorted.Count - 1) * p);
+            if (idx < 0) idx = 0;
+            if (idx >= sorted.Count) idx = sorted.Count - 1;
+            return sorted[idx];
+        }
+
+        private static string ToCsv(BatchReport r)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("fight,outcome,rounds,playerDamage,enemyDamage,seed");
+            for (var i = 0; i < r.Samples.Count; i++)
+            {
+                var s = r.Samples[i];
+                sb.Append(i).Append(',')
+                    .Append(s.Outcome).Append(',')
+                    .Append(s.Rounds).Append(',')
+                    .Append(s.PlayerDamageDealt.ToString("0.##", CultureInfo.InvariantCulture)).Append(',')
+                    .Append(s.EnemyDamageDealt.ToString("0.##", CultureInfo.InvariantCulture)).Append(',')
+                    .Append(s.Seed).AppendLine();
+            }
+
+            return sb.ToString();
+        }
+
+        private static string ToMarkdown(BatchReport r)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("| Metric | Value |");
+            sb.AppendLine("| --- | ---: |");
+            sb.Append("| Fights | ").Append(r.Fights).AppendLine(" |");
+            sb.Append("| Wins | ").Append(r.Wins).AppendLine(" |");
+            sb.Append("| Win rate | ").Append((r.WinRate * 100f).ToString("0.0", CultureInfo.InvariantCulture)).AppendLine("% |");
+            sb.Append("| Avg rounds | ").Append(r.AvgRounds.ToString("0.00", CultureInfo.InvariantCulture)).AppendLine(" |");
+            sb.Append("| Avg player dmg | ").Append(r.AvgPlayerDamage.ToString("0.0", CultureInfo.InvariantCulture)).AppendLine(" |");
+            sb.Append("| Avg enemy dmg | ").Append(r.AvgEnemyDamage.ToString("0.0", CultureInfo.InvariantCulture)).AppendLine(" |");
+            sb.Append("| Player dmg P10/P50/P90 | ")
+                .Append(r.P10PlayerDamage.ToString("0.0", CultureInfo.InvariantCulture)).Append(" / ")
+                .Append(r.P50PlayerDamage.ToString("0.0", CultureInfo.InvariantCulture)).Append(" / ")
+                .Append(r.P90PlayerDamage.ToString("0.0", CultureInfo.InvariantCulture)).AppendLine(" |");
+            return sb.ToString();
+        }
+    }
+}

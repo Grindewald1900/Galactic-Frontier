@@ -55,11 +55,12 @@ namespace GalacticFrontier.Tests.EditMode
         public void RecommendedPower_UsesConfiguredEnemyScale()
         {
             var stage = NodeCampaignCatalog.Get(WorldConstants.OuterBeltId).stages[0];
-            var expected = EnemyCatalog.RecommendedPower("enc_outer_main");
+            var expected = EncounterBattleSim.RecommendedPlayerPower("enc_outer_main");
             Assert.AreEqual(expected, stage.recommendedPower);
             Assert.Greater(stage.recommendedPower, 200);
-            Assert.Less(stage.recommendedPower, 800);
+            Assert.Less(stage.recommendedPower, 1200);
             Assert.AreNotEqual(80, stage.recommendedPower);
+            Assert.Greater(stage.recommendedPower, EnemyCatalog.RecommendedPower("enc_outer_main"));
 
             var region = RegionCatalog.Get(WorldConstants.OuterBeltId);
             Assert.AreEqual(stage.recommendedPower, region.recommendedPower);

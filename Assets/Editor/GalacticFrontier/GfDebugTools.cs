@@ -216,6 +216,10 @@ namespace GalacticFrontier.DebugTools
         public static void MenuSimulateEconomy() =>
             Debug.Log(JsonConvert.SerializeObject(GfDebugSession.SimulateEconomy(6), Formatting.Indented));
 
+        [MenuItem("Tools/Galactic Frontier/Debug/Simulate Battle Curve")]
+        public static void MenuSimulateBattle() =>
+            Debug.Log(JsonConvert.SerializeObject(GfDebugSession.SimulateBattle("", 80, 42), Formatting.Indented));
+
         private void OnGUI()
         {
             EditorGUILayout.LabelField("Sandbox saves go to Temp/gf-debug-saves. Play Mode is required.", EditorStyles.wordWrappedLabel);

@@ -15,6 +15,7 @@ using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.Scene;
 using Assets.Resources.Scripts.Battle;
+using Assets.Resources.Scripts.Battle.Domain;
 using Assets.Resources.Scripts.Unlock;
 using Assets.Resources.Scripts.Unlock.Domain;
 using Assets.Resources.Scripts.Utils;
@@ -971,6 +972,61 @@ namespace GalacticFrontier.DebugTools
                 ["markdown"] = report.Markdown,
                 ["last"] = report.Samples.Count > 0 ? report.Samples[report.Samples.Count - 1] : null
             });
+        }
+
+        /// <summary>
+        /// EditMode-safe: batch-simulate battles. Empty encounter-id runs the chapter curve table.
+        /// Writes CSV/Markdown under Temp/gf-battle.
+        /// </summary>
+        public static GfDebugResult SimulateBattle(string encounterId = "", int fights = 80, long seed = 42)
+        {
+            var dir = Path.Combine(Application.dataPath, "..", "Temp", "gf-battle");
+            Directory.CreateDirectory(dir);
+            var stamp = System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
+
+            if (string.IsNullOrWhiteSpace(encounterId))
+            {
+                var chapter = EncounterBattleSim.SimulateChapterCurve(Math.Max(20, fights), seed);
+                var csvPath = Path.GetFullPath(Path.Combine(dir, "chapter-" + stamp + ".csv"));
+                var mdPath = Path.GetFullPath(Path.Combine(dir, "chapter-" + stamp + ".md"));
+                File.WriteAllText(csvPath, chapter.Csv);
+                File.WriteAllText(mdPath, chapter.Markdown);
+                return GfDebugResult.Ok(
+                    chapter.TargetsOk ? "Chapter battle curve OK." : "Chapter battle curve needs tune.",
+                    new Dictionary<string, object>
+                    {
+                        ["mode"] = "chapter",
+                        ["targetsOk"] = chapter.TargetsOk,
+                        ["csvPath"] = csvPath,
+                        ["markdownPath"] = mdPath,
+                        ["markdown"] = chapter.Markdown,
+                        ["rowCount"] = chapter.Rows.Count
+                    });
+            }
+
+            var batch = EncounterBattleSim.SimulateEncounter(encounterId.Trim(), fights, seed);
+            var oneCsv = Path.GetFullPath(Path.Combine(dir, encounterId.Trim() + "-" + stamp + ".csv"));
+            var oneMd = Path.GetFullPath(Path.Combine(dir, encounterId.Trim() + "-" + stamp + ".md"));
+            File.WriteAllText(oneCsv, batch.Report.Csv);
+            File.WriteAllText(oneMd, batch.Report.Markdown + "\n\nencounter=" + batch.EncounterId
+                + " stage=" + batch.StageType
+                + " rec=" + batch.RecommendedPower
+                + " player=" + batch.PlayerPower);
+            return GfDebugResult.Ok("Battle sim " + encounterId + " winRate="
+                + (batch.Report.WinRate * 100f).ToString("0.0") + "%.",
+                new Dictionary<string, object>
+                {
+                    ["mode"] = "encounter",
+                    ["encounterId"] = batch.EncounterId,
+                    ["stageType"] = batch.StageType.ToString(),
+                    ["recommendedPower"] = batch.RecommendedPower,
+                    ["playerPower"] = batch.PlayerPower,
+                    ["winRate"] = batch.Report.WinRate,
+                    ["avgRounds"] = batch.Report.AvgRounds,
+                    ["csvPath"] = oneCsv,
+                    ["markdownPath"] = oneMd,
+                    ["markdown"] = batch.Report.Markdown
+                });
         }
     }
 

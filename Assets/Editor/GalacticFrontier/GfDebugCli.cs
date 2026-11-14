@@ -96,6 +96,15 @@ namespace GalacticFrontier.DebugTools
             [CliArg("hours", "Hours to simulate (1–72). Default 6.")] int hours = 6) =>
             Write(cmd, () => GfDebugSession.SimulateEconomy(hours));
 
+        [CliGroupCommand(Group, "Batch-simulate battles for an encounter (or chapter curve if encounter-id empty); writes Temp/gf-battle.",
+            Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "battle", "simulate" })]
+        internal static ExitCode SimulateBattle(
+            CommandContext cmd,
+            [CliArg("encounter-id", "Encounter id, e.g. enc_outer_boss. Empty runs the chapter curve table.")] string encounterId = "",
+            [CliArg("fights", "Fights per encounter (1–2000). Default 80.")] int fights = 80,
+            [CliArg("seed", "Base RNG seed. Default 42.")] long seed = 42) =>
+            Write(cmd, () => GfDebugSession.SimulateBattle(encounterId ?? "", fights, seed));
+
         static ExitCode Write(CommandContext cmd, Func<GfDebugResult> action)
         {
             GfDebugResult result;

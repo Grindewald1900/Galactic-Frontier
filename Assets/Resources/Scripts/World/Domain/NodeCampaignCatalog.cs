@@ -60,7 +60,8 @@ namespace Assets.Resources.Scripts.World.Domain
                 foreach (var stage in def.stages)
                 {
                     if (stage == null || string.IsNullOrEmpty(stage.encounterId)) continue;
-                    var power = EnemyCatalog.RecommendedPower(stage.encounterId);
+                    // Player-facing tip uses calibrated recommended player power (not raw enemy score).
+                    var power = EncounterBattleSim.RecommendedPlayerPower(stage.encounterId);
                     if (power > 0)
                         stage.recommendedPower = power;
                 }

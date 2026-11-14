@@ -4,7 +4,7 @@ description: >-
   Drives Galactic Frontier sandbox debug via unity CLI command group gf
   (query_quest, new_player, jump_quest, jump_battle, set_deck_slot,
   grant_resource, set_stage, open_screen, capture_screen, validate_quests,
-  validate_economy, simulate_economy) and Tools/gf-verify.ps1.
+  validate_economy, simulate_economy, simulate_battle) and Tools/gf-verify.ps1.
   Use when verifying playmode, capturing P0 screenshots, jumping quests/battles,
   or sandboxing a new player without Unity MCP.
 ---
