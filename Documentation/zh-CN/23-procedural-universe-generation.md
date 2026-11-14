@@ -515,7 +515,17 @@ GenerateUniverse(seed)
 
 ## 13. 开发者工具（Debug）
 
-Debug 屏（`07` / `DebugScreen`）或独立 **Map Gen** 面板应支持：
+**已落地（CLI，EditMode 安全）：**
+
+| 命令 / 脚本 | 用途 |
+| --- | --- |
+| `unity command gf validate_map -- --seed <n>` | `MapDesignValidator`：POI 覆盖、战役阶段带、区域链、宇宙种类配额 |
+| `unity command gf report_map -- --seed <n> [--size 900]` | Markdown + 宇宙层/星域层 PNG → `Temp/gf-map/` |
+| `Tools/gf-map-report.ps1 -Seed <n> [-Label map-levels]` | 封装校验 + 报告，可选拷到 `Screenshots/<Label>/` |
+
+域层：`UniverseGenerator`（种子可重复）+ `UniverseValidator`（连通/双路径/Normal 比例）+ `MapOverviewReport`。
+
+Debug 屏（`07` / `DebugScreen`）或独立 **Map Gen** 面板仍可补：
 
 | 功能 | 用途 |
 | --- | --- |
@@ -525,8 +535,8 @@ Debug 屏（`07` / `DebugScreen`）或独立 **Map Gen** 面板应支持：
 | 难度热力图 | 检查断层 |
 | 资源分布 | 经济验证 |
 | 势力范围 | 检查马赛克 |
-| 运行地图验证 | 一键 `ValidateUniverse` |
-| 导出生成报告 | 存档失败原因 |
+| 运行地图验证 | 一键 `ValidateUniverse` / `gf validate_map` |
+| 导出生成报告 | 存档失败原因 / `gf report_map` |
 
 ---
 

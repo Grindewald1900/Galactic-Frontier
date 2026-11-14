@@ -27,6 +27,8 @@
 | `gf validate_economy` | 校验经济源/沉与获取提示、配方 I/O | （无） |
 | `gf simulate_economy` | 模拟前 N 小时资源曲线，写 CSV/Markdown 到 Temp/gf-economy | `[--hours]` |
 | `gf simulate_battle` | 批量战斗模拟：空 encounter 跑章节曲线表；否则单遭遇。写 Temp/gf-battle | `[--encounter-id]` `[--fights]` `[--seed]` |
+| `gf validate_map` | 校验宇宙生成 + 第七前沿星图设计（POI/战役阶段/环带种类/种子） | `[--seed]` |
+| `gf report_map` | 写出地图 Markdown + 宇宙层/星域层 PNG 到 Temp/gf-map | `[--seed]` `[--size]` |
 
 帮助与发现：
 
@@ -67,6 +69,14 @@ cd "J:\Unity3d\Projects\Galactic Frontier"
 常用开关：`-SkipTests`、`-SkipRecompile`、`-KeepPlaying`、`-Width`/`-Height`、`-ProjectPath`。
 
 汇总写在 `Screenshots/<Label>/gf-verify-summary.json`。
+
+## 地图报告 `Tools/gf-map-report.ps1`
+
+```powershell
+.\Tools\gf-map-report.ps1 -Seed 42 -Label map-levels
+```
+
+调用 `gf validate_map` + `gf report_map`，可选把 PNG/Markdown 复制到 `Screenshots/<Label>/`。
 
 ## Cursor 约定
 

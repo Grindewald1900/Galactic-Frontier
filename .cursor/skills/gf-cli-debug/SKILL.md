@@ -4,7 +4,8 @@ description: >-
   Drives Galactic Frontier sandbox debug via unity CLI command group gf
   (query_quest, new_player, jump_quest, jump_battle, set_deck_slot,
   grant_resource, set_stage, open_screen, capture_screen, validate_quests,
-  validate_economy, simulate_economy, simulate_battle) and Tools/gf-verify.ps1.
+  validate_economy, simulate_economy, simulate_battle, validate_map,
+  report_map) and Tools/gf-verify.ps1 / Tools/gf-map-report.ps1.
   Use when verifying playmode, capturing P0 screenshots, jumping quests/battles,
   or sandboxing a new player without Unity MCP.
 ---
@@ -27,5 +28,13 @@ unity command gf --help
 ```
 
 Commands: `unity command gf <name>` — logic lives in `GfDebugSession` / `GfDebugScreens`; MCP tools stay separate.
+
+Map overview (EditMode-safe):
+
+```powershell
+unity command gf validate_map --seed 42
+unity command gf report_map --seed 42 --size 900
+.\Tools\gf-map-report.ps1 -Seed 42 -Label map-levels
+```
 
 Play Mode: always `editor set_auto_tick` + `editor.playmode set_run_in_background` before start; wait for `Time.frameCount` change before trusting shots.

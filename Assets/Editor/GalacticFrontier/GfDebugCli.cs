@@ -105,6 +105,21 @@ namespace GalacticFrontier.DebugTools
             [CliArg("seed", "Base RNG seed. Default 42.")] long seed = 42) =>
             Write(cmd, () => GfDebugSession.SimulateBattle(encounterId ?? "", fights, seed));
 
+        [CliGroupCommand(Group, "Validate universe + Frontier VII map design (POIs, campaigns, kind mix, seed).",
+            Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "map", "validate" })]
+        internal static ExitCode ValidateMap(
+            CommandContext cmd,
+            [CliArg("seed", "Universe seed. 0 = default server^season.")] int seed = 0) =>
+            Write(cmd, () => GfDebugSession.ValidateMap(seed));
+
+        [CliGroupCommand(Group, "Write map Markdown + universe/sector PNG under Temp/gf-map.",
+            Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "map", "report" })]
+        internal static ExitCode ReportMap(
+            CommandContext cmd,
+            [CliArg("seed", "Universe seed. 0 = default server^season.")] int seed = 0,
+            [CliArg("size", "PNG edge length in pixels (256–2048). Default 900.")] int size = 900) =>
+            Write(cmd, () => GfDebugSession.ReportMap(seed, size));
+
         static ExitCode Write(CommandContext cmd, Func<GfDebugResult> action)
         {
             GfDebugResult result;

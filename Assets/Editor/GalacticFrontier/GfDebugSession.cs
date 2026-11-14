@@ -974,6 +974,63 @@ namespace GalacticFrontier.DebugTools
             });
         }
 
+        /// <summary>EditMode-safe: validate universe + Frontier VII map design contracts.</summary>
+        public static GfDebugResult ValidateMap(int seed = 0)
+        {
+            var report = MapDesignValidator.Validate(seed);
+            var issues = new List<object>();
+            foreach (var issue in report.Issues)
+            {
+                issues.Add(new Dictionary<string, object>
+                {
+                    ["code"] = issue.Code,
+                    ["targetId"] = issue.TargetId ?? "",
+                    ["message"] = issue.Message
+                });
+            }
+
+            var data = new Dictionary<string, object>
+            {
+                ["ok"] = report.Ok,
+                ["seed"] = seed,
+                ["issueCount"] = report.Issues.Count,
+                ["issues"] = issues,
+                ["markdown"] = report.ToMarkdown()
+            };
+            return report.Ok
+                ? GfDebugResult.Ok("Map design validation passed.", data)
+                : GfDebugResult.Fail("Map design validation failed (" + report.Issues.Count + ").", data);
+        }
+
+        /// <summary>
+        /// EditMode-safe: write Markdown + universe/sector PNG overview under Temp/gf-map.
+        /// </summary>
+        public static GfDebugResult ReportMap(int seed = 0, int size = 900)
+        {
+            var overview = MapOverviewReport.Build(seed);
+            var dir = Path.Combine(Application.dataPath, "..", "Temp", "gf-map");
+            Directory.CreateDirectory(dir);
+            var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
+            var prefix = "map-s" + overview.Seed + "-" + stamp;
+            var mdPath = Path.GetFullPath(Path.Combine(dir, prefix + ".md"));
+            var universePng = Path.GetFullPath(Path.Combine(dir, prefix + "-universe.png"));
+            var sectorPng = Path.GetFullPath(Path.Combine(dir, prefix + "-sector.png"));
+            File.WriteAllText(mdPath, overview.Markdown);
+            MapOverviewPng.WriteUniversePng(overview, universePng, size);
+            MapOverviewPng.WriteSectorPng(overview, sectorPng, size);
+            return GfDebugResult.Ok(
+                overview.ValidationOk ? "Map overview written." : "Map overview written (validation FAIL).",
+                new Dictionary<string, object>
+                {
+                    ["ok"] = overview.ValidationOk,
+                    ["seed"] = overview.Seed,
+                    ["markdownPath"] = mdPath,
+                    ["universePng"] = universePng,
+                    ["sectorPng"] = sectorPng,
+                    ["markdown"] = overview.Markdown
+                });
+        }
+
         /// <summary>
         /// EditMode-safe: batch-simulate battles. Empty encounter-id runs the chapter curve table.
         /// Writes CSV/Markdown under Temp/gf-battle.
