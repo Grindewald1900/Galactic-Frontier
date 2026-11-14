@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | 1 | 有意义选择 + 空节点配额 | `9a9ba19` | POI 分布、宇宙种类配额、`MapDesignValidator` |
 | 2 | 校验 / 可视化工具 | `135fa39` | `gf validate_map` / `report_map`、PNG+MD |
-| 3 | 文档 + UI 截图 | 见下方 commit 列表最新一条 | 文档 20/23/STATUS + `Screenshots/map-levels/` |
+| 3 | 文档 + UI 截图 | `013aed4` | 文档 20/23/STATUS + `Screenshots/map-levels/` |
 
 ---
 
@@ -102,5 +102,5 @@
 ```text
 9a9ba19 Enrich map choices and curb empty Normal sectors.
 135fa39 Add map validate/report CLI with Markdown and PNG overviews.
-（最新） Document map-levels design sync and UI screenshots.
+013aed4 Document map-levels design sync and UI screenshots.
 ```
