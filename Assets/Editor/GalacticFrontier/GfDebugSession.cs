@@ -177,6 +177,11 @@ namespace GalacticFrontier.DebugTools
             if (target.type != QuestType.Loop && Claimed(target.questId))
                 return GfDebugResult.Fail("Target quest was claimed while preparing prerequisites.");
 
+            // When the target itself is the formation lesson, place Asra/Cole so the sandbox
+            // screenshot and completion check match the official layout without a live fight.
+            if (target.questId == QuestIds.ChFormation)
+                SatisfyFormationLayout();
+
             QuestService.Evaluate(true);
             FeatureUnlockService.Evaluate();
             var view = FindView(target);
