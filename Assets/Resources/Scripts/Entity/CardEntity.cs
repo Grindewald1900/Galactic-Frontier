@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Assets.Resources.Scripts.Battle.Domain;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.CharacterPanel;
 using Assets.Resources.Scripts.Progression.Domain;
@@ -547,10 +548,17 @@ namespace Assets.Resources.Scripts.Entity
         /// </summary>
         private void CalculatePower()
         {
-            power = (GetPanelHealth() * 1f) + (GetPanelAttack() * 5f) + (GetPanelDefense() * 5f)
-            + (GetPanelAccuracy() * 1f) + (GetPanelDodge() * 1f) + (GetPanelCritical() * 1f)
-            + (GetPanelCritialDamage() * 1f) + (GetPanelDMGReduction() * 1f) + (GetPanelEnergyRate() * 1f)
-            + (GetPanelSpeed() * 1f);
+            power = CombatPowerRules.Score(
+                GetPanelHealth(),
+                GetPanelAttack(),
+                GetPanelDefense(),
+                GetPanelSpeed(),
+                GetPanelAccuracy(),
+                GetPanelDodge(),
+                GetPanelCritical(),
+                GetPanelCritialDamage(),
+                GetPanelDMGReduction(),
+                GetPanelEnergyRate());
             OnDataChanged?.Invoke();
             if (persistSuppress == 0)
                 DataUtil.Instance?.SaveCardData(CardListManager.Instance?.cardEntities);

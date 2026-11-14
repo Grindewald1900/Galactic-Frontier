@@ -61,18 +61,17 @@ namespace Assets.Resources.Scripts.World.Domain
 
     /// <summary>
     /// Authored encounter enemies plus a deterministic curve for the rest of the encounter table.
-    /// Recommended power uses the same terms as <c>CardEntity.CalculatePower</c>
-    /// (HP + 5*ATK + 5*DEF + accuracy + dodge + crit + crit damage + energy + speed).
-    /// The old stage hints (80–160) were a different scale from a level-1 card (~242) and are not used.
+    /// Recommended power uses <see cref="Assets.Resources.Scripts.Battle.Domain.CombatPowerRules"/>
+    /// (same terms as player cards). Old stage hints (80–160) are not used.
     /// </summary>
     public static class EnemyCatalog
     {
         public const string PlaceholderSprite = "EnemyPlaceholder";
-        public const float Accuracy = 0.9f;
-        public const float Dodge = 0.05f;
-        public const float Critical = 0.05f;
-        public const float CriticalDamage = 1.2f;
-        public const float Energy = 10f;
+        public const float Accuracy = Assets.Resources.Scripts.Battle.Domain.CombatPowerRules.EnemyAccuracy;
+        public const float Dodge = Assets.Resources.Scripts.Battle.Domain.CombatPowerRules.EnemyDodge;
+        public const float Critical = Assets.Resources.Scripts.Battle.Domain.CombatPowerRules.EnemyCritical;
+        public const float CriticalDamage = Assets.Resources.Scripts.Battle.Domain.CombatPowerRules.EnemyCriticalDamage;
+        public const float Energy = Assets.Resources.Scripts.Battle.Domain.CombatPowerRules.EnemyEnergy;
 
         private static Dictionary<string, EnemyProfile> profiles;
 
@@ -97,19 +96,9 @@ namespace Assets.Resources.Scripts.World.Domain
             return currentHp / maxHp <= leaveAtHpRatio;
         }
 
-        public static int Score(float health, float attack, float defense, float speed)
-        {
-            var raw = health
-                + attack * 5f
-                + defense * 5f
-                + Accuracy
-                + Dodge
-                + Critical
-                + CriticalDamage
-                + Energy
-                + speed;
-            return (int)Math.Round(raw);
-        }
+        public static int Score(float health, float attack, float defense, float speed) =>
+            Assets.Resources.Scripts.Battle.Domain.CombatPowerRules.Score(
+                health, attack, defense, speed, Accuracy, Dodge, Critical, CriticalDamage, 0f, Energy);
 
         public static int RecommendedPower(string encounterId)
         {

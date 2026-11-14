@@ -514,7 +514,7 @@ if pityCounter >= pityThreshold: next pull uses filtered tier table (≥ pityMin
 
 #### 4.2 职业固有专长（characterExpertises）
 
-生成时按职业写入（值在稀有度区间内随机，见 `GetExpertiseValue`）：
+角色套装专精按职业写入，值为 `CardBalanceRules.ExpertiseMidpoint` **确定性中点**（不再随机）；抽出卡额外专精仍用 `GetExpertiseValue` 随机区间。战力预算与卡牌数值表见 [27-card-balance.md](27-card-balance.md)。
 
 | 职业 | 专长 1 | 专长 2 | 专长 3 |
 | --- | --- | --- | --- |
