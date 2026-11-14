@@ -1,0 +1,74 @@
+using Assets.Resources.Scripts.World.Domain;
+using NUnit.Framework;
+
+namespace GalacticFrontier.Tests.EditMode
+{
+    public class EnemyTierRulesTests
+    {
+        [Test]
+        public void EliteEncounters_AreNotJustHigherLevels()
+        {
+            var outer = EncounterCatalog.Get("enc_outer_s5");
+            Assert.AreEqual(BattleStageType.Elite, outer.stageType);
+            Assert.AreEqual(EnemyTierRules.MechCommandAura, outer.mechanismKey);
+
+            var mining = EncounterCatalog.Get("enc_mining_s5");
+            Assert.AreEqual(BattleStageType.Elite, mining.stageType);
+            Assert.AreEqual(EnemyTierRules.MechShieldPack, mining.mechanismKey);
+            var barge = EnemyCatalog.Resolve(mining, mining.enemies[0], 0);
+            Assert.AreEqual("mining_elite_barge", barge.ProfileId);
+            Assert.AreEqual(EnemyTierRules.MechShieldPack, barge.MechanismKey);
+            Assert.Greater(barge.Defense, 15f);
+        }
+
+        [Test]
+        public void RegionElites_UseDistinctMechanisms()
+        {
+            Assert.AreEqual(EnemyTierRules.MechPhaseShift, EncounterCatalog.Get("enc_rift_s7").mechanismKey);
+            Assert.AreEqual(EnemyTierRules.MechLeech, EncounterCatalog.Get("enc_abyss_s7").mechanismKey);
+            Assert.AreEqual(EnemyTierRules.MechMarkTarget, EncounterCatalog.Get("enc_convoy_s6").mechanismKey);
+            Assert.AreEqual(EnemyTierRules.MechEntropyVeil, EncounterCatalog.Get("enc_frontier_s7").mechanismKey);
+        }
+
+        [Test]
+        public void Bosses_KeepPhasesOrHeavyCurve()
+        {
+            var outer = EnemyCatalog.Get("outer_flagship");
+            Assert.AreEqual(2, outer.phases.Length);
+            var frontier = EncounterCatalog.Get("enc_frontier_boss");
+            Assert.IsTrue(frontier.isBoss);
+            var core = EnemyCatalog.Resolve(frontier, frontier.enemies[0], 0);
+            Assert.AreEqual("frontier_anchor_core", core.ProfileId);
+            Assert.IsTrue(core.HasPhases);
+            Assert.AreEqual(BattleStageType.Boss, core.StageType);
+        }
+
+        [Test]
+        public void CurveElite_AppliesMarkTargetNotFlatScale()
+        {
+            var enc = new EncounterConfig
+            {
+                encounterId = "enc_convoy_s6_test",
+                stageType = BattleStageType.Elite,
+                mechanismKey = EnemyTierRules.MechMarkTarget,
+                enemies = new[]
+                {
+                    new EncounterEnemySlot { characterKey = "Asra", level = 5, weight = 1 }
+                }
+            };
+            var resolved = EnemyCatalog.Resolve(enc, enc.enemies[0], 0);
+            Assert.AreEqual(EnemyTierRules.MechMarkTarget, resolved.MechanismKey);
+            Assert.AreEqual("Hunter", resolved.Role);
+            Assert.Greater(resolved.Accuracy, EnemyCatalog.Accuracy);
+            Assert.Greater(resolved.Critical, EnemyCatalog.Critical);
+        }
+
+        [Test]
+        public void NormalFogAmbush_LowersAccuracy()
+        {
+            var enc = EncounterCatalog.Get("enc_outer_s4");
+            var fog = EnemyCatalog.Resolve(enc, enc.enemies[0], 0);
+            Assert.AreEqual(EnemyTierRules.MechFogAccuracy, fog.MechanismKey);
+        }
+    }
+}

@@ -55,9 +55,10 @@ namespace Assets.Resources.Scripts.World.Domain
                     Prof("outer_escort_guard"), Gap(), Prof("outer_fast_boat")),
                 Enc("enc_outer_s4", "Entropy Ambush", "熵雾伏击", FactionTags.RiftSyndicate, false, 3,
                     Prof("outer_fog_striker"), Gap(), Prof("outer_fog_caster")),
-                Enc("enc_outer_s5", "Elite Blockade", "精英封锁", FactionTags.FrontierGuard, false, 4,
+                EncElite("enc_outer_s5", "Elite Blockade", "精英封锁", FactionTags.FrontierGuard, 4,
+                    EnemyTierRules.MechCommandAura,
                     Prof("outer_elite_command"), Prof("outer_blockade"), Prof("outer_elite_rear")),
-                Enc("enc_outer_boss", "Raid Flagship", "劫掠旗舰", FactionTags.FrontierGuard, true, 8,
+                EncBoss("enc_outer_boss", "Raid Flagship", "劫掠旗舰", FactionTags.FrontierGuard, 8,
                     Prof("outer_flagship")),
                 Enc("enc_outer_farm", "Outer Belt Scraps", "外缘残骸清扫", FactionTags.FrontierGuard, false, 1,
                     Prof("outer_scrap_drone")),
@@ -69,9 +70,10 @@ namespace Assets.Resources.Scripts.World.Domain
                     Slot("Magki", 3), Slot("Sernia", 2)),
                 Enc("enc_mining_s4", "Core Overload", "矿核过载", FactionTags.FrontierGuard, false, 4,
                     Slot("Magki", 3), Slot("Sernia", 3), Slot("Asra", 2)),
-                Enc("enc_mining_s5", "Foreman Guard", "工头卫队", FactionTags.FrontierGuard, false, 5,
-                    Slot("Magki", 4), Slot("Sernia", 3), Slot("Asra", 3)),
-                Enc("enc_mining_boss", "Ore Leviathan", "矿核巨兽", FactionTags.FrontierGuard, true, 8,
+                EncElite("enc_mining_s5", "Foreman Guard", "工头卫队", FactionTags.FrontierGuard, 5,
+                    EnemyTierRules.MechShieldPack,
+                    Prof("mining_elite_barge"), Prof("mining_elite_spotter"), Slot("Asra", 3)),
+                EncBoss("enc_mining_boss", "Ore Leviathan", "矿核巨兽", FactionTags.FrontierGuard, 8,
                     Prof("mining_leviathan")),
                 Enc("enc_mining_farm", "Mining Spur Sweep", "矿脉清扫", FactionTags.FrontierGuard, false, 2,
                     Slot("Magki", 2)),
@@ -87,9 +89,10 @@ namespace Assets.Resources.Scripts.World.Domain
                     Slot("Sernia", 4), Slot("Asra", 4), Slot("Magki", 3)),
                 Enc("enc_rift_s6", "Fold Corridor", "折叠廊", FactionTags.RiftSyndicate, false, 6,
                     Slot("Asra", 5), Slot("Sernia", 4), Slot("Magki", 4)),
-                Enc("enc_rift_s7", "Warden Prime", "看守长", FactionTags.RiftSyndicate, false, 7,
-                    Slot("Sernia", 5), Slot("Asra", 5), Slot("Magki", 4)),
-                Enc("enc_rift_boss", "Rift Heart", "裂隙之心", FactionTags.RiftSyndicate, true, 10,
+                EncElite("enc_rift_s7", "Warden Prime", "看守长", FactionTags.RiftSyndicate, 7,
+                    EnemyTierRules.MechPhaseShift,
+                    Prof("rift_elite_warden"), Prof("rift_elite_mirror"), Slot("Magki", 4)),
+                EncBoss("enc_rift_boss", "Rift Heart", "裂隙之心", FactionTags.RiftSyndicate, 10,
                     Slot("Sernia", 6), Slot("Asra", 5), Slot("Magki", 5)),
                 Enc("enc_rift_farm", "Rift Echoes", "裂隙残响", FactionTags.RiftSyndicate, false, 3,
                     Slot("Asra", 3), Slot("Magki", 2)),
@@ -105,9 +108,10 @@ namespace Assets.Resources.Scripts.World.Domain
                     Slot("Sernia", 5), Slot("Asra", 5), Slot("Magki", 5)),
                 Enc("enc_abyss_s6", "Black Current", "黑潮", FactionTags.RiftSyndicate, false, 7,
                     Slot("Sernia", 6), Slot("Asra", 5), Slot("Magki", 5)),
-                Enc("enc_abyss_s7", "Host Shepherd", "宿主牧者", FactionTags.RiftSyndicate, false, 8,
-                    Slot("Sernia", 6), Slot("Asra", 6), Slot("Magki", 5)),
-                Enc("enc_abyss_boss", "Abyssal Crown", "深渊冠冕", FactionTags.RiftSyndicate, true, 11,
+                EncElite("enc_abyss_s7", "Host Shepherd", "宿主牧者", FactionTags.RiftSyndicate, 8,
+                    EnemyTierRules.MechLeech,
+                    Prof("abyss_elite_shepherd"), Prof("abyss_elite_leech"), Slot("Asra", 5)),
+                EncBoss("enc_abyss_boss", "Abyssal Crown", "深渊冠冕", FactionTags.RiftSyndicate, 11,
                     Slot("Sernia", 7), Slot("Asra", 6), Slot("Magki", 6)),
                 Enc("enc_abyss_farm", "Abyssal Drift", "深渊漂流体", FactionTags.RiftSyndicate, false, 4,
                     Slot("Sernia", 4), Slot("Asra", 3)),
@@ -121,9 +125,10 @@ namespace Assets.Resources.Scripts.World.Domain
                     Slot("Sernia", 5), Slot("Asra", 5), Slot("Magki", 5)),
                 Enc("enc_convoy_s5", "Boarding Wave", "登舰波次", FactionTags.FrontierGuard, false, 7,
                     Slot("Magki", 6), Slot("Asra", 5), Slot("Sernia", 5)),
-                Enc("enc_convoy_s6", "Escort Breaker", "护航撕裂者", FactionTags.FrontierGuard, false, 8,
-                    Slot("Magki", 6), Slot("Sernia", 6), Slot("Asra", 5)),
-                Enc("enc_convoy_boss", "Privateer Flag", "私掠旗舰", FactionTags.FrontierGuard, true, 11,
+                EncElite("enc_convoy_s6", "Escort Breaker", "护航撕裂者", FactionTags.FrontierGuard, 8,
+                    EnemyTierRules.MechMarkTarget,
+                    Prof("convoy_elite_cruiser"), Prof("convoy_elite_jammer"), Slot("Asra", 5)),
+                EncBoss("enc_convoy_boss", "Privateer Flag", "私掠旗舰", FactionTags.FrontierGuard, 11,
                     Slot("Magki", 7), Slot("Sernia", 6), Slot("Asra", 6)),
                 Enc("enc_convoy_farm", "Convoy Escort Sweep", "护航清扫", FactionTags.FrontierGuard, false, 4,
                     Slot("Magki", 4), Slot("Asra", 4)),
@@ -139,10 +144,11 @@ namespace Assets.Resources.Scripts.World.Domain
                     Slot("Sernia", 6), Slot("Asra", 6), Slot("Magki", 6)),
                 Enc("enc_frontier_s6", "Anchor Warden", "锚点看守", FactionTags.RiftSyndicate, false, 10,
                     Slot("Sernia", 7), Slot("Asra", 6), Slot("Magki", 6)),
-                Enc("enc_frontier_s7", "Gatebreaker", "破门者", FactionTags.RiftSyndicate, false, 11,
-                    Slot("Sernia", 7), Slot("Asra", 7), Slot("Magki", 6), Slot("Sernia", 6)),
-                Enc("enc_frontier_boss", "Frontier Anchor Boss", "边境锚点首领", FactionTags.RiftSyndicate, true, 12,
-                    Slot("Sernia", 6), Slot("Asra", 6), Slot("Magki", 6), Slot("Sernia", 5)),
+                EncElite("enc_frontier_s7", "Gatebreaker", "破门者", FactionTags.RiftSyndicate, 11,
+                    EnemyTierRules.MechEntropyVeil,
+                    Prof("frontier_elite_veil"), Prof("frontier_elite_gate"), Slot("Sernia", 6)),
+                EncBoss("enc_frontier_boss", "Frontier Anchor Boss", "边境锚点首领", FactionTags.RiftSyndicate, 12,
+                    Prof("frontier_anchor_core")),
                 Enc("enc_frontier_farm", "Anchor Debris Field", "锚点残骸带", FactionTags.RiftSyndicate, false, 6,
                     Slot("Asra", 5), Slot("Magki", 5))
             };
@@ -160,6 +166,8 @@ namespace Assets.Resources.Scripts.World.Domain
                 factionTag = faction ?? "",
                 isBoss = boss,
                 isTutorial = isTutorial,
+                stageType = boss ? BattleStageType.Boss : BattleStageType.Normal,
+                mechanismKey = boss ? EnemyTierRules.MechBossPhases : "",
                 lootScrap = loot,
                 enemies = enemies
             };
@@ -168,6 +176,28 @@ namespace Assets.Resources.Scripts.World.Domain
             string id, string nameEn, string nameZh, string faction, bool boss, int loot,
             params EncounterEnemySlot[] enemies) =>
             Enc(id, nameEn, nameZh, faction, boss, loot, false, enemies);
+
+        private static EncounterConfig EncElite(
+            string id, string nameEn, string nameZh, string faction, int loot, string mechanism,
+            params EncounterEnemySlot[] enemies) =>
+            new EncounterConfig
+            {
+                encounterId = id,
+                displayName = nameEn,
+                displayNameZh = nameZh,
+                factionTag = faction ?? "",
+                isBoss = false,
+                isTutorial = false,
+                stageType = BattleStageType.Elite,
+                mechanismKey = mechanism ?? "",
+                lootScrap = loot,
+                enemies = enemies
+            };
+
+        private static EncounterConfig EncBoss(
+            string id, string nameEn, string nameZh, string faction, int loot,
+            params EncounterEnemySlot[] enemies) =>
+            Enc(id, nameEn, nameZh, faction, true, loot, false, enemies);
 
         private static EncounterEnemySlot Slot(string key, int level) =>
             new EncounterEnemySlot { characterKey = key, level = level, weight = 1 };

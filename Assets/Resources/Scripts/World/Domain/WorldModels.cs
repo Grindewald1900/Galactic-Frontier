@@ -169,6 +169,10 @@ namespace Assets.Resources.Scripts.World.Domain
         public string factionTag = "";
         public bool isBoss;
         public bool isTutorial;
+        /// <summary>Normal / Elite / Boss. When Normal, <see cref="EnemyTierRules.InferStageType"/> may still promote Elite by id.</summary>
+        public BattleStageType stageType = BattleStageType.Normal;
+        /// <summary>Optional mechanism id (command_aura, shield_pack, …). Empty → inferred from region + stage.</summary>
+        public string mechanismKey = "";
         public EncounterEnemySlot[] enemies = Array.Empty<EncounterEnemySlot>();
         public int lootScrap = 1;
         public string rewardTableId = "";

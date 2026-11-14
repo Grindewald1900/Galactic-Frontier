@@ -57,6 +57,10 @@ namespace Assets.Resources.Scripts.World.Domain
         public float Energy;
         public int Power;
         public bool HasPhases;
+        public BattleStageType StageType;
+        public string MechanismKey;
+        public string MechanismNoteEn;
+        public string MechanismNoteZh;
     }
 
     /// <summary>
@@ -182,6 +186,33 @@ namespace Assets.Resources.Scripts.World.Domain
                 Phase("Overload Core", "矿核巨兽·过载", "Striker", "Asra", 18f, 9f, 150f, 20f, 0f,
                     "The exposed core overloads.",
                     "矿核过载，巨兽改为灼烧打击。")));
+
+            // Mining elite — shield pack (not just higher levels)
+            Add(Unit("mining_elite_barge", "Drill Barge", "精英钻艇", "Guard", "Magki", 4, 11f, 20f, 180f, 14f));
+            Add(Unit("mining_elite_spotter", "Ore Spotter", "矿脉标测者", "Raider", "Sernia", 3, 14f, 7f, 95f, 22f));
+
+            // Rift elite — phase shift / board control
+            Add(Unit("rift_elite_warden", "Warden Prime", "看守长", "Raider", "Sernia", 5, 16f, 10f, 130f, 26f));
+            Add(Unit("rift_elite_mirror", "Mirror Blade", "镜像刃", "Hunter", "Cole", 5, 15f, 8f, 110f, 24f));
+
+            // Abyss elite — leech volume
+            Add(Unit("abyss_elite_shepherd", "Host Shepherd", "宿主牧者", "Guard", "Magki", 6, 14f, 18f, 200f, 15f));
+            Add(Unit("abyss_elite_leech", "Leech Chorus", "噬能合唱", "Striker", "Asra", 6, 17f, 10f, 140f, 18f));
+
+            // Convoy elite — mark / focus
+            Add(Unit("convoy_elite_cruiser", "Escort Breaker", "护航撕裂者", "Hunter", "Cole", 6, 18f, 12f, 160f, 20f));
+            Add(Unit("convoy_elite_jammer", "Jam Picket", "干扰哨舰", "Raider", "Sernia", 5, 14f, 9f, 120f, 22f));
+
+            // Frontier elite + boss
+            Add(Unit("frontier_elite_veil", "Entropy Veil", "熵幕守卫", "Guard", "Magki", 7, 16f, 22f, 220f, 16f));
+            Add(Unit("frontier_elite_gate", "Gatebreaker", "破门者", "Striker", "Asra", 7, 20f, 12f, 170f, 19f));
+            Add(Boss("frontier_anchor_core", "Anchor Shell", "锚点核心·外壳",
+                Phase("Anchor Shell", "锚点核心·外壳", "Guard", "Magki", 18f, 24f, 260f, 15f, 0f,
+                    "The anchor shell cracks; entropy floods the lane.",
+                    "外壳崩裂，熵流涌入航道。"),
+                Phase("Core Surge", "锚点核心·涌动", "Raider", "Sernia", 24f, 12f, 200f, 24f, 0f,
+                    "The exposed core surges the rear line.",
+                    "核心暴露，开始后排涌动打击。")));
         }
 
         private static void Add(EnemyProfile profile)
@@ -252,6 +283,8 @@ namespace Assets.Resources.Scripts.World.Domain
             var defense = phase?.defense ?? profile.defense;
             var health = phase?.health ?? profile.health;
             var speed = phase?.speed ?? profile.speed;
+            var hasPhases = profile.phases != null && profile.phases.Length > 1;
+            var mech = MechanismForProfile(profile.profileId, hasPhases);
             return new ResolvedEnemy
             {
                 ProfileId = profile.profileId,
@@ -270,13 +303,48 @@ namespace Assets.Resources.Scripts.World.Domain
                 CriticalDamage = CriticalDamage,
                 Energy = Energy,
                 Power = Score(health, attack, defense, speed),
-                HasPhases = profile.phases != null && profile.phases.Length > 1
+                HasPhases = hasPhases,
+                StageType = hasPhases ? BattleStageType.Boss
+                    : (profile.profileId != null && profile.profileId.Contains("elite")
+                        ? BattleStageType.Elite
+                        : BattleStageType.Normal),
+                MechanismKey = mech.Key,
+                MechanismNoteEn = mech.En,
+                MechanismNoteZh = mech.Zh
             };
+        }
+
+        private static (string Key, string En, string Zh) MechanismForProfile(string profileId, bool hasPhases)
+        {
+            if (hasPhases)
+                return (EnemyTierRules.MechBossPhases, "Multi-phase boss form", "多阶段 Boss 形态");
+            if (string.IsNullOrEmpty(profileId))
+                return (EnemyTierRules.MechNone, "", "");
+            if (profileId.Contains("elite_command") || profileId.Contains("outer_elite"))
+                return (EnemyTierRules.MechCommandAura, "Command aura: shields the pack", "指挥光环：为友军抬防");
+            if (profileId.Contains("mining_elite"))
+                return (EnemyTierRules.MechShieldPack, "Drill barge shield", "钻艇护盾");
+            if (profileId.Contains("rift_elite"))
+                return (EnemyTierRules.MechPhaseShift, "Phase shift / board control", "相位位移");
+            if (profileId.Contains("abyss_elite"))
+                return (EnemyTierRules.MechLeech, "Leech volume", "噬能堆血");
+            if (profileId.Contains("convoy_elite"))
+                return (EnemyTierRules.MechMarkTarget, "Mark focus fire", "标记集火");
+            if (profileId.Contains("frontier_elite"))
+                return (EnemyTierRules.MechEntropyVeil, "Entropy veil", "熵幕");
+            if (profileId.Contains("fast_boat") || profileId.Contains("elite_rear"))
+                return (EnemyTierRules.MechRearStrike, "Rear-line strike", "后排突袭");
+            if (profileId.Contains("hold_piercer"))
+                return (EnemyTierRules.MechHoldPierce, "Cargo-hold pierce", "货舱穿刺");
+            if (profileId.Contains("fog"))
+                return (EnemyTierRules.MechFogAccuracy, "Entropy fog accuracy", "熵雾命中");
+            return (EnemyTierRules.MechNone, "", "");
         }
 
         /// <summary>
         /// Later nodes keep the encounter table but no longer roll tier or attack.
         /// Level comes from the slot. Role comes from the skill key.
+        /// Elite/Boss apply <see cref="EnemyTierRules"/> mechanics (not flat ×N).
         /// </summary>
         private static ResolvedEnemy FromCurve(EncounterConfig encounter, EncounterEnemySlot slot, int index)
         {
@@ -307,14 +375,26 @@ namespace Assets.Resources.Scripts.World.Domain
                     break;
             }
 
-            if (encounter != null && encounter.isBoss)
-            {
-                health *= 1.45f;
-                attack += 2f;
-                defense += 3f;
-            }
-
             var speed = role == "Raider" || role == "Hunter" ? 22f : 16f;
+            var accuracy = Accuracy;
+            var dodge = Dodge;
+            var critical = Critical;
+            var stage = EnemyTierRules.InferStageType(encounter);
+            var mods = EnemyTierRules.For(encounter, role, encounter != null && encounter.isBoss);
+            health *= mods.HpMul;
+            attack += mods.AtkAdd;
+            defense += mods.DefAdd;
+            speed += mods.SpdAdd;
+            accuracy = Math.Max(0.05f, Math.Min(1f, accuracy + mods.AccAdd));
+            dodge = Math.Max(0f, Math.Min(0.9f, dodge + mods.DodgeAdd));
+            critical = Math.Max(0f, Math.Min(0.9f, critical + mods.CritAdd));
+            if (!string.IsNullOrEmpty(mods.RoleOverride))
+                role = mods.RoleOverride;
+            if (!string.IsNullOrEmpty(mods.SkillOverride))
+                skill = mods.SkillOverride;
+            if (encounter != null && encounter.isBoss)
+                stage = BattleStageType.Boss;
+
             var nameEn = encounter == null || string.IsNullOrEmpty(encounter.displayName)
                 ? role
                 : encounter.displayName;
@@ -340,13 +420,18 @@ namespace Assets.Resources.Scripts.World.Domain
                 Defense = defense,
                 Health = health,
                 Speed = speed,
-                Accuracy = Accuracy,
-                Dodge = Dodge,
-                Critical = Critical,
+                Accuracy = accuracy,
+                Dodge = dodge,
+                Critical = critical,
                 CriticalDamage = CriticalDamage,
                 Energy = Energy,
-                Power = Score(health, attack, defense, speed),
-                HasPhases = false
+                Power = Assets.Resources.Scripts.Battle.Domain.CombatPowerRules.Score(
+                    health, attack, defense, speed, accuracy, dodge, critical, CriticalDamage, 0f, Energy),
+                HasPhases = false,
+                StageType = stage,
+                MechanismKey = mods.MechanismKey,
+                MechanismNoteEn = mods.NoteEn,
+                MechanismNoteZh = mods.NoteZh
             };
         }
     }
