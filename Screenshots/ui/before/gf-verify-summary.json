@@ -1,0 +1,83 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "ui/before",
+    "recompile":  {
+                      "skipped":  true
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"4bfc2dff-abec-4d62-9cdc-e2d5d64736c7\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "screen:bridge",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\before\\01-screen-bridge.png"
+                   },
+                   {
+                       "spec":  "screen:missions",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\before\\02-screen-missions.png"
+                   },
+                   {
+                       "spec":  "screen:inventory",
+                       "kind":  "screen",
+                       "exitCode":  6,
+                       "path":  null
+                   },
+                   {
+                       "spec":  "screen:crafting",
+                       "kind":  "screen",
+                       "exitCode":  6,
+                       "path":  null
+                   },
+                   {
+                       "spec":  "screen:formation",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\before\\05-screen-formation.png"
+                   },
+                   {
+                       "spec":  "screen:explore",
+                       "kind":  "screen",
+                       "exitCode":  6,
+                       "path":  null
+                   },
+                   {
+                       "spec":  "battle:enc_prologue_sweep",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\before\\07-battle-enc_prologue_sweep.png",
+                       "encounterId":  "enc_prologue_sweep",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   },
+                   {
+                       "spec":  "screen:battle_report",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\before\\08-screen-battle_report.png"
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\before\\01-screen-bridge.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\before\\02-screen-missions.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\before\\05-screen-formation.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\before\\07-battle-enc_prologue_sweep.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\before\\08-screen-battle_report.png"
+              ],
+    "ok":  false
+}

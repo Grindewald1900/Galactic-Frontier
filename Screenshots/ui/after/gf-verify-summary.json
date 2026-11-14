@@ -1,0 +1,170 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "ui/after",
+    "recompile":  {
+                      "skipped":  true
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"d483cfed-22ef-4ee2-bfbd-1663e4fe8254\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "quest:CH-08",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\01-quest-ch1_two_routes.png",
+                       "questId":  "ch1_two_routes",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_two_routes\",\"titleEn\":\"Rift Beacon\",\"titleZh\":\"裂隙航标\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_two_routes\",\"activeOnboardingId\":\"ob_npc_shop\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\d483cfed-22ef-4ee2-bfbd-1663e4fe8254\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261114-184359-005.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:bridge",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\02-screen-bridge.png"
+                   },
+                   {
+                       "spec":  "quest:CH-08",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\03-quest-ch1_two_routes.png",
+                       "questId":  "ch1_two_routes",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_two_routes\",\"titleEn\":\"Rift Beacon\",\"titleZh\":\"裂隙航标\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_two_routes\",\"activeOnboardingId\":\"ob_npc_shop\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\d483cfed-22ef-4ee2-bfbd-1663e4fe8254\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261114-184400-818.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:missions",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\04-screen-missions.png"
+                   },
+                   {
+                       "spec":  "quest:CH-08",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\05-quest-ch1_two_routes.png",
+                       "questId":  "ch1_two_routes",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_two_routes\",\"titleEn\":\"Rift Beacon\",\"titleZh\":\"裂隙航标\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_two_routes\",\"activeOnboardingId\":\"ob_npc_shop\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\d483cfed-22ef-4ee2-bfbd-1663e4fe8254\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261114-184402-392.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:inventory",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\06-screen-inventory.png"
+                   },
+                   {
+                       "spec":  "quest:CH-08",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\07-quest-ch1_two_routes.png",
+                       "questId":  "ch1_two_routes",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_two_routes\",\"titleEn\":\"Rift Beacon\",\"titleZh\":\"裂隙航标\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_two_routes\",\"activeOnboardingId\":\"ob_npc_shop\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\d483cfed-22ef-4ee2-bfbd-1663e4fe8254\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261114-184404-007.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:crafting",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\08-screen-crafting.png"
+                   },
+                   {
+                       "spec":  "quest:CH-08",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\09-quest-ch1_two_routes.png",
+                       "questId":  "ch1_two_routes",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_two_routes\",\"titleEn\":\"Rift Beacon\",\"titleZh\":\"裂隙航标\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_two_routes\",\"activeOnboardingId\":\"ob_npc_shop\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\d483cfed-22ef-4ee2-bfbd-1663e4fe8254\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261114-184405-721.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:formation",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\10-screen-formation.png"
+                   },
+                   {
+                       "spec":  "quest:CH-08",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\11-quest-ch1_two_routes.png",
+                       "questId":  "ch1_two_routes",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_two_routes\",\"titleEn\":\"Rift Beacon\",\"titleZh\":\"裂隙航标\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_two_routes\",\"activeOnboardingId\":\"ob_npc_shop\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\d483cfed-22ef-4ee2-bfbd-1663e4fe8254\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261114-184407-424.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:explore",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\12-screen-explore.png"
+                   },
+                   {
+                       "spec":  "quest:CH-08",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\13-quest-ch1_two_routes.png",
+                       "questId":  "ch1_two_routes",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_two_routes\",\"titleEn\":\"Rift Beacon\",\"titleZh\":\"裂隙航标\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_two_routes\",\"activeOnboardingId\":\"ob_npc_shop\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\d483cfed-22ef-4ee2-bfbd-1663e4fe8254\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261114-184409-093.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:cards",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\14-screen-cards.png"
+                   },
+                   {
+                       "spec":  "battle:enc_prologue_sweep",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\15-battle-enc_prologue_sweep.png",
+                       "encounterId":  "enc_prologue_sweep",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   },
+                   {
+                       "spec":  "screen:battle_report",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\16-screen-battle_report.png"
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\01-quest-ch1_two_routes.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\02-screen-bridge.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\03-quest-ch1_two_routes.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\04-screen-missions.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\05-quest-ch1_two_routes.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\06-screen-inventory.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\07-quest-ch1_two_routes.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\08-screen-crafting.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\09-quest-ch1_two_routes.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\10-screen-formation.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\11-quest-ch1_two_routes.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\12-screen-explore.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\13-quest-ch1_two_routes.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\14-screen-cards.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\15-battle-enc_prologue_sweep.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui\\after\\16-screen-battle_report.png"
+              ],
+    "ok":  true
+}

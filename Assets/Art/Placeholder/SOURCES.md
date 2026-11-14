@@ -20,4 +20,8 @@ Canonical editable copies: `Assets/Art/Placeholder/`.
 
 ## Style
 
-Flat shapes, NexusTheme-aligned colors (gold/cyan/green/purple/slate), white outline, optional letter badge.
+Flat shapes, NexusTheme-aligned colors (gold/cyan/green/purple, slate), white outline, optional letter badge.
+
+## Motion
+
+Button press / reward appear use the existing project LeanTween under `Assets/LeanTween/` (MIT, already vendored). Do not add a second copy under Plugins.
