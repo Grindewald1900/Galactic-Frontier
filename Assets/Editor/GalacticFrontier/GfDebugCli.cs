@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using Unity.Pipeline.Commands;
+
+namespace GalacticFrontier.DebugTools
+{
+    /// <summary>
+    /// Pipeline CLI bridge for Galactic Frontier debug ops.
+    /// Invoked as <c>unity command gf &lt;name&gt;</c>. Reuses <see cref="GfDebugSession"/>;
+    /// MCP tools in <see cref="GfDebugMcp"/> stay unchanged.
+    /// </summary>
+    static class GfDebugCli
+    {
+        const string Group = "gf";
+
+        [CliGroupCommand(Group, "Read the current main quest, conditions, and feature unlocks. Play Mode required.",
+            Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "quest" })]
+        internal static ExitCode QueryQuest(CommandContext cmd) =>
+            Write(cmd, GfDebugSession.QueryQuest);
+
+        [CliGroupCommand(Group, "Create a sandbox player via DataUtil.CreatePlayerData and load MainScene.",
+            Effect = CommandEffect.Additive, Tags = new[] { "debug", "save" })]
+        internal static ExitCode NewPlayer(CommandContext cmd) =>
+            Write(cmd, GfDebugSession.NewPlayer);
+
+        [CliGroupCommand(Group, "Make a catalog quest the current target. Prerequisites are claimed; the target is not.",
+            Effect = CommandEffect.Additive, Tags = new[] { "debug", "quest" })]
+        internal static ExitCode JumpQuest(
+            CommandContext cmd,
+            [CliArg("quest-id", "Quest id, for example ch1_recruit_cole.", Required = true)] string questId) =>
+            Write(cmd, () => GfDebugSession.JumpToQuest(questId));
+
+        [CliGroupCommand(Group, "Enter a real battle for an encounter id (ExploreScreen.LaunchBattle / prologue).",
+            Effect = CommandEffect.Additive, Tags = new[] { "debug", "battle" })]
+        internal static ExitCode JumpBattle(
+            CommandContext cmd,
+            [CliArg("encounter-id", "Encounter id, for example enc_outer_boss.", Required = true)] string encounterId,
+            [CliArg("region-id", "Region id. Optional when the encounter belongs to one campaign.")] string regionId = "") =>
+            Write(cmd, () => GfDebugSession.JumpToBattle(encounterId, regionId));
+
+        [CliGroupCommand(Group, "Write one combat-deck slot through DeckService. Empty card-id clears the slot.",
+            Effect = CommandEffect.Idempotent, Tags = new[] { "debug", "deck" })]
+        internal static ExitCode SetDeckSlot(
+            CommandContext cmd,
+            [CliArg("slot-index", "Zero-based slot index (combat deck has 5 slots).", Required = true)] int slotIndex,
+            [CliArg("card-id", "Owned card instance id. Empty string clears the slot.")] string cardId = "") =>
+            Write(cmd, () => GfDebugSession.SetDeckSlot(slotIndex, cardId ?? ""));
+
+        [CliGroupCommand(Group, "Add a warehouse item and/or credits through ProductionService / CurrencyService.",
+            Effect = CommandEffect.Additive, Tags = new[] { "debug", "economy" })]
+        internal static ExitCode GrantResource(
+            CommandContext cmd,
+            [CliArg("item-id", "Item definition id, for example mat_scrap.")] string itemId = "",
+            [CliArg("quantity", "Item quantity when item-id is set.")] int quantity = 1,
+            [CliArg("credits", "Credits to add. Zero skips credits.")] int credits = 0) =>
+            Write(cmd, () => GfDebugSession.GrantResource(itemId, quantity, credits));
+
+        [CliGroupCommand(Group, "Advance a region's campaign to a 1-based cleared stage. 0 leaves progress unchanged.",
+            Effect = CommandEffect.Additive, Tags = new[] { "debug", "world" })]
+        internal static ExitCode SetStage(
+            CommandContext cmd,
+            [CliArg("region-id", "Region id, for example sec01_outer_belt.", Required = true)] string regionId,
+            [CliArg("stage-index", "1-based highest cleared stage to reach.", Required = true)] int stageIndex) =>
+            Write(cmd, () => GfDebugSession.SetStage(regionId, stageIndex));
+
+        [CliGroupCommand(Group, "Open a real Nexus or battle page in Play Mode (sandbox save only).",
+            Effect = CommandEffect.Additive, Tags = new[] { "debug", "ui" })]
+        internal static ExitCode OpenScreen(
+            CommandContext cmd,
+            [CliArg("screen-id", "Page id: bridge, explore, formation, missions, ship, recruit, battle, …", Required = true)] string screenId) =>
+            Write(cmd, () => GfDebugSession.OpenScreen(screenId));
+
+        [CliGroupCommand(Group, "Open a page, wait for UI, capture Game view (incl. overlays). Writes under Temp/gf-ui-shots.",
+            Effect = CommandEffect.Additive, Tags = new[] { "debug", "capture" })]
+        internal static ExitCode CaptureScreen(
+            CommandContext cmd,
+            [CliArg("screen-id", "Page id. Same ids as gf open_screen.", Required = true)] string screenId,
+            [CliArg("width", "Game view width. Optional; must be paired with height.")] int width = 0,
+            [CliArg("height", "Game view height. Optional; must be paired with width.")] int height = 0) =>
+            Write(cmd, () => GfDebugSession.CaptureScreen(screenId, width, height));
+
+        static ExitCode Write(CommandContext cmd, Func<GfDebugResult> action)
+        {
+            GfDebugResult result;
+            try
+            {
+                result = action();
+            }
+            catch (Exception ex)
+            {
+                cmd.Log.Error(ex.GetType().Name + ": " + ex.Message);
+                cmd.Result.Write(Payload(false, ex.GetType().Name + ": " + ex.Message, null));
+                return ExitCode.Failed;
+            }
+
+            cmd.Result.Write(Payload(result.Success, result.Message, result.Data));
+            if (result.Success)
+                return ExitCode.Success;
+
+            cmd.Log.Error(result.Message ?? "Command failed.");
+            return ExitCode.Failed;
+        }
+
+        static Dictionary<string, object> Payload(bool success, string message, object data) =>
+            new Dictionary<string, object>
+            {
+                ["success"] = success,
+                ["message"] = message ?? "",
+                ["data"] = data
+            };
+    }
+}
