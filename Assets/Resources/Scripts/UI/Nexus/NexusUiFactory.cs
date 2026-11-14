@@ -127,8 +127,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
             UnityAction onClick,
             Color? color = null,
             Color? labelColor = null,
-            float fontSize = 16f)
+            float fontSize = -1f)
         {
+            if (fontSize < 0f)
+                fontSize = NexusTheme.FontButton;
             var buttonObject = CreateBox(
                 parent,
                 name,
@@ -179,8 +181,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
             Vector2 size,
             UnityAction onClick,
             NexusButtonRole role,
-            float fontSize = 14f)
+            float fontSize = -1f)
         {
+            if (fontSize < 0f)
+                fontSize = NexusTheme.FontButtonSmall;
             var button = CreateButton(parent, name, label, position, size, onClick,
                 NexusTheme.SurfaceRaised, NexusTheme.Text, fontSize);
             NexusButtonStyles.Apply(button, button.GetComponent<Image>(),

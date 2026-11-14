@@ -1513,9 +1513,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             Canvas canvas = NexusUiFactory.CreateCanvas("App Main Menu Branding", 40, false);
             canvas.transform.SetParent(transform, false);
             menuBrandRoot = canvas.transform;
-            NexusUiFactory.CreateText(canvas.transform, "Brand Title", UiText.BrandTitle, new Vector2(116f, 104f), new Vector2(700f, 90f), 58f, NexusTheme.Gold, TextAlignmentOptions.Left, FontStyles.Bold);
-            NexusUiFactory.CreateText(canvas.transform, "Brand Title Alt", UiText.BrandTitleAlt, new Vector2(122f, 194f), new Vector2(760f, 42f), 24f, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
-            NexusUiFactory.CreateText(canvas.transform, "Build", UiText.MainMenuTagline, new Vector2(122f, 244f), new Vector2(760f, 28f), 12f, NexusTheme.MutedText);
+            NexusUiFactory.CreateText(canvas.transform, "Brand Title", UiText.BrandTitle, new Vector2(116f, 104f), new Vector2(700f, 90f), NexusTheme.FontHero, NexusTheme.Gold, TextAlignmentOptions.Left, FontStyles.Bold);
+            NexusUiFactory.CreateText(canvas.transform, "Brand Title Alt", UiText.BrandTitleAlt, new Vector2(122f, 194f), new Vector2(760f, 42f), NexusTheme.FontPageTitle, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
+            NexusUiFactory.CreateText(canvas.transform, "Build", UiText.MainMenuTagline, new Vector2(122f, 244f), new Vector2(760f, 28f), NexusTheme.FontBodySmall, NexusTheme.MutedText);
         }
 
         internal Button TryGetGroupNavButton(NavGroup group) =>

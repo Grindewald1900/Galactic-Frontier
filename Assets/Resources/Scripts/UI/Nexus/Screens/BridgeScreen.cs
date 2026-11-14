@@ -91,9 +91,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 root,
                 "Title",
                 UiText.BridgeTitle,
-                new Vector2(28f, 16f),
+                new Vector2(NexusTheme.SpacePagePad, NexusTheme.SpaceLg),
                 new Vector2(520f, 36f),
-                22f,
+                NexusTheme.FontPageTitle,
                 NexusTheme.Text,
                 TextAlignmentOptions.Left,
                 FontStyles.Bold);
@@ -103,9 +103,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 root,
                 "Subtitle",
                 UiText.BridgeSubtitle(commander),
-                new Vector2(28f, 52f),
+                new Vector2(NexusTheme.SpacePagePad, 52f),
                 new Vector2(720f, 22f),
-                12f,
+                NexusTheme.FontBodySmall,
                 NexusTheme.MutedText);
 
             GameObject banner = NexusUiFactory.CreateBox(
@@ -176,18 +176,33 @@ namespace Assets.Resources.Scripts.UI.Nexus
             // can fall outside a 1920-wide game view. Keep text and buttons inside
             // the visible span; the card chrome stays aligned with the loot panel.
             const float contentW = 580f;
+            var goal = CommanderGoalService.GetCurrent();
             NexusUiFactory.CreateText(
                 panel.transform, "GoalHead", UiText.BridgeCommanderGoal,
-                new Vector2(12f, 6f), new Vector2(contentW, 16f), 11f, NexusTheme.MutedText);
+                new Vector2(NexusTheme.SpaceMd, NexusTheme.SpaceXs), new Vector2(contentW, 16f),
+                NexusTheme.FontCaption, NexusTheme.MutedText);
             NexusUiFactory.CreateText(
-                panel.transform, "GoalTitle", headline.Title,
-                new Vector2(12f, 22f), new Vector2(contentW, 20f), 15f, NexusTheme.Gold,
+                panel.transform, "GoalTitle",
+                string.IsNullOrEmpty(goal.Title) ? headline.Title : goal.Title,
+                new Vector2(NexusTheme.SpaceMd, 20f), new Vector2(contentW, 24f),
+                NexusTheme.FontGoalTitle, NexusTheme.Gold,
                 TextAlignmentOptions.Left, FontStyles.Bold);
+            string nextStep = !string.IsNullOrEmpty(goal.NextStepLine)
+                ? goal.NextStepLine
+                : goal.Bottleneck;
+            if (!string.IsNullOrEmpty(nextStep))
+            {
+                var next = NexusUiFactory.CreateText(
+                    panel.transform, "NextStep", nextStep,
+                    new Vector2(NexusTheme.SpaceMd, 44f), new Vector2(contentW, 20f),
+                    NexusTheme.FontNextStep, NexusTheme.Cyan);
+                next.textWrappingMode = TextWrappingModes.NoWrap;
+            }
 
-            DrawBoardChips(panel.transform, 12f, 46f, TypeChips());
-            DrawBoardChips(panel.transform, 12f, 72f, StatusChips());
+            DrawBoardChips(panel.transform, NexusTheme.SpaceMd, 66f, TypeChips());
+            DrawBoardChips(panel.transform, NexusTheme.SpaceMd, 92f, StatusChips());
 
-            var content = CreateBoardScroll(panel.transform, new Vector2(12f, 98f), new Vector2(contentW, 158f));
+            var content = CreateBoardScroll(panel.transform, new Vector2(NexusTheme.SpaceMd, 118f), new Vector2(contentW, 138f));
             if (visible.Count == 0)
             {
                 string empty = boardStatus == CommanderGoalService.QuestBoardStatusFilter.InProgress

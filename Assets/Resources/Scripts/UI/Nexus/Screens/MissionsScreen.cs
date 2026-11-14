@@ -61,12 +61,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             NexusUiFactory.CreateText(
                 root, "Title", UiText.MissionsTitle,
-                new Vector2(28f, 16f), new Vector2(640f, 32f), 22f, NexusTheme.Gold,
+                new Vector2(NexusTheme.SpacePagePad, NexusTheme.SpaceLg), new Vector2(640f, 32f),
+                NexusTheme.FontPageTitle, NexusTheme.Gold,
                 TextAlignmentOptions.Left, FontStyles.Bold);
 
             NexusUiFactory.CreateText(
                 root, "Hint", UiText.MissionsOnboardingHint,
-                new Vector2(28f, 48f), new Vector2(1200f, 24f), 12f, NexusTheme.MutedText);
+                new Vector2(NexusTheme.SpacePagePad, 48f), new Vector2(1200f, 24f),
+                NexusTheme.FontBodySmall, NexusTheme.MutedText);
 
             float tabX = 28f;
             foreach (var type in Tabs)
@@ -219,37 +221,43 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             NexusUiFactory.CreateBox(
                 root, "Step " + def.questId,
-                new Vector2(28f, y), new Vector2(1480f, 78f),
+                new Vector2(NexusTheme.SpacePagePad, y), new Vector2(1480f, 78f),
                 bg, NexusTheme.BorderSoft);
+
+            var typeIcon = PlaceholderIcons.QuestTypeIcon(def.type);
+            NexusUiFactory.CreateIcon(
+                root, "TypeIcon " + def.questId, typeIcon,
+                new Vector2(40f, y + 18f), new Vector2(NexusTheme.IconSm + 8f, NexusTheme.IconSm + 8f),
+                Color.white);
 
             NexusUiFactory.CreateText(
                 root, "Title " + def.questId,
                 $"{def.displayId}  {title}  ·  {statusLabel}",
-                new Vector2(44f, y + 8f), new Vector2(900f, 24f), 15f, NexusTheme.Text,
+                new Vector2(84f, y + 8f), new Vector2(860f, 24f), NexusTheme.FontSection, NexusTheme.Text,
                 TextAlignmentOptions.Left, FontStyles.Bold);
 
             NexusUiFactory.CreateText(
                 root, "Hint " + def.questId,
                 QuestService.LocalizedHint(def),
-                new Vector2(44f, y + 36f), new Vector2(980f, 28f), 12f, NexusTheme.MutedText);
+                new Vector2(84f, y + 36f), new Vector2(940f, 28f), NexusTheme.FontBodySmall, NexusTheme.MutedText);
 
             bool claimed = view.Status == QuestStatus.Claimed;
             if (!claimed && (view.Status == QuestStatus.Active || view.Status == QuestStatus.Ready)
                 && !string.IsNullOrEmpty(def.targetScreen))
             {
                 var target = MapTarget(QuestService.TargetScreen(def));
-                NexusUiFactory.CreateButton(
+                NexusUiFactory.CreateRoleButton(
                     root, "Go " + def.questId, UiText.MissionsGo,
-                    new Vector2(1080f, y + 20f), new Vector2(140f, 40f),
+                    new Vector2(1080f, y + 20f), new Vector2(140f, NexusTheme.ButtonHeight),
                     () => navigate?.Invoke(target),
-                    NexusTheme.SurfaceRaised, NexusTheme.Text, 12f);
+                    NexusButtonRole.Secondary, NexusTheme.FontButtonSmall);
             }
 
             if (view.CanClaim)
             {
-                NexusUiFactory.CreateButton(
+                NexusUiFactory.CreateRoleButton(
                     root, "Claim " + def.questId, UiText.MissionsClaim,
-                    new Vector2(1240f, y + 20f), new Vector2(160f, 40f),
+                    new Vector2(1240f, y + 20f), new Vector2(160f, NexusTheme.ButtonHeight),
                     () =>
                     {
                         var r = QuestService.TryClaim(def.questId);
@@ -258,7 +266,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                             : r.Message;
                         Rebuild();
                     },
-                    NexusTheme.WithAlpha(NexusTheme.Gold, 0.22f), NexusTheme.Gold, 12f);
+                    NexusButtonRole.Primary, NexusTheme.FontButtonSmall);
             }
 
             y += 86f;

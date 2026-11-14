@@ -32,6 +32,32 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static readonly Color MutedText = Hex("#64748B");
         public static readonly Color DimText = Hex("#94A3B8");
 
+        // --- Typography (TMP point sizes) ---
+        public const float FontHero = 58f;
+        public const float FontPageTitle = 22f;
+        public const float FontSection = 15f;
+        public const float FontBody = 14f;
+        public const float FontBodySmall = 12f;
+        public const float FontCaption = 11f;
+        public const float FontButton = 14f;
+        public const float FontButtonSmall = 12f;
+        public const float FontGoalTitle = 17f;
+        public const float FontNextStep = 13f;
+
+        // --- Spacing / chrome ---
+        public const float SpaceXs = 4f;
+        public const float SpaceSm = 8f;
+        public const float SpaceMd = 12f;
+        public const float SpaceLg = 16f;
+        public const float SpaceXl = 24f;
+        public const float SpacePagePad = 28f;
+        public const float ButtonHeight = 40f;
+        public const float ButtonHeightSm = 30f;
+        public const float IconSm = 28f;
+        public const float IconMd = 48f;
+        public const float IconLg = 64f;
+        public const float RowGap = 8f;
+
         public static Color WithAlpha(Color color, float alpha)
         {
             color.a = alpha;
