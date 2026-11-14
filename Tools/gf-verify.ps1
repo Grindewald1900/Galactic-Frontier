@@ -1,0 +1,384 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+  Recompile, run EditMode tests, sandbox Play Mode, jump to scenes, capture shots, summarize.
+
+.DESCRIPTION
+  Drives the already-open Unity Editor via unity CLI (Pipeline). Does not start or close the Editor.
+  Scenes: quest:<id|CH-nn>, battle:<encounter>[,<region>], screen:<screen-id>
+  Shots land under Screenshots/<Label>/ (default label: verify).
+
+.EXAMPLE
+  .\Tools\gf-verify.ps1 -Scenes quest:CH-08,screen:missions -Label p0-v2
+  .\Tools\gf-verify.ps1 -Scenes "quest:ch1_formation,screen:formation" -SkipTests
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [string[]] $Scenes,
+
+    [string] $ProjectPath = "",
+    [string] $Label = "verify",
+    [string] $UnityCli = "",
+    [switch] $SkipRecompile,
+    [switch] $SkipTests,
+    [switch] $KeepPlaying,
+    [int] $Width = 1600,
+    [int] $Height = 900,
+    [int] $TimeoutSec = 180
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+if (-not $ProjectPath) {
+    $here = Split-Path -Parent $MyInvocation.MyCommand.Path
+    $ProjectPath = (Resolve-Path (Join-Path $here "..")).Path
+}
+if (-not $UnityCli) {
+    $UnityCli = Join-Path $env:LOCALAPPDATA "Unity\bin\unity.exe"
+}
+if (-not (Test-Path -LiteralPath $UnityCli)) {
+    throw "unity CLI not found: $UnityCli"
+}
+
+$env:UNITY_PROJECT_PATH = $ProjectPath
+$shotRoot = Join-Path $ProjectPath "Screenshots\$Label"
+New-Item -ItemType Directory -Force -Path $shotRoot | Out-Null
+
+$QuestAlias = @{
+    "CH-00" = "ch1_prologue"; "CH-01" = "ch1_recruit_cole"; "CH-02" = "ch1_formation"
+    "CH-03" = "ch1_outer_cleanup"; "CH-04" = "ch1_scan_signal"; "CH-05" = "ch1_mining_spur"
+    "CH-06" = "ch1_idle_gather"; "CH-07" = "ch1_hull_leak"; "CH-08" = "ch1_two_routes"
+    "CH-09" = "ch1_expedition_prep"; "CH-10" = "ch1_open_the_lock"
+}
+
+$summary = [ordered]@{
+    project = $ProjectPath
+    label = $Label
+    recompile = $null
+    tests = $null
+    playmode = $null
+    scenes = @()
+    consoleErrors = @()
+    shots = @()
+    ok = $true
+}
+
+function Invoke-Unity {
+    param([Parameter(ValueFromRemainingArguments = $true)][string[]] $Args)
+    & $UnityCli @Args
+    return $LASTEXITCODE
+}
+
+function Invoke-UnityJson {
+    param([Parameter(ValueFromRemainingArguments = $true)][string[]] $Args)
+    $out = & $UnityCli @Args --format json 2>$null
+    $code = $LASTEXITCODE
+    $text = if ($out -is [array]) { $out -join "`n" } else { [string]$out }
+    $json = $null
+    try { $json = $text | ConvertFrom-Json } catch { }
+    return @{ ExitCode = $code; Raw = $text; Json = $json }
+}
+
+function Invoke-Cmd {
+    param(
+        [Parameter(Mandatory = $true)][string[]] $Command,
+        [int] $Timeout = $TimeoutSec
+    )
+    $args = @("command") + $Command + @("--project-path", $ProjectPath, "--timeout", "$Timeout", "--format", "json")
+    return Invoke-UnityJson @args
+}
+
+function Resolve-QuestId([string] $raw) {
+    $key = $raw.Trim()
+    if ($QuestAlias.ContainsKey($key.ToUpperInvariant())) {
+        return $QuestAlias[$key.ToUpperInvariant()]
+    }
+    if ($QuestAlias.ContainsKey($key)) { return $QuestAlias[$key] }
+    return $key
+}
+
+function Expand-Scenes([string[]] $raw) {
+    $list = @()
+    foreach ($chunk in $raw) {
+        foreach ($part in ($chunk -split ",")) {
+            $t = $part.Trim()
+            if ($t) { $list += $t }
+        }
+    }
+    return $list
+}
+
+function Wait-FramesGrown {
+    param([int] $Seconds = 20)
+    $r = Invoke-Cmd -Command @(
+        "job", "wait", "--",
+        "--condition", '{"member":"UnityEngine.Time.frameCount","op":"changed"}',
+        "--timeout", "$Seconds"
+    ) -Timeout ($Seconds + 30)
+    return $r
+}
+
+function Copy-Shot([string] $sourcePath, [string] $destName) {
+    if (-not $sourcePath -or -not (Test-Path -LiteralPath $sourcePath)) {
+        throw "Screenshot missing: $sourcePath"
+    }
+    $dest = Join-Path $shotRoot $destName
+    Copy-Item -LiteralPath $sourcePath -Destination $dest -Force
+    return $dest
+}
+
+Write-Host "=== gf-verify: $Label ==="
+Write-Host "Project: $ProjectPath"
+Write-Host "Scenes:  $($Scenes -join ', ')"
+
+# --- status ---
+$status = Invoke-UnityJson status --until-ready --project-path $ProjectPath --timeout 90
+if ($status.ExitCode -ne 0) {
+    throw "Editor not ready (exit $($status.ExitCode)). Open Unity on this project first."
+}
+
+# Stop leftover playmode if any
+$ed = Invoke-Cmd -Command @("editor", "status")
+if ($ed.Json -and $ed.Json.playMode -and $ed.Json.playMode -ne "stopped") {
+    Write-Host "Stopping leftover Play Mode..."
+    Invoke-Cmd -Command @("editor.playmode", "stop") | Out-Null
+    Start-Sleep -Seconds 2
+    Invoke-UnityJson status --until-ready --project-path $ProjectPath --timeout 90 | Out-Null
+}
+
+# --- recompile ---
+if (-not $SkipRecompile) {
+    Write-Host "Recompile..."
+    $rc = Invoke-UnityJson recompile --project-path $ProjectPath --timeout 300
+    $summary.recompile = @{
+        exitCode = $rc.ExitCode
+        failed = [bool]($rc.Json.data.failed -or $rc.Json.data.compilationFailed)
+        errors = @($rc.Json.data.errors)
+    }
+    if ($rc.ExitCode -ne 0 -or $summary.recompile.failed) {
+        $summary.ok = $false
+        throw "Recompile failed."
+    }
+    Invoke-UnityJson status --until-ready --project-path $ProjectPath --timeout 120 | Out-Null
+} else {
+    $summary.recompile = @{ skipped = $true }
+}
+
+# --- EditMode tests ---
+if (-not $SkipTests) {
+    Write-Host "EditMode tests..."
+    $tr = Invoke-Cmd -Command @("test", "run", "--", "--mode", "editor", "--timeout", "600") -Timeout 700
+    $passed = $null; $failed = $null; $total = $null
+    if ($tr.Json -and $tr.Json.PSObject.Properties.Name -contains "data") {
+        $d = $tr.Json.data
+        if ($d) {
+            $passed = $d.passCount; if ($null -eq $passed) { $passed = $d.passed }
+            $failed = $d.failCount; if ($null -eq $failed) { $failed = $d.failed }
+            $total = $d.testCount; if ($null -eq $total) { $total = $d.total }
+        }
+    }
+    $summary.tests = @{
+        exitCode = $tr.ExitCode
+        passed = $passed
+        failed = $failed
+        total = $total
+    }
+    if ($tr.ExitCode -ne 0) {
+        Write-Warning "EditMode tests reported failure (exit $($tr.ExitCode)). Continuing to Play Mode shots."
+        $summary.ok = $false
+    }
+} else {
+    $summary.tests = @{ skipped = $true }
+}
+
+# --- playmode ---
+Write-Host "Enter Play Mode..."
+Invoke-Cmd -Command @("editor", "set_auto_tick") | Out-Null
+Invoke-Cmd -Command @("editor.playmode", "set_run_in_background") | Out-Null
+$start = Invoke-Cmd -Command @("editor.playmode", "start")
+Invoke-UnityJson status --until-ready --project-path $ProjectPath --timeout 120 | Out-Null
+$frames = Wait-FramesGrown -Seconds 25
+$playing = $true
+if ($frames.ExitCode -ne 0) {
+    Write-Warning "frameCount did not advance (exit $($frames.ExitCode)). Shots may be frozen."
+    $summary.ok = $false
+    $playing = $false
+}
+$summary.playmode = @{
+    startExit = $start.ExitCode
+    framesAdvanced = ($frames.ExitCode -eq 0)
+}
+
+try {
+    Write-Host "Sandbox new player..."
+    $np = Invoke-Cmd -Command @("gf", "new_player") -Timeout 120
+    $summary.scenes += @{ step = "new_player"; exitCode = $np.ExitCode; raw = $np.Raw }
+    if ($np.ExitCode -ne 0) {
+        $summary.ok = $false
+        throw "gf new_player failed: $($np.Raw)"
+    }
+    # MainScene load + settle
+    Wait-FramesGrown -Seconds 30 | Out-Null
+    Start-Sleep -Seconds 2
+
+    $sceneList = Expand-Scenes $Scenes
+    $index = 0
+    foreach ($spec in $sceneList) {
+        $index++
+        $kind, $rest = $spec.Split(":", 2)
+        if (-not $rest) { throw "Bad scene spec (need kind:value): $spec" }
+        $kind = $kind.Trim().ToLowerInvariant()
+        $rest = $rest.Trim()
+        Write-Host "Scene [$index] $kind : $rest"
+
+        $step = [ordered]@{ spec = $spec; kind = $kind; exitCode = -1; path = $null }
+        switch ($kind) {
+            "quest" {
+                $qid = Resolve-QuestId $rest
+                $jq = Invoke-Cmd -Command @("gf", "jump_quest", "--", "--quest-id", $qid) -Timeout 120
+                $step.questId = $qid
+                $step.jumpExit = $jq.ExitCode
+                $step.jumpRaw = $jq.Raw
+                if ($jq.ExitCode -ne 0) {
+                    $summary.ok = $false
+                    Write-Warning "jump_quest failed for $qid"
+                }
+                $cap = Invoke-Cmd -Command @(
+                    "gf", "capture_screen", "--",
+                    "--screen-id", "missions",
+                    "--width", "$Width",
+                    "--height", "$Height"
+                ) -Timeout 180
+                $step.exitCode = $cap.ExitCode
+                $step.captureRaw = $cap.Raw
+                $src = $null
+                if ($cap.Json -and $cap.Json.data -and $cap.Json.data.path) {
+                    $src = [string]$cap.Json.data.path
+                } elseif ($cap.Json -and $cap.Json.path) {
+                    $src = [string]$cap.Json.path
+                } else {
+                    # streamed / nested shapes
+                    try {
+                        $obj = $cap.Raw | ConvertFrom-Json
+                        if ($obj.data.path) { $src = [string]$obj.data.path }
+                        elseif ($obj.data.data.path) { $src = [string]$obj.data.data.path }
+                        elseif ($obj.path) { $src = [string]$obj.path }
+                    } catch { }
+                }
+                if ($src) {
+                    $name = ("{0:D2}-quest-{1}.png" -f $index, ($qid -replace '[^\w\-]', '_'))
+                    $dest = Copy-Shot $src $name
+                    $step.path = $dest
+                    $summary.shots += $dest
+                } else {
+                    $summary.ok = $false
+                    Write-Warning "No capture path for quest $qid"
+                }
+            }
+            "battle" {
+                $parts = $rest.Split(",", 2)
+                $enc = $parts[0].Trim()
+                $region = if ($parts.Count -gt 1) { $parts[1].Trim() } else { "" }
+                $args = @("gf", "jump_battle", "--", "--encounter-id", $enc)
+                if ($region) { $args += @("--region-id", $region) }
+                $jb = Invoke-Cmd -Command $args -Timeout 120
+                $step.encounterId = $enc
+                $step.regionId = $region
+                $step.jumpExit = $jb.ExitCode
+                if ($jb.ExitCode -ne 0) {
+                    $summary.ok = $false
+                    Write-Warning "jump_battle failed for $enc"
+                }
+                Wait-FramesGrown -Seconds 20 | Out-Null
+                $cap = Invoke-Cmd -Command @(
+                    "gf", "capture_screen", "--",
+                    "--screen-id", "battle",
+                    "--width", "$Width",
+                    "--height", "$Height"
+                ) -Timeout 180
+                $step.exitCode = $cap.ExitCode
+                $src = $null
+                try {
+                    $obj = $cap.Raw | ConvertFrom-Json
+                    if ($obj.data.path) { $src = [string]$obj.data.path }
+                    elseif ($obj.data.data.path) { $src = [string]$obj.data.data.path }
+                    elseif ($obj.path) { $src = [string]$obj.path }
+                } catch { }
+                if ($src) {
+                    $name = ("{0:D2}-battle-{1}.png" -f $index, ($enc -replace '[^\w\-]', '_'))
+                    $dest = Copy-Shot $src $name
+                    $step.path = $dest
+                    $summary.shots += $dest
+                } else {
+                    $summary.ok = $false
+                    Write-Warning "No capture path for battle $enc"
+                }
+            }
+            "screen" {
+                $sid = $rest.ToLowerInvariant()
+                $cap = Invoke-Cmd -Command @(
+                    "gf", "capture_screen", "--",
+                    "--screen-id", $sid,
+                    "--width", "$Width",
+                    "--height", "$Height"
+                ) -Timeout 180
+                $step.exitCode = $cap.ExitCode
+                $src = $null
+                try {
+                    $obj = $cap.Raw | ConvertFrom-Json
+                    if ($obj.data.path) { $src = [string]$obj.data.path }
+                    elseif ($obj.data.data.path) { $src = [string]$obj.data.data.path }
+                    elseif ($obj.path) { $src = [string]$obj.path }
+                } catch { }
+                if ($src) {
+                    $name = ("{0:D2}-screen-{1}.png" -f $index, ($sid -replace '[^\w\-]', '_'))
+                    $dest = Copy-Shot $src $name
+                    $step.path = $dest
+                    $summary.shots += $dest
+                } else {
+                    $summary.ok = $false
+                    Write-Warning "No capture path for screen $sid"
+                }
+            }
+            default { throw "Unknown scene kind '$kind' (use quest|battle|screen)" }
+        }
+        $summary.scenes += $step
+    }
+
+    # console errors
+    $ce = Invoke-Cmd -Command @("console", "get", "--", "--level", "error", "--count", "50")
+    $errs = @()
+    if ($ce.Json) {
+        $items = $null
+        if ($ce.Json.data.items) { $items = $ce.Json.data.items }
+        elseif ($ce.Json.data.entries) { $items = $ce.Json.data.entries }
+        elseif ($ce.Json.items) { $items = $ce.Json.items }
+        if ($items) {
+            foreach ($e in $items) {
+                $msg = $e.message; if (-not $msg) { $msg = $e.text }
+                if ($msg) { $errs += [string]$msg }
+            }
+        }
+    }
+    $summary.consoleErrors = $errs
+}
+finally {
+    if (-not $KeepPlaying) {
+        Write-Host "Exit Play Mode..."
+        Invoke-Cmd -Command @("editor.playmode", "stop") | Out-Null
+        Invoke-Cmd -Command @("editor", "set_auto_tick", "--", "--enabled", "false") | Out-Null
+        Invoke-UnityJson status --until-ready --project-path $ProjectPath --timeout 90 | Out-Null
+    }
+}
+
+$outJson = Join-Path $shotRoot "gf-verify-summary.json"
+($summary | ConvertTo-Json -Depth 8) | Set-Content -LiteralPath $outJson -Encoding UTF8
+Write-Host ""
+Write-Host "=== Summary ==="
+Write-Host "ok=$($summary.ok)  shots=$($summary.shots.Count)  consoleErrors=$($summary.consoleErrors.Count)"
+Write-Host "Wrote $outJson"
+foreach ($s in $summary.shots) { Write-Host "  $s" }
+if (-not $summary.ok) { exit 1 }
+exit 0

@@ -1,0 +1,69 @@
+# Galactic Frontier：CLI Debug 与验证脚本
+
+> 面向已打开的 Unity Editor（Pipeline 已连接）。用 `unity` CLI，**不要**靠 Unity MCP。
+
+## 前置
+
+1. 项目已用 Unity 6000.0.x 打开，`unity status --until-ready --project-path <项目>` 为 `ready`。
+2. 已安装 `com.unity.pipeline`；GF 调试命令组为 `gf`。
+3. CLI：`C:\Users\Yee\AppData\Local\Unity\bin\unity.exe`（或 PATH 上的 `unity`）。
+
+## 命令组 `unity command gf …`
+
+实现：`Assets/Editor/GalacticFrontier/GfDebugCli.cs`，复用 `GfDebugSession` / `GfDebugScreens`。MCP 入口（`GfDebugTools.cs`）不变。
+
+| 命令 | 作用 | 主要参数 |
+| --- | --- | --- |
+| `gf query_quest` | 读当前主线/功能解锁 | （无） |
+| `gf new_player` | 沙盒新档并进 MainScene | （无） |
+| `gf jump_quest` | 跳到目录任务（先领前置） | `--quest-id` |
+| `gf jump_battle` | 进真实战斗 | `--encounter-id` `[--region-id]` |
+| `gf set_deck_slot` | 写战斗卡组槽 | `--slot-index` `[--card-id]` |
+| `gf grant_resource` | 发仓库物品/信用点 | `[--item-id]` `[--quantity]` `[--credits]` |
+| `gf set_stage` | 推进区域阶段 | `--region-id` `--stage-index` |
+| `gf open_screen` | 打开真实页面 | `--screen-id` |
+| `gf capture_screen` | 打开页面并截 Game 视图 | `--screen-id` `[--width]` `[--height]` |
+
+帮助与发现：
+
+```powershell
+unity commands --grep "gf "
+unity command gf jump_quest --help
+unity command gf capture_screen -- --screen-id missions --width 1600 --height 900 --format json
+```
+
+返回 JSON：`{ success, message, data }`。写档只落在 `Temp/gf-debug-saves`；截图在 `Temp/gf-ui-shots`。
+
+`screen-id` 常用：`bridge`、`explore`、`formation`、`missions`、`ship`、`inventory`、`crafting`、`battle`、`battle_report` 等（与 `gf_open_screen` 相同）。
+
+## 验证脚本 `Tools/gf-verify.ps1`
+
+一次跑完：recompile → EditMode 测试 → Play Mode（`set_auto_tick` + run-in-background）→ 等 `frameCount` 增长 → `gf new_player` → 按场景跳转/截图到 `Screenshots/<Label>/` → 抓 console error → 退出 Play Mode。
+
+```powershell
+cd "J:\Unity3d\Projects\Galactic Frontier"
+.\Tools\gf-verify.ps1 -Scenes @(
+  "quest:CH-05",
+  "quest:CH-02,screen:formation",
+  "quest:CH-08",
+  "quest:CH-09",
+  "battle:enc_prologue_sweep",
+  "screen:missions"
+) -Label p0-v2
+```
+
+场景语法：
+
+| 规格 | 含义 |
+| --- | --- |
+| `quest:CH-08` / `quest:ch1_two_routes` | 跳任务后截任务页（missions） |
+| `battle:enc_id` 或 `battle:enc_id,region_id` | 跳战斗后截 battle |
+| `screen:formation` | 直接截指定页面 |
+
+常用开关：`-SkipTests`、`-SkipRecompile`、`-KeepPlaying`、`-Width`/`-Height`、`-ProjectPath`。
+
+汇总写在 `Screenshots/<Label>/gf-verify-summary.json`。
+
+## Cursor 约定
+
+项目 skill：`.cursor/skills/gf-cli-debug/SKILL.md`。做 GF 沙盒验证 / P0 截图时先读该 skill，用本页命令与脚本，勿启动 MCP 或新 Editor。
