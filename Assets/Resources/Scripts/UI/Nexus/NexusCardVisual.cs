@@ -39,9 +39,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (entity == null || entity.CharacterTier == CharacterTier.None)
                 return null;
 
-            return ImageUtil.GetSpriteByName(
+            var legacy = ImageUtil.GetSpriteByName(
                 ImageUtil.badgeImagePath,
                 entity.CharacterTier.ToString());
+            var placeholder = PlaceholderIcons.TierBadge(entity.CharacterTier.ToString());
+            if (legacy != null && legacy.name != "Default" && !legacy.name.Contains("Default"))
+                return legacy;
+            return placeholder ?? legacy;
         }
 
         public static Sprite PlanetSprite(int index)

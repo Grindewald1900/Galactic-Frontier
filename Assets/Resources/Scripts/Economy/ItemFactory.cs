@@ -150,12 +150,9 @@ namespace Assets.Resources.Scripts.Economy
         public static string ResolveIcon(string icon)
         {
             if (string.IsNullOrEmpty(icon)) return "Steel";
-            return icon switch
-            {
-                "Crystal" => "SteelBar",
-                "Organic" => "Wood",
-                _ => icon
-            };
+            // Keep legacy Resources/Images/Items names for existing PNGs;
+            // PlaceholderIcons maps Crystal/Organic when those files are missing.
+            return icon;
         }
 
         public static List<InventoryStack> ToStacks(IList<ItemEntity> items)

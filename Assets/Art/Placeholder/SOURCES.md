@@ -1,0 +1,23 @@
+﻿# Placeholder Art Sources
+
+All icons in this folder are **procedurally generated placeholders** (64×64 PNG) created for the 2026-11 UI sprint.
+They are not third-party downloads; replace them with final art later.
+
+## Naming
+
+| Prefix | Meaning |
+| --- | --- |
+| `res_*` | Resources / materials (scrap, iron, crystal, organic, energy, credits, repair, alloy) |
+| `tier_*` | Card rarity badges (E–SS) |
+| `quest_*` | Quest type markers (story, onboarding, expedition, ship, loop) |
+| `item_generic` | Fallback item icon |
+| `ui_*` | UI feedback glyphs |
+
+## Runtime path
+
+Copies also live under `Assets/Resources/Images/Placeholder/` for `Resources.Load`.
+Canonical editable copies: `Assets/Art/Placeholder/`.
+
+## Style
+
+Flat shapes, NexusTheme-aligned colors (gold/cyan/green/purple/slate), white outline, optional letter badge.

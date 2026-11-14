@@ -1,0 +1,33 @@
+using Assets.Resources.Scripts.Economy.Domain;
+using NUnit.Framework;
+
+namespace Assets.Tests.EditMode
+{
+    public class PlaceholderIconsTests
+    {
+        [Test]
+        public void CanonicalResourceKey_MapsLegacyIcons()
+        {
+            Assert.AreEqual("res_scrap", PlaceholderIconRules.CanonicalResourceKey("Steel"));
+            Assert.AreEqual("res_iron", PlaceholderIconRules.CanonicalResourceKey("SteelBar"));
+            Assert.AreEqual("res_crystal", PlaceholderIconRules.CanonicalResourceKey("Crystal"));
+            Assert.AreEqual("res_organic", PlaceholderIconRules.CanonicalResourceKey("Organic"));
+            Assert.AreEqual("item_generic", PlaceholderIconRules.CanonicalResourceKey(null));
+        }
+
+        [Test]
+        public void TierAndQuestKeys_AreStable()
+        {
+            Assert.AreEqual("tier_S", PlaceholderIconRules.TierBadgeKey("S"));
+            Assert.AreEqual("tier_SS", PlaceholderIconRules.TierBadgeKey("ss"));
+            Assert.AreEqual("quest_story", PlaceholderIconRules.QuestTypeKey("Story"));
+            Assert.AreEqual("quest_loop", PlaceholderIconRules.QuestTypeKey("Loop"));
+        }
+
+        [Test]
+        public void StandardSize_Is64()
+        {
+            Assert.AreEqual(64, PlaceholderIconRules.StandardSize);
+        }
+    }
+}

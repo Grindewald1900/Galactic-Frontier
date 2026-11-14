@@ -203,10 +203,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var image = box.GetComponent<Image>();
             image.raycastTarget = true;
 
-            var sprite = ImageUtil.GetSpriteByName(ImageUtil.itemImagePath, iconName ?? "Steel");
+            var sprite = PlaceholderIcons.ItemSprite(iconName ?? "Steel");
             NexusUiFactory.CreateIcon(
                 box.transform, "Icon", sprite,
-                new Vector2(12f, 18f), new Vector2(60f, 60f), Color.white);
+                new Vector2(12f, 18f), new Vector2(NexusTheme.IconLg, NexusTheme.IconLg), Color.white);
 
             NexusUiFactory.CreateText(
                 box.transform, "Name", name ?? "",

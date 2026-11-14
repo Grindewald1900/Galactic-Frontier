@@ -229,7 +229,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             });
 
             var iconName = ItemFactory.ResolveIcon(def?.icon);
-            var sprite = ImageUtil.GetSpriteByName(ImageUtil.itemImagePath, iconName ?? "Steel");
+            var sprite = PlaceholderIcons.ItemSprite(iconName ?? "Steel");
             NexusUiFactory.CreateIcon(
                 box.transform, "Icon", sprite,
                 new Vector2(8f, 9f), new Vector2(40f, 40f), Color.white);
@@ -276,7 +276,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var quality = ProductionService.PreviewQualityFloor(recipe.recipeId);
 
             var iconName = ItemFactory.ResolveIcon(outDef?.icon);
-            var sprite = ImageUtil.GetSpriteByName(ImageUtil.itemImagePath, iconName ?? "Steel");
+            var sprite = PlaceholderIcons.ItemSprite(iconName ?? "Steel");
             NexusUiFactory.CreateIcon(
                 detailHost, "Icon", sprite,
                 new Vector2(24f, 20f), new Vector2(56f, 56f), Color.white);
