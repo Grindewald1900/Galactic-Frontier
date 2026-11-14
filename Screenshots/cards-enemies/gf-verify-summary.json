@@ -1,0 +1,28 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "cards-enemies",
+    "recompile":  {
+                      "skipped":  true
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"f9b23aba-872f-42cd-b195-03204fca9557\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+
+              ],
+    "ok":  true
+}

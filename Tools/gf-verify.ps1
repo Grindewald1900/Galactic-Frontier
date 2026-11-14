@@ -110,9 +110,16 @@ function Invoke-Cmd {
 function Get-ResultPath($result) {
     if (-not $result -or -not $result.Json) { return $null }
     $j = $result.Json
-    if ($j.data -and $j.data.path) { return [string]$j.data.path }
-    if ($j.data -and $j.data.data -and $j.data.data.path) { return [string]$j.data.data.path }
-    if ($j.path) { return [string]$j.path }
+    $data = $null
+    if ($j.PSObject.Properties.Name -contains "data") { $data = $j.data }
+    if ($null -eq $data) { return $null }
+    if ($data -is [string]) { return $null }
+    if ($data.PSObject.Properties.Name -contains "path" -and $data.path) { return [string]$data.path }
+    if ($data.PSObject.Properties.Name -contains "data" -and $data.data -and
+        $data.data.PSObject.Properties.Name -contains "path" -and $data.data.path) {
+        return [string]$data.data.path
+    }
+    if ($j.PSObject.Properties.Name -contains "path" -and $j.path) { return [string]$j.path }
     return $null
 }
 
