@@ -123,13 +123,23 @@ namespace Assets.Resources.Scripts.UI.Nexus
             dialogRect.sizeDelta = new Vector2(DialogWidth, dialogHeight);
             // Swallow clicks so the scrim behind the dialog does not dismiss it.
             dialog.GetComponent<Image>().raycastTarget = true;
+            var appear = dialog.AddComponent<NexusUiMotion>();
+            appear.Press = false;
+            appear.Appear = true;
+            NexusUiFactory.CreateIcon(
+                dialog.transform,
+                "RewardGlyph",
+                PlaceholderIcons.Load("ui_reward"),
+                new Vector2(24f, 16f),
+                new Vector2(NexusTheme.IconSm, NexusTheme.IconSm),
+                NexusTheme.Gold);
 
             NexusUiFactory.CreateText(
                 dialog.transform,
                 "Title",
                 string.IsNullOrEmpty(title) ? UiText.RewardTitle : title,
-                new Vector2(24f, 18f),
-                new Vector2(DialogWidth - 48f, 30f),
+                new Vector2(60f, 18f),
+                new Vector2(DialogWidth - 84f, 30f),
                 18f,
                 NexusTheme.Gold,
                 TextAlignmentOptions.Left,
@@ -222,8 +232,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             string name = def != null
                 ? UiText.T(def.displayNameEn, def.displayNameZh)
                 : (string.IsNullOrEmpty(line.FallbackName) ? line.DefId : line.FallbackName);
-            Sprite sprite = ImageUtil.GetSpriteByName(
-                ImageUtil.itemImagePath, ItemFactory.ResolveIcon(def?.icon));
+            Sprite sprite = PlaceholderIcons.ItemSprite(ItemFactory.ResolveIcon(def?.icon));
 
             NexusUiFactory.CreateBox(
                 parent,
