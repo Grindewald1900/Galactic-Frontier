@@ -101,8 +101,19 @@ namespace Assets.Resources.Scripts.World.Domain
 
     public sealed class UniverseGenOptions
     {
+        /// <summary>Pinned birth + nexus count toward this total (doc 23 §12: 15–20).</summary>
         public int targetSectorCount = 18;
+
         public bool useFullRings;
         public int maxRepairPasses = 3;
+
+        /// <summary>Cap on filler Normal sectors among generated (non-pinned) nodes.</summary>
+        public float maxNormalRatio = 0.40f;
+
+        public int minFactionCores = 2;
+        public int minResource = 3;
+        public int minRelic = 2;
+        public int minEntropy = 2;
+        public int minSpecial = 2;
     }
 }

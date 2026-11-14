@@ -70,7 +70,7 @@ namespace Assets.Resources.Scripts.World.Domain
             sectors.Add(CreatePinnedNexus(cx, cy));
 
             int extras = Math.Max(0, options.targetSectorCount - 2);
-            var kindQueue = BuildKindQueue(extras, rng);
+            var kindQueue = BuildKindQueue(extras, rng, options);
             int genIndex = 0;
             foreach (var kind in kindQueue)
             {
@@ -162,22 +162,48 @@ namespace Assets.Resources.Scripts.World.Domain
             };
         }
 
-        private static List<UniverseSectorKind> BuildKindQueue(int count, Random rng)
+        private static List<UniverseSectorKind> BuildKindQueue(int count, Random rng, UniverseGenOptions options)
         {
+            options ??= new UniverseGenOptions();
             var list = new List<UniverseSectorKind>(count);
-            int faction = Math.Max(1, count / 9);
-            int resource = Math.Max(1, count / 6);
-            int relic = Math.Max(1, count / 9);
-            int entropy = Math.Max(1, count / 9);
-            int special = Math.Max(1, count / 12);
 
-            for (int i = 0; i < faction; i++) list.Add(UniverseSectorKind.FactionCore);
-            for (int i = 0; i < resource; i++) list.Add(UniverseSectorKind.Resource);
-            for (int i = 0; i < relic; i++) list.Add(UniverseSectorKind.Relic);
-            for (int i = 0; i < entropy; i++) list.Add(UniverseSectorKind.EntropyHazard);
-            for (int i = 0; i < special; i++) list.Add(UniverseSectorKind.Special);
+            void Add(UniverseSectorKind kind, int n)
+            {
+                for (int i = 0; i < n && list.Count < count; i++)
+                    list.Add(kind);
+            }
+
+            // Meaningful choices first (doc 23 §2.3 / map-levels): avoid a Normal-majority filler map.
+            Add(UniverseSectorKind.FactionCore, Math.Max(0, options.minFactionCores));
+            Add(UniverseSectorKind.Resource, Math.Max(0, options.minResource));
+            Add(UniverseSectorKind.Relic, Math.Max(0, options.minRelic));
+            Add(UniverseSectorKind.EntropyHazard, Math.Max(0, options.minEntropy));
+            Add(UniverseSectorKind.Special, Math.Max(0, options.minSpecial));
+
+            int maxNormal = Math.Max(0, (int)Math.Floor(count * Math.Max(0f, options.maxNormalRatio)));
+            int normals = 0;
+            var padCycle = new[]
+            {
+                UniverseSectorKind.Resource,
+                UniverseSectorKind.Special,
+                UniverseSectorKind.Relic,
+                UniverseSectorKind.EntropyHazard,
+                UniverseSectorKind.FactionCore
+            };
+            int pad = 0;
             while (list.Count < count)
-                list.Add(UniverseSectorKind.Normal);
+            {
+                if (normals < maxNormal)
+                {
+                    list.Add(UniverseSectorKind.Normal);
+                    normals++;
+                }
+                else
+                {
+                    list.Add(padCycle[pad % padCycle.Length]);
+                    pad++;
+                }
+            }
 
             Shuffle(list, rng);
             return list;
