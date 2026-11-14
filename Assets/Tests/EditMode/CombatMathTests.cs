@@ -16,11 +16,17 @@ namespace GalacticFrontier.Tests.EditMode
         [Test]
         public void DamageReductionRate_MatchesContractShape()
         {
+            // Doc 12: 减伤率 = clamp(log₁.₄(max(防御,1))×0.01 + 固定减伤, 0, 1)
             var withDefense = CombatMath.DamageReductionRate(100f, 0f);
             Assert.Greater(withDefense, 0f);
             Assert.Less(withDefense, 1f);
 
-            var capped = CombatMath.DamageReductionRate(1f, 0.95f);
+            // defense=1 → log term is 0, so fixed 0.95 stays 0.95 (not forced to 1).
+            var withFixed = CombatMath.DamageReductionRate(1f, 0.95f);
+            Assert.AreEqual(0.95f, withFixed, 1e-5f);
+
+            // Only values that exceed 1 after the sum are clamped.
+            var capped = CombatMath.DamageReductionRate(1f, 1.25f);
             Assert.AreEqual(1f, capped, 1e-5f);
         }
 

@@ -74,7 +74,11 @@ namespace GalacticFrontier.Tests.EditMode
         [Test]
         public void DifferentCardIdsSameTemplate_CanRunInParallel()
         {
+            // Doc 11 §4.2: different cardIds sharing a CharacterName template may run together.
+            // Clear leftover TwoDeckState members so ownership checks only see the two Asra instances.
             var state = TwoDeckState();
+            state.decks[0].slotCardIds = DeckEntity.CreateEmptySlots();
+            state.decks[1].slotCardIds = DeckEntity.CreateEmptySlots();
             state.decks[0].slotCardIds[0] = "asra-1";
             state.decks[1].slotCardIds[0] = "asra-2";
 
