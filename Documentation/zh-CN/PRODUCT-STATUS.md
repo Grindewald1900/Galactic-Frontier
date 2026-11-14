@@ -26,7 +26,7 @@
 | 核心循环 | 战斗→区域→采集/制造→NPC→成长，已打通 |
 | 里程碑 | M0–M4 已达成；**M5 接近**（引导/星域/招募/36 人已通） |
 | MVP 缺口 | 角色扩至 50（可选）、抽卡概率公示/十连折扣、装备深度与消耗品效果 |
-| 后 MVP 缺口 | 舰队/探索度（21）、星图 M3+（20：信标跃迁/完整宇宙交互）、程序生成航网深化（23：热力图/导出报告） |
+| 后 MVP 缺口 | 舰队/探索度（21）、星图 M3+（20：信标跃迁/完整宇宙交互）、程序生成航网深化（23：热力图 UI；CLI 报告已有 `gf report_map`） |
 | **P6 UX** | 指挥官循环 / 五级 IA / 缺口跳转 — 见 [22](22-ux-loop-and-ia.md)；**M6 未验收** |
 
 ---
@@ -48,10 +48,10 @@
 | 17 | [sector-and-onboarding](17-sector-and-onboarding.md) | 内容 | 部分 | 进行中 | 六区阶段遭遇已接；教学五步经 `QuestCatalog` |
 | 18 | [online-and-play-modes](18-online-and-play-modes.md) | 方向 | — | — | 位面/Hub；MVP 不做 |
 | 19 | [characters-and-progression](19-characters-and-progression.md) | 内容 | 部分 | 进行中 | 三层 XP / 能级突破（代码：废料+信用）已通；文档 19 中 flux/任务门未实现 |
-| 20 | [stellar-map-and-navigation](20-stellar-map-and-navigation.md) | 规则/方向 | 部分 | 进行中 | 六节点远征阶段 + 航标；宇宙层见 **23** |
+| 20 | [stellar-map-and-navigation](20-stellar-map-and-navigation.md) | 规则/方向 | 部分 | 进行中 | 六节点远征 + POI 侧点（§2.3）；宇宙层见 **23** |
 | 21 | [fleet-factions-and-exploration](21-fleet-factions-and-exploration.md) | 规则 | 未开始 | — | 舰队/卡关/探索度设定已拍板 |
 | 22 | [ux-loop-and-ia](22-ux-loop-and-ia.md) | 产品/UX | 部分 | 进行中 | P6 IA 已拍板；M6 验收待 PlayMode |
-| 23 | [procedural-universe-generation](23-procedural-universe-generation.md) | 规则/方向 | 部分 | 进行中 | `UniverseGenerator` 试点 |
+| 23 | [procedural-universe-generation](23-procedural-universe-generation.md) | 规则/方向 | 部分 | 进行中 | `UniverseGenerator` 试点 + `gf validate_map` / `report_map` |
 | 24 | [early-chapter-experience](24-early-chapter-experience.md) | 内容/体验 | 部分 | 进行中 | **附录**：首章分镜与对白；11 步剧情已全部在 `QuestCatalog` |
 | 25 | [mvp-quest-flow](25-mvp-quest-flow.md) | 内容 | 已实现 | 进行中 | **任务圣经**：51 条定义在 `QuestCatalog.cs`；`quests.json` 是**玩家存档**不是目录；`ChapterQuestCatalog` / `OnboardingCatalog` 仅为兼容投影 |
 
