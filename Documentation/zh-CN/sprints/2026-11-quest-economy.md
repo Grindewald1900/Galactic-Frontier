@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | 1 | 主线第 1–3 章流程 + 校验器 + 单主目标追踪 | `180b9f2` | `Screenshots/quest-economy/01–06`（任务面板） |
 | 2 | 资源分层 / 源沉 / 价格 / 模拟器 | `167e935` | `07` 背包、`08` 制造；`economy-sim-6h.*` |
-| 3 | 沙盒新玩家复核 + 本小结 | （本提交） | `Screenshots/quest-economy/sandbox/` |
+| 3 | 沙盒新玩家复核 + 本小结 | `b923e62` | `Screenshots/quest-economy/sandbox/` |
 
 每项：`unity recompile` → EditMode 全过 → `gf-verify` / `gf validate_*` → console 无新 error。
 
