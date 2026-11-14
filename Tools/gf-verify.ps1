@@ -29,7 +29,7 @@ param(
 )
 
 Set-StrictMode -Version Latest
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 if (-not $ProjectPath) {
     $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -65,19 +65,31 @@ $summary = [ordered]@{
     ok = $true
 }
 
-function Invoke-Unity {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]] $Args)
-    & $UnityCli @Args
-    return $LASTEXITCODE
-}
-
 function Invoke-UnityJson {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]] $Args)
-    $out = & $UnityCli @Args --format json 2>$null
+    param([Parameter(Mandatory = $true)][string[]] $CliArgs)
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $out = & $UnityCli @CliArgs --format json 2>&1
+    } finally {
+        $ErrorActionPreference = $prev
+    }
     $code = $LASTEXITCODE
-    $text = if ($out -is [array]) { $out -join "`n" } else { [string]$out }
+    $lines = @()
+    foreach ($line in @($out)) {
+        if ($line -is [System.Management.Automation.ErrorRecord]) {
+            $lines += [string]$line.Exception.Message
+        } else {
+            $lines += [string]$line
+        }
+    }
+    $text = ($lines -join "`n").Trim()
+    # Prefer the last JSON object in the stream (commands may print notices first).
     $json = $null
-    try { $json = $text | ConvertFrom-Json } catch { }
+    $candidates = [regex]::Matches($text, '(?s)\{.*\}')
+    if ($candidates.Count -gt 0) {
+        try { $json = $candidates[$candidates.Count - 1].Value | ConvertFrom-Json } catch { }
+    }
     return @{ ExitCode = $code; Raw = $text; Json = $json }
 }
 
@@ -86,8 +98,22 @@ function Invoke-Cmd {
         [Parameter(Mandatory = $true)][string[]] $Command,
         [int] $Timeout = $TimeoutSec
     )
-    $args = @("command") + $Command + @("--project-path", $ProjectPath, "--timeout", "$Timeout", "--format", "json")
-    return Invoke-UnityJson @args
+    # CLI-owned flags stay before Editor args; Editor params after "--".
+    $cliArgs = @(
+        "command",
+        "--project-path", $ProjectPath,
+        "--timeout", "$Timeout"
+    ) + $Command
+    return Invoke-UnityJson -CliArgs $cliArgs
+}
+
+function Get-ResultPath($result) {
+    if (-not $result -or -not $result.Json) { return $null }
+    $j = $result.Json
+    if ($j.data -and $j.data.path) { return [string]$j.data.path }
+    if ($j.data -and $j.data.data -and $j.data.data.path) { return [string]$j.data.data.path }
+    if ($j.path) { return [string]$j.path }
+    return $null
 }
 
 function Resolve-QuestId([string] $raw) {
@@ -110,14 +136,32 @@ function Expand-Scenes([string[]] $raw) {
     return $list
 }
 
+function Get-PlayFrame {
+    $st = Invoke-UnityJson -CliArgs @("status", "--project-path", $ProjectPath)
+    $fc = $null
+    if ($st.Json -and $st.Json.data -and $st.Json.data.instances) {
+        $inst = @($st.Json.data.instances) | Select-Object -First 1
+        if ($inst) { $fc = $inst.frameCount }
+    }
+    return $fc
+}
+
 function Wait-FramesGrown {
     param([int] $Seconds = 20)
-    $r = Invoke-Cmd -Command @(
-        "job", "wait", "--",
-        "--condition", '{"member":"UnityEngine.Time.frameCount","op":"changed"}',
-        "--timeout", "$Seconds"
-    ) -Timeout ($Seconds + 30)
-    return $r
+    # Poll unity status instead of job wait: PowerShell strips JSON quotes in --condition.
+    $start = Get-PlayFrame
+    $deadline = [DateTime]::UtcNow.AddSeconds($Seconds)
+    $advanced = $false
+    while ([DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 400
+        $now = Get-PlayFrame
+        if ($null -ne $start -and $null -ne $now -and $now -gt $start) {
+            $advanced = $true
+            break
+        }
+        if ($null -eq $start) { $start = $now }
+    }
+    return @{ ExitCode = $(if ($advanced) { 0 } else { 1 }); Advanced = $advanced; From = $start; To = (Get-PlayFrame) }
 }
 
 function Copy-Shot([string] $sourcePath, [string] $destName) {
@@ -134,7 +178,7 @@ Write-Host "Project: $ProjectPath"
 Write-Host "Scenes:  $($Scenes -join ', ')"
 
 # --- status ---
-$status = Invoke-UnityJson status --until-ready --project-path $ProjectPath --timeout 90
+$status = Invoke-UnityJson -CliArgs @("status", "--until-ready", "--project-path", $ProjectPath, "--timeout", "90")
 if ($status.ExitCode -ne 0) {
     throw "Editor not ready (exit $($status.ExitCode)). Open Unity on this project first."
 }
@@ -145,23 +189,27 @@ if ($ed.Json -and $ed.Json.playMode -and $ed.Json.playMode -ne "stopped") {
     Write-Host "Stopping leftover Play Mode..."
     Invoke-Cmd -Command @("editor.playmode", "stop") | Out-Null
     Start-Sleep -Seconds 2
-    Invoke-UnityJson status --until-ready --project-path $ProjectPath --timeout 90 | Out-Null
+    Invoke-UnityJson -CliArgs @("status", "--until-ready", "--project-path", $ProjectPath, "--timeout", "90") | Out-Null
 }
 
 # --- recompile ---
 if (-not $SkipRecompile) {
     Write-Host "Recompile..."
-    $rc = Invoke-UnityJson recompile --project-path $ProjectPath --timeout 300
+    $rc = Invoke-UnityJson -CliArgs @("recompile", "--project-path", $ProjectPath, "--timeout", "300")
+    $failed = $false
+    if ($rc.Json -and $rc.Json.data) {
+        $failed = [bool]($rc.Json.data.failed -or $rc.Json.data.compilationFailed)
+    }
     $summary.recompile = @{
         exitCode = $rc.ExitCode
-        failed = [bool]($rc.Json.data.failed -or $rc.Json.data.compilationFailed)
-        errors = @($rc.Json.data.errors)
+        failed = $failed
+        errors = @()
     }
-    if ($rc.ExitCode -ne 0 -or $summary.recompile.failed) {
+    if ($rc.ExitCode -ne 0 -or $failed) {
         $summary.ok = $false
         throw "Recompile failed."
     }
-    Invoke-UnityJson status --until-ready --project-path $ProjectPath --timeout 120 | Out-Null
+    Invoke-UnityJson -CliArgs @("status", "--until-ready", "--project-path", $ProjectPath, "--timeout", "120") | Out-Null
 } else {
     $summary.recompile = @{ skipped = $true }
 }
@@ -198,13 +246,11 @@ Write-Host "Enter Play Mode..."
 Invoke-Cmd -Command @("editor", "set_auto_tick") | Out-Null
 Invoke-Cmd -Command @("editor.playmode", "set_run_in_background") | Out-Null
 $start = Invoke-Cmd -Command @("editor.playmode", "start")
-Invoke-UnityJson status --until-ready --project-path $ProjectPath --timeout 120 | Out-Null
+Invoke-UnityJson -CliArgs @("status", "--until-ready", "--project-path", $ProjectPath, "--timeout", "120") | Out-Null
 $frames = Wait-FramesGrown -Seconds 25
-$playing = $true
 if ($frames.ExitCode -ne 0) {
     Write-Warning "frameCount did not advance (exit $($frames.ExitCode)). Shots may be frozen."
     $summary.ok = $false
-    $playing = $false
 }
 $summary.playmode = @{
     startExit = $start.ExitCode
@@ -253,20 +299,7 @@ try {
                 ) -Timeout 180
                 $step.exitCode = $cap.ExitCode
                 $step.captureRaw = $cap.Raw
-                $src = $null
-                if ($cap.Json -and $cap.Json.data -and $cap.Json.data.path) {
-                    $src = [string]$cap.Json.data.path
-                } elseif ($cap.Json -and $cap.Json.path) {
-                    $src = [string]$cap.Json.path
-                } else {
-                    # streamed / nested shapes
-                    try {
-                        $obj = $cap.Raw | ConvertFrom-Json
-                        if ($obj.data.path) { $src = [string]$obj.data.path }
-                        elseif ($obj.data.data.path) { $src = [string]$obj.data.data.path }
-                        elseif ($obj.path) { $src = [string]$obj.path }
-                    } catch { }
-                }
+                $src = Get-ResultPath $cap
                 if ($src) {
                     $name = ("{0:D2}-quest-{1}.png" -f $index, ($qid -replace '[^\w\-]', '_'))
                     $dest = Copy-Shot $src $name
@@ -281,9 +314,9 @@ try {
                 $parts = $rest.Split(",", 2)
                 $enc = $parts[0].Trim()
                 $region = if ($parts.Count -gt 1) { $parts[1].Trim() } else { "" }
-                $args = @("gf", "jump_battle", "--", "--encounter-id", $enc)
-                if ($region) { $args += @("--region-id", $region) }
-                $jb = Invoke-Cmd -Command $args -Timeout 120
+                $battleArgs = @("gf", "jump_battle", "--", "--encounter-id", $enc)
+                if ($region) { $battleArgs += @("--region-id", $region) }
+                $jb = Invoke-Cmd -Command $battleArgs -Timeout 120
                 $step.encounterId = $enc
                 $step.regionId = $region
                 $step.jumpExit = $jb.ExitCode
@@ -299,13 +332,7 @@ try {
                     "--height", "$Height"
                 ) -Timeout 180
                 $step.exitCode = $cap.ExitCode
-                $src = $null
-                try {
-                    $obj = $cap.Raw | ConvertFrom-Json
-                    if ($obj.data.path) { $src = [string]$obj.data.path }
-                    elseif ($obj.data.data.path) { $src = [string]$obj.data.data.path }
-                    elseif ($obj.path) { $src = [string]$obj.path }
-                } catch { }
+                $src = Get-ResultPath $cap
                 if ($src) {
                     $name = ("{0:D2}-battle-{1}.png" -f $index, ($enc -replace '[^\w\-]', '_'))
                     $dest = Copy-Shot $src $name
@@ -325,13 +352,7 @@ try {
                     "--height", "$Height"
                 ) -Timeout 180
                 $step.exitCode = $cap.ExitCode
-                $src = $null
-                try {
-                    $obj = $cap.Raw | ConvertFrom-Json
-                    if ($obj.data.path) { $src = [string]$obj.data.path }
-                    elseif ($obj.data.data.path) { $src = [string]$obj.data.data.path }
-                    elseif ($obj.path) { $src = [string]$obj.path }
-                } catch { }
+                $src = Get-ResultPath $cap
                 if ($src) {
                     $name = ("{0:D2}-screen-{1}.png" -f $index, ($sid -replace '[^\w\-]', '_'))
                     $dest = Copy-Shot $src $name
@@ -369,7 +390,7 @@ finally {
         Write-Host "Exit Play Mode..."
         Invoke-Cmd -Command @("editor.playmode", "stop") | Out-Null
         Invoke-Cmd -Command @("editor", "set_auto_tick", "--", "--enabled", "false") | Out-Null
-        Invoke-UnityJson status --until-ready --project-path $ProjectPath --timeout 90 | Out-Null
+        Invoke-UnityJson -CliArgs @("status", "--until-ready", "--project-path", $ProjectPath, "--timeout", "90") | Out-Null
     }
 }
 

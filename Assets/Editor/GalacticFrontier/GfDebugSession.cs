@@ -431,6 +431,7 @@ namespace GalacticFrontier.DebugTools
                     QuestService.NotifyPrologueWon();
                     return null;
                 case QuestIds.ChRecruitCole:
+                    GrantCharacterIfMissing(CharacterName.Cole);
                     QuestService.NotifyEmergencyRecruit();
                     return null;
                 case QuestIds.ChFormation:
@@ -508,32 +509,62 @@ namespace GalacticFrontier.DebugTools
             var cards = Cards();
             if (cards == null || QuestRules.IsCompleteWhen(QuestService.State, QuestCatalog.Get(QuestIds.ChFormation), cards))
                 return;
-            if (QuestService.State?.flags != null && !QuestService.State.flags.formationLessonSeen)
+
+            GrantCharacterIfMissing(CharacterName.Cole);
+            cards = Cards();
+            if (QuestService.State?.flags != null)
             {
                 QuestService.State.flags.formationLessonSeen = true;
                 QuestService.Save();
             }
+
             string cole = null;
+            string asra = null;
             foreach (var card in cards)
             {
                 if (card == null) continue;
                 if (cole == null && card.characterName == CharacterName.Cole)
                     cole = card.id;
-            }
-
-            if (string.IsNullOrEmpty(cole))
-                return;
-            string asra = null;
-            foreach (var card in cards)
-            {
-                if (card == null) continue;
                 if (asra == null && card.characterName == CharacterName.Asra)
                     asra = card.id;
             }
 
+            if (string.IsNullOrEmpty(cole))
+                return;
+
             if (!string.IsNullOrEmpty(asra))
                 Place(cards, asra, 0);
             Place(cards, cole, 3);
+
+            // Official play sets these via NotifyColePlacedInBack after a formation battle hint.
+            // Sandbox jump skips that fight, so stamp the same flags once the layout matches.
+            if (QuestRules.MeetsFormationLayout(cards) && QuestService.State?.flags != null)
+            {
+                QuestService.State.flags.coleFrontAdjusted = true;
+                QuestService.State.flags.chapterFormationReady = true;
+                QuestService.Save();
+            }
+        }
+
+        private static void GrantCharacterIfMissing(CharacterName name)
+        {
+            var cards = Cards();
+            if (cards != null)
+            {
+                foreach (var card in cards)
+                {
+                    if (card != null && card.characterName == name)
+                        return;
+                }
+            }
+
+            var character = CharacterSkillController.GetCharacter(name);
+            if (character == null || CardDataManager.Instance == null || CardListManager.Instance == null)
+                return;
+            var entity = CardDataManager.Instance.GetGachaCardEntity(character);
+            if (entity == null)
+                return;
+            CardListManager.Instance.AddCardEntity(entity);
         }
 
         private static void Place(IList<CardEntity> cards, string cardId, int slot)
