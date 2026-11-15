@@ -139,6 +139,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     NexusTheme.Cyan);
             }
 
+            var frameImg = card.transform.Find("Frame")?.GetComponent<Image>();
+            if (frameImg != null && entity != null)
+                GfUiEffect.ApplyRarityGlow(frameImg, entity.CharacterTier);
+
             return card;
         }
 

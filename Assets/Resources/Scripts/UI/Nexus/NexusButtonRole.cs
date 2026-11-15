@@ -63,6 +63,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             button.interactable = interactable;
             if (label != null)
                 label.color = text;
+
+            // UIEffect grayscale for disabled; outline when Confirm (selected CTA).
+            GfUiEffect.ApplyButtonState(image, interactable, role == NexusButtonRole.Confirm);
         }
     }
 }

@@ -80,6 +80,7 @@ namespace Assets.Resources.Scripts.Cards
             cardEntity.OnDataChanged += RefreshUI;
             if (IsBattleActive() && GetComponent<GfCardHoverLift>() == null)
                 gameObject.AddComponent<GfCardHoverLift>();
+            ApplyUiEffects();
         }
 
         void OnDestroy()
@@ -288,11 +289,7 @@ namespace Assets.Resources.Scripts.Cards
             }
             isHighlighted = true;
             transform.DOScale(new Vector3(cardScale, cardScale, 1), animationDuration).SetEase(Ease.OutBack);
-
-            // if (outlineComponent != null)
-            // {
-            //     outlineComponent.enabled = true;
-            // }
+            ApplyUiEffects(selected: true);
         }
 
         public void Unhighlight(float cardScale)
@@ -304,11 +301,7 @@ namespace Assets.Resources.Scripts.Cards
             isHighlighted = false;
             // 恢复原始缩放
             transform.DOScale(new Vector3(cardScale, cardScale, 1f), animationDuration).SetEase(Ease.InBack);
-            // 关闭 Outline 边框
-            // if (outlineComponent != null)
-            // {
-            //     outlineComponent.enabled = false;
-            // }
+            ApplyUiEffects(selected: false);
         }
         public void SetCardScale(float scale)
         {
@@ -336,6 +329,7 @@ namespace Assets.Resources.Scripts.Cards
 
                 if (logoImage != null)
                     logoImage.enabled = false;
+                ApplyUiEffects();
                 return;
             }
 
@@ -349,6 +343,24 @@ namespace Assets.Resources.Scripts.Cards
             characterImage.sprite = characterSprite;
             baseColorImage.sprite = baseColorSprite;
             logoImage.sprite = logoSprite;
+            ApplyUiEffects();
+        }
+
+        /// <summary>Rarity glow / selection outline via UIEffect — presentation only.</summary>
+        public void ApplyUiEffects(bool selected = false, bool unavailable = false)
+        {
+            var target = baseColorImage != null ? baseColorImage : characterImage;
+            if (target == null || cardEntity == null)
+                return;
+            if (unavailable)
+            {
+                GfUiEffect.ApplyGrayscale(target, true);
+                GfUiEffect.ApplySelectedOutline(target, false);
+                return;
+            }
+
+            GfUiEffect.ApplyRarityGlow(target, cardEntity.CharacterTier);
+            GfUiEffect.ApplySelectedOutline(target, selected);
         }
 
         public void SetName(string name)

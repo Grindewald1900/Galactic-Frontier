@@ -14,7 +14,7 @@
     "scenes":  [
                    {
                        "step":  "new_player",
-                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"a5883637-5113-4243-9548-12150ea972c8\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"ed81ee9e-ad78-48a9-840f-d2dc39cb3c9e\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
                        "exitCode":  0
                    },
                    {
@@ -25,13 +25,31 @@
                        "encounterId":  "enc_prologue_sweep",
                        "regionId":  "",
                        "jumpExit":  0
+                   },
+                   {
+                       "spec":  "quest:CH-02",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling\\02-quest-ch1_formation.png",
+                       "questId":  "ch1_formation",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_formation\",\"titleEn\":\"Patchwork Fleet\",\"titleZh\":\"拼凑出的舰队\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_formation\",\"activeOnboardingId\":\"ob_first_battle\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\ed81ee9e-ad78-48a9-840f-d2dc39cb3c9e\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261115-131157-653.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:formation",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling\\03-screen-formation.png"
                    }
                ],
     "consoleErrors":  [
 
                       ],
     "shots":  [
-                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling\\01-battle-enc_prologue_sweep.png"
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling\\01-battle-enc_prologue_sweep.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling\\02-quest-ch1_formation.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling\\03-screen-formation.png"
               ],
     "ok":  true
 }
