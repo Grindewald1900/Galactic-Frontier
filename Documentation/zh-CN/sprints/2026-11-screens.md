@@ -111,4 +111,5 @@ unity command gf capture_screen --screen-id battle_report --width 1600 --height 
 43cbace Clarify battle HUD with team HP, intent, and hit pulse.
 eb46f2a Restyle battle settlement with outcome, XP, and clear CTA.
 b4a8d07 Document screens sprint with before/after screenshot checklist.
+d513f6c Fill screens sprint commit hashes in the summary table.
 ```
