@@ -51,6 +51,21 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
+        public void ReferenceResolutions_HaveUsableContentArea()
+        {
+            // Mirrors GfUiVisualTheme.LayoutFits without referencing the UI assembly.
+            const float nav = 64f;
+            const float chromeHeader = 80f + 32f; // TopBar + Breadcrumb
+            const float pad = 28f;
+            float FitW(float w) => w - pad * 2f - nav;
+            float FitH(float h) => h - chromeHeader - pad * 2f;
+            Assert.GreaterOrEqual(FitW(1600f), 960f);
+            Assert.GreaterOrEqual(FitH(900f), 520f);
+            Assert.GreaterOrEqual(FitW(1920f), 960f);
+            Assert.GreaterOrEqual(FitH(1080f), 520f);
+        }
+
+        [Test]
         public void ShieldAndDebuff_UseCyanAndPurple()
         {
             Assert.AreEqual("#38BDF8", UiFeedbackRules.ShieldAbsorb.ColorHex);

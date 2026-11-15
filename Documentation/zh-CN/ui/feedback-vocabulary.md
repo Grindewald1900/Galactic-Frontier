@@ -41,3 +41,8 @@
 API：`GfUiFeedback.Play(kind, …)` / `GfUiMotion.*` / `GfUiVfx.*` / `GfUiEffect.*`。
 
 校验：`UiFeedbackRules.DefaultsAreValid()` + EditMode `UiFeedbackRulesTests`。
+
+## 视觉主题与分辨率
+
+`GfUiVisualTheme` 集中颜色、字号、间距、圆角（8）、描边（1.5）、阴影偏移。  
+`NexusTheme.Visual` / `NexusTheme.LayoutFitsReferenceResolutions()` 校验 **1600×900** 与 **1920×1080** 可用内容区（减导航 + 顶栏 + page pad）不小于 960×520。

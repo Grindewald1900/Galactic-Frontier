@@ -61,3 +61,5 @@ After layout / theme / card chrome / menu changes, capture fixed 1600×900 shots
 ```
 
 Tool: `Tools/gf-visual-diff` (pixelmatch ISC; `npm install` once in that folder). Baselines: `Screenshots/baseline/`. Masks for starfield/particles: `Tools/gf-visual-diff/masks/`.
+
+Feel-pass themes: `Galactic Frontier/UI/Ensure Feedback|Visual|Motion Theme Asset` → `Resources/Ui/GfUi*Theme`; vocabulary in `Documentation/zh-CN/ui/feedback-vocabulary.md`.

@@ -1,12 +1,39 @@
+using Assets.Resources.Scripts.Economy.Domain;
 using UnityEngine;
 
 namespace Assets.Resources.Scripts.UI.Nexus
 {
     /// <summary>
     /// Visual tokens aligned with the Figma Make command theme (index.css).
+    /// Optional overrides load from <see cref="GfUiVisualTheme"/> (feel-pass).
     /// </summary>
     public static class NexusTheme
     {
+        static GfUiVisualTheme visualCached;
+
+        /// <summary>Consolidated feel-pass visual theme asset (colors / type / radius / spacing).</summary>
+        public static GfUiVisualTheme Visual
+        {
+            get
+            {
+                if (visualCached != null)
+                    return visualCached;
+                visualCached = UnityEngine.Resources.Load<GfUiVisualTheme>(UiFeedbackRules.VisualThemeResourcePath);
+                if (visualCached == null)
+                {
+                    visualCached = ScriptableObject.CreateInstance<GfUiVisualTheme>();
+                    visualCached.ResetToDefaults();
+                }
+                return visualCached;
+            }
+        }
+
+        public static void ClearVisualCache() => visualCached = null;
+
+        /// <summary>True when content fits both 1600×900 and 1920×1080 with chrome pads.</summary>
+        public static bool LayoutFitsReferenceResolutions() =>
+            Visual.LayoutFits(1600f, 900f) && Visual.LayoutFits(1920f, 1080f);
+
         public const float NavCollapsedWidth = 64f;
         public const float NavExpandedWidth = 220f;
         public const float TopBarHeight = 80f;

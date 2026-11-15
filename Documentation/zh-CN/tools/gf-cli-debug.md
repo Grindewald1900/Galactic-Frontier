@@ -94,6 +94,11 @@ cd "J:\Unity3d\Projects\Galactic Frontier"
 
 汇总写在 `Screenshots/<Label>/gf-verify-summary.json`。
 
+## UI 主题资产（feel-pass）
+
+菜单：`Galactic Frontier/UI/Ensure Feedback Theme Asset`、`Ensure Visual Theme Asset`、`Ensure Motion Theme Asset`。  
+Resources：`Ui/GfUiFeedbackTheme`、`Ui/GfUiVisualTheme`、`Ui/GfUiMotionTheme`。词汇表见 `Documentation/zh-CN/ui/feedback-vocabulary.md`。
+
 ## 地图报告 `Tools/gf-map-report.ps1`
 
 ```powershell
