@@ -379,7 +379,7 @@ flowchart LR
 | 6 个中间件 | 对应配方；部分 Boss/阶段也掉 | 下一层配方 | 正常 |
 | `con_repair_kit` | 制造、商店、任务、掉落 | 修装备耐久 | 经济上成立 |
 | `con_recruit_ticket` | 种子、任务、商店、高档分解 | 抽卡 | 主信用坑 |
-| `con_field_ration` | 商店 6、护航挂机 15% | `UseItem` **无效果** | 死消耗品 |
+| `con_field_ration` | 商店、护航挂机 | 仓库「使用」→ 下场战斗 +12% ATK（`ConsumableRules` / `sortiePrepCharges`） | **已修复** |
 | `con_stim` / `con_nano_paste` | 获取表写「星港」，**商店 JSON 没有**；无配方、无掉落 | 文案分别是「预留战斗增益」「高阶试剂」，代码未用 | **不可获得，也无用途** |
 | `eq_pulse_rifle` / `eq_composite_armor` / `eq_synth_cloak` | 可造；步枪/斗篷也有 Boss 机会掉落 | 可装备；战斗脚本 **0 处读取装备属性** | 成品无胜负意义 |
 | `eq_shield_vest` / `eq_energy_pack` / `eq_gather_drill` / `eq_scope` | 实际是战斗掉落（获取表却写商店，且商店没有） | 同上；采集钻声称缩短周期 | 来源文案错误；效果存疑 |

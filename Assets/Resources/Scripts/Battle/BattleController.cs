@@ -71,6 +71,9 @@ namespace Assets.Resources.Scripts.Battle
         /// <summary>Seed used for this battle's hit/crit rolls.</summary>
         public long BattleSeed { get; private set; }
 
+        /// <summary>Field-ration sortie prep ATK bonus for this fight (fraction, e.g. 0.12).</summary>
+        public float SortiePrepAtkBonus { get; private set; }
+
         /// <summary>Optional seed set before loading BattleScene (e.g. Explore / AFK).</summary>
         public static long? PendingBattleSeed { get; set; }
 
@@ -381,6 +384,9 @@ namespace Assets.Resources.Scripts.Battle
             var items = ItemFactory.ToStacks(ProductionService.GetLocalItems());
             var atkGear = EquipmentCombatRules.ForCard(pEntity.id, items);
             var defGear = EquipmentCombatRules.ForCard(eEntity.id, items);
+            var mult = attackMultiplier;
+            if (SortiePrepAtkBonus > 0f && playerCards != null && playerCards.Contains(playerCard))
+                mult *= 1f + SortiePrepAtkBonus;
             var roll = CombatMath.ResolveAttack(
                 attackerAccuracy: pEntity.Accuracy + atkGear.accuracy,
                 defenderDodge: eEntity.Dodge + defGear.dodge,
@@ -389,7 +395,7 @@ namespace Assets.Resources.Scripts.Battle
                 battleAttack: pEntity.GetBattleAttack() + atkGear.attack,
                 battleDefense: eEntity.GetBattleDefense() + defGear.defense,
                 fixedDamageReduction: eEntity.DamageReduction,
-                attackMultiplier: attackMultiplier,
+                attackMultiplier: mult,
                 rng: battleRng);
 
             return new DamageEntity(roll.Damage, DamageType.DAMAGE, roll.CriticalMultiplier) { missed = !roll.Hit };
@@ -454,10 +460,13 @@ namespace Assets.Resources.Scripts.Battle
             currentRound = 0;
             LastOutcome = BattleOutcome.None;
             progressApplied = false;
+            SortiePrepAtkBonus = ConsumableService.BeginBattleSortiePrep();
             // Idle-spectate loops keep the previous fight's lines (and result) above the new one.
             if (!continuingSpectate)
                 BattleLog.Clear();
             continuingSpectate = false;
+            if (SortiePrepAtkBonus > 0f)
+                BattleLog.Add("Sortie prep active (+" + (int)(SortiePrepAtkBonus * 100f) + "% ATK).");
             BattleLog.BattleStarted(EncounterDisplayName(), CountAlive(playerCards), CountAlive(enemyCards));
             BeginSeededBattle();
             EnsureMainCombatOccupation();

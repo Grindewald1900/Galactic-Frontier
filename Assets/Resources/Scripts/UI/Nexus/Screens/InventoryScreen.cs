@@ -220,6 +220,23 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var tip = box.AddComponent<ItemTooltipAnchor>();
             tip.Def = def;
             tip.Entity = item;
+
+            if (def != null && def.itemDefId == ConsumableRules.FieldRationDefId)
+            {
+                NexusUiFactory.CreateButton(
+                    box.transform, "UseRation", UiText.T("Use", "使用"),
+                    new Vector2(240f, 52f), new Vector2(88f, 28f),
+                    () =>
+                    {
+                        var result = ConsumableService.TryUseFieldRation(1);
+                        if (!result.Success)
+                            Debug.LogWarning("[RATION] " + result.Message);
+                        else
+                            Debug.Log("[RATION] " + result.Message);
+                        AppShell.RequestScreen(AppScreen.Inventory);
+                    },
+                    NexusTheme.Gold, NexusTheme.Background, 11f);
+            }
         }
 
         private List<ItemEntity> VisibleItems()

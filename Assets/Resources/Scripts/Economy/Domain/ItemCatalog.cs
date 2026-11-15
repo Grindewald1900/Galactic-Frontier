@@ -126,8 +126,8 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 "res_repair", 12, ResourceTier.Gear));
             Add(Con(
                 "con_field_ration", "Field Ration", "军粮",
-                "Compressed rations. Soft credit sink via starport sellback; keeps early shop traffic meaningful.",
-                "压缩口粮。主要作为星港卖出的软信用沉，维持前期商店流量。",
+                "Compressed rations. Use before a sortie for +12% ATK next battle (stack up to 3 charges). Also sells at starports.",
+                "压缩口粮。战前使用可获得下场战斗 +12% 攻击（最多叠 3 层）；也可在星港出售。",
                 "res_ration", 4, ResourceTier.Gear));
             Add(Con(
                 "con_recruit_ticket", "Recruit Ticket", "招募券",

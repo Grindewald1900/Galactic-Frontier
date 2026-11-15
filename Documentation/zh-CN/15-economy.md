@@ -703,7 +703,7 @@ Wave 1 **不做**：自动采购、库存目标、持续生产实体。规则实
 | itemDefId | 中文 | 英文 | baseCost | 用途 |
 | --- | --- | --- | ---: | --- |
 | `con_repair_kit` | 维修包 | Repair Kit | 15 | 装备维修主耗材（`06`） |
-| `con_field_ration` | 军粮 | Field Ration | 4 | 预留消耗 / 任务 |
+| `con_field_ration` | 军粮 | Field Ration | 4 | **战前补给**：使用后下场战斗 +12% 攻击（最多 3 层）；亦可星港出售 |
 | `con_stim` | 战剂 | Combat Stim | 12 | 预留战斗增益 |
 | `con_nano_paste` | 纳米膏 | Nano Paste | 10 | 预留再加工试剂（`05` §4.6） |
 | `con_recruit_ticket` | 招募券 | Recruit Ticket | 40 | 抽卡消耗（`15`）；星港可购 |
@@ -755,7 +755,7 @@ MVP 验收：**至少 3 件**可由制造产出（步枪 / 复合装甲 / 合成
 | `int_reactor_coil` | 将充能核心的能量导入舰船系统或武器的绕制线圈。 | Wound coil that meters power from charged cores into ship systems or weapons. |
 | `int_nano_thread` | 抽丝得到的超细合成丝线，用于斗篷、密封与精密装配。 | Ultra-fine synth filament spun for cloaks, seals, and precision fittings. |
 | `con_repair_kit` | 恢复装备耐久的野外维修包。开拓局发给舰长编制的标准补给。 | Field kit that restores equipment durability. Standard Bureau issue for pioneer crews. |
-| `con_field_ration` | 适合长途出动的压缩口粮。厨房停摆时维持编制运转。 | Compressed rations for long sorties. Keeps crews working when the galley is offline. |
+| `con_field_ration` | 压缩口粮。仓库点击「使用」获得下场战斗 +12% 攻击（叠层上限 3）。亦可星港出售。 | Compressed rations. Use in warehouse for +12% ATK next battle (max 3 charges). Also sells at starports. |
 | `con_stim` | 抗熵雾封装的短时战剂。预留给后续战斗增益效果。 | Short-burst combat stimulant sealed against entropy fog. Reserved for future battle buffs. |
 | `con_nano_paste` | 可自结合的纳米膏体，用作高阶再加工配方的试剂。 | Self-binding paste used as a rework reagent in advanced crafting recipes. |
 | `con_recruit_ticket` | 开拓局签发的招募凭证，可兑换一次边境征募抽取。 | Bureau voucher authorizing one pull from the Frontier recruit pool. |
