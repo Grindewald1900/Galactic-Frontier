@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Props;
-using Assets.Resources.Scripts.Utils;
 
 namespace Assets.Resources.Scripts.Battle
 {
@@ -16,16 +15,13 @@ namespace Assets.Resources.Scripts.Battle
 
         void Start()
         {
-            foreach (Image image in debuffImages)
-            {
-                image.gameObject.SetActive(false);
-            }
-            background.gameObject.SetActive(false);
+            HideAllSlots();
         }
 
         public void AddDebuff(DebuffEntity newDebuff, Card card)
         {
-            // 检查是否已存在相同类型的 debuff
+            if (newDebuff == null || card == null) return;
+
             Debug.Log("AddDebuff: " + newDebuff.name);
             DebuffEntity debuffEntity = currentDebuffs.Find(d => d.name == newDebuff.name);
             if (debuffEntity == null)
@@ -46,7 +42,7 @@ namespace Assets.Resources.Scripts.Battle
                 debuffEntity.damage += newDebuff.damage;
             }
             // e.g. attributeType = health, attribute = 0.1, change card's health by 10%
-            if (debuffEntity.attributeType != Status.AttributeType.None)
+            if (debuffEntity.attributeType != Status.AttributeType.None && card.cardEntity != null)
             {
                 debuffEntity.attribute += newDebuff.attribute;
                 card.cardEntity.ChangeBattleAttribute(debuffEntity.attributeType, debuffEntity.attribute);
@@ -56,7 +52,6 @@ namespace Assets.Resources.Scripts.Battle
 
         public void UpdateDebuffs()
         {
-            // 遍历当前 debuff 列表（倒序处理删除）
             for (int i = currentDebuffs.Count - 1; i >= 0; i--)
             {
                 currentDebuffs[i].roundsRemaining--;
@@ -65,31 +60,42 @@ namespace Assets.Resources.Scripts.Battle
                     currentDebuffs.RemoveAt(i);
                 }
             }
-            // 更新UI，使剩余的 Debuff 向上填充空白位置
             UpdateDebuffUI();
         }
 
         private void UpdateDebuffUI()
         {
             Debug.Log("currentDebuffs.Count: " + currentDebuffs.Count);
-            background.gameObject.SetActive(currentDebuffs.Count > 0);
-            // 清空所有 Image（隐藏）
-            for (int i = 0; i < debuffImages.Length; i++)
-            {
-                debuffImages[i].sprite = null;
-                debuffImages[i].gameObject.SetActive(false);
-            }
-            // 将当前 debuff 列表的图标按顺序填入 UI Image 数组中
+            if (background != null)
+                background.gameObject.SetActive(currentDebuffs.Count > 0);
+
+            HideAllSlots();
+
+            if (debuffImages == null || debuffImages.Length == 0) return;
+
             for (int i = 0; i < currentDebuffs.Count && i < debuffImages.Length; i++)
             {
-                debuffImages[i].gameObject.SetActive(true);
+                var slot = debuffImages[i];
+                if (slot == null) continue;
 
-                debuffImages[i].sprite = ImageUtil.GetSpriteByName(ImageUtil.statusImagePath, currentDebuffs[i].type.ToString());
-                if (debuffImages[i].sprite.name.Contains("Default"))
-                {
-                    debuffImages[i].sprite = ImageUtil.GetSpriteByName(ImageUtil.statusImagePath, "Question");
-                }
+                slot.gameObject.SetActive(true);
+                slot.sprite = StatusIconResolver.ResolveDebuffSprite(currentDebuffs[i]);
             }
+        }
+
+        private void HideAllSlots()
+        {
+            if (debuffImages == null) return;
+            for (int i = 0; i < debuffImages.Length; i++)
+            {
+                var slot = debuffImages[i];
+                if (slot == null) continue;
+                slot.sprite = null;
+                slot.gameObject.SetActive(false);
+            }
+
+            if (background != null && (currentDebuffs == null || currentDebuffs.Count == 0))
+                background.gameObject.SetActive(false);
         }
     }
 }
