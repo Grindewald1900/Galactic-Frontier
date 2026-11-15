@@ -89,6 +89,16 @@ namespace Assets.Resources.Scripts.Economy.Domain
                     need--;
                 }
 
+                // Ch5–6: field rations keep a continuous sortie-prep sink (matches CH-18 teaching).
+                if (chapter >= 5)
+                {
+                    Add(inv, ConsumableRules.FieldRationDefId, chapter >= 6 ? 2 : 1);
+                    int rations = Get(inv, ConsumableRules.FieldRationDefId);
+                    int rationSink = chapter >= 6 ? 2 : 1;
+                    int spent = System.Math.Min(rations, rationSink);
+                    inv[ConsumableRules.FieldRationDefId] = rations - spent;
+                }
+
                 // Midgame sinks: one module-style scrap+shard burn + occasional line upgrade.
                 if (chapter >= 4)
                     ApplyMidgameSinks(inv, ref credits, chapter, h);
