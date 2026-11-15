@@ -369,7 +369,7 @@ MVP **仅实现**本形态；自动化为后 MVP 切片。
 
 | 层级 | 职责 |
 | --- | --- |
-| **舰船模块**（`mod_armor` 等） | 解锁手动配方、提供全局速度/品质加成；**不替代**流水线实体 |
+| **舰船模块**（`mod_armor` / `mod_synth` 等） | 解锁手动配方、提供全局速度/品质加成；**不替代**流水线实体。库存里的工坊组件用 `fac_*`，勿与舰船模块混用 |
 | **流水线实例** | 独立槽位（港口 `dockWorkshopSlots`）；一条实例 = 一个品类 |
 | **并行** | 多线可同时 Running；受工位数量与电力/维护（可选后 MVP）限制 |
 
@@ -727,7 +727,7 @@ MVP 验收：**至少 3 件**可由制造产出（步枪 / 复合装甲 / 合成
 
 | itemDefId | 中文 | 英文 | baseMaxDurability | 说明 |
 | --- | --- | --- | ---: | --- |
-| `mod_armor` | 装甲模块 | Armor Module | 120 | 与设施 Id 同名；物品实例 ≠ 舰船已装模块等级 |
+| `fac_armor` | 装甲舱组件 | Armor Bay Kit | 120 | 库存物品；舰船升级仍为 `mod_armor` |
 | `mod_reactor` | 反应堆模块 | Reactor Module | 130 | 同上 |
 | `mod_cargo` | 货仓模块 | Cargo Module | 110 | 同上 |
 | `mod_synth` | 合成舱 | Synth Bay | 125 | 合成链设施对应物 |

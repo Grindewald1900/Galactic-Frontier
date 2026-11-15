@@ -147,10 +147,10 @@ namespace Assets.Resources.Scripts.Economy.Domain
             // Combat / facility / quest endpoints not fully listed in gather/recipe.
             set.Add("mat_scrap");
             set.Add("con_recruit_ticket");
-            set.Add("mod_armor");
-            set.Add("mod_reactor");
-            set.Add("mod_cargo");
-            set.Add("mod_synth");
+            set.Add(FacilityItemIds.Armor);
+            set.Add(FacilityItemIds.Reactor);
+            set.Add(FacilityItemIds.Cargo);
+            set.Add(FacilityItemIds.Synth);
             set.Add("eq_shield_vest");
             set.Add("eq_scope");
             set.Add("eq_gather_drill");

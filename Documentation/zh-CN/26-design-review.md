@@ -384,8 +384,8 @@ flowchart LR
 | `eq_pulse_rifle` / `eq_composite_armor` / `eq_synth_cloak` | 可造；步枪/斗篷也有 Boss 机会掉落 | 可装备；战斗脚本 **0 处读取装备属性** | 成品无胜负意义 |
 | `eq_shield_vest` / `eq_energy_pack` / `eq_gather_drill` / `eq_scope` | 实际是战斗掉落（获取表却写商店，且商店没有） | 同上；采集钻声称缩短周期 | 来源文案错误；效果存疑 |
 | `eq_plasma_blade` | 获取表写深渊掉落，`RewardCatalog` **无此条目** | 无 | 不可获得 |
-| `mod_armor` / `mod_reactor` / `mod_cargo` / `mod_synth`（物品） | 物品目录里的「舰载工坊模块」，配方 `facilityModuleId` 指向它们 | 与下面升级模块 **同 id 不同对象** | 命名碰撞 |
-| `mod_propulsion` 等 9 个（`ShipModuleCatalog`） | 废料+信用升级，过区域门 | 改舰船 8 维属性 | 真正的门 |
+| `fac_armor` / `fac_reactor` / `fac_cargo` / `fac_synth`（物品） | 库存工坊组件（旧存档 `mod_*` 物品经 Save v6 映射） | 与舰船升级分离 | **已修复** |
+| `mod_propulsion` 等（含 `mod_synth` 合成织机，`ShipModuleCatalog`） | 废料+信用升级，过区域门 / 配方 `facilityModuleId` | 改舰船属性 | 真正的门 |
 
 另：`CH-05` / `EX-mining-R1` 的 `mat_iron` 根本不在目录中。
 

@@ -177,26 +177,26 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 "由纳米丝织成的自适应斗篷。合成工坊链的标志成品。",
                 EquipSlot.Accessory, 55, "eq_synth_cloak"));
 
-            // --- Workshop facility modules (item ids; ship upgrades stay mod_* in ShipModuleCatalog) ---
+            // --- Workshop facility items (fac_*); ship upgrades stay mod_* in ShipModuleCatalog ---
             Add(Mod(
-                "mod_armor", "Armor Module", "装甲模块",
-                "Workshop module that unlocks metal processing and hardens the hull against entropy abrasion.",
-                "解锁金属加工并强化舰体抗熵磨损的工坊模块。",
+                FacilityItemIds.Armor, "Armor Bay Kit", "装甲舱组件",
+                "Workshop kit that documents metal-bay procedures. Distinct from the ship Armor Forge upgrade.",
+                "工坊装甲舱组件（物品）。与舰船「装甲工坊」升级模块不同 id。",
                 120, "fac_armor"));
             Add(Mod(
-                "mod_reactor", "Reactor Module", "反应堆模块",
-                "Power plant module for energy-chain crafting and high-draw region gates.",
-                "支撑能源链制造与高耗能区域门槛的动力模块。",
+                FacilityItemIds.Reactor, "Reactor Bay Kit", "反应堆舱组件",
+                "Workshop kit for energy-chain bays. Distinct from the ship Reactor Core upgrade.",
+                "能源工坊舱组件（物品）。与舰船「能源核心」升级模块不同 id。",
                 130, "fac_reactor"));
             Add(Mod(
-                "mod_cargo", "Cargo Module", "货仓模块",
-                "Expanded hold plating that raises warehouse capacity for long frontier runs.",
-                "扩大货舱容积的模块板材，提升长途开拓时的仓库容量。",
+                FacilityItemIds.Cargo, "Cargo Bay Kit", "货舱组件",
+                "Hold plating kit kept as cargo. Distinct from the ship Cargo Bay upgrade.",
+                "货舱扩展组件（物品）。与舰船「货舱扩展」升级模块不同 id。",
                 110, "fac_cargo"));
             Add(Mod(
-                "mod_synth", "Synth Bay", "合成舱",
-                "Bio-synth bay required for mesh weaving, nano-thread spinning, and cloak manufacture.",
-                "合成网编织、纳米抽丝与斗篷制造所需的生物合成舱。",
+                FacilityItemIds.Synth, "Synth Bay Kit", "合成舱组件",
+                "Bio-synth bay kit for mesh weaving. Distinct from the ship Synth Loom upgrade.",
+                "生物合成舱组件（物品）。与舰船「合成织机」升级模块不同 id。",
                 125, "fac_synth"));
         }
 

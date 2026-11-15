@@ -113,7 +113,7 @@ namespace Assets.Resources.Scripts.Economy
         public static void NormalizeLegacy(ItemEntity e)
         {
             if (e == null) return;
-            e.itemDefId = ResolveDefId(e);
+            e.itemDefId = FacilityItemIds.Migrate(ResolveDefId(e));
             if (e.quality < 1 || e.quality > 5)
                 e.quality = EconomyConstants.DefaultQuality;
 

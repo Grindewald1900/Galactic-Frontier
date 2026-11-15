@@ -105,10 +105,10 @@ namespace Assets.Resources.Scripts.Economy.Domain
             Add("eq_synth_cloak", Craft("src_cloak", "Tailor Synth Cloak", "裁制合成斗篷", "rcp_make_cloak"));
 
             // Facility module items (workshop unlocks / drops — not starport SKUs)
-            Add("mod_armor", Mission("src_mod_armor", "Workshop unlock", "工坊解锁"));
-            Add("mod_reactor", Mission("src_mod_reactor", "Workshop unlock", "工坊解锁"));
-            Add("mod_cargo", Mission("src_mod_cargo", "Ship / boss rewards", "舰船或首领奖励"));
-            Add("mod_synth", Mission("src_mod_synth", "Workshop unlock", "工坊解锁"));
+            Add(FacilityItemIds.Armor, Mission("src_fac_armor", "Workshop unlock", "工坊解锁"));
+            Add(FacilityItemIds.Reactor, Mission("src_fac_reactor", "Workshop unlock", "工坊解锁"));
+            Add(FacilityItemIds.Cargo, Mission("src_fac_cargo", "Ship / boss rewards", "舰船或首领奖励"));
+            Add(FacilityItemIds.Synth, Mission("src_fac_synth", "Workshop unlock", "工坊解锁"));
         }
 
         private static void Add(string itemDefId, params ItemAcquireSourceDef[] sources)
