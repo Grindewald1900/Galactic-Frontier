@@ -1,0 +1,63 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "midgame",
+    "recompile":  {
+                      "skipped":  true
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"f46c1809-152c-4fcd-97fb-2f99ea5b64b5\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "quest:CH-08",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\01-quest-ch1_two_routes.png",
+                       "questId":  "ch1_two_routes",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_two_routes\",\"titleEn\":\"Pick a Spur\",\"titleZh\":\"选择航线\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_two_routes\",\"activeOnboardingId\":\"ob_npc_shop\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\f46c1809-152c-4fcd-97fb-2f99ea5b64b5\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261115-022645-487.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:missions",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\02-screen-missions.png"
+                   },
+                   {
+                       "spec":  "quest:CH-08",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\03-quest-ch1_two_routes.png",
+                       "questId":  "ch1_two_routes",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_two_routes\",\"titleEn\":\"Pick a Spur\",\"titleZh\":\"选择航线\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_two_routes\",\"activeOnboardingId\":\"ob_npc_shop\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\f46c1809-152c-4fcd-97fb-2f99ea5b64b5\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261115-022647-223.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:explore",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\04-screen-explore.png"
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\01-quest-ch1_two_routes.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\02-screen-missions.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\03-quest-ch1_two_routes.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\04-screen-explore.png"
+              ],
+    "ok":  true
+}
