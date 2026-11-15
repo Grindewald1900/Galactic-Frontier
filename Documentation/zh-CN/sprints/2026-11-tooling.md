@@ -49,5 +49,5 @@
 - Unity Editor 在出图替换阶段断开（`editors running` 为空）；未能再截「新头像/图标」进战斗与仓库。重开编辑器后请跑：
   `.\Tools\gf-verify.ps1 -Scenes battle:enc_prologue_sweep,screen:inventory -Label tooling -VisualDiff`
 - `explore` 对新号锁定至编成任务；基线 explore 暂用 polish 截图。
-- rembg 在部分环境下安装较慢；生成时若未装会保留原底并写 warn。
+- rembg 已装入 `Tools/gf-comfy/.venv`（`rembg[cpu]==2.0.69`）；首轮生成时尚未装上，图标/头像未抠底——需要时可重跑 `gf_comfy.py`。
 - Comfy 当前 API 列出的 checkpoint 主要为 Illustrious XL；`z_image_turbo` 在 diffusion_models，需另图工作流才能直接用。
