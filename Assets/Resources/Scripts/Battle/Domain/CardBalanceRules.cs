@@ -233,6 +233,11 @@ namespace Assets.Resources.Scripts.Battle.Domain
                 Kit("Ash", "Mechanician", "E–SS", "template", "模板技能"),
                 Kit("Korin", "Monster", "E–SS", "template", "模板技能"),
                 Kit("Vega", "Assassin", "E–SS", "template", "模板技能"),
+                // Late-content midgame (lower spawn weight in Batch3)
+                Kit("Pax", "Warrior", "E–SS", "front_stun", "前排眩晕"),
+                Kit("Ion", "Magician", "E–SS", "aoe_freeze", "范围冻结"),
+                Kit("Seraph", "Mechanician", "E–SS", "burn_strike", "灼烧打击"),
+                Kit("Flint", "Assassin", "E–SS", "burn_strike", "灼烧突袭"),
             };
         }
 

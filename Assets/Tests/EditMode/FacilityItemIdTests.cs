@@ -33,6 +33,10 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.NotNull(ShipModuleCatalog.Get("mod_cargo"));
             Assert.NotNull(ShipModuleCatalog.Get("mod_synth"));
             Assert.AreEqual("lifeSupport", ShipModuleCatalog.Get("mod_synth").primaryStat);
+            Assert.NotNull(ShipModuleCatalog.Get("mod_nav_mesh"));
+            Assert.NotNull(ShipModuleCatalog.Get("mod_capacitor"));
+            Assert.AreEqual("scan", ShipModuleCatalog.Get("mod_nav_mesh").primaryStat);
+            Assert.AreEqual("energy", ShipModuleCatalog.Get("mod_capacitor").primaryStat);
         }
 
         [Test]

@@ -65,6 +65,8 @@ namespace GalacticFrontier.Tests.EditMode
             var md = CardBalanceRules.BuildMarkdownTable();
             Assert.IsTrue(md.Contains("| Asra |"));
             Assert.IsTrue(md.Contains("| Cole |"));
+            Assert.IsTrue(md.Contains("| Pax |"));
+            Assert.IsTrue(md.Contains("| Flint |"));
         }
     }
 }

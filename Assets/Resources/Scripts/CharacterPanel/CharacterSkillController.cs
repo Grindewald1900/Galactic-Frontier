@@ -48,6 +48,7 @@ namespace Assets.Resources.Scripts.CharacterPanel
                 new Rynn(),
             };
             list.AddRange(Batch2Characters.CreateAll());
+            list.AddRange(Batch3Characters.CreateAll());
             return list;
         }
     }
@@ -92,5 +93,10 @@ namespace Assets.Resources.Scripts.CharacterPanel
         Ash,
         Korin,
         Vega,
+        // Late-content midgame batch (lower spawn weight)
+        Pax,
+        Ion,
+        Seraph,
+        Flint,
     }
 }

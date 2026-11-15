@@ -90,6 +90,12 @@
 | Ash | Mechanician | E–SS | 模板技能 | 251 | 695 | 1295 | HP×1.00 ATK×0.95 DEF×1.00 SPD×0.95 |
 | Korin | Monster | E–SS | 模板技能 | 303 | 873 | 1642 | HP×1.20 ATK×0.90 DEF×1.25 SPD×0.90 |
 | Vega | Assassin | E–SS | 模板技能 | 250 | 677 | 1254 | HP×0.90 ATK×1.15 DEF×0.85 SPD×1.20 |
+| Pax | Warrior | E–SS | 前排眩晕（Batch3 稀有池） | 298 | 853 | 1604 | HP×1.15 ATK×0.95 DEF×1.20 SPD×0.92 |
+| Ion | Magician | E–SS | 范围冻结（Batch3） | 254 | 711 | 1329 | HP×0.92 ATK×1.20 DEF×0.88 SPD×1.00 |
+| Seraph | Mechanician | E–SS | 灼烧打击（Batch3） | 251 | 695 | 1295 | HP×1.00 ATK×0.95 DEF×1.00 SPD×0.95 |
+| Flint | Assassin | E–SS | 灼烧突袭（Batch3） | 250 | 677 | 1254 | HP×0.90 ATK×1.15 DEF×0.85 SPD×1.20 |
+
+Batch3（`Pax`/`Ion`/`Seraph`/`Flint`）抽卡权重 **6**（低于 Batch2 默认 10），扩中后期构筑多样性且不抬前期抽卡期望。舰船模块新增 `mod_nav_mesh`（航网阵列 / scan）与 `mod_capacitor`（电容组 / energy）服务第 5–6 章加压。
 
 ## 4. 异常卡修正
 
