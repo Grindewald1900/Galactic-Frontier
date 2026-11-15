@@ -679,3 +679,79 @@ Canvas VFX under `Assets/Art/Placeholder/VFX/` are procedural ParticleSystem + *
 - 32 icons `icon_*_s44001–44032` installed to Art/Placeholder + Resources/Images/Placeholder
 - Manifest: Tools/gf-comfy/batch_icons.json
 - Production lines no longer use Steel/Reactor/Synth legacy icon keys
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_rift_hunter_s45042.png` (2026-11-15 19:38 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45042`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, quantum rift mirror blade hunter purple edge light, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_abyss_guard_s45051.png` (2026-11-15 19:38 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45051`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, abyssal edge host shepherd deep purple bio armor, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_abyss_striker_s45052.png` (2026-11-15 19:38 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45052`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, abyssal leech chorus striker dark purple glow eyes, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_anchor_guard_s45061.png` (2026-11-15 19:38 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45061`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, frontier anchor entropy veil guardian gold cyan rim, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_anchor_boss_s45062.png` (2026-11-15 19:39 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45062`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, frontier anchor core captain commanding gold nexus crest, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_mid_static_s45071.png` (2026-11-15 19:39 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45071`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, midgame static field warden crackling helm cyan sparks, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_mid_signal_s45072.png` (2026-11-15 19:39 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45072`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, midgame signal jammer operator antenna headset purple cyan, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### art-pass enemy portraits (2026-11-15 19:45 UTC)
+- Engine: Illustrious-XL-v1.1 + rembg (portrait_api.json)
+- 19 faction/role plates `portrait_enemy_*_s45001–45072` → Art + Resources Placeholder + Cards/Characters
+- Manifest: Tools/gf-comfy/batch_portraits.json
+- Wired via EnemyPortraitRules / EncounterPartyBuilder
