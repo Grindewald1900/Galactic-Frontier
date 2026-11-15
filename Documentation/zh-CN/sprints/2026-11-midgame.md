@@ -14,7 +14,7 @@
 | 2 | Catalog CH-11…18 | `a3ea342` | `validate_quests`；任务面板 CH-11/14 |
 | 3 | 中后期经济沉 + 18h 模拟 | `f96056b` | `economy-sim-18h.csv/.md` |
 | 4 | 中后期遭遇 + 胜率校准 | `a18e95e` | `10-battle-sim-chapter.md`；`enc_mid_*` |
-| 5 | 截图验收 + 冲刺小结 | （本提交） | `01`…`13` 下表 |
+| 5 | 截图验收 + 冲刺小结 | `a3c51f9` | `01`…`13` 下表 |
 
 EditMode：**188 passed / 0 failed**。`gf validate_quests` / 章节战斗曲线 `Targets within ±22%: OK`。
 
@@ -105,6 +105,5 @@ a2436b7 Document midgame chapters 4-6 outline and economy sinks.
 a3ea342 Add midgame story quests CH-11 through CH-18.
 f96056b Tune midgame economy sinks through chapter 6.
 a18e95e Add midgame residual encounters and calibrate win rates.
+a3c51f9 Verify midgame Ch4 screenshots and document the sprint.
 ```
-
-（验收截图 + 本小结 + `jump_battle` 链式修复 → 见本提交。）
