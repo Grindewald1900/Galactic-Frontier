@@ -29,5 +29,13 @@ namespace Assets.Tests.EditMode
         {
             Assert.AreEqual(64, PlaceholderIconRules.StandardSize);
         }
+
+        [Test]
+        public void ItemCatalog_HasNoSharedIcons()
+        {
+            var report = ItemIconShareRules.Analyze();
+            Assert.IsTrue(report.Ok, report.ToMarkdown());
+            Assert.AreEqual(ItemCatalog.All.Count, report.UniqueIconCount);
+        }
     }
 }

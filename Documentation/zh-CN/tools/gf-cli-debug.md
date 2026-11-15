@@ -26,6 +26,7 @@
 | `gf validate_quests` | 校验任务目录（物品/区域/天体/采集/遭遇引用、依赖无环、剧情可达） | （无） |
 | `gf validate_economy` | 校验经济源/沉与获取提示、配方 I/O | （无） |
 | `gf validate_locales` | 校验 Localization 已配置 `en`/`zh-CN` 且项目 Locale 可选（消除 No Locale） | （无） |
+| `gf validate_icons` | 报告 ItemCatalog 共用同一图标键的物品（应为空） | （无） |
 | `gf simulate_economy` | 模拟前 N 小时资源曲线，写 CSV/Markdown 到 Temp/gf-economy | `[--hours]` |
 | `gf simulate_battle` | 批量战斗模拟：空 encounter 跑章节曲线表；否则单遭遇。写 Temp/gf-battle | `[--encounter-id]` `[--fights]` `[--seed]` |
 | `gf validate_map` | 校验宇宙生成 + 第七前沿星图设计（POI/战役阶段/环带种类/种子） | `[--seed]` |

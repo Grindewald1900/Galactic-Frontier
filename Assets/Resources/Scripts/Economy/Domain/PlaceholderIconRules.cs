@@ -12,14 +12,16 @@ namespace Assets.Resources.Scripts.Economy.Domain
 
             return icon switch
             {
-                "Steel" or "Copper" or "res_scrap" or "scrap" => "res_scrap",
-                "SteelBar" or "GoldBar" or "res_iron" or "iron" => "res_iron",
-                "Crystal" or "res_crystal" or "crystal" => "res_crystal",
-                "Organic" or "Wood" or "Water" or "res_organic" or "organic" => "res_organic",
-                "res_energy" or "energy" or "CrystalSand" => "res_energy",
-                "res_credits" or "credits" or "credit" => "res_credits",
-                "res_repair" or "repair" => "res_repair",
-                "res_alloy" or "alloy" => "res_alloy",
+                // Legacy Resources/Images/Items names → placeholders
+                "Steel" or "Copper" or "scrap" or "res_scrap" => "res_scrap",
+                "SteelBar" or "GoldBar" or "iron" or "res_iron" => "res_iron",
+                "Crystal" or "crystal" or "CrystalSand" or "res_crystal" => "res_crystal",
+                "Organic" or "Wood" or "Water" or "organic" or "res_organic" => "res_organic",
+                "energy" or "res_energy" => "res_energy",
+                "credits" or "credit" or "res_credits" => "res_credits",
+                "repair" or "res_repair" => "res_repair",
+                "alloy" or "res_alloy" => "res_alloy",
+                // Pass through already-canonical keys (res_*, eq_*, fac_*, item_*)
                 _ => icon
             };
         }

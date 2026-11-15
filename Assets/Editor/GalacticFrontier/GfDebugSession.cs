@@ -953,6 +953,35 @@ namespace GalacticFrontier.DebugTools
                 : GfDebugResult.Fail("Economy integrity failed (" + report.Issues.Count + ").", data);
         }
 
+        /// <summary>EditMode-safe: report catalog items that share the same icon key.</summary>
+        public static GfDebugResult ValidateIcons()
+        {
+            var report = ItemIconShareRules.Analyze();
+            var shared = new List<object>();
+            foreach (var g in report.Shared)
+            {
+                shared.Add(new Dictionary<string, object>
+                {
+                    ["icon"] = g.IconKey,
+                    ["itemIds"] = g.ItemIds,
+                    ["count"] = g.ItemIds.Count
+                });
+            }
+
+            var data = new Dictionary<string, object>
+            {
+                ["ok"] = report.Ok,
+                ["itemCount"] = report.ItemCount,
+                ["uniqueIconCount"] = report.UniqueIconCount,
+                ["sharedGroupCount"] = report.Shared.Count,
+                ["shared"] = shared,
+                ["markdown"] = report.ToMarkdown()
+            };
+            return report.Ok
+                ? GfDebugResult.Ok("Item icon share check passed.", data)
+                : GfDebugResult.Fail("Shared icons detected (" + report.Shared.Count + " groups).", data);
+        }
+
         /// <summary>EditMode-safe: ensure Locale assets cover project locale (no "No Locale" startup error).</summary>
         public static GfDebugResult ValidateLocales()
         {

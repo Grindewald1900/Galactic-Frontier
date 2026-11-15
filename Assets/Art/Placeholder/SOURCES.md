@@ -7,11 +7,15 @@ They are not third-party downloads; replace them with final art later.
 
 | Prefix | Meaning |
 | --- | --- |
-| `res_*` | Resources / materials (scrap, iron, crystal, organic, energy, credits, repair, alloy) |
+| `res_*` | Resources / materials / intermediates / consumables (unique per catalog item) |
+| `eq_*` | Equipment placeholders (one per `eq_*` def) |
+| `fac_*` | Workshop facility-module item placeholders |
 | `tier_*` | Card rarity badges (E–SS) |
 | `quest_*` | Quest type markers (story, onboarding, expedition, ship, loop) |
 | `item_generic` | Fallback item icon |
 | `ui_*` | UI feedback glyphs |
+
+Regenerate with menu **Galactic Frontier → UI → Generate Item Placeholder Icons** (`PlaceholderIconGenerator`).
 
 ## Runtime path
 

@@ -96,6 +96,11 @@ namespace GalacticFrontier.DebugTools
         internal static ExitCode ValidateLocales(CommandContext cmd) =>
             Write(cmd, GfDebugSession.ValidateLocales);
 
+        [CliGroupCommand(Group, "Report ItemCatalog defs that share the same icon key (should be empty).",
+            Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "economy", "validate", "icons" })]
+        internal static ExitCode ValidateIcons(CommandContext cmd) =>
+            Write(cmd, GfDebugSession.ValidateIcons);
+
         [CliGroupCommand(Group, "Simulate early resource curve for N hours; writes CSV/Markdown under Temp/gf-economy.",
             Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "economy", "simulate" })]
         internal static ExitCode SimulateEconomy(
