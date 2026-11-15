@@ -35,6 +35,14 @@
 - `contact_sheet.jpg`：该角色全部草稿的缩略图。
 - `manifest.json`：每张图的种子、尺寸、耗时、姿势图和 infotext。
 
+## 复刻校验结果（2026-11-15）
+
+- `asra_repro` 生成的 infotext 与 `Asra (56).png` 逐字一致（含 ControlNet、Hires、LoRA hash），同一环境重复生成逐像素一致。
+- 但与 2025-02-05 的原图不是同一张：MSE≈5482、PSNR≈10.7 dB。构图、四视角站位、白发尖耳、黑夹克红裙配色都对得上，口罩、长外套、发型细节不同，背景顶部还多了一条深色渐变。
+- 已排除的因素：batch 4（原图是批量 4 张中的第 2 张）、姿势图 RGBA/RGB、`batch_cond_uncond`、`cross_attention_optimization` 覆盖、ENSD/RNG（infotext 未记录，说明是默认值）。
+- 原因应是 infotext 不记录的运行时差异（显卡驱动、xformers 内核等）。结论：配方可用，但不能保证逐像素复刻旧图。
+
+注意：`gen` 会把 WebUI 当前 checkpoint/VAE 切到 AWPainting/所选 VAE，生成后不会切回（这样避免每张图都重载模型）。
 ## 配方（config.json）
 
 | 项 | 值 |

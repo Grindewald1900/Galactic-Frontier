@@ -346,10 +346,14 @@ def make_contact_sheet(char_dir: Path, title: str) -> Path | None:
     rows = (len(thumbs) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * thumb_w + (cols + 1) * 8, rows * cell_h + 40 + 8), (32, 34, 40))
     d = ImageDraw.Draw(sheet)
-    try:
-        font = ImageFont.truetype("arial.ttf", 18)
-        tfont = ImageFont.truetype("arial.ttf", 22)
-    except OSError:
+    font = tfont = None
+    for name in ("msyh.ttc", "simhei.ttf", "NotoSansCJK-Regular.ttc", "arial.ttf"):  # CJK first for nameZh
+        try:
+            font, tfont = ImageFont.truetype(name, 18), ImageFont.truetype(name, 22)
+            break
+        except OSError:
+            continue
+    if font is None:
         font = tfont = ImageFont.load_default()
     d.text((8, 8), title, fill=(240, 240, 240), font=tfont)
     for i, (name, t) in enumerate(thumbs):
@@ -502,7 +506,8 @@ def cmd_gen(cfg, chars, args):
 def cmd_sheet(cfg, chars, args):
     out_root = Path(args.out or cfg["outputRoot"])
     for cid in args.ids:
-        sheet = make_contact_sheet(out_root / cid, cid)
+        ch = next((c for c in chars if c["id"] == cid), {})
+        sheet = make_contact_sheet(out_root / cid, f"{cid}  {ch.get('nameZh', '')}  ({ch.get('profile', 'turnaround')})")
         log(f"[sheet] {sheet or '无 PNG: ' + str(out_root / cid)}")
     return 0
 
