@@ -1,4 +1,4 @@
-# Sprint 小结：art-pass（2026-11）
+﻿# Sprint 小结：art-pass（2026-11）
 
 ## 改了什么 / 为什么
 
@@ -13,7 +13,7 @@
 | 3 敌人头像 | `2fbffe5` | 19 张 Illustrious+rembg 阵营/角色立绘，写入 `Cards/Characters`；`EnemyPortraitRules` 路由 |
 | 4 卡面插画 | `ce3e9d1` | attack/defense/skill/tech 四张竖构图；`CardArtRules` → `Card` / `NexusCardVisual` |
 | 5 星域背景 | `542f076` | outer/mining/convoy/rift/abyss/anchor 六张 z_image 背景；Explore/BattleChrome 接入 |
-| 6 截图与小结 | （本提交） | VisualDiff 四屏、基线更新、本小结 |
+| 6 截图与小结 | `3c7d3d9` | VisualDiff 四屏、基线更新、本小结 |
 
 ## 模型默认（对照后）
 
