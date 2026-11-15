@@ -14,7 +14,7 @@
 | 3 UIParticle | `01d5ade` | `vfx_play_trail_hit` / `vfx_resource_gain` prefab |
 | 4 Visual diff | `349fdfc` | `Tools/gf-visual-diff` + `gf-verify -VisualDiff` + baseline |
 | 5 Comfy | `8b3fc97` | `Tools/gf-comfy` + style-guide；在线生成 10 头像 + 8 图标试样并替换占位 |
-| 6 Agent 规则 | （见下一条） | `.cursor/rules/gf-unity-ugui.mdc` + skill + 本小结 |
+| 6 Agent 规则 | `f6d77cb` | `.cursor/rules/gf-unity-ugui.mdc` + skill + 本小结 |
 
 ## 许可证表
 
