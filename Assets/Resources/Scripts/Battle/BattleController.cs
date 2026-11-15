@@ -840,6 +840,8 @@ namespace Assets.Resources.Scripts.Battle
                 BattleReportManager.Instance.ShowSummary(BuildReportSummary());
             }
 
+            BattleReportSkin.Apply(reportPanel, LastOutcome);
+
             // Idle spectate: keep looping farm fights. Show the report briefly, then auto-start the
             // next battle in-scene. The loop ends only when the player flees or stops the AutoCombat
             // deck (both clear PendingSpectateAutoCombat / the running deck).
@@ -1108,16 +1110,28 @@ namespace Assets.Resources.Scripts.Battle
             if (PendingSpectateAutoCombat)
                 return UiText.T("Idle combat cycle settled.", "挂机战斗本轮已结算。");
 
+            string xpLine = FormatXpLine();
+
             if (LastOutcome != BattleOutcome.Victory)
+            {
                 return UiText.T(
-                    "No rewards; stage progress unchanged.\nNext: fill empty slots or level up cards in Adjust Fleet, then press Continue Campaign on the star map to retry.",
-                    "未获得奖励，攻略进度不变。\n下一步：在「调整舰队」补满阵位或升级卡牌，再回星图点「继续攻略」重试。");
+                    "Outcome: Defeat\nRewards: none — stage progress unchanged.\n",
+                    "结果：失败\n奖励：无 — 攻略进度不变。\n")
+                    + xpLine + "\n"
+                    + UiText.T(
+                        "Next: fill empty slots or level up cards in Adjust Fleet, then press Continue Campaign on the star map to retry.",
+                        "下一步：在「调整舰队」补满阵位或升级卡牌，再回星图点「继续攻略」重试。");
+            }
 
             var regionId = PendingBattleTargetId;
             if (string.IsNullOrEmpty(regionId))
-                return UiText.T(
-                    "Victory.\nRewards: none.\nNext: confirm to return, then follow the quest on the bridge.",
-                    "战斗胜利。\n奖励：无。\n下一步：确认返回，再按舰桥上的任务继续。");
+            {
+                return UiText.T("Outcome: Victory\nRewards: none.\n", "结果：胜利\n奖励：无。\n")
+                    + xpLine + "\n"
+                    + UiText.T(
+                        "Next: confirm to return, then follow the quest on the bridge.",
+                        "下一步：确认返回，再按舰桥上的任务继续。");
+            }
 
             string rewards = lastGrant == null || !lastGrant.Success
                 ? UiText.T("Rewards: none", "奖励：无")
@@ -1136,7 +1150,23 @@ namespace Assets.Resources.Scripts.Battle
                 : view.HighestClearedStage >= view.StageCount
                     ? UiText.T("Next: region cleared — deploy idle to farm it.", "下一步：区域已全部攻略，可部署挂机刷取。")
                     : UiText.T("Next: ", "下一步：") + UiText.ExploreContinueCampaign(view.CurrentStage, view.StageCount);
-            return string.IsNullOrEmpty(next) ? rewards : rewards + "\n" + next;
+
+            return UiText.T("Outcome: Victory\n", "结果：胜利\n")
+                   + rewards + "\n" + xpLine
+                   + (string.IsNullOrEmpty(next) ? "" : "\n" + next);
+        }
+
+        private static string FormatXpLine()
+        {
+            float combat = LiveBattleSession.CombatXpGranted > 0f
+                ? LiveBattleSession.CombatXpGranted
+                : ProgressionCatalog.MainBattleCombatXp;
+            float cmd = LiveBattleSession.CommanderXpGranted > 0f
+                ? LiveBattleSession.CommanderXpGranted
+                : ProgressionCatalog.CommanderBattleXp;
+            return UiText.T(
+                $"XP: commander +{cmd:0} · combat +{combat:0}",
+                $"经验：指挥官 +{cmd:0} · 战斗 +{combat:0}");
         }
 
         private void ApplyReportTitle()
