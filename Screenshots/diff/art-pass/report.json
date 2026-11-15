@@ -1,0 +1,257 @@
+{
+  "tool": "gf-visual-diff",
+  "supportedScreens": [
+    "battle",
+    "cards",
+    "explore",
+    "missions",
+    "mainmenu",
+    "settlement"
+  ],
+  "runLabel": "art-pass",
+  "timestamp": "2026-11-15T20:02:34.386Z",
+  "baselineDir": "Screenshots/baseline",
+  "currentDir": "Screenshots/art-pass",
+  "outDir": "Screenshots/diff/art-pass",
+  "masksDir": "Tools/gf-visual-diff/masks",
+  "defaultThreshold": 0.1,
+  "defaultMaxDiffPercent": 0.5,
+  "summary": {
+    "totalCompared": 6,
+    "passed": 5,
+    "failed": 1,
+    "sizeMismatch": 0,
+    "missingInCurrent": 4,
+    "unmatchedInCurrent": 3
+  },
+  "results": [
+    {
+      "screen": "battle",
+      "matchType": "screen",
+      "baselineFile": "battle-enc_prologue_sweep.png",
+      "currentFile": "01-battle-enc_prologue_sweep.png",
+      "diffImage": "Screenshots/diff/art-pass/battle-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 260980,
+      "maskedPercent": 18.1236,
+      "comparedPixels": 1179020,
+      "diffPixels": 0,
+      "diffPercent": 0,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/battle.json",
+        "description": "Sample mask for battle screen (1600x900). Ignores dynamic bottom HP bars and right-side live combat log while keeping arena, ship, character cards, and top HUD verified.",
+        "appliedRects": [
+          {
+            "x": 0,
+            "y": 842,
+            "width": 1410,
+            "height": 58,
+            "reason": "Bottom ally/enemy HP bars and status footer"
+          },
+          {
+            "x": 1310,
+            "y": 140,
+            "width": 280,
+            "height": 640,
+            "reason": "Live battle log panel whose entries vary per combat tick"
+          }
+        ]
+      }
+    },
+    {
+      "screen": "battle",
+      "matchType": "screen",
+      "baselineFile": "battle.png",
+      "currentFile": "after-battle.png",
+      "diffImage": "Screenshots/diff/art-pass/battle-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 260980,
+      "maskedPercent": 18.1236,
+      "comparedPixels": 1179020,
+      "diffPixels": 751945,
+      "diffPercent": 63.77712,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "fail",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/battle.json",
+        "description": "Sample mask for battle screen (1600x900). Ignores dynamic bottom HP bars and right-side live combat log while keeping arena, ship, character cards, and top HUD verified.",
+        "appliedRects": [
+          {
+            "x": 0,
+            "y": 842,
+            "width": 1410,
+            "height": 58,
+            "reason": "Bottom ally/enemy HP bars and status footer"
+          },
+          {
+            "x": 1310,
+            "y": 140,
+            "width": 280,
+            "height": 640,
+            "reason": "Live battle log panel whose entries vary per combat tick"
+          }
+        ]
+      }
+    },
+    {
+      "screen": "cards",
+      "matchType": "screen",
+      "baselineFile": "cards.png",
+      "currentFile": "03-screen-formation.png",
+      "diffImage": "Screenshots/diff/art-pass/cards-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 0,
+      "maskedPercent": 0,
+      "comparedPixels": 1440000,
+      "diffPixels": 1295,
+      "diffPercent": 0.089931,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/cards.json",
+        "description": "Formation deck — ignore subtle portrait VFX only.",
+        "appliedRects": []
+      }
+    },
+    {
+      "screen": "explore",
+      "matchType": "screen",
+      "baselineFile": "explore.png",
+      "currentFile": "04-screen-explore.png",
+      "diffImage": "Screenshots/diff/art-pass/explore-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 768000,
+      "maskedPercent": 53.3333,
+      "comparedPixels": 672000,
+      "diffPixels": 7959,
+      "diffPercent": 1.184375,
+      "threshold": 0.12,
+      "maxDiffPercent": 2,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/explore.json",
+        "description": "Ignore animated star map filler; keep POI/chrome.",
+        "appliedRects": [
+          {
+            "x": 80,
+            "y": 120,
+            "width": 1200,
+            "height": 640,
+            "reason": "Procedural starfield / map glitter"
+          }
+        ]
+      }
+    },
+    {
+      "screen": "explore",
+      "matchType": "screen",
+      "baselineFile": "screen-explore.png",
+      "currentFile": "after-explore.png",
+      "diffImage": "Screenshots/diff/art-pass/explore-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 768000,
+      "maskedPercent": 53.3333,
+      "comparedPixels": 672000,
+      "diffPixels": 0,
+      "diffPercent": 0,
+      "threshold": 0.12,
+      "maxDiffPercent": 2,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/explore.json",
+        "description": "Ignore animated star map filler; keep POI/chrome.",
+        "appliedRects": [
+          {
+            "x": 80,
+            "y": 120,
+            "width": 1200,
+            "height": 640,
+            "reason": "Procedural starfield / map glitter"
+          }
+        ]
+      }
+    },
+    {
+      "screen": "cards",
+      "matchType": "screen",
+      "baselineFile": "screen-formation.png",
+      "currentFile": "after-formation.png",
+      "diffImage": "Screenshots/diff/art-pass/cards-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 0,
+      "maskedPercent": 0,
+      "comparedPixels": 1440000,
+      "diffPixels": 0,
+      "diffPercent": 0,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/cards.json",
+        "description": "Formation deck — ignore subtle portrait VFX only.",
+        "appliedRects": []
+      }
+    }
+  ],
+  "missingInCurrent": [
+    {
+      "file": "mainmenu.png",
+      "screen": "mainmenu"
+    },
+    {
+      "file": "missions.png",
+      "screen": "missions"
+    },
+    {
+      "file": "screen-inventory.png",
+      "screen": "screen-inventory"
+    },
+    {
+      "file": "settlement.png",
+      "screen": "settlement"
+    }
+  ],
+  "unmatchedInCurrent": [
+    {
+      "file": "_rembg_test.png",
+      "screen": "_rembg_test"
+    },
+    {
+      "file": "02-screen-inventory.png",
+      "screen": "inventory"
+    },
+    {
+      "file": "after-inventory.png",
+      "screen": "after-inventory"
+    }
+  ]
+}

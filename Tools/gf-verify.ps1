@@ -152,7 +152,9 @@ function Get-PlayFrame {
     $fc = $null
     if ($st.Json -and $st.Json.data -and $st.Json.data.instances) {
         $inst = @($st.Json.data.instances) | Select-Object -First 1
-        if ($inst) { $fc = $inst.frameCount }
+        if ($inst -and ($inst.PSObject.Properties.Name -contains "frameCount")) {
+            $fc = $inst.frameCount
+        }
     }
     return $fc
 }

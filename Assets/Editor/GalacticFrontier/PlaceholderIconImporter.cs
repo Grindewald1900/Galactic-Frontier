@@ -10,9 +10,12 @@ namespace GalacticFrontier.Editor
         {
             if (assetPath == null)
                 return;
-            bool art = assetPath.Replace('\\', '/').Contains("/Art/Placeholder/");
-            bool res = assetPath.Replace('\\', '/').Contains("/Resources/Images/Placeholder/");
-            if (!art && !res)
+            var path = assetPath.Replace('\\', '/');
+            bool art = path.Contains("/Art/Placeholder/");
+            bool resPh = path.Contains("/Resources/Images/Placeholder/");
+            bool chars = path.Contains("/Resources/Images/Cards/Characters/");
+            bool cardArt = path.Contains("/Resources/Images/Cards/Art/");
+            if (!art && !resPh && !chars && !cardArt)
                 return;
 
             var importer = (TextureImporter)assetImporter;
@@ -23,9 +26,17 @@ namespace GalacticFrontier.Editor
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.alphaIsTransparency = true;
             importer.npotScale = TextureImporterNPOTScale.None;
-            // Full-screen chrome plates (starfield) vs 64px icon tiles.
-            bool fullPlate = assetPath.Replace('\\', '/').EndsWith("/ui_starfield.png");
-            importer.maxTextureSize = fullPlate ? 2048 : 64;
+
+            string file = System.IO.Path.GetFileName(path);
+            bool fullPlate = file.StartsWith("ui_starfield") || file.StartsWith("bg_");
+            bool portrait = file.StartsWith("enemy_") || path.Contains("/Generated/portrait/");
+            bool verticalCard = file.StartsWith("card_") || path.Contains("/Cards/Art/") || path.Contains("/Generated/card-art/");
+            if (fullPlate)
+                importer.maxTextureSize = 2048;
+            else if (portrait || verticalCard)
+                importer.maxTextureSize = 1024;
+            else
+                importer.maxTextureSize = 64;
         }
 
         [MenuItem("Galactic Frontier/UI/Reimport Placeholder Icons")]
@@ -34,7 +45,9 @@ namespace GalacticFrontier.Editor
             string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[]
             {
                 "Assets/Art/Placeholder",
-                "Assets/Resources/Images/Placeholder"
+                "Assets/Resources/Images/Placeholder",
+                "Assets/Resources/Images/Cards/Characters",
+                "Assets/Resources/Images/Cards/Art"
             });
             foreach (string guid in guids)
             {

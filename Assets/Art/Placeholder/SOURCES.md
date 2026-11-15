@@ -865,3 +865,8 @@ Canvas VFX under `Assets/Art/Placeholder/VFX/` are procedural ParticleSystem + *
 - Engine: z_image_turbo (z_image_background_api.json)
 - bg_outer/mining/convoy/rift/abyss/anchor → Images/Placeholder/
 - Wired via RegionBackgroundRules into ExploreScreen + BattleChrome
+
+### art-pass verify shots (2026-11-15 20:02 UTC)
+- Screenshots/art-pass/01-battle, 02-inventory, 03-formation, 04-explore (1600x900)
+- Baselines refreshed under Screenshots/baseline/
+- Importer: PlaceholderIconImporter now covers Cards/Characters, Cards/Art, bg_* plates
