@@ -22,7 +22,7 @@
 | `gf grant_resource` | 发仓库物品/信用点 | `[--item-id]` `[--quantity]` `[--credits]` |
 | `gf set_stage` | 推进区域阶段 | `--region-id` `--stage-index` |
 | `gf open_screen` | 打开真实页面 | `--screen-id` |
-| `gf capture_screen` | 打开页面并截 Game 视图 | `--screen-id` `[--width]` `[--height]` |
+| `gf capture_screen` | 打开页面并截 Game 视图 | `--screen-id` `[--width]` `[--height]` `[--encounter-id]` `[--region-id]` |
 | `gf validate_quests` | 校验任务目录（物品/区域/天体/采集/遭遇引用、依赖无环、剧情可达） | （无） |
 | `gf validate_economy` | 校验经济源/沉与获取提示、配方 I/O | （无） |
 | `gf simulate_economy` | 模拟前 N 小时资源曲线，写 CSV/Markdown 到 Temp/gf-economy | `[--hours]` |
@@ -41,6 +41,8 @@ unity command gf capture_screen -- --screen-id missions --width 1600 --height 90
 返回 JSON：`{ success, message, data }`。写档只落在 `Temp/gf-debug-saves`；截图在 `Temp/gf-ui-shots`。
 
 `screen-id` 常用：`bridge`、`explore`、`formation`、`missions`、`ship`、`inventory`、`crafting`、`battle`、`battle_report` 等（与 `gf_open_screen` 相同）。
+
+**`battle` 截图：** 若当前已在 `BattleScene` 且 Battle Chrome 可见，则**直接截当前战斗**，不再强制序章遭遇。未在战斗中时，可用 `--encounter-id`（可选 `--region-id`）指定遭遇；省略则进序章 `enc_prologue_sweep`。
 
 ## 验证脚本 `Tools/gf-verify.ps1`
 

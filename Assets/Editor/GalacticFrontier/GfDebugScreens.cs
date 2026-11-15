@@ -33,6 +33,10 @@ namespace GalacticFrontier.DebugTools
     {
         public const string ShotFolderName = "gf-ui-shots";
 
+        /// <summary>Optional encounter override for <c>capture_screen battle</c> when not already in BattleScene.</summary>
+        static string PendingBattleEncounterId = "";
+        static string PendingBattleRegionId = "";
+
         const int SameSceneSteps = 90;
         const int SceneChangeSteps = 600;
 
@@ -74,7 +78,7 @@ namespace GalacticFrontier.DebugTools
             new ScreenDef { Id = "production_lines", Nav = AppScreen.ProductionLines, Marker = "Production Lines Screen", Kind = ScreenKind.Nexus },
             new ScreenDef { Id = "debug", Nav = AppScreen.Debug, Marker = "Debug Screen", Kind = ScreenKind.Nexus },
             new ScreenDef { Id = "battle", Marker = "Battle Chrome", Kind = ScreenKind.Battle,
-                Note = "Loads BattleScene through the prologue battle entry (enc_prologue_sweep)." },
+                Note = "If already in BattleScene with Battle Chrome, captures in place; else jumps an encounter (default prologue, or --encounter-id)." },
             new ScreenDef { Id = "battle_report", Marker = "ReportPanel", Kind = ScreenKind.BattleReport,
                 Note = "Shows the existing BattleScene ReportPanel and BattleReportManager summary. Does not grant rewards." }
         };
@@ -124,7 +128,8 @@ namespace GalacticFrontier.DebugTools
             return OkScreen(spec, "Opened " + spec.Id + ".");
         }
 
-        public static GfDebugResult CaptureScreen(string screenId, int width, int height)
+        public static GfDebugResult CaptureScreen(
+            string screenId, int width, int height, string encounterId = "", string regionId = "")
         {
             if ((width > 0) != (height > 0))
                 return FailScreen(screenId, "Pass both width and height, or neither.");
@@ -133,9 +138,19 @@ namespace GalacticFrontier.DebugTools
             if (width > 4096 || height > 4096)
                 return FailScreen(screenId, "width and height must be 4096 or less.");
 
-            var opened = OpenScreen(screenId);
-            if (!opened.Success)
-                return opened;
+            PendingBattleEncounterId = encounterId ?? "";
+            PendingBattleRegionId = regionId ?? "";
+            try
+            {
+                var opened = OpenScreen(screenId);
+                if (!opened.Success)
+                    return opened;
+            }
+            finally
+            {
+                PendingBattleEncounterId = "";
+                PendingBattleRegionId = "";
+            }
 
             string sizeNote = null;
             if (width > 0 && height > 0)
@@ -244,6 +259,7 @@ namespace GalacticFrontier.DebugTools
 
         static string OpenBattle()
         {
+            // Already fighting: capture in place — do not force prologue re-entry.
             if (MarkerVisible("Battle Chrome") && !LoadingCoverVisible()
                 && SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.BattleScene))
             {
@@ -251,7 +267,11 @@ namespace GalacticFrontier.DebugTools
                 return MarkerVisible("Battle Chrome") ? null : "Battle Chrome disappeared.";
             }
 
-            var jump = JumpToBattle(ChapterQuestService.PrologueEncounterId, "");
+            var encounter = string.IsNullOrWhiteSpace(PendingBattleEncounterId)
+                ? ChapterQuestService.PrologueEncounterId
+                : PendingBattleEncounterId.Trim();
+            var region = PendingBattleRegionId ?? "";
+            var jump = JumpToBattle(encounter, region);
             if (!jump.Success)
                 return jump.Message;
 

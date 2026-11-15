@@ -29,6 +29,8 @@ unity command gf --help
 
 Commands: `unity command gf <name>` — logic lives in `GfDebugSession` / `GfDebugScreens`; MCP tools stay separate.
 
+`gf capture_screen --screen-id battle`：已在战斗中则就地截图；否则 `--encounter-id`（可选）进入指定遭遇，默认序章。
+
 Map overview (EditMode-safe):
 
 ```powershell

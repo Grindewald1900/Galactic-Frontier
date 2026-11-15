@@ -70,14 +70,16 @@ namespace GalacticFrontier.DebugTools
             [CliArg("screen-id", "Page id: bridge, explore, formation, missions, ship, recruit, battle, …", Required = true)] string screenId) =>
             Write(cmd, () => GfDebugSession.OpenScreen(screenId));
 
-        [CliGroupCommand(Group, "Open a page, wait for UI, capture Game view (incl. overlays). Writes under Temp/gf-ui-shots.",
+        [CliGroupCommand(Group, "Open a page, wait for UI, capture Game view (incl. overlays). Writes under Temp/gf-ui-shots. For battle: if already in BattleScene, captures in place; else jumps --encounter-id (default prologue).",
             Effect = CommandEffect.Additive, Tags = new[] { "debug", "capture" })]
         internal static ExitCode CaptureScreen(
             CommandContext cmd,
             [CliArg("screen-id", "Page id. Same ids as gf open_screen.", Required = true)] string screenId,
             [CliArg("width", "Game view width. Optional; must be paired with height.")] int width = 0,
-            [CliArg("height", "Game view height. Optional; must be paired with width.")] int height = 0) =>
-            Write(cmd, () => GfDebugSession.CaptureScreen(screenId, width, height));
+            [CliArg("height", "Game view height. Optional; must be paired with width.")] int height = 0,
+            [CliArg("encounter-id", "For screen-id=battle when not already fighting: encounter to enter. Empty = prologue.")] string encounterId = "",
+            [CliArg("region-id", "Optional region for battle jump when encounter-id is set.")] string regionId = "") =>
+            Write(cmd, () => GfDebugSession.CaptureScreen(screenId, width, height, encounterId ?? "", regionId ?? ""));
 
         [CliGroupCommand(Group, "Validate QuestCatalog: item/region/body/gather/enemy refs, dependency DAG, story reachability.",
             Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "quest", "validate" })]
