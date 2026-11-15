@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 809ab7a7cf040554097926e8f76c1fb7
+guid: fd686201a70b9ee4da663ad650e2fc80
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1935178168442108109
-    second: _raw_icon_energy_cell_icon_s42205_0
+      213: -9129277369036415932
+    second: icon_nav_shard_fragment_icon_s42208_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: _raw_icon_energy_cell_icon_s42205_0
+      name: icon_nav_shard_fragment_icon_s42208_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 2
         y: 0
-        width: 512
-        height: 512
+        width: 61
+        height: 64
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 337cae475bdd425e0800000000000000
-      internalID: -1935178168442108109
+      spriteID: 44c52921a9a4e4180800000000000000
+      internalID: -9129277369036415932
       vertices: []
       indices: 
       edges: []

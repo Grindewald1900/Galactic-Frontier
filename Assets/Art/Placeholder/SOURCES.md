@@ -182,3 +182,54 @@ Canvas VFX under `Assets/Art/Placeholder/VFX/` are procedural ParticleSystem + *
 - seed: `42208`
 - prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, nav shard fragment icon
 - negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/compare_icon_illustrious_s43001.png` (2026-11-15 18:59 UTC)
+- type: `icon`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/icon_api.json`
+- seed: `43001`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, compare scrap metal crate icon
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/compare_icon_z_image_s43001.png` (2026-11-15 19:00 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `43001`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, compare scrap metal crate icon
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/background/compare_bg_z_image_s43002.png` (2026-11-15 19:01 UTC)
+- type: `background`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_background_api.json`
+- seed: `43002`
+- rembg: `False`
+- prompt: cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier, compare outer belt deep navy starfield with distant station silhouette
+- negative: busy UI, watermark, high noise, overexposed
+
+### Generated `Assets/Art/Placeholder/Generated/background/compare_bg_illustrious_s43002.png` (2026-11-15 19:02 UTC)
+- type: `background`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/background_api.json`
+- seed: `43002`
+- rembg: `False`
+- prompt: cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier, compare outer belt deep navy starfield with distant station silhouette
+- negative: busy UI, watermark, high noise, overexposed
+
+### art-pass rembg reprocess (2026-11-15 19:03 UTC)
+- Applied `rembg` to previous tooling batch: 10 portraits + 8 icons under `Generated/`.
+- Re-copied role portraits to `enemy_guard/hunter/raider/support/boss` (Art + Resources + Cards/Characters).
+- Re-copied icons to `res_scrap/iron/crystal/organic/energy/alloy/parts/nav_shard`.
+- rembg version: 2.0.69 (MIT).
+
+### Model compare samples (2026-11-15 19:03 UTC)
+- `Generated/icon/compare_icon_illustrious_s43001.png` vs `compare_icon_z_image_s43001.png` (seed 43001) → **default icon = z_image**
+- `Generated/background/compare_bg_z_image_s43002.png` vs `compare_bg_illustrious_s43002.png` (seed 43002) → **default background = z_image**
+- Portraits/card-art remain **illustrious** (anime style-guide fit).

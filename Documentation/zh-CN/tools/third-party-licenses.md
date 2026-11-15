@@ -18,3 +18,14 @@ Prefab：`Assets/Art/Placeholder/VFX/vfx_play_trail_hit.prefab`、`vfx_resource_
 | rembg | AI 生成图标/立绘背景抠图 | MIT | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
 | Pillow | AI 生成图像裁切与缩放 | HPND (MIT-CMU-style) | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
 | requests | ComfyUI 本地 HTTP API 客户端 | Apache-2.0 | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
+
+### AI 模型权重（本地 Comfy Desktop，仅占位草稿）
+
+| 权重 | 用途 | 许可证 | 来源 | 引入阶段 |
+| --- | --- | --- | --- | --- |
+| `z_image_turbo_bf16.safetensors` | 图标 / 星域背景默认引擎 | **Apache-2.0** | [Comfy-Org/z_image_turbo](https://huggingface.co/Comfy-Org/z_image_turbo)（diffusion_models） | art-pass |
+| `qwen_3_4b.safetensors` | Z-Image 文本编码器 | Apache-2.0（随 z_image_turbo 包） | 同上（text_encoders） | art-pass |
+| `ae.safetensors` | Z-Image VAE | Apache-2.0（随 z_image_turbo 包） | 同上（vae） | art-pass |
+| `Illustrious-XL-v1.1.safetensors` | 头像 / 卡面插画默认引擎 | 见模型卡（Illustrious / OnomaAI；**非最终商用美术**，仅占位） | 本地 Comfy checkpoints | tooling / art-pass |
+
+> 占位图可随时替换；若发行包内保留 AI 草稿，须在发行清单复述上表许可。Z-Image 系列可商用（Apache-2.0）；Illustrious 权重请以当时模型卡为准，本仓库仅作内部占位草稿。

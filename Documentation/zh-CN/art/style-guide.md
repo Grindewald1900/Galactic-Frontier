@@ -95,11 +95,23 @@
 
 ## 6. Prompt 模板基线（与 `Tools/gf-comfy/config.json` 同步）
 
-| 类型 | 工作流模板 | 输出尺寸 | `rembg` | 默认种子 | 核心 `stylePrefix` |
-| --- | --- | --- | :---: | :---: | --- |
-| `icon` | `workflows/icon_api.json` | `64×64`（生成 `512×512`） | 是 | `42001` | `flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background,` |
-| `portrait` | `workflows/portrait_api.json` | `768×768` | 是 | `42002` | `anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background,` |
-| `card-art` | `workflows/card_art_api.json` | `768×1024` | 否 | `42003` | `vertical card illustration, sci-fi anime, subject upper half, dark lower half for UI overlay, galactic frontier,` |
-| `background` | `workflows/background_api.json` | `1920×1080` | 否 | `42004` | `cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier,` |
+| 类型 | 默认引擎 | 工作流模板 | 输出尺寸 | `rembg` | 默认种子 | 核心 `stylePrefix` |
+| --- | --- | --- | --- | :---: | :---: | --- |
+| `icon` | **z_image** | `workflows/z_image_icon_api.json` | `64×64`（生成 `512×512`） | 是 | `42001` | `flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background,` |
+| `portrait` | **illustrious** | `workflows/portrait_api.json` | `768×768` | 是 | `42002` | `anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background,` |
+| `card-art` | **illustrious** | `workflows/card_art_api.json` | `768×1024` | 否 | `42003` | `vertical card illustration, sci-fi anime, subject upper half, dark lower half for UI overlay, galactic frontier,` |
+| `background` | **z_image** | `workflows/z_image_background_api.json` | `1920×1080`（潜空间 `1280×720` 再缩放） | 否 | `42004` | `cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier,` |
+
+### 6.1 模型对比结论（art-pass / 2026-11）
+
+同题同种子对照（`compare_*_s43001/02`，见 `Assets/Art/Placeholder/Generated/`）：
+
+| 类型 | Illustrious XL | Z-Image Turbo | **选用** |
+| --- | --- | --- | --- |
+| Icon | rembg 后易碎边/糊成噪点，小尺寸轮廓不稳 | 剪影清晰、金/青高光可读、抠底干净 | **z_image** |
+| Background | 易出文字水印、近景舰体占满 UI 中区 | 深海军蓝负空间、星云偏右上，适合星图/战斗底板 | **z_image** |
+| Portrait / Card-art | 动画头肩立绘更贴风格指南 | 写实偏强，角色一致性弱于 Illustrious | **illustrious** |
+
+Z-Image 权重：`diffusion_models/z_image_turbo_bf16.safetensors` + `text_encoders/qwen_3_4b.safetensors` + `vae/ae.safetensors`（Apache-2.0，见 `third-party-licenses.md`）。批量出图后务必 `gf_comfy.py --free` 释放显存。
 
 > 补充或调整 Prompt 模板时，应先更新本文档再同步修改 `Tools/gf-comfy/config.json`，保证美术产出与程序调用一致。

@@ -2,13 +2,39 @@
   "apiBase": "http://127.0.0.1:8188",
   "outputRoot": "Assets/Art/Placeholder/Generated",
   "sourcesMd": "Assets/Art/Placeholder/SOURCES.md",
-  "modelsNote": "Local Comfy Desktop shared models: z_image_turbo, Illustrious-XL, anima (see ComfyUI-Shared/models).",
+  "modelsNote": "Local Comfy Desktop shared models: z_image_turbo_bf16 (diffusion_models) + qwen_3_4b (text_encoders) + ae.safetensors (vae); Illustrious-XL-v1.1 (checkpoints).",
+  "defaultEngine": "illustrious",
+  "engines": {
+    "illustrious": {
+      "label": "Illustrious XL v1.1 (CheckpointLoaderSimple)",
+      "license": "Illustrious XL — see Documentation/zh-CN/tools/third-party-licenses.md (Fair AI / model card)",
+      "bestFor": ["portrait", "card-art"],
+      "workflows": {
+        "icon": "workflows/icon_api.json",
+        "portrait": "workflows/portrait_api.json",
+        "card-art": "workflows/card_art_api.json",
+        "background": "workflows/background_api.json"
+      }
+    },
+    "z_image": {
+      "label": "Z-Image Turbo (UNET + Qwen3-4B + AE VAE)",
+      "license": "Apache-2.0 (Comfy-Org/z_image_turbo weights)",
+      "bestFor": ["icon", "background"],
+      "workflows": {
+        "icon": "workflows/z_image_icon_api.json",
+        "portrait": "workflows/z_image_icon_api.json",
+        "card-art": "workflows/z_image_card_art_api.json",
+        "background": "workflows/z_image_background_api.json"
+      }
+    }
+  },
   "types": {
     "icon": {
       "width": 64,
       "height": 64,
       "seed": 42001,
-      "workflow": "workflows/icon_api.json",
+      "defaultEngine": "z_image",
+      "workflow": "workflows/z_image_icon_api.json",
       "stylePrefix": "flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background,",
       "negative": "blurry, photo, noisy, cluttered, text watermark, low contrast, busy background",
       "rembg": true
@@ -17,6 +43,7 @@
       "width": 768,
       "height": 768,
       "seed": 42002,
+      "defaultEngine": "illustrious",
       "workflow": "workflows/portrait_api.json",
       "stylePrefix": "anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background,",
       "negative": "full body cropped badly, extra limbs, blurry face, watermark, busy background",
@@ -26,6 +53,7 @@
       "width": 768,
       "height": 1024,
       "seed": 42003,
+      "defaultEngine": "illustrious",
       "workflow": "workflows/card_art_api.json",
       "stylePrefix": "vertical card illustration, sci-fi anime, subject upper half, dark lower half for UI overlay, galactic frontier,",
       "negative": "watermark, low contrast, text UI, cropped face",
@@ -35,7 +63,8 @@
       "width": 1920,
       "height": 1080,
       "seed": 42004,
-      "workflow": "workflows/background_api.json",
+      "defaultEngine": "z_image",
+      "workflow": "workflows/z_image_background_api.json",
       "stylePrefix": "cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier,",
       "negative": "busy UI, watermark, high noise, overexposed",
       "rembg": false
