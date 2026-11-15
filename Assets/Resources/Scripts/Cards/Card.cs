@@ -177,6 +177,7 @@ namespace Assets.Resources.Scripts.Cards
             transform.localScale = baseScale;
             GfUiMotion.HitShake(transform, restPos);
             GfUiMotion.HitPulse(transform, baseScale);
+            GfUiVfx.PlayHitBurst(transform.parent, transform.localPosition);
         }
 
         private IEnumerator ApplyDamage(Card player, List<DamageEntity> damage)
@@ -254,6 +255,7 @@ namespace Assets.Resources.Scripts.Cards
             Vector3 attackPos = isPlayerCard ? startPos + new Vector3(moveDistance, 0, 0) : startPos - new Vector3(moveDistance, 0, 0);
             // LitMotion flight out, then return — presentation only.
             GfUiMotion.PlayFlight(transform, startPos, attackPos);
+            GfUiVfx.PlayTrailThenHit(transform.parent, startPos, attackPos);
             var theme = GfUiMotion.Theme;
             float outSec = theme != null ? theme.PlayFlightSeconds : 0.28f;
             DOVirtual.DelayedCall(outSec, () =>

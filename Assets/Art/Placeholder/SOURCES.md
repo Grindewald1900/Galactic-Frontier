@@ -36,3 +36,5 @@ Flat shapes, NexusTheme-aligned colors (gold/cyan/green/purple, slate), white ou
 Button press / reward appear use the existing project LeanTween under `Assets/LeanTween/` (MIT, already vendored). Do not add a second copy under Plugins.
 
 Battle card hover / hit shake / damage pop / panel enter use **LitMotion** (`com.annulusgames.lit-motion` 2.0.2, MIT) via `GfUiMotion` + `Resources/Ui/GfUiMotionTheme`. See `Documentation/zh-CN/tools/third-party-licenses.md`.
+
+Canvas VFX under `Assets/Art/Placeholder/VFX/` are procedural ParticleSystem + **ParticleEffectForUGUI** (`com.coffee.ui-particle` 4.13.1, MIT) prefabs (`vfx_play_trail_hit`, `vfx_resource_gain`). Regenerate: **Galactic Frontier → UI → Generate Canvas VFX Prefabs**.
