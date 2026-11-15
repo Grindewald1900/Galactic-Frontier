@@ -220,7 +220,23 @@ namespace GalacticFrontier.DebugTools
             SettlePage();
             if (!MarkerVisible(spec.Marker))
                 return spec.Marker + " was covered or destroyed after opening.";
+            // Midgame story lists are long; scroll to the bottom so Active CH-11+ rows are in frame.
+            if (spec.Id == "missions" || spec.Id == "bridge")
+                ScrollVerticalListsToBottom();
             return null;
+        }
+
+        static void ScrollVerticalListsToBottom()
+        {
+            var scrolls = UnityEngine.Object.FindObjectsByType<ScrollRect>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            foreach (var scroll in scrolls)
+            {
+                if (scroll == null || !scroll.vertical) continue;
+                Canvas.ForceUpdateCanvases();
+                scroll.verticalNormalizedPosition = 0f;
+            }
+
+            SettlePage();
         }
 
         static string OpenRecruitResult()

@@ -32,7 +32,7 @@ namespace Assets.Resources.Scripts.Quest.Domain
 
         private static List<QuestDef> Build()
         {
-            var list = new List<QuestDef>(51);
+            var list = new List<QuestDef>(64);
             // Chapter 1 — launch & first win (OB absorbed as checkboxes under CH)
             list.Add(Ob(QuestIds.ObFormation, "OB-01", 1, 1, "Form a Deck", "编成首支队伍",
                 "Open Formation and put at least one card into an unlocked deck.",
@@ -146,6 +146,68 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 "终章：战斗+补给+航标综合验收。",
                 "Battle", new[] { QuestIds.ChExpeditionPrep }, "", "", "",
                 Credit(400), Item("con_recruit_ticket", 2, 1)));
+
+            // Chapter 4 — mesh convergence after the lock
+            list.Add(Story(QuestIds.ChSecondSpur, "CH-11", 11, 4, "Second Spur", "另一条航线",
+                "Restore a second mid-lane beacon (Mining, Convoy, or Rift) beyond the one that opened the lock.",
+                "在已选航线之外，再恢复一条中段航标（矿脉 / 护航 / 裂隙）。",
+                "True fork has a cost — stabilize the mesh with a second spur.",
+                "真分叉有代价：补第二条中段航线以稳航网。",
+                "Battle", new[] { QuestIds.ChOpenTheLock }, "", "", "",
+                Credit(180), Item("mat_energy_cell", 6)));
+            list.Add(Story(QuestIds.ChAbyssEdge, "CH-12", 12, 4, "Abyssal Edge", "深渊边界",
+                "Clear Abyssal Edge stage 1 and enter the merge lane.",
+                "清剿深渊边界第 1 阶段，进入汇合航道。",
+                "Abyss is the mid-game merge after Mining or Rift.",
+                "深渊是矿脉或裂隙之后的中段汇合。",
+                "Battle", new[] { QuestIds.ChSecondSpur }, "", "", "",
+                Credit(200), Item("mat_scrap", 25)));
+            list.Add(Story(QuestIds.ChAbyssBeacon, "CH-13", 13, 4, "Pressure Beacon", "高压航标",
+                "Restore the Abyssal Edge beacon to finish the merge.",
+                "恢复深渊航标，完成汇合。",
+                "Beacon restore closes the mid-game merge.",
+                "航标恢复闭合中段汇合。",
+                "Battle", new[] { QuestIds.ChAbyssEdge }, "", "", "",
+                Credit(280), Item("mat_alloy_plate", 4), Item("mat_nav_shard", 2)));
+            list.Add(Story(QuestIds.ChLineOnline, "CH-14", 14, 4, "Line Online", "港口产线",
+                "Build any automated production line at the workshop port.",
+                "在港口工坊建造任意一条自动化产线。",
+                "Production lines become a main midgame sink.",
+                "产线成为中后期主线沉。",
+                "Crafting", new[] { QuestIds.ChAbyssBeacon }, "", "", "",
+                Credit(220), Item("mat_repair_parts", 10), Item("con_repair_kit", 2)));
+
+            // Chapter 5 — industry skeleton
+            list.Add(Story(QuestIds.ChLineTier, "CH-15", 15, 5, "Line Tier Up", "产线升阶",
+                "Upgrade any built production line to tier 2.",
+                "将任一已建产线升到 T2。",
+                "Higher line tiers unlock mid recipes and soak mats.",
+                "更高产线等级解锁中阶配方并消化原料。",
+                "Crafting", new[] { QuestIds.ChLineOnline }, "", "", "",
+                Credit(250), Item("mat_nav_shard", 2)));
+            list.Add(Story(QuestIds.ChModulePush, "CH-16", 16, 5, "Module Push", "舰装加压",
+                "Raise combined ship module levels to at least 10.",
+                "将舰船模块等级合计提升到至少 10。",
+                "Steep module costs are the midgame scrap/credit sink.",
+                "陡峭的模块成本是中后期废料/信用沉。",
+                "Ship", new[] { QuestIds.ChLineTier }, "", "", "",
+                Credit(300), Item("mat_scrap", 40)));
+
+            // Chapter 6 — second frontier signal skeleton
+            list.Add(Story(QuestIds.ChRareStock, "CH-17", 17, 6, "Rare Stockpile", "稀有囤积",
+                "Hold at least 5 Nav Shards in the warehouse.",
+                "仓库持有至少 5 个航网残片。",
+                "Rare mats gate late upgrades without shop spam.",
+                "稀有物资门槛卡住后期升级，避免商店刷货。",
+                "Inventory", new[] { QuestIds.ChModulePush }, "", "", "",
+                Credit(350), Item("mat_alloy_plate", 6)));
+            list.Add(Story(QuestIds.ChSecondSignal, "CH-18", 18, 6, "Second Frontier Signal", "第二前沿信号",
+                "Hear the second-frontier signal in the anchor debris field (narrative capstone).",
+                "在锚点残骸带听见第二前沿信号（叙事收束）。",
+                "Cliffhanger only — no second-sector teleport.",
+                "仅叙事收束，不传送第二星域。",
+                "Battle", new[] { QuestIds.ChRareStock }, "", "", "",
+                Credit(500), Item("con_recruit_ticket", 2, 1)));
 
             AddExpedition(list, "outer", WorldConstants.OuterBeltId, QuestIds.BodyOuter, 3,
                 new[] { "EX-outer-R1", "EX-outer-R2", "EX-outer-R3" },

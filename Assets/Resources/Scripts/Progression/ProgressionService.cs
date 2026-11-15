@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Assets.Resources.Scripts.Cards;
-using Assets.Resources.Scripts.ChapterQuest;
 using Assets.Resources.Scripts.Deck;
 using Assets.Resources.Scripts.Deck.Domain;
 using Assets.Resources.Scripts.Economy;
@@ -9,6 +8,8 @@ using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Market;
 using Assets.Resources.Scripts.Progression.Domain;
+using Assets.Resources.Scripts.Quest;
+using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.UI.Nexus;
 using Assets.Resources.Scripts.Unlock;
 using Assets.Resources.Scripts.Utils;
@@ -284,11 +285,16 @@ namespace Assets.Resources.Scripts.Progression
             ShipService.EnsureReady();
             var commander = Math.Max(1, DataUtil.Instance?.currentPlayer?.level ?? 1);
             var ship = ShipService.State != null ? Math.Max(1, ShipService.State.level) : 1;
-            var chapter1 = ChapterQuestService.IsChapterComplete;
+            // Chapter clears track story Claim ids (not legacy chapterComplete, which waits for all Story).
+            QuestService.EnsureLoaded();
+            var qs = QuestService.State;
+            var chapter1 = QuestRules.IsClaimed(qs, QuestIds.ChOpenTheLock);
+            var chapter2 = QuestRules.IsClaimed(qs, QuestIds.ChLineOnline);
+            var chapter3 = QuestRules.IsClaimed(qs, QuestIds.ChSecondSignal);
             var dispatch = ShipService.GetModuleLevel("mod_command");
             var auto = ShipService.GetModuleLevel("mod_automation");
-            var slots = DeckUnlockTable.ComputeUnlockedSlots(commander, ship, chapter1, false, dispatch);
-            var parallel = DeckUnlockTable.ComputeMaxParallel(commander, ship, false, auto);
+            var slots = DeckUnlockTable.ComputeUnlockedSlots(commander, ship, chapter1, chapter2, dispatch);
+            var parallel = DeckUnlockTable.ComputeMaxParallel(commander, ship, chapter3, auto);
             var changed = false;
             if (slots > DeckService.State.unlockedDeckSlots)
             {

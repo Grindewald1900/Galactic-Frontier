@@ -137,6 +137,7 @@ namespace Assets.Resources.Scripts.Economy
             line.built = true;
             line.tier = Mathf.Max(1, line.tier);
             IdleSettlementService.Save();
+            Assets.Resources.Scripts.Quest.QuestService.NotifyProductionLineBuilt();
             Debug.Log($"[LINE] built {lineId}");
             return EconomyCommandResult.Ok();
         }
@@ -199,6 +200,8 @@ namespace Assets.Resources.Scripts.Economy
 
             line.tier += 1;
             IdleSettlementService.Save();
+            if (line.tier >= 2)
+                Assets.Resources.Scripts.Quest.QuestService.NotifyMidLineTierUpgraded();
             Debug.Log($"[LINE] {lineId} -> T{line.tier}");
             return EconomyCommandResult.Ok();
         }

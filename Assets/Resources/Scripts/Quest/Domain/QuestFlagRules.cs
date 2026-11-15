@@ -34,6 +34,14 @@ namespace Assets.Resources.Scripts.Quest.Domain
                     || flags.miningSpurWon,
                 QuestIds.ChExpeditionPrep => flags.pendingLootClaimed && flags.shopTradedOnce,
                 QuestIds.ChOpenTheLock => flags.frontierBossWon,
+                QuestIds.ChSecondSpur => false, // needs MidLaneBeaconCount via QuestRules
+                QuestIds.ChAbyssEdge => flags.abyssEdgeWon,
+                QuestIds.ChAbyssBeacon => false, // needs beacon via QuestRules
+                QuestIds.ChLineOnline => flags.productionLineBuilt,
+                QuestIds.ChLineTier => flags.midLineTierUpgraded,
+                QuestIds.ChModulePush => flags.midModulesPushed,
+                QuestIds.ChRareStock => flags.rareStocked,
+                QuestIds.ChSecondSignal => flags.secondSignalHeard,
                 _ => false
             };
         }

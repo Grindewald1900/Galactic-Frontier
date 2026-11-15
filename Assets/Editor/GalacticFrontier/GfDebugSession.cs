@@ -161,7 +161,7 @@ namespace GalacticFrontier.DebugTools
                 return GfDebugResult.Fail(error);
 
             QuestService.EnsureLoaded(data);
-            var target = QuestCatalog.Get(questId.Trim());
+            var target = ResolveCatalogQuest(questId.Trim());
             if (target == null)
                 return GfDebugResult.Fail("Unknown quest id: " + questId);
             if (target.type != QuestType.Loop && Claimed(target.questId))
@@ -485,9 +485,57 @@ namespace GalacticFrontier.DebugTools
                             return "Could not stock repair kits for expedition prep.";
                     }
                     QuestService.NotifyPendingLootClaimed();
+                    QuestService.NotifyShopTraded();
                     return null;
                 case QuestIds.ChOpenTheLock:
                     QuestService.NotifyRegionVictory(WorldConstants.FrontierBossId);
+                    return null;
+                case QuestIds.ChSecondSpur:
+                {
+                    // Ensure a second mid-lane beacon beyond the rift restored for CH-08.
+                    if (QuestRules.MidLaneBeaconCount() >= 2)
+                        return null;
+                    string second = WorldConstants.MiningSpurId;
+                    if (QuestRules.BeaconRestored(WorldConstants.MiningSpurId))
+                        second = WorldConstants.ConvoyLaneId;
+                    var camp = NodeCampaignCatalog.Get(second);
+                    int stages = camp != null ? camp.StageCount : 0;
+                    return stages > 0
+                        ? AdvanceRegion(second, stages)
+                        : "Second mid-lane campaign is missing.";
+                }
+                case QuestIds.ChAbyssEdge:
+                    return AdvanceRegion(WorldConstants.AbyssalEdgeId, 1);
+                case QuestIds.ChAbyssBeacon:
+                {
+                    var abyss = NodeCampaignCatalog.Get(WorldConstants.AbyssalEdgeId);
+                    int stages = abyss != null ? abyss.StageCount : 0;
+                    return stages > 0
+                        ? AdvanceRegion(WorldConstants.AbyssalEdgeId, stages)
+                        : "Abyssal Edge campaign is missing.";
+                }
+                case QuestIds.ChLineOnline:
+                    QuestService.NotifyProductionLineBuilt();
+                    return null;
+                case QuestIds.ChLineTier:
+                    QuestService.NotifyMidLineTierUpgraded();
+                    return null;
+                case QuestIds.ChModulePush:
+                    QuestService.NotifyMidModulesPushed();
+                    return null;
+                case QuestIds.ChRareStock:
+                {
+                    int have = QuestRules.CountItem(EconomyConstants.NavShardDefId);
+                    int need = QuestRules.RareStockMin - have;
+                    if (need > 0
+                        && !ProductionService.TryAddLocal(
+                            ItemFactory.FromDef(EconomyConstants.NavShardDefId, need)))
+                        return "Could not grant nav shards for rare stockpile.";
+                    QuestService.NotifyRareStocked();
+                    return null;
+                }
+                case QuestIds.ChSecondSignal:
+                    QuestService.NotifySecondSignalHeard();
                     return null;
             }
 
@@ -655,6 +703,21 @@ namespace GalacticFrontier.DebugTools
                     if (stage != null && stage.encounterId == encounterId)
                         return region.regionId;
                 }
+            }
+
+            return null;
+        }
+
+        /// <summary>Resolve by questId or displayId (e.g. CH-11).</summary>
+        private static QuestDef ResolveCatalogQuest(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return null;
+            var byId = QuestCatalog.Get(raw);
+            if (byId != null) return byId;
+            foreach (var def in QuestCatalog.All)
+            {
+                if (def != null && string.Equals(def.displayId, raw, System.StringComparison.OrdinalIgnoreCase))
+                    return def;
             }
 
             return null;

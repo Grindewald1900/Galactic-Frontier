@@ -524,12 +524,23 @@ namespace Assets.Resources.Scripts.Quest
                 State.flags.miningSpurWon = true;
             if (regionId == WorldConstants.FrontierBossId)
                 State.flags.frontierBossWon = true;
+            if (regionId == WorldConstants.AbyssalEdgeId)
+                State.flags.abyssEdgeWon = true;
             if (regionId == WorldConstants.QuantumRiftId)
             {
                 State.flags.riftBeaconRestored = true;
-                // Prefer rift expedition tracking without a fake mid-game fork UI.
                 if (string.IsNullOrEmpty(State.routeChoice))
                     State.routeChoice = "rift";
+                State.flags.routeChoiceMade = true;
+            }
+            if (regionId == WorldConstants.ConvoyLaneId && string.IsNullOrEmpty(State.routeChoice))
+            {
+                State.routeChoice = "convoy";
+                State.flags.routeChoiceMade = true;
+            }
+            if (regionId == WorldConstants.MiningSpurId && string.IsNullOrEmpty(State.routeChoice))
+            {
+                State.routeChoice = "mining";
                 State.flags.routeChoiceMade = true;
             }
             Evaluate(persist: true);
@@ -539,6 +550,41 @@ namespace Assets.Resources.Scripts.Quest
         {
             EnsureLoaded();
             State.flags.pendingLootClaimed = true;
+            Save();
+        }
+
+        public static void NotifyProductionLineBuilt()
+        {
+            EnsureLoaded();
+            State.flags.productionLineBuilt = true;
+            Save();
+        }
+
+        public static void NotifyMidLineTierUpgraded()
+        {
+            EnsureLoaded();
+            State.flags.midLineTierUpgraded = true;
+            Save();
+        }
+
+        public static void NotifyMidModulesPushed()
+        {
+            EnsureLoaded();
+            State.flags.midModulesPushed = true;
+            Save();
+        }
+
+        public static void NotifyRareStocked()
+        {
+            EnsureLoaded();
+            State.flags.rareStocked = true;
+            Save();
+        }
+
+        public static void NotifySecondSignalHeard()
+        {
+            EnsureLoaded();
+            State.flags.secondSignalHeard = true;
             Save();
         }
 

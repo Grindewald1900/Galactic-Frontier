@@ -96,6 +96,18 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public bool riftBeaconRestored;
         public bool pendingLootClaimed;
         public bool frontierBossWon;
+        /// <summary>CH-12: cleared Abyssal Edge stage 1 (or equivalent).</summary>
+        public bool abyssEdgeWon;
+        /// <summary>CH-14: at least one automated production line built.</summary>
+        public bool productionLineBuilt;
+        /// <summary>CH-15: any production line reached tier 2+.</summary>
+        public bool midLineTierUpgraded;
+        /// <summary>CH-16: midgame module-level push satisfied.</summary>
+        public bool midModulesPushed;
+        /// <summary>CH-17: rare nav-shard stockpile met.</summary>
+        public bool rareStocked;
+        /// <summary>CH-18: second-frontier signal narrative beat.</summary>
+        public bool secondSignalHeard;
     }
 
     public sealed class QuestDef
@@ -104,7 +116,7 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public string displayId;
         public QuestType type;
         public int order;
-        /// <summary>Story chapter bucket: 1 = launch, 2 = industry, 3 = rift push. 0 = not chapter-scoped.</summary>
+        /// <summary>Story chapter bucket: 1 launch, 2 workshop, 3 fork, 4 mesh, 5 industry, 6 signal. 0 = not chapter-scoped.</summary>
         public int chapterGroup;
         public string titleEn;
         public string titleZh;
@@ -169,6 +181,18 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public const string ChTwoRoutes = "ch1_two_routes";
         public const string ChExpeditionPrep = "ch1_expedition_prep";
         public const string ChOpenTheLock = "ch1_open_the_lock";
+
+        // Chapter 4 — mesh convergence (full)
+        public const string ChSecondSpur = "ch4_second_spur";
+        public const string ChAbyssEdge = "ch4_abyss_edge";
+        public const string ChAbyssBeacon = "ch4_abyss_beacon";
+        public const string ChLineOnline = "ch4_line_online";
+        // Chapter 5 — industry (skeleton)
+        public const string ChLineTier = "ch5_line_tier";
+        public const string ChModulePush = "ch5_module_push";
+        // Chapter 6 — second frontier signal (skeleton)
+        public const string ChRareStock = "ch6_rare_stock";
+        public const string ChSecondSignal = "ch6_second_signal";
 
         public const string ExOuterR1 = "ex_outer_r1";
         public const string ExOuterR2 = "ex_outer_r2";

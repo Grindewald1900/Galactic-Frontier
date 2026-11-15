@@ -103,5 +103,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public const int BaseCombatWear = 2;
         public const string ScrapDefId = "mat_scrap";
         public const string RepairKitDefId = "con_repair_kit";
+        /// <summary>Midgame rare mat: abyss/anchor elite + quest seed; sinks into line/ship high tiers.</summary>
+        public const string NavShardDefId = "mat_nav_shard";
     }
 }

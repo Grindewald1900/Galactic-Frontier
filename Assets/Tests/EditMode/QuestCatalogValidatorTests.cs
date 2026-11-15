@@ -13,7 +13,7 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
-        public void Story_ChaptersAreTagged_OneThroughThree()
+        public void Story_ChaptersAreTagged_OneThroughSix()
         {
             Assert.AreEqual(1, QuestCatalog.Get(QuestIds.ChPrologue).chapterGroup);
             Assert.AreEqual(1, QuestCatalog.Get(QuestIds.ChOuterCleanup).chapterGroup);
@@ -21,6 +21,10 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.AreEqual(2, QuestCatalog.Get(QuestIds.ChHullLeak).chapterGroup);
             Assert.AreEqual(3, QuestCatalog.Get(QuestIds.ChTwoRoutes).chapterGroup);
             Assert.AreEqual(3, QuestCatalog.Get(QuestIds.ChOpenTheLock).chapterGroup);
+            Assert.AreEqual(4, QuestCatalog.Get(QuestIds.ChSecondSpur).chapterGroup);
+            Assert.AreEqual(4, QuestCatalog.Get(QuestIds.ChLineOnline).chapterGroup);
+            Assert.AreEqual(5, QuestCatalog.Get(QuestIds.ChModulePush).chapterGroup);
+            Assert.AreEqual(6, QuestCatalog.Get(QuestIds.ChSecondSignal).chapterGroup);
         }
 
         [Test]

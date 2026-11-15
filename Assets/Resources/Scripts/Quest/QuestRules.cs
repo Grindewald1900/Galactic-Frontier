@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.CharacterPanel;
@@ -48,6 +49,9 @@ namespace Assets.Resources.Scripts.Quest
         /// <summary>
         /// Accepts the next quest once the prerequisite is done. Claiming its reward is separate.
         /// </summary>
+        public const int MidModuleLevelTarget = 10;
+        public const int RareStockMin = 5;
+
         /// <summary>True when any mid-game fork lane (Mining / Convoy / Rift) is finished.</summary>
         public static bool MidLaneBeaconOrExpeditionDone(QuestState state) =>
             BeaconRestored(WorldConstants.MiningSpurId)
@@ -56,6 +60,16 @@ namespace Assets.Resources.Scripts.Quest
             || IsClaimed(state, QuestIds.ExMiningR3)
             || IsClaimed(state, QuestIds.ExConvoyR3)
             || IsClaimed(state, QuestIds.ExRiftR3);
+
+        /// <summary>How many mid-lane beacons (Mining / Convoy / Rift) are restored.</summary>
+        public static int MidLaneBeaconCount()
+        {
+            int n = 0;
+            if (BeaconRestored(WorldConstants.MiningSpurId)) n++;
+            if (BeaconRestored(WorldConstants.ConvoyLaneId)) n++;
+            if (BeaconRestored(WorldConstants.QuantumRiftId)) n++;
+            return n;
+        }
 
         public static bool PrerequisiteSatisfied(QuestState state, string questId)
         {
@@ -97,6 +111,15 @@ namespace Assets.Resources.Scripts.Quest
                             || BeaconRestored(WorldConstants.ConvoyLaneId),
                         QuestIds.ChExpeditionPrep => f.pendingLootClaimed && HasExpeditionSupplies() && f.shopTradedOnce,
                         QuestIds.ChOpenTheLock => f.frontierBossWon || BeaconRestored(WorldConstants.FrontierBossId),
+                        QuestIds.ChSecondSpur => MidLaneBeaconCount() >= 2,
+                        QuestIds.ChAbyssEdge => f.abyssEdgeWon || StageAtLeast(WorldConstants.AbyssalEdgeId, 1),
+                        QuestIds.ChAbyssBeacon => BeaconRestored(WorldConstants.AbyssalEdgeId)
+                            || IsClaimed(state, QuestIds.ExAbyssR3),
+                        QuestIds.ChLineOnline => f.productionLineBuilt || HasBuiltProductionLine(),
+                        QuestIds.ChLineTier => f.midLineTierUpgraded || HasProductionLineTierAtLeast(2),
+                        QuestIds.ChModulePush => f.midModulesPushed || ShipModuleLevelSum() >= MidModuleLevelTarget,
+                        QuestIds.ChRareStock => f.rareStocked || CountItem(EconomyConstants.NavShardDefId) >= RareStockMin,
+                        QuestIds.ChSecondSignal => f.secondSignalHeard,
                         _ => QuestFlagRules.IsStoryFlagMet(f, def.questId)
                     };
                 case QuestType.Expedition:
@@ -238,6 +261,46 @@ namespace Assets.Resources.Scripts.Quest
         {
             ShipService.EnsureReady();
             return ShipService.GetModuleLevel("mod_cargo");
+        }
+
+        public static int ShipModuleLevelSum()
+        {
+            ShipService.EnsureReady();
+            var ship = ShipService.State;
+            if (ship?.modules == null) return 0;
+            int sum = 0;
+            foreach (var m in ship.modules)
+            {
+                if (m != null)
+                    sum += Math.Max(0, m.level);
+            }
+
+            return sum;
+        }
+
+        public static bool HasBuiltProductionLine()
+        {
+            ProductionLineService.EnsureLoaded();
+            foreach (var line in ProductionLineService.Lines)
+            {
+                if (line != null && line.built)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public static bool HasProductionLineTierAtLeast(int tier)
+        {
+            if (tier <= 0) return true;
+            ProductionLineService.EnsureLoaded();
+            foreach (var line in ProductionLineService.Lines)
+            {
+                if (line != null && line.built && line.tier >= tier)
+                    return true;
+            }
+
+            return false;
         }
 
         /// <summary>Front row is slot 0–1; back row is 2–4. Formation lesson wants Asra front + Cole back.</summary>

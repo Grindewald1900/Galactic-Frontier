@@ -115,6 +115,10 @@ namespace Assets.Resources.Scripts.World
                 return WorldCommandResult.Fail(payError);
 
             var result = ShipRules.TryUpgradeModule(State, moduleId);
+            if (result != null && result.Success
+                && Assets.Resources.Scripts.Quest.QuestRules.ShipModuleLevelSum()
+                    >= Assets.Resources.Scripts.Quest.QuestRules.MidModuleLevelTarget)
+                Assets.Resources.Scripts.Quest.QuestService.NotifyMidModulesPushed();
             if (result.Success)
                 Save();
             return result;

@@ -18,6 +18,8 @@ They are not third-party downloads; replace them with final art later.
 
 Regenerate with menu **Galactic Frontier → UI → Generate Item Placeholder Icons** (`PlaceholderIconGenerator`).
 
+Midgame additions: `res_nav_shard` (航网残片) — purple procedural tile for `mat_nav_shard`.
+
 ## Runtime path
 
 Copies also live under `Assets/Resources/Images/Placeholder/` for `Resources.Load`.

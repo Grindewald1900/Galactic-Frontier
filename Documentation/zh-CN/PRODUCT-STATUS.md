@@ -53,7 +53,7 @@
 | 22 | [ux-loop-and-ia](22-ux-loop-and-ia.md) | 产品/UX | 部分 | 进行中 | P6 IA 已拍板；M6 验收待 PlayMode |
 | 23 | [procedural-universe-generation](23-procedural-universe-generation.md) | 规则/方向 | 部分 | 进行中 | `UniverseGenerator` 试点 + `gf validate_map` / `report_map` |
 | 24 | [early-chapter-experience](24-early-chapter-experience.md) | 内容/体验 | 部分 | 进行中 | **附录**：首章分镜与对白；11 步剧情已全部在 `QuestCatalog` |
-| 25 | [mvp-quest-flow](25-mvp-quest-flow.md) | 内容 | 部分 | 进行中 | **任务圣经**：第 1–3 章 51 条已接；第 4–6 章大纲见 §1.2（目标 +8 剧情 → 59）；`quests.json` 是存档不是目录 |
+| 25 | [mvp-quest-flow](25-mvp-quest-flow.md) | 内容 | 部分 | 进行中 | **任务圣经**：**59** 条（含 CH-11…18 midgame）；`quests.json` 是存档不是目录 |
 
 ---
 

@@ -155,6 +155,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
             set.Add("eq_scope");
             set.Add("eq_gather_drill");
             set.Add("eq_energy_pack");
+            set.Add(EconomyConstants.NavShardDefId); // quest / elite midgame source
             return set;
         }
 
@@ -179,6 +180,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
             set.Add("mat_fungal");
             set.Add("mat_biofiber");
             set.Add("mat_energy_cell");
+            set.Add(EconomyConstants.NavShardDefId); // line/ship high-tier sink (midgame)
             return set;
         }
     }

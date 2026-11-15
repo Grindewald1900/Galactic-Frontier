@@ -67,6 +67,7 @@ cd "J:\Unity3d\Projects\Galactic Frontier"
 | 规格 | 含义 |
 | --- | --- |
 | `quest:CH-08` / `quest:ch1_two_routes` | 跳任务后截任务页（missions） |
+| `quest:CH-11`…`CH-18` / `ch4_*`…`ch6_*` | 中后期主线（`gf-verify` 别名表已含；`jump_quest` 也认 displayId） |
 | `battle:enc_id` 或 `battle:enc_id,region_id` | 跳战斗后截 battle |
 | `screen:formation` | 直接截指定页面 |
 

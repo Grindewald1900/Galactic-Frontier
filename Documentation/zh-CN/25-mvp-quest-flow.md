@@ -200,9 +200,9 @@ LP-* 在对应节点 R2（挂机解锁）之后可接
 
 ---
 
-## 5. 剧情主链 `chapter_v1`（11）
+## 5. 剧情主链 `chapter_v1`（19）
 
-链 id：`chapter_v1`。实现：`ChapterQuestCatalog` / `ChapterQuestService`（Wave A 六步已落地；CH-06…CH-10 为契约）。
+链 id：`chapter_v1`。实现：`QuestCatalog`（CH-00…CH-10 首圈；CH-11…CH-14 第 4 章完整；CH-15…CH-18 第 5–6 章骨架）。
 
 ### 5.1 Wave A（已落地）
 

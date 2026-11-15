@@ -73,6 +73,11 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 "Tough organic strands used to bind synth meshes. Common convoy salvage across the frontier lanes.",
                 "用于固定合成网的强韧有机纤维。护航航道上常见的打捞物。",
                 "res_biofiber", 5, ResourceTier.Raw));
+            Add(Mat(
+                EconomyConstants.NavShardDefId, "Nav Shard", "航网残片",
+                "Fractured mesh crystal recovered from abyss and anchor wrecks. Gates midgame line and ship upgrades — not sold at starports.",
+                "从深渊与锚点残骸回收的断裂航网晶片。中后期产线/舰装门槛材料，星港不无限出售。",
+                "res_nav_shard", 40, ResourceTier.Refined));
 
             // --- Refined mats (tier Refined) ---
             Add(Mat(

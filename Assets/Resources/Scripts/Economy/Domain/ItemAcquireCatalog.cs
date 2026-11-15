@@ -76,6 +76,9 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 Craft("src_parts_craft", "Salvage Repair Parts", "拆解维修零件", "rcp_salvage_parts"),
                 Combat("src_parts_combat", "Combat salvage", "战斗打捞", "sec01_outer_belt"),
                 Market("src_parts_shop", "Starport trade", "星港交易"));
+            Add(EconomyConstants.NavShardDefId,
+                Combat("src_nav_abyss", "Abyss / Anchor elites", "深渊与锚点精英", "sec01_abyssal_edge"),
+                Mission("src_nav_quest", "Midgame story seeds", "中后期主线种子"));
 
             // Intermediates → craft
             Add("int_refined_ingot", Craft("src_ingot", "Smelt Ingot", "精炼锭配方", "rcp_smelt_ingot"));

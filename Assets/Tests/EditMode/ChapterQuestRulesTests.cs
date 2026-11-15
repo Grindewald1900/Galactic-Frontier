@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Assets.Resources.Scripts.ChapterQuest.Domain;
+using Assets.Resources.Scripts.Quest.Domain;
 using NUnit.Framework;
 
 namespace GalacticFrontier.Tests.EditMode
@@ -7,11 +8,12 @@ namespace GalacticFrontier.Tests.EditMode
     public class ChapterQuestRulesTests
     {
         [Test]
-        public void Catalog_HasElevenChapterSteps()
+        public void Catalog_HasNineteenChapterSteps()
         {
-            Assert.AreEqual(11, ChapterQuestCatalog.All.Count);
+            Assert.AreEqual(19, ChapterQuestCatalog.All.Count);
             Assert.AreEqual(ChapterQuestCatalog.StepPrologue, ChapterQuestCatalog.All[0].stepId);
             Assert.AreEqual(ChapterQuestCatalog.StepOpenTheLock, ChapterQuestCatalog.All[10].stepId);
+            Assert.AreEqual(QuestIds.ChSecondSignal, ChapterQuestCatalog.All[18].stepId);
         }
 
         [Test]
