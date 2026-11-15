@@ -42,7 +42,9 @@ namespace Assets.Resources.Scripts.World.Domain
             if (string.IsNullOrEmpty(encounterId)) return 1f;
             if (encounterId.Contains("rift")) return 1.10f;
             if (encounterId.Contains("frontier")) return 1.00f;
-            if (encounterId.Contains("abyss") || encounterId.Contains("convoy")) return 1.15f;
+            if (encounterId.Contains("abyss")) return 1.15f;
+            // Convoy is an early trade fork after Outer (not late-game).
+            if (encounterId.Contains("convoy")) return 1.05f;
             return 1f;
         }
 

@@ -199,9 +199,9 @@ namespace Assets.Resources.Scripts.World.Domain
             Add(Unit("abyss_elite_shepherd", "Host Shepherd", "宿主牧者", "Guard", "Magki", 6, 14f, 18f, 200f, 15f));
             Add(Unit("abyss_elite_leech", "Leech Chorus", "噬能合唱", "Striker", "Asra", 6, 17f, 10f, 140f, 18f));
 
-            // Convoy elite — mark / focus
-            Add(Unit("convoy_elite_cruiser", "Escort Breaker", "护航撕裂者", "Hunter", "Cole", 6, 18f, 12f, 160f, 20f));
-            Add(Unit("convoy_elite_jammer", "Jam Picket", "干扰哨舰", "Raider", "Sernia", 5, 14f, 9f, 120f, 22f));
+            // Convoy elite — mark / focus (early trade fork; below Abyss elites)
+            Add(Unit("convoy_elite_cruiser", "Escort Breaker", "护航撕裂者", "Hunter", "Cole", 4, 15f, 10f, 130f, 18f));
+            Add(Unit("convoy_elite_jammer", "Jam Picket", "干扰哨舰", "Raider", "Sernia", 3, 12f, 8f, 100f, 20f));
 
             // Frontier elite + boss
             Add(Unit("frontier_elite_veil", "Entropy Veil", "熵幕守卫", "Guard", "Magki", 7, 16f, 22f, 220f, 16f));

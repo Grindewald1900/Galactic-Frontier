@@ -166,5 +166,33 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.IsFalse(view.CanEnter);
             Assert.Greater(view.ShipGaps.Count, 0);
         }
+
+        [Test]
+        public void ConvoyFork_OpensAfterOuterWithModestShip()
+        {
+            var world = WorldRules.CreateNewPlayerWorld();
+            Assert.IsTrue(WorldRules.CompleteCampaign(world, WorldConstants.OuterBeltId, 1).Success);
+
+            var ship = ShipRules.CreateStarterShip();
+            Assert.IsTrue(ShipRules.TryUpgradeShipLevel(ship).Success);
+            Assert.IsTrue(ShipRules.TryUpgradeModule(ship, "mod_propulsion").Success);
+            Assert.IsTrue(ShipRules.TryUpgradeModule(ship, "mod_cargo").Success);
+            Assert.IsTrue(ShipRules.TryUpgradeModule(ship, "mod_armor").Success);
+            Assert.IsTrue(ShipRules.TryUpgradeModule(ship, "mod_scanner").Success);
+            Assert.IsTrue(ShipRules.TryUpgradeModule(ship, "mod_life_support").Success);
+
+            var convoy = WorldRules.BuildView(world, ship, WorldConstants.ConvoyLaneId);
+            Assert.AreEqual(RegionProgressState.Challengeable, convoy.Progress, string.Join("; ", convoy.ShipGaps));
+            Assert.IsTrue(convoy.CanEnter);
+
+            var gate = RegionCatalog.Get(WorldConstants.ConvoyLaneId).shipGate;
+            Assert.AreEqual(2, gate.level);
+            Assert.AreEqual(2, gate.cargo);
+            Assert.LessOrEqual(gate.range, 2);
+            Assert.AreEqual(0, gate.entropyResist, "Trade fork should not require entropy shield.");
+            Assert.Less(
+                EncounterBattleSim.RecommendedPlayerPower("enc_convoy_main"),
+                EncounterBattleSim.RecommendedPlayerPower("enc_abyss_main"));
+        }
     }
 }
