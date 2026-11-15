@@ -1,0 +1,37 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "tooling",
+    "recompile":  {
+                      "skipped":  true
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"a5883637-5113-4243-9548-12150ea972c8\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "battle:enc_prologue_sweep",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling\\01-battle-enc_prologue_sweep.png",
+                       "encounterId":  "enc_prologue_sweep",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling\\01-battle-enc_prologue_sweep.png"
+              ],
+    "ok":  true
+}

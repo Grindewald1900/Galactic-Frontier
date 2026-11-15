@@ -609,6 +609,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             logOpen = !LogCoversEnemyCard(chrome.GetComponent<Canvas>());
             logPanel.anchoredPosition = new Vector2(logOpen ? OpenX : ClosedX, (bottom - top) * 0.5f);
+            var logGroup = panelObject.GetComponent<CanvasGroup>();
+            if (logGroup == null)
+                logGroup = panelObject.AddComponent<CanvasGroup>();
+            GfUiMotion.PanelEnter(logPanel, logGroup);
 
             BattleLog.Appended += OnLogAppended;
             BattleLog.Cleared += OnLogCleared;

@@ -34,3 +34,5 @@ Flat shapes, NexusTheme-aligned colors (gold/cyan/green/purple, slate), white ou
 ## Motion
 
 Button press / reward appear use the existing project LeanTween under `Assets/LeanTween/` (MIT, already vendored). Do not add a second copy under Plugins.
+
+Battle card hover / hit shake / damage pop / panel enter use **LitMotion** (`com.annulusgames.lit-motion` 2.0.2, MIT) via `GfUiMotion` + `Resources/Ui/GfUiMotionTheme`. See `Documentation/zh-CN/tools/third-party-licenses.md`.

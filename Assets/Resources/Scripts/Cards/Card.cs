@@ -10,6 +10,7 @@ using Assets.Resources.Scripts.Battle;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Utils;
 using Assets.Resources.Scripts.Main;
+using Assets.Resources.Scripts.UI.Nexus;
 
 namespace Assets.Resources.Scripts.Cards
 {
@@ -77,6 +78,8 @@ namespace Assets.Resources.Scripts.Cards
             energyBar.fillAmount = 0f;
             currentEffect.SetActive(true);
             cardEntity.OnDataChanged += RefreshUI;
+            if (IsBattleActive() && GetComponent<GfCardHoverLift>() == null)
+                gameObject.AddComponent<GfCardHoverLift>();
         }
 
         void OnDestroy()
@@ -161,24 +164,18 @@ namespace Assets.Resources.Scripts.Cards
                 CardEffectManager.Instance.SpawnHitEffect(this);
         }
 
-        /// <summary>Lightweight Nexus hit feedback (LeanTween scale pop).</summary>
+        /// <summary>Lightweight Nexus hit feedback (LitMotion shake + scale pulse).</summary>
         public void PulseHit()
         {
             if (!gameObject.activeInHierarchy)
                 return;
             var baseScale = originalScale.sqrMagnitude > 0.001f ? originalScale : transform.localScale;
-            LeanTween.cancel(gameObject);
+            var restPos = startPos.sqrMagnitude > 0.001f || startPos != Vector3.zero
+                ? startPos
+                : transform.localPosition;
             transform.localScale = baseScale;
-            LeanTween
-                .scale(gameObject, baseScale * Assets.Resources.Scripts.Economy.Domain.UiChromeRules.BattleHitPulseScale,
-                    Assets.Resources.Scripts.Economy.Domain.UiChromeRules.BattleHitPulseSeconds)
-                .setEaseOutQuad()
-                .setIgnoreTimeScale(true)
-                .setOnComplete(() =>
-                {
-                    if (this != null && gameObject != null)
-                        LeanTween.scale(gameObject, baseScale, 0.1f).setEaseOutQuad().setIgnoreTimeScale(true);
-                });
+            GfUiMotion.HitShake(transform, restPos);
+            GfUiMotion.HitPulse(transform, baseScale);
         }
 
         private IEnumerator ApplyDamage(Card player, List<DamageEntity> damage)
@@ -254,8 +251,15 @@ namespace Assets.Resources.Scripts.Cards
         public void PlayAttackAnimation()
         {
             Vector3 attackPos = isPlayerCard ? startPos + new Vector3(moveDistance, 0, 0) : startPos - new Vector3(moveDistance, 0, 0);
-            transform.DOLocalMove(attackPos, forwardTime)
-                     .OnComplete(() => transform.DOLocalMove(startPos, backTime));
+            // LitMotion flight out, then return — presentation only.
+            GfUiMotion.PlayFlight(transform, startPos, attackPos);
+            var theme = GfUiMotion.Theme;
+            float outSec = theme != null ? theme.PlayFlightSeconds : 0.28f;
+            DOVirtual.DelayedCall(outSec, () =>
+            {
+                if (this == null || transform == null) return;
+                GfUiMotion.PlayFlight(transform, attackPos, startPos);
+            });
         }
 
         public void FlipCard(bool isFlipped, bool isAnimated)
