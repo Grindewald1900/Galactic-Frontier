@@ -13,7 +13,7 @@
 | 1 | 主菜单皮肤 | `066feef` | Nexus 按钮 + 星空占位 + `gf … mainmenu` |
 | 2 | 战斗 HUD | `43cbace` | 敌我血条条、意图、能量就绪、受击脉冲 |
 | 3 | 结算界面 | `eb46f2a` | 胜负/奖励/经验结构化 + Confirm CTA |
-| 4 | 本小结 | （本提交） | `Screenshots/screens/before\|after` |
+| 4 | 本小结 | `b4a8d07` | `Screenshots/screens/before\|after` |
 
 验证：`unity recompile` → EditMode 全过（含 `UiChromeRulesTests`）→ `gf capture_screen` 主菜单/战斗/结算 → console 无本批新增 error。  
 已知噪音：Localization Locale、历史 DebuffManager / GifImporter（与本批无关）。
@@ -110,4 +110,5 @@ unity command gf capture_screen --screen-id battle_report --width 1600 --height 
 066feef Restyle main menu with Nexus buttons and starfield placeholder.
 43cbace Clarify battle HUD with team HP, intent, and hit pulse.
 eb46f2a Restyle battle settlement with outcome, XP, and clear CTA.
+b4a8d07 Document screens sprint with before/after screenshot checklist.
 ```
