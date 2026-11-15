@@ -28,7 +28,9 @@ namespace Assets.Resources.Scripts.World.Domain
             {
                 BattleStageType.Normal => 1.25f,
                 BattleStageType.Elite => 1.22f,
-                BattleStageType.Boss => 1.05f,
+                // Boss tip power below raw enemy score so first-clear lands near 40% (35–45%)
+                // with special-only burn/stun approximations in BattleSimulator.
+                BattleStageType.Boss => 0.99f,
                 _ => 1.25f
             };
             return ratio * RegionFactor(encounterId);

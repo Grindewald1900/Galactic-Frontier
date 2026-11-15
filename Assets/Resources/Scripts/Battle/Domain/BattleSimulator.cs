@@ -16,6 +16,12 @@ namespace Assets.Resources.Scripts.Battle.Domain
         public const float MaxEnergy = 100f;
         public const float SpecialMultiplier = 1.5f;
 
+        /// <summary>Approx Asra burn on player specials: DoT share of ATK for <see cref="BurnRoundsOnHit"/> rounds.</summary>
+        public const float BurnDamageShare = 0.12f;
+        public const int BurnRoundsOnHit = 3;
+        /// <summary>Approx Magki stun: player specials have this chance to skip the target's next action.</summary>
+        public const float StunOnSpecialChance = 0.25f;
+
         public sealed class Fighter
         {
             public string Id;
@@ -34,6 +40,10 @@ namespace Assets.Resources.Scripts.Battle.Domain
             public float Energy;
             public float DamageDealt;
             public float DamageTaken;
+            /// <summary>Per-round burn damage remaining (player skill approximation).</summary>
+            public float BurnDamagePerRound;
+            public int BurnRoundsRemaining;
+            public int StunRoundsRemaining;
         }
 
         public sealed class FightResult
@@ -153,10 +163,21 @@ namespace Assets.Resources.Scripts.Battle.Domain
                         rounds, pSide, eSide, seed);
                 }
 
+                TickBurns(pSide, eSide);
+                if (!AnyAlive(pSide) || !AnyAlive(eSide))
+                    return Finish(BattleOutcomeRules.Resolve(AnyAlive(pSide), AnyAlive(eSide), false),
+                        rounds, pSide, eSide, seed);
+
                 var order = BuildOrder(pSide, eSide);
                 foreach (var actor in order)
                 {
                     if (actor.Hp <= 0f) continue;
+                    if (actor.StunRoundsRemaining > 0)
+                    {
+                        actor.StunRoundsRemaining--;
+                        continue;
+                    }
+
                     var foes = actor.IsPlayer ? eSide : pSide;
                     var target = PickLowestHp(foes);
                     if (target == null)
@@ -164,10 +185,12 @@ namespace Assets.Resources.Scripts.Battle.Domain
                             rounds, pSide, eSide, seed);
 
                     float mul = 1f;
+                    var special = false;
                     if (actor.Energy >= MaxEnergy)
                     {
                         mul = SpecialMultiplier;
                         actor.Energy = 0f;
+                        special = true;
                     }
                     else
                     {
@@ -190,12 +213,45 @@ namespace Assets.Resources.Scripts.Battle.Domain
                         target.Hp = Math.Max(0f, target.Hp - dmg);
                         actor.DamageDealt += dmg;
                         target.DamageTaken += dmg;
+
+                        // Common player kits (Asra burn / Magki stun) — specials only, so
+                        // normal auto-attacks stay on the CombatMath band.
+                        if (actor.IsPlayer && special)
+                        {
+                            var burnTick = actor.Attack * BurnDamageShare;
+                            if (burnTick > target.BurnDamagePerRound)
+                                target.BurnDamagePerRound = burnTick;
+                            target.BurnRoundsRemaining = BurnRoundsOnHit;
+                            if (rng.Value < StunOnSpecialChance)
+                                target.StunRoundsRemaining = Math.Max(target.StunRoundsRemaining, 1);
+                        }
                     }
 
                     if (!AnyAlive(pSide) || !AnyAlive(eSide))
                         return Finish(BattleOutcomeRules.Resolve(AnyAlive(pSide), AnyAlive(eSide), false),
                             rounds, pSide, eSide, seed);
                 }
+            }
+        }
+
+        private static void TickBurns(List<Fighter> players, List<Fighter> enemies)
+        {
+            TickBurnSide(players);
+            TickBurnSide(enemies);
+        }
+
+        private static void TickBurnSide(List<Fighter> side)
+        {
+            foreach (var f in side)
+            {
+                if (f == null || f.Hp <= 0f) continue;
+                if (f.BurnRoundsRemaining <= 0 || f.BurnDamagePerRound <= 0f) continue;
+                var dmg = f.BurnDamagePerRound;
+                f.Hp = Math.Max(0f, f.Hp - dmg);
+                f.DamageTaken += dmg;
+                f.BurnRoundsRemaining--;
+                if (f.BurnRoundsRemaining <= 0)
+                    f.BurnDamagePerRound = 0f;
             }
         }
 

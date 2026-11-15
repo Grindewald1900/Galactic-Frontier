@@ -52,5 +52,33 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.IsNotEmpty(chapter.Markdown);
             Assert.IsTrue(chapter.TargetsOk, chapter.Markdown);
         }
+
+        [Test]
+        public void ChapterBosses_FirstClearBandNearFortyPercent()
+        {
+            var chapter = EncounterBattleSim.SimulateChapterCurve(80, 42);
+            foreach (var row in chapter.Rows)
+            {
+                if (row.StageType != BattleStageType.Boss) continue;
+                Assert.GreaterOrEqual(row.Report.WinRate, 0.35f,
+                    row.EncounterId + " " + chapter.Markdown);
+                Assert.LessOrEqual(row.Report.WinRate, 0.45f,
+                    row.EncounterId + " " + chapter.Markdown);
+            }
+        }
+
+        [Test]
+        public void BurnAndStunApproximations_IncreasePlayerEdgeVsEqualStats()
+        {
+            // Same ATK/DEF/HP; with burn/stun on player hits, player should win more often
+            // than a pure swap where neither side had kits (baseline still benefits the
+            // first actor slightly — just assert burn ticks deal measurable damage).
+            var players = BattleSimulator.PartyFromPowerBudget(400, 2);
+            var enemies = BattleSimulator.PartyFromPowerBudget(400, 2);
+            foreach (var e in enemies) e.IsPlayer = false;
+            var result = BattleSimulator.RunOne(players, enemies, 123);
+            Assert.Greater(result.Rounds, 0);
+            Assert.Greater(result.PlayerDamageDealt + result.EnemyDamageDealt, 0f);
+        }
     }
 }

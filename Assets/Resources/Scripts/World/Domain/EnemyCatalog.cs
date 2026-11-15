@@ -180,10 +180,10 @@ namespace Assets.Resources.Scripts.World.Domain
             Add(Unit("outer_scrap_drone", "Scrap Drone", "残骸无人机", "Striker", "Asra", 1, 7f, 5f, 60f, 16f));
 
             Add(Boss("mining_leviathan", "Shell Plate", "矿核巨兽·甲壳",
-                Phase("Shell Plate", "矿核巨兽·甲壳", "Guard", "Magki", 14f, 18f, 200f, 16f, 0f,
+                Phase("Shell Plate", "矿核巨兽·甲壳", "Guard", "Magki", 14f, 18f, 210f, 16f, 0f,
                     "The ore leviathan's shell cracks.",
                     "甲壳崩裂，矿核过载并开始灼烧。"),
-                Phase("Overload Core", "矿核巨兽·过载", "Striker", "Asra", 18f, 9f, 150f, 20f, 0f,
+                Phase("Overload Core", "矿核巨兽·过载", "Striker", "Asra", 18f, 9f, 158f, 20f, 0f,
                     "The exposed core overloads.",
                     "矿核过载，巨兽改为灼烧打击。")));
 
