@@ -109,4 +109,5 @@ c956f5b Complete Ch5-6 story quests CH-15 through CH-22.
 64aaced Add late-content roster Batch3 and midgame ship modules.
 0fc9622 Keep field rations as a Ch5-6 economy sink through chapter 6.
 66bcb4e Document late-content sprint and VisualDiff results.
+02e0235 Fill late-content sprint commit hash for the summary row.
 ```
