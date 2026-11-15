@@ -18,6 +18,7 @@ Prefab：`Assets/Art/Placeholder/VFX/vfx_play_trail_hit.prefab`、`vfx_resource_
 | rembg | AI 生成图标/立绘背景抠图 | MIT | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
 | Pillow | AI 生成图像裁切与缩放 | HPND (MIT-CMU-style) | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
 | requests | ComfyUI 本地 HTTP API 客户端 | Apache-2.0 | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
+| Pillow + requests | WebUI 三视图草稿客户端 | HPND / Apache-2.0 | `Tools/gf-sdwebui/.venv` 本地 `pip`（见 `Tools/gf-sdwebui/requirements.txt`） | tooling |
 
 ### AI 模型权重（本地 Comfy Desktop，仅占位草稿）
 
@@ -29,3 +30,13 @@ Prefab：`Assets/Art/Placeholder/VFX/vfx_play_trail_hit.prefab`、`vfx_resource_
 | `Illustrious-XL-v1.1.safetensors` | 头像 / 卡面插画默认引擎 | 见模型卡（Illustrious / OnomaAI；**非最终商用美术**，仅占位） | 本地 Comfy checkpoints | tooling / art-pass |
 
 > 占位图可随时替换；若发行包内保留 AI 草稿，须在发行清单复述上表许可。Z-Image 系列可商用（Apache-2.0）；Illustrious 权重请以当时模型卡为准，本仓库仅作内部占位草稿。
+
+### AI 模型权重（本地绘世 WebUI，`Tools/gf-sdwebui` 三视图草稿）
+
+| 权重 | 用途 | 许可证 | 来源 | 引入阶段 |
+| --- | --- | --- | --- | --- |
+| `AWPainting_V1.1fp16.safetensors` | 角色三视图 checkpoint | **个人可商用；公司/团体需作者书面授权；禁止集成到第三方服务** | 本地 `sd-webui-aki-v4.10\models\Stable-diffusion` | tooling |
+| `charturnbetalora.safetensors` (CharTurner beta) | 多视图 LoRA | Civitai 授权：允许出售生成图 | 本地 `models\Lora` | tooling |
+| `control_v11p_sd15_openpose_fp16` | 姿势控制 | ControlNet 1.1（OpenRAIL） | 本地 `models\ControlNet` | tooling |
+| `vae-ft-mse-840000-ema-pruned` | 默认 VAE | MIT（Stability AI） | 本地 `models\VAE\sd1.5` | tooling |
+| `animevae.pt` | 仅 `asra_repro` 复刻旧图 | **泄露的 NovelAI VAE，法律灰色，勿用于发行资源** | 本地 `models\VAE\sd1.5` | tooling |

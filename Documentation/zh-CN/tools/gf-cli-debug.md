@@ -107,6 +107,18 @@ Resources：`Ui/GfUiFeedbackTheme`、`Ui/GfUiVisualTheme`、`Ui/GfUiMotionTheme`
 
 调用 `gf validate_map` + `gf report_map`，可选把 PNG/Markdown 复制到 `Screenshots/<Label>/`。
 
+## 三视图草稿 `Tools/gf-sdwebui`
+
+绘世 WebUI（需 `--api`）批量出角色三视图草稿，复刻 Asra/Sernia 手绘配方（AWPainting + CharTurner + OpenPose）。输出到 `K:\Galactic Frontier\Drafts\<id>\`（带 infotext 的 PNG + contact_sheet.jpg + manifest.json），不写 Assets/。
+
+```powershell
+.\Tools\gf-sdwebui\run.ps1 check --wait 600
+.\Tools\gf-sdwebui\run.ps1 gen cole nyx --seeds 4
+.\Tools\gf-sdwebui\run.ps1 gen --group enemy --seeds 2 --unload-after
+```
+
+详见 [gf-sdwebui.md](gf-sdwebui.md)。
+
 ## Cursor 约定
 
 项目 skill：`.cursor/skills/gf-cli-debug/SKILL.md`。做 GF 沙盒验证 / P0 截图时先读该 skill，用本页命令与脚本，勿启动 MCP 或新 Editor。

@@ -46,6 +46,10 @@ unity command gf report_map --seed 42 --size 900
 
 Play Mode: always `editor set_auto_tick` + `editor.playmode set_run_in_background` before start; wait for `Time.frameCount` change before trusting shots.
 
+## Turnaround drafts (SD WebUI)
+
+`Tools/gf-sdwebui/run.ps1 gen <id...> --seeds N` → `K:\Galactic Frontier\Drafts\<id>\` (needs WebUI `--api`; frees ComfyUI first; never writes Assets/). Data: `characters.json`; recipe: `config.json`; doc: `Documentation/zh-CN/tools/gf-sdwebui.md`.
+
 ## Visual regression (required after UI changes)
 
 After layout / theme / card chrome / menu changes, capture fixed 1600×900 shots and compare:

@@ -1,0 +1,80 @@
+# gf-sdwebui：WebUI 三视图草稿批量生成
+
+`Tools/gf-sdwebui/` 通过绘世（sd-webui-aki v4.10 / A1111 v1.10.1）的 API，按 `01-Asra`、`03-Sernia` 手绘立绘用过的配方批量生成**角色三视图草稿**。产物只是草稿：默认写到 `K:\Galactic Frontier\Drafts\<id>\`，**不会写进 `Assets/`**，挑图、抠图、导入游戏都靠手动。
+
+## 前置
+
+1. 在绘世启动器里勾选「启用 API」（`--api`），启动 WebUI，确认 `http://127.0.0.1:7860/docs` 能打开。
+2. 12GB 显卡不要同时让 ComfyUI 和 WebUI 满载。工具生成前会自动 `POST http://127.0.0.1:8188/free` 让 ComfyUI 卸载模型，ComfyUI 没开就跳过。加 `--no-free-comfy` 可关闭这一步。
+3. 第一次运行时 `run.ps1` 会创建 `.venv` 并安装 `requirements.txt`。
+
+## 常用命令
+
+```powershell
+.\Tools\gf-sdwebui\run.ps1 list                         # 列出 characters.json（--group hero|enemy|repro）
+.\Tools\gf-sdwebui\run.ps1 check --wait 600             # 等 API 就绪，校验模型 / VAE / LoRA / ControlNet / 放大器名称
+.\Tools\gf-sdwebui\run.ps1 gen asra_repro               # 复刻 Asra (56).png，用来检验配方
+.\Tools\gf-sdwebui\run.ps1 gen cole nyx --seeds 4       # 指定角色，每个 4 张
+.\Tools\gf-sdwebui\run.ps1 gen --group enemy --seeds 2  # 全部敌人
+.\Tools\gf-sdwebui\run.ps1 gen cole --seed 12345 --seed 678
+.\Tools\gf-sdwebui\run.ps1 gen --all --unload-after     # 所有角色和敌人，结束后卸载 WebUI 模型
+.\Tools\gf-sdwebui\run.ps1 gen cole --dry-run           # 只打印 payload，不请求
+.\Tools\gf-sdwebui\run.ps1 sheet cole                   # 重建联系表
+.\Tools\gf-sdwebui\run.ps1 compare "K:\Galactic Frontier\Drafts\asra_repro\asra_repro_s1462563513.png" "K:\Galactic Frontier\01-Asra\Asra (56).png" --out cmp.jpg   # 复刻校验（MSE/PSNR）
+```
+
+- 同名 PNG 已存在时跳过，用 `--force` 覆盖。
+- API 不可达且没加 `--dry-run` 时，会打印 payload 并返回 3。
+- 名称校验失败时会列出 WebUI 里实际可选的名称。
+
+## 输出
+
+`K:\Galactic Frontier\Drafts\<id>\`
+
+- `<id>_s<seed>.png`：PNG 的 `parameters` 里嵌了 A1111 infotext，可以直接拖进 WebUI 的「图片信息」复用参数。
+- `contact_sheet.jpg`：该角色全部草稿的缩略图。
+- `manifest.json`：每张图的种子、尺寸、耗时、姿势图和 infotext。
+
+## 配方（config.json）
+
+| 项 | 值 |
+| --- | --- |
+| Checkpoint | `AWPainting_V1.1fp16` |
+| VAE | 默认 `vae-ft-mse-840000-ema-pruned.safetensors`。`animevae.pt` 只给 `asra_repro` 复刻用 |
+| Clip skip | 2 |
+| 采样 | DPM++ 2M、Karras 调度、25 步、CFG 7 |
+| 尺寸 | 768×320，Hires ×2（R-ESRGAN 4x+，重绘幅度 0.6），输出 1536×640 |
+| LoRA | `<lora:charturnbetalora:0.5>`（仅 `turnaround` profile） |
+| ControlNet | `control_v11p_sd15_openpose_fp16`，预处理器 none，权重 1.0，Crop and Resize，Balanced，姿势图 `poses/forward_first.png` |
+| 正向 | `masterpiece,best quality,{subject},simple background,(white background:1.5),multiple views,` + `game cg,ban,faux_traditional_media,science fiction,` + 角色标签 + LoRA |
+| 负向 | `NSFW,blurry,low quality,lowres,worstquality,watermark,bad hands,missing fingers,fused fingers,extra legs,bad feet,(fat:1.2),` |
+
+有两个 profile：
+
+- `turnaround`：人形角色和人形敌人，使用 CharTurner 和 OpenPose。
+- `mech`：机械、无人机类敌人，`no humans` 加 `mecha`，不挂 CharTurner，也不用 OpenPose，避免被人形骨架拉成人。
+
+## characters.json
+
+```json
+{ "id": "cole", "group": "hero", "portraitKey": "Cole", "profile": "turnaround",
+  "subject": "1boy", "tags": "adult,short black hair,...", "seeds": [123], "seedCount": 4,
+  "extra": "追加标签", "lora": {"name": "charturnbetalora", "weight": 0.3},
+  "pose": "poses/PoseTemplate1.png",
+  "overrides": {"steps": 30, "width": 704, "vae": "animevae.pt", "hiresUpscaler": "Latent"},
+  "prompt": "整段覆盖（复刻用）" }
+```
+
+- 没写 `seeds` 时，按 id 的 CRC32 派生固定种子，重跑结果可复现。
+- 已收录：
+  - 名册中还没有手绘立绘的 37 名角色：Cole，以及 P5.1a/P5.1b/Batch3 的其余角色。标签依据 `19-characters-and-progression.md` 的背景设定；Batch3 的 Pax/Ion/Seraph/Flint 没有设定，标签为暂拟。
+  - 18 个敌人：`enemy_*` 对应 `EnemyPortraitRules` 的 key。
+  - `asra_repro`：复刻校验项。
+- Asra、Magki、Sernia、Ibalon 已有手绘立绘，不在列表里。
+
+## 许可证注意
+
+- **AWPainting v1.1**：个人可以商用产出；公司或团体使用需要作者书面许可；不得把模型集成进第三方服务；按作者要求不公开声明模型关联。
+- **CharTurner (charturnbetalora)**：Civitai 授权允许出售生成图。
+- **animevae.pt**：泄露的 NovelAI VAE，法律上是灰色地带。只用于复刻旧图，正式资源请用默认的 vae-ft-mse。
+- 详见 `Tools/gf-sdwebui/README.md` 和 [third-party-licenses.md](third-party-licenses.md)。

@@ -1,0 +1,66 @@
+{
+  "apiBase": "http://127.0.0.1:7860",
+  "comfyApiBase": "http://127.0.0.1:8188",
+  "freeComfyBeforeRun": true,
+  "requestTimeoutSec": 900,
+  "outputRoot": "K:\\Galactic Frontier\\Drafts",
+  "seedsPerCharacter": 4,
+  "model": {
+    "checkpoint": "AWPainting_V1.1fp16",
+    "vae": "vae-ft-mse-840000-ema-pruned.safetensors",
+    "vaeNote": "默认 vae-ft-mse（MIT/CreativeML 可再分发）。animevae.pt 是泄露的 NovelAI VAE，法律灰色，只在复刻旧图时按角色 override。",
+    "clipSkip": 2
+  },
+  "negativePrompt": "NSFW,blurry,low quality,lowres,worstquality,watermark,bad hands,missing fingers,fused fingers,extra legs,bad feet,(fat:1.2),",
+  "profiles": {
+    "turnaround": {
+      "description": "人形角色三视图：AWPainting + CharTurner LoRA + OpenPose 姿势模板（复刻 01-Asra/03-Sernia 配方）",
+      "promptLines": [
+        "masterpiece,best quality,{subject},simple background,(white background:1.5),multiple views,",
+        "game cg,ban,faux_traditional_media,science fiction,{tags}",
+        "{lora}"
+      ],
+      "defaultSubject": "1girl",
+      "lora": { "name": "charturnbetalora", "weight": 0.5 },
+      "sampler": "DPM++ 2M",
+      "scheduler": "Karras",
+      "steps": 25,
+      "cfgScale": 7,
+      "width": 768,
+      "height": 320,
+      "hires": { "enabled": true, "scale": 2, "upscaler": "R-ESRGAN 4x+", "denoise": 0.6, "secondPassSteps": 0 },
+      "controlnet": {
+        "enabled": true,
+        "model": "control_v11p_sd15_openpose_fp16",
+        "module": "none",
+        "weight": 1.0,
+        "resizeMode": "Crop and Resize",
+        "controlMode": "Balanced",
+        "processorRes": 512,
+        "thresholdA": 0.5,
+        "thresholdB": 0.5,
+        "guidanceStart": 0.0,
+        "guidanceEnd": 1.0,
+        "pixelPerfect": false,
+        "pose": "poses/forward_first.png"
+      }
+    },
+    "mech": {
+      "description": "机械/无人机敌人：同模型同画风，不挂 CharTurner、不用 OpenPose（人形骨架会把机甲拉成人）",
+      "promptLines": [
+        "masterpiece,best quality,{subject},simple background,(white background:1.5),multiple views,",
+        "game cg,faux_traditional_media,science fiction,mecha,{tags}"
+      ],
+      "defaultSubject": "no humans",
+      "lora": null,
+      "sampler": "DPM++ 2M",
+      "scheduler": "Karras",
+      "steps": 25,
+      "cfgScale": 7,
+      "width": 768,
+      "height": 320,
+      "hires": { "enabled": true, "scale": 2, "upscaler": "R-ESRGAN 4x+", "denoise": 0.6, "secondPassSteps": 0 },
+      "controlnet": { "enabled": false }
+    }
+  }
+}
