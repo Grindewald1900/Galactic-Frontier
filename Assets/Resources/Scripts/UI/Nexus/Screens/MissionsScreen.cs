@@ -59,6 +59,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 QuestService.EnsureLoaded(DataUtil.Instance);
             }
 
+            GfUiScreenMotion.PlayPanelEnter(root);
+
             NexusUiFactory.CreateText(
                 root, "Title", UiText.MissionsTitle,
                 new Vector2(NexusTheme.SpacePagePad, NexusTheme.SpaceLg), new Vector2(640f, 32f),
@@ -315,10 +317,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             // Content is inset by page pad already; rows span the scroll viewport width.
             const float rowWidth = 1480f;
-            NexusUiFactory.CreateBox(
+            var row = NexusUiFactory.CreateBox(
                 listParent, "Step " + def.questId,
                 new Vector2(0f, y), new Vector2(rowWidth, 78f),
                 bg, NexusTheme.BorderSoft);
+            int staggerIndex = Mathf.Max(0, Mathf.RoundToInt(y / 82f));
+            var rowRt = row.GetComponent<RectTransform>();
+            var rowGroup = row.GetComponent<CanvasGroup>() ?? row.AddComponent<CanvasGroup>();
+            GfUiFeedback.ListItemEnter(rowRt, staggerIndex, rowGroup);
+            if (view.Status == QuestStatus.Ready)
+                GfUiFeedback.FlashGraphic(row.GetComponent<Image>(), Economy.Domain.UiFeedbackRules.Kind.QuestComplete);
 
             var typeIcon = PlaceholderIcons.QuestTypeIcon(def.type);
             NexusUiFactory.CreateIcon(

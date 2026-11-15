@@ -111,6 +111,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (rt != null)
             {
                 rt.sizeDelta = new Vector2(UiChromeRules.MenuPanelWidth, UiChromeRules.MenuPanelHeight);
+                GfUiScreenMotion.PlayPanelEnter(rt);
             }
         }
 

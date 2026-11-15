@@ -393,6 +393,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             BuildSlots(all);
             RefreshStats(all);
             LayoutDeckButtons();
+            GfUiScreenMotion.PlayPanelEnter(root);
+            if (rosterRoot != null)
+                GfUiScreenMotion.StaggerChildren(rosterRoot, 12);
         }
 
         private void BuildDeckTabs()
@@ -1774,7 +1777,15 @@ namespace Assets.Resources.Scripts.UI.Nexus
                         if (selectedCard == null) return;
                         var result = ProgressionService.TryAscendEnergyRank(selectedCard);
                         if (!result.Success)
+                        {
                             NexusSnackbar.Show(result.Message);
+                        }
+                        else
+                        {
+                            GfUiFeedback.PulseScale(detailRoot, Economy.Domain.UiFeedbackRules.Kind.CardUpgrade, Vector3.one);
+                            GfUiVfx.PlayFeedbackBurst(detailRoot, Vector3.zero, Economy.Domain.UiFeedbackRules.Kind.CardUpgrade);
+                            NexusSnackbar.Show(result.Message);
+                        }
                         Rebuild();
                     },
                     NexusTheme.WithAlpha(NexusTheme.Gold, 0.22f),

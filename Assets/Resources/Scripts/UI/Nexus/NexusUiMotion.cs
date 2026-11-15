@@ -1,17 +1,21 @@
+using LitMotion;
+using LitMotion.Extensions;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace Assets.Resources.Scripts.UI.Nexus
 {
-    /// <summary>LeanTween press scale and appear pop for Nexus buttons / popups.</summary>
-    internal sealed class NexusUiMotion : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+    /// <summary>LitMotion press scale and appear pop for Nexus buttons / popups (feel-pass).</summary>
+    internal sealed class NexusUiMotion : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler
     {
         public bool Press = true;
         public bool Appear;
+        public bool Hover = true;
 
         Vector3 baseScale = Vector3.one;
-        int pressTweenId = -1;
-        int appearTweenId = -1;
+        MotionHandle pressHandle;
+        MotionHandle appearHandle;
+        MotionHandle hoverHandle;
 
         void OnEnable()
         {
@@ -24,17 +28,17 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             transform.localScale = baseScale * 0.86f;
             CancelAppear();
-            appearTweenId = LeanTween
-                .scale(gameObject, baseScale, 0.18f)
-                .setEaseOutBack()
-                .setIgnoreTimeScale(true)
-                .id;
+            appearHandle = LMotion.Create(transform.localScale, baseScale, GfUiFeedback.Theme.ListItemEnterSeconds)
+                .WithEase(Ease.OutBack)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .BindToLocalScale(transform);
         }
 
         void OnDisable()
         {
             CancelPress();
             CancelAppear();
+            CancelHover();
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -42,11 +46,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (!Press)
                 return;
             CancelPress();
-            pressTweenId = LeanTween
-                .scale(gameObject, baseScale * 0.94f, 0.06f)
-                .setEaseOutQuad()
-                .setIgnoreTimeScale(true)
-                .id;
+            float scale = GfUiFeedback.Theme.ButtonPressScale;
+            float sec = GfUiFeedback.Theme.ButtonPressSeconds;
+            pressHandle = LMotion.Create(transform.localScale, baseScale * scale, sec)
+                .WithEase(Ease.OutQuad)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .BindToLocalScale(transform);
         }
 
         public void OnPointerUp(PointerEventData eventData)
@@ -54,27 +59,51 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (!Press)
                 return;
             CancelPress();
-            pressTweenId = LeanTween
-                .scale(gameObject, baseScale, 0.1f)
-                .setEaseOutQuad()
-                .setIgnoreTimeScale(true)
-                .id;
+            pressHandle = LMotion.Create(transform.localScale, baseScale, GfUiFeedback.Theme.ButtonHoverSeconds)
+                .WithEase(Ease.OutQuad)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .BindToLocalScale(transform);
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (!Hover || !Press)
+                return;
+            CancelHover();
+            float scale = GfUiFeedback.Theme.ButtonHoverScale;
+            hoverHandle = LMotion.Create(transform.localScale, baseScale * scale, GfUiFeedback.Theme.ButtonHoverSeconds)
+                .WithEase(Ease.OutQuad)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .BindToLocalScale(transform);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (!Hover)
+                return;
+            CancelHover();
+            hoverHandle = LMotion.Create(transform.localScale, baseScale, GfUiFeedback.Theme.ButtonHoverSeconds)
+                .WithEase(Ease.OutQuad)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .BindToLocalScale(transform);
         }
 
         void CancelPress()
         {
-            if (pressTweenId < 0)
-                return;
-            LeanTween.cancel(pressTweenId);
-            pressTweenId = -1;
+            if (pressHandle.IsActive())
+                pressHandle.Cancel();
         }
 
         void CancelAppear()
         {
-            if (appearTweenId < 0)
-                return;
-            LeanTween.cancel(appearTweenId);
-            appearTweenId = -1;
+            if (appearHandle.IsActive())
+                appearHandle.Cancel();
+        }
+
+        void CancelHover()
+        {
+            if (hoverHandle.IsActive())
+                hoverHandle.Cancel();
         }
     }
 }

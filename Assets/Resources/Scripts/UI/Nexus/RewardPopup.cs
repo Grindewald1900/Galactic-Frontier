@@ -126,6 +126,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var appear = dialog.AddComponent<NexusUiMotion>();
             appear.Press = false;
             appear.Appear = true;
+            var dialogRt = dialog.GetComponent<RectTransform>();
+            var dialogGroup = dialog.GetComponent<CanvasGroup>() ?? dialog.AddComponent<CanvasGroup>();
+            GfUiMotion.PanelEnter(dialogRt, dialogGroup);
+            GfUiVfx.PlayResourceGain(dialog.transform, new Vector3(0f, 40f, 0f));
+            GfUiFeedback.PulseScale(dialog.transform, Economy.Domain.UiFeedbackRules.Kind.QuestComplete, Vector3.one);
             NexusUiFactory.CreateIcon(
                 dialog.transform,
                 "RewardGlyph",

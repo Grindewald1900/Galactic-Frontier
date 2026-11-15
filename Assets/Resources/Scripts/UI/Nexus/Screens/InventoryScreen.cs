@@ -51,9 +51,15 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
 
             Redraw();
+            GfUiScreenMotion.PlayPanelEnter(root);
+            if (gridContent != null)
+                GfUiScreenMotion.StaggerChildren(gridContent, 16);
 
             if (claimedLines != null && claimedLines.Count > 0)
+            {
                 RewardPopup.Show(UiText.RewardTitle, claimedLines);
+                GfUiVfx.PlayResourceGain(root, new Vector3(0f, 80f, 0f));
+            }
         }
 
         /// <summary>Updates item cards only so filter buttons do not flicker.</summary>
