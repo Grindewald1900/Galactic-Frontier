@@ -776,6 +776,24 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string QuestGo => G("ui.quest.go");
         public static string QuestToggle => G("ui.quest.toggle");
         public static string QuestChapterTitle => G("ui.quest.chapter_title");
+        /// <summary>Story tab title for a chapter page (doc 25 §1.1–1.2: 1 launch … 6 signal).</summary>
+        public static string QuestChapterTitleFor(int chapter) => chapter switch
+        {
+            1 => QuestChapterTitle,
+            2 => G("ui.quest.chapter_title_2"),
+            3 => G("ui.quest.chapter_title_3"),
+            4 => G("ui.quest.chapter_title_4"),
+            5 => G("ui.quest.chapter_title_5"),
+            6 => G("ui.quest.chapter_title_6"),
+            _ => F("ui.quest.chapter_title_n", chapter)
+        };
+        public static string QuestChapterShort(int chapter) => chapter switch
+        {
+            >= 1 and <= 6 => G("ui.quest.chapter_short_" + chapter),
+            _ => F("ui.quest.chapter_short_n", chapter)
+        };
+        public static string QuestChapterChip(string chapter, int claimed, int total) =>
+            F("ui.quest.chapter_chip", chapter, claimed, total);
         public static string QuestOnboardingTitle => G("ui.quest.onboarding_title");
         public static string QuestExpeditionTitle => G("ui.quest.expedition_title");
         public static string QuestShipTitle => G("ui.quest.ship_title");

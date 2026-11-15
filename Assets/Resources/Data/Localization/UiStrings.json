@@ -2646,6 +2646,76 @@
       "zh": "第一章 · 抵达前沿"
     },
     {
+      "id": "ui.quest.chapter_title_2",
+      "en": "Chapter 2 — Workshop",
+      "zh": "第二章 · 工坊"
+    },
+    {
+      "id": "ui.quest.chapter_title_3",
+      "en": "Chapter 3 — The Fork",
+      "zh": "第三章 · 分叉"
+    },
+    {
+      "id": "ui.quest.chapter_title_4",
+      "en": "Chapter 4 — Convergence",
+      "zh": "第四章 · 汇合"
+    },
+    {
+      "id": "ui.quest.chapter_title_5",
+      "en": "Chapter 5 — Industry",
+      "zh": "第五章 · 工业"
+    },
+    {
+      "id": "ui.quest.chapter_title_6",
+      "en": "Chapter 6 — Signal",
+      "zh": "第六章 · 信号"
+    },
+    {
+      "id": "ui.quest.chapter_title_n",
+      "en": "Chapter {0}",
+      "zh": "第 {0} 章"
+    },
+    {
+      "id": "ui.quest.chapter_short_1",
+      "en": "Ch.1",
+      "zh": "第一章"
+    },
+    {
+      "id": "ui.quest.chapter_short_2",
+      "en": "Ch.2",
+      "zh": "第二章"
+    },
+    {
+      "id": "ui.quest.chapter_short_3",
+      "en": "Ch.3",
+      "zh": "第三章"
+    },
+    {
+      "id": "ui.quest.chapter_short_4",
+      "en": "Ch.4",
+      "zh": "第四章"
+    },
+    {
+      "id": "ui.quest.chapter_short_5",
+      "en": "Ch.5",
+      "zh": "第五章"
+    },
+    {
+      "id": "ui.quest.chapter_short_6",
+      "en": "Ch.6",
+      "zh": "第六章"
+    },
+    {
+      "id": "ui.quest.chapter_short_n",
+      "en": "Ch.{0}",
+      "zh": "第 {0} 章"
+    },
+    {
+      "id": "ui.quest.chapter_chip",
+      "en": "{0}  {1}/{2}",
+      "zh": "{0}  {1}/{2}"
+    },
+    {
       "id": "ui.quest.onboarding_title",
       "en": "System tutorials",
       "zh": "系统教学"

@@ -27,6 +27,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private readonly Transform root;
         private readonly System.Action<AppScreen> navigate;
         private QuestType selectedTab = QuestType.Story;
+        /// <summary>Story chapter page the player picked; 0 = follow the current story quest.</summary>
+        private int selectedChapter;
+        private int activeChapter = QuestChapterRules.FirstChapter;
+        private List<int> visibleChapters = new List<int> { QuestChapterRules.FirstChapter };
+        private List<QuestView> storyViews = new List<QuestView>();
         private string statusMessage = "";
 
         private MissionsScreen(Transform root, System.Action<AppScreen> navigate)
@@ -59,6 +64,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 QuestService.EnsureLoaded(DataUtil.Instance);
             }
 
+            RefreshChapters();
             GfUiScreenMotion.PlayPanelEnter(root);
 
             NexusUiFactory.CreateText(
@@ -82,6 +88,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     new Vector2(tabX, 84f), new Vector2(168f, 36f),
                     () =>
                     {
+                        if (captured == QuestType.Story)
+                            selectedChapter = 0;
                         selectedTab = captured;
                         statusMessage = "";
                         Rebuild();
@@ -95,6 +103,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 if (selected)
                     tab.GetComponent<Image>().color = NexusTheme.WithAlpha(NexusTheme.Gold, 0.28f);
             }
+
+            bool showChapters = selectedTab == QuestType.Story && visibleChapters.Count > 1;
+            if (showChapters)
+                DrawChapterStrip();
 
             var visible = VisibleInTab(selectedTab);
             int claimable = 0;
@@ -125,7 +137,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 TextAlignmentOptions.Right);
 
             // Fixed chrome ends ~150; clear footer / F-key strip so the last row is fully visible.
-            const float listTop = 156f;
+            float listTop = showChapters ? 162f : 156f;
             const float listBottomPad = 96f;
             var listParent = CreateQuestListScroll(root, listTop, listBottomPad);
             float y = 0f;
@@ -272,8 +284,59 @@ namespace Assets.Resources.Scripts.UI.Nexus
             Rebuild();
         }
 
-        private static List<QuestView> VisibleInTab(QuestType type)
+        /// <summary>
+        /// Story quests span chapters 1–6 (QuestDef.chapterGroup). Resolve which chapter page
+        /// the Story tab shows so mid-game steps never sit under the chapter 1 label.
+        /// </summary>
+        private void RefreshChapters()
         {
+            storyViews = QuestService.GetViews(QuestType.Story);
+            visibleChapters = QuestChapterRules.VisibleChapters(storyViews);
+            int current = QuestChapterRules.CurrentChapter(storyViews);
+            activeChapter = QuestChapterRules.ResolveSelected(selectedChapter, visibleChapters, current);
+        }
+
+        /// <summary>Chapter chips under the tab row; only shown once a second chapter is reachable.</summary>
+        private void DrawChapterStrip()
+        {
+            const float chipY = 126f;
+            const float chipW = 124f;
+            const float chipH = 28f;
+            float chipX = 28f;
+            foreach (int chapter in visibleChapters)
+            {
+                int captured = chapter;
+                bool selected = captured == activeChapter;
+                bool hasClaim = QuestChapterRules.HasClaimable(storyViews, captured);
+                QuestChapterRules.Progress(storyViews, captured, out int done, out int total);
+                var chip = NexusUiFactory.CreateButton(
+                    root, "Chapter_" + captured,
+                    UiText.QuestChapterChip(UiText.QuestChapterShort(captured), done, total),
+                    new Vector2(chipX, chipY), new Vector2(chipW, chipH),
+                    () =>
+                    {
+                        selectedChapter = captured;
+                        statusMessage = "";
+                        Rebuild();
+                    },
+                    selected
+                        ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.28f)
+                        : hasClaim
+                            ? NexusTheme.WithAlpha(NexusTheme.Green, 0.18f)
+                            : NexusTheme.SurfaceRaised,
+                    selected ? NexusTheme.Gold : hasClaim ? NexusTheme.Green : NexusTheme.MutedText,
+                    12f);
+                if (selected)
+                    chip.GetComponent<Image>().color = NexusTheme.WithAlpha(NexusTheme.Gold, 0.28f);
+                chipX += chipW + 8f;
+            }
+        }
+
+        private List<QuestView> VisibleInTab(QuestType type)
+        {
+            if (type == QuestType.Story)
+                return QuestChapterRules.InChapter(storyViews, activeChapter);
+
             var list = new List<QuestView>();
             foreach (var view in QuestService.GetViews(type))
             {
@@ -285,9 +348,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return list;
         }
 
-        private static string TabLabel(QuestType type) => type switch
+        private string TabLabel(QuestType type) => type switch
         {
-            QuestType.Story => UiText.QuestChapterTitle,
+            QuestType.Story => UiText.QuestChapterTitleFor(activeChapter),
             QuestType.Onboarding => UiText.QuestOnboardingTitle,
             QuestType.Expedition => UiText.QuestExpeditionTitle,
             QuestType.Ship => UiText.QuestShipTitle,
