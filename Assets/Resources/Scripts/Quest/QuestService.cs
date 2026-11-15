@@ -567,10 +567,24 @@ namespace Assets.Resources.Scripts.Quest
             Save();
         }
 
+        public static void NotifyMidStaticCleared()
+        {
+            EnsureLoaded();
+            State.flags.midStaticCleared = true;
+            Save();
+        }
+
         public static void NotifyMidModulesPushed()
         {
             EnsureLoaded();
             State.flags.midModulesPushed = true;
+            Save();
+        }
+
+        public static void NotifyMidRationPrepped()
+        {
+            EnsureLoaded();
+            State.flags.midRationPrepped = true;
             Save();
         }
 
@@ -581,6 +595,20 @@ namespace Assets.Resources.Scripts.Quest
             Save();
         }
 
+        public static void NotifyMidOverchargeCleared()
+        {
+            EnsureLoaded();
+            State.flags.midOverchargeCleared = true;
+            Save();
+        }
+
+        public static void NotifyMidEchoCleared()
+        {
+            EnsureLoaded();
+            State.flags.midEchoCleared = true;
+            Save();
+        }
+
         public static void NotifySecondSignalHeard()
         {
             EnsureLoaded();
@@ -588,12 +616,18 @@ namespace Assets.Resources.Scripts.Quest
             Save();
         }
 
-        /// <summary>Maps encounter clears that are not region-bound (midgame residual fights).</summary>
+        /// <summary>Maps encounter clears that are not region-bound (Ch5–6 residual fights).</summary>
         public static void NotifyEncounterVictory(string encounterId)
         {
             EnsureLoaded();
             if (string.IsNullOrEmpty(encounterId)) return;
-            if (encounterId == "enc_mid_signal")
+            if (encounterId == "enc_mid_static")
+                State.flags.midStaticCleared = true;
+            else if (encounterId == "enc_mid_overcharge")
+                State.flags.midOverchargeCleared = true;
+            else if (encounterId == "enc_mid_echo")
+                State.flags.midEchoCleared = true;
+            else if (encounterId == "enc_mid_signal")
                 State.flags.secondSignalHeard = true;
             Evaluate(persist: true);
         }

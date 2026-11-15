@@ -117,8 +117,12 @@ namespace Assets.Resources.Scripts.Quest
                             || IsClaimed(state, QuestIds.ExAbyssR3),
                         QuestIds.ChLineOnline => f.productionLineBuilt || HasBuiltProductionLine(),
                         QuestIds.ChLineTier => f.midLineTierUpgraded || HasProductionLineTierAtLeast(2),
+                        QuestIds.ChStaticClear => f.midStaticCleared,
                         QuestIds.ChModulePush => f.midModulesPushed || ShipModuleLevelSum() >= MidModuleLevelTarget,
+                        QuestIds.ChRationPrep => f.midRationPrepped,
                         QuestIds.ChRareStock => f.rareStocked || CountItem(EconomyConstants.NavShardDefId) >= RareStockMin,
+                        QuestIds.ChOverchargeClear => f.midOverchargeCleared,
+                        QuestIds.ChEchoScout => f.midEchoCleared,
                         QuestIds.ChSecondSignal => f.secondSignalHeard,
                         _ => QuestFlagRules.IsStoryFlagMet(f, def.questId)
                     };

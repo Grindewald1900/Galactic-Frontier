@@ -38,6 +38,7 @@ namespace Assets.Resources.Scripts.Economy
 
             state.sortiePrepCharges = ConsumableRules.AfterUseRation(state.sortiePrepCharges);
             IdleSettlementService.Save();
+            Assets.Resources.Scripts.Quest.QuestService.NotifyMidRationPrepped();
             return EconomyCommandResult.Ok(
                 "Sortie prep ready (+" + (int)(ConsumableRules.SortiePrepAtkBonus * 100f) +
                 "% ATK next battle). Charges=" + state.sortiePrepCharges);

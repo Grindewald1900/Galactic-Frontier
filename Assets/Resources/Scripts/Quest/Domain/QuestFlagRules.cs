@@ -39,8 +39,12 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 QuestIds.ChAbyssBeacon => false, // needs beacon via QuestRules
                 QuestIds.ChLineOnline => flags.productionLineBuilt,
                 QuestIds.ChLineTier => flags.midLineTierUpgraded,
+                QuestIds.ChStaticClear => flags.midStaticCleared,
                 QuestIds.ChModulePush => flags.midModulesPushed,
+                QuestIds.ChRationPrep => flags.midRationPrepped,
                 QuestIds.ChRareStock => flags.rareStocked,
+                QuestIds.ChOverchargeClear => flags.midOverchargeCleared,
+                QuestIds.ChEchoScout => flags.midEchoCleared,
                 QuestIds.ChSecondSignal => flags.secondSignalHeard,
                 _ => false
             };

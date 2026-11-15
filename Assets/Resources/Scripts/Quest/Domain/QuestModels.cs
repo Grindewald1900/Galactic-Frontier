@@ -102,11 +102,19 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public bool productionLineBuilt;
         /// <summary>CH-15: any production line reached tier 2+.</summary>
         public bool midLineTierUpgraded;
-        /// <summary>CH-16: midgame module-level push satisfied.</summary>
+        /// <summary>CH-16: cleared enc_mid_static (industrial elite).</summary>
+        public bool midStaticCleared;
+        /// <summary>CH-17: midgame module-level push satisfied.</summary>
         public bool midModulesPushed;
-        /// <summary>CH-17: rare nav-shard stockpile met.</summary>
+        /// <summary>CH-18: used a field ration for sortie prep.</summary>
+        public bool midRationPrepped;
+        /// <summary>CH-19: rare nav-shard stockpile met.</summary>
         public bool rareStocked;
-        /// <summary>CH-18: second-frontier signal narrative beat.</summary>
+        /// <summary>CH-20: cleared enc_mid_overcharge (industrial overload elite).</summary>
+        public bool midOverchargeCleared;
+        /// <summary>CH-21: cleared enc_mid_echo (signal-scout pack).</summary>
+        public bool midEchoCleared;
+        /// <summary>CH-22: second-frontier signal narrative beat.</summary>
         public bool secondSignalHeard;
     }
 
@@ -187,11 +195,15 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public const string ChAbyssEdge = "ch4_abyss_edge";
         public const string ChAbyssBeacon = "ch4_abyss_beacon";
         public const string ChLineOnline = "ch4_line_online";
-        // Chapter 5 — industry (skeleton)
+        // Chapter 5 — industry (complete)
         public const string ChLineTier = "ch5_line_tier";
+        public const string ChStaticClear = "ch5_static_clear";
         public const string ChModulePush = "ch5_module_push";
-        // Chapter 6 — second frontier signal (skeleton)
+        public const string ChRationPrep = "ch5_ration_prep";
+        // Chapter 6 — second frontier signal (complete)
         public const string ChRareStock = "ch6_rare_stock";
+        public const string ChOverchargeClear = "ch6_overcharge_clear";
+        public const string ChEchoScout = "ch6_echo_scout";
         public const string ChSecondSignal = "ch6_second_signal";
 
         public const string ExOuterR1 = "ex_outer_r1";

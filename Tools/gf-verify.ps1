@@ -53,8 +53,10 @@ $QuestAlias = @{
     "CH-06" = "ch1_idle_gather"; "CH-07" = "ch1_hull_leak"; "CH-08" = "ch1_two_routes"
     "CH-09" = "ch1_expedition_prep"; "CH-10" = "ch1_open_the_lock"
     "CH-11" = "ch4_second_spur"; "CH-12" = "ch4_abyss_edge"; "CH-13" = "ch4_abyss_beacon"
-    "CH-14" = "ch4_line_online"; "CH-15" = "ch5_line_tier"; "CH-16" = "ch5_module_push"
-    "CH-17" = "ch6_rare_stock"; "CH-18" = "ch6_second_signal"
+    "CH-14" = "ch4_line_online"; "CH-15" = "ch5_line_tier"; "CH-16" = "ch5_static_clear"
+    "CH-17" = "ch5_module_push"; "CH-18" = "ch5_ration_prep"
+    "CH-19" = "ch6_rare_stock"; "CH-20" = "ch6_overcharge_clear"
+    "CH-21" = "ch6_echo_scout"; "CH-22" = "ch6_second_signal"
 }
 
 $summary = [ordered]@{

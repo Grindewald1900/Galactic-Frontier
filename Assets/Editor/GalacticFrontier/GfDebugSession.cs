@@ -534,8 +534,14 @@ namespace GalacticFrontier.DebugTools
                 case QuestIds.ChLineTier:
                     QuestService.NotifyMidLineTierUpgraded();
                     return null;
+                case QuestIds.ChStaticClear:
+                    QuestService.NotifyMidStaticCleared();
+                    return null;
                 case QuestIds.ChModulePush:
                     QuestService.NotifyMidModulesPushed();
+                    return null;
+                case QuestIds.ChRationPrep:
+                    QuestService.NotifyMidRationPrepped();
                     return null;
                 case QuestIds.ChRareStock:
                 {
@@ -548,6 +554,12 @@ namespace GalacticFrontier.DebugTools
                     QuestService.NotifyRareStocked();
                     return null;
                 }
+                case QuestIds.ChOverchargeClear:
+                    QuestService.NotifyMidOverchargeCleared();
+                    return null;
+                case QuestIds.ChEchoScout:
+                    QuestService.NotifyMidEchoCleared();
+                    return null;
                 case QuestIds.ChSecondSignal:
                     QuestService.NotifySecondSignalHeard();
                     return null;

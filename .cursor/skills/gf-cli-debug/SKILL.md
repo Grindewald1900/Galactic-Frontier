@@ -6,6 +6,7 @@ description: >-
   grant_resource, set_stage, open_screen, capture_screen,   validate_quests,
   validate_economy, validate_locales, validate_icons, simulate_economy, simulate_battle, validate_map,
   report_map) and Tools/gf-verify.ps1 / Tools/gf-map-report.ps1.
+  Midgame story displayIds: CH-11…CH-22 (Ch4–6 complete).
   Use when verifying playmode, capturing P0 screenshots, jumping quests/battles,
   or sandboxing a new player without Unity MCP.
 ---

@@ -177,37 +177,65 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 "Crafting", new[] { QuestIds.ChAbyssBeacon }, "", "", "",
                 Credit(220), Item("mat_repair_parts", 10), Item("con_repair_kit", 2)));
 
-            // Chapter 5 — industry skeleton
+            // Chapter 5 — industry (complete chain)
             list.Add(Story(QuestIds.ChLineTier, "CH-15", 15, 5, "Line Tier Up", "产线升阶",
-                "Upgrade any built production line to tier 2.",
-                "将任一已建产线升到 T2。",
+                "Upgrade any built production line to tier 2 — workshop pressure begins.",
+                "将任一已建产线升到 T2——工坊加压开始。",
                 "Higher line tiers unlock mid recipes and soak mats.",
                 "更高产线等级解锁中阶配方并消化原料。",
                 "Crafting", new[] { QuestIds.ChLineOnline }, "", "", "",
-                Credit(250), Item("mat_nav_shard", 2)));
-            list.Add(Story(QuestIds.ChModulePush, "CH-16", 16, 5, "Module Push", "舰装加压",
-                "Raise combined ship module levels to at least 10.",
-                "将舰船模块等级合计提升到至少 10。",
+                Credit(250), Item("mat_nav_shard", 2), Item("con_field_ration", 2)));
+            list.Add(Story(QuestIds.ChStaticClear, "CH-16", 16, 5, "Static Sweep", "静电清扫",
+                "Clear the residual Static Field Pack (enc_mid_static) near the workshop lanes.",
+                "清剿工坊航道残存的静电场编队（enc_mid_static）。",
+                "Elite teaches static_field: slow board, high DEF.",
+                "精英教学静电场：降速抬防。",
+                "Battle", new[] { QuestIds.ChLineTier }, "", "", "",
+                Credit(280), Item("mat_scrap", 30), Item("mat_energy_cell", 4)));
+            list.Add(Story(QuestIds.ChModulePush, "CH-17", 17, 5, "Module Push", "舰装加压",
+                "Raise combined ship module levels to at least 10 after the static threat.",
+                "在静电威胁之后，将舰船模块等级合计提升到至少 10。",
                 "Steep module costs are the midgame scrap/credit sink.",
                 "陡峭的模块成本是中后期废料/信用沉。",
-                "Ship", new[] { QuestIds.ChLineTier }, "", "", "",
-                Credit(300), Item("mat_scrap", 40)));
+                "Ship", new[] { QuestIds.ChStaticClear }, "", "", "",
+                Credit(300), Item("mat_scrap", 40), Item("con_repair_kit", 2)));
+            list.Add(Story(QuestIds.ChRationPrep, "CH-18", 18, 5, "Sortie Rations", "出航口粮",
+                "Use a field ration from inventory to stack sortie-prep ATK for the next fight.",
+                "从仓库使用一份军粮，叠加上次战斗前的出击准备 ATK。",
+                "Consumables stay useful: rations buff the next battle.",
+                "消耗品持续有用：军粮为下一场战斗加攻。",
+                "Inventory", new[] { QuestIds.ChModulePush }, "", "", "",
+                Credit(220), Item("con_field_ration", 3), Item("mat_repair_parts", 6)));
 
-            // Chapter 6 — second frontier signal skeleton
-            list.Add(Story(QuestIds.ChRareStock, "CH-17", 17, 6, "Rare Stockpile", "稀有囤积",
-                "Hold at least 5 Nav Shards in the warehouse.",
-                "仓库持有至少 5 个航网残片。",
+            // Chapter 6 — second frontier signal (complete chain)
+            list.Add(Story(QuestIds.ChRareStock, "CH-19", 19, 6, "Rare Stockpile", "稀有囤积",
+                "Hold at least 5 Nav Shards in the warehouse before chasing the second signal.",
+                "在追第二前沿信号前，仓库持有至少 5 个航网残片。",
                 "Rare mats gate late upgrades without shop spam.",
                 "稀有物资门槛卡住后期升级，避免商店刷货。",
-                "Inventory", new[] { QuestIds.ChModulePush }, "", "", "",
-                Credit(350), Item("mat_alloy_plate", 6)));
-            list.Add(Story(QuestIds.ChSecondSignal, "CH-18", 18, 6, "Second Frontier Signal", "第二前沿信号",
-                "Hear the second-frontier signal (or clear enc_mid_signal) — narrative capstone.",
-                "听见第二前沿信号（或通关 enc_mid_signal）——叙事收束。",
+                "Inventory", new[] { QuestIds.ChRationPrep }, "", "", "",
+                Credit(350), Item("mat_alloy_plate", 6), Item("con_repair_kit", 2)));
+            list.Add(Story(QuestIds.ChOverchargeClear, "CH-20", 20, 6, "Overcharge Pack", "过载编队",
+                "Defeat the Overcharge Pack (enc_mid_overcharge) in the industrial residual lanes.",
+                "击败工业残存航道的过载编队（enc_mid_overcharge）。",
+                "Elite teaches overcharge: ATK up, DEF down.",
+                "精英教学过载：攻升防降。",
+                "Battle", new[] { QuestIds.ChRareStock }, "", "", "",
+                Credit(320), Item("mat_nav_shard", 2), Item("mat_scrap", 25)));
+            list.Add(Story(QuestIds.ChEchoScout, "CH-21", 21, 6, "Echo Scout", "回声侦察",
+                "Clear the Echo Scout pack (enc_mid_echo) trailing the second-frontier ping.",
+                "清剿尾随第二前沿脉冲的回声侦察编队（enc_mid_echo）。",
+                "Normal pack teaches echo_pulse: synced SPD pressure.",
+                "普通编队教学回声脉冲：同步速度压迫。",
+                "Battle", new[] { QuestIds.ChOverchargeClear }, "", "", "",
+                Credit(360), Item("mat_energy_cell", 8), Item("con_field_ration", 2)));
+            list.Add(Story(QuestIds.ChSecondSignal, "CH-22", 22, 6, "Second Frontier Signal", "第二前沿信号",
+                "Clear enc_mid_signal to hear the second-frontier intercept — narrative capstone.",
+                "通关 enc_mid_signal，听见第二前沿拦截——叙事收束。",
                 "Cliffhanger only — no second-sector teleport.",
                 "仅叙事收束，不传送第二星域。",
-                "Battle", new[] { QuestIds.ChRareStock }, "", "", "",
-                Credit(500), Item("con_recruit_ticket", 2, 1)));
+                "Battle", new[] { QuestIds.ChEchoScout }, "", "", "",
+                Credit(500), Item("con_recruit_ticket", 2, 1), Item("mat_nav_shard", 3)));
 
             AddExpedition(list, "outer", WorldConstants.OuterBeltId, QuestIds.BodyOuter, 3,
                 new[] { "EX-outer-R1", "EX-outer-R2", "EX-outer-R3" },

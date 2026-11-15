@@ -8,12 +8,12 @@ namespace GalacticFrontier.Tests.EditMode
     public class ChapterQuestRulesTests
     {
         [Test]
-        public void Catalog_HasNineteenChapterSteps()
+        public void Catalog_HasTwentyThreeChapterSteps()
         {
-            Assert.AreEqual(19, ChapterQuestCatalog.All.Count);
+            Assert.AreEqual(23, ChapterQuestCatalog.All.Count);
             Assert.AreEqual(ChapterQuestCatalog.StepPrologue, ChapterQuestCatalog.All[0].stepId);
             Assert.AreEqual(ChapterQuestCatalog.StepOpenTheLock, ChapterQuestCatalog.All[10].stepId);
-            Assert.AreEqual(QuestIds.ChSecondSignal, ChapterQuestCatalog.All[18].stepId);
+            Assert.AreEqual(QuestIds.ChSecondSignal, ChapterQuestCatalog.All[22].stepId);
         }
 
         [Test]

@@ -19,7 +19,7 @@
 | --- | --- |
 | 首圈体验 | **约 3 小时**有向目标（第 1–3 章）；中后期再 **约 4–6 小时**（第 4–6 章） |
 | 内容容器 | 1 星域 `sector_frontier_vii` × 6 战斗节点（阶段合计 **43** 场）；第 4–6 章复用同星域汇合/工业，不开第二星域地图 |
-| 有向任务数 | **51**（第 1–3 章）+ **8** 剧情（第 4 完整 4 + 第 5–6 骨架 4）= **59** 条定义（不含循环重复实例） |
+| 有向任务数 | **51**（第 1–3 章）+ **12** 剧情（第 4 完整 4 + 第 5–6 完整 8）= **63** 条定义（不含循环重复实例） |
 | 并行上限 | 1 条剧情 Active + 1 条远征环 Active + 最多 **2** 条循环任务 Active |
 | 追踪器 | **只强调一个「当前主目标」**（Story）；OB 折成勾选；远征显示节点进度条 |
 | 首圈终点 | 边境锚点航标恢复（`CH-10`）+ 新手航线 Claim 完毕 |
@@ -61,8 +61,8 @@
 | 章 | 主题 | 玩家时间 | 剧情目标 | 区域重心 | 关键 Boss / 遭遇 | 解锁内容 |
 | --- | --- | --- | --- | --- | --- | --- |
 | **4 汇合** | 航网稳定 | +2–3 h | 补齐第二条中段航线 → 推进深渊 → 港口产线开工 | 第二中段（矿/护/裂）→ **深渊** → 工坊 | 深渊冠冕 `enc_abyss_boss`；精英 `enc_abyss_s7` | 产线建造入口成为主线钉子；航网残片种子；`chapter1Clear`（卡组第 3 槽）以 **Claim CH-10** 为准 |
-| **5 工业** | 设施加压 | +1–2 h | 产线升阶 + 舰装总等级加压 | 工坊 / 舰船 / 护航或裂隙刷取 | 中后期遭遇 `enc_mid_static`（骨架） | 产线 T2+、舰船模块高等级陡峭成本、稀有物资汇点 |
-| **6 信号** | 第二前沿预告 | +1 h | 囤积稀有 → 听见第二前沿信号 | 锚点残骸 / 叙事 | 信号拦截 `enc_mid_signal`（骨架） | `chapter2Clear` 钩子（第 5 卡组槽）；叙事收束，**不**传送第二星域 |
+| **5 工业** | 设施加压 | +1–2 h | 产线升阶 → 静电清扫 → 舰装加压 → 出航口粮 | 工坊 / 舰船 / 残存航道 | `enc_mid_static` | 产线 T2+、静电场教学、模块陡峭成本、军粮出击准备 |
+| **6 信号** | 第二前沿预告 | +1–1.5 h | 稀有囤积 → 过载编队 → 回声侦察 → 信号 Boss | 锚点残骸 / 工业残存 | `enc_mid_overcharge` / `enc_mid_echo` / `enc_mid_signal` | `chapter3Clear` 钩子（并行动作）；叙事收束，**不**传送第二星域 |
 
 #### 第 4 章完整主线（`CH-11`…`CH-14`）
 
@@ -75,16 +75,25 @@
 
 与分叉/汇合一致：CH-11 强化「真分叉有代价」——只走一路打到锚点后，仍要补另一路才能稳航网；CH-12/13 对齐 `RegionCatalog` 的深渊 `prereqAny(矿脉|裂隙)`；CH-14 把流水线从侧栏变成主线沉。
 
-#### 第 5–6 章骨架（`CH-15`…`CH-18`）
+#### 第 5 章完整主线（`CH-15`…`CH-18`）
 
-| 编号 | questId | 章 | 中文 | 描述（骨架） | 完成条件（可观测） | 依赖 | 奖励（骨架） |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| CH-15 | `ch5_line_tier` | 5 | 产线升阶 | 将任一已建产线升到 T2 | 任一产线 `tier ≥ 2` | CH-14 | 信用 250；`mat_nav_shard` ×2 |
-| CH-16 | `ch5_module_push` | 5 | 舰装加压 | 舰船模块等级总和达到门槛 | 模块等级合计 ≥ **10** | CH-15 | 信用 300；废料 ×40 |
-| CH-17 | `ch6_rare_stock` | 6 | 稀有囤积 | 仓库持有航网残片达到门槛 | `mat_nav_shard` ≥ **5** | CH-16 | 信用 350；合金板 ×6 |
-| CH-18 | `ch6_second_signal` | 6 | 第二前沿信号 | 在锚点残骸带听见第二前沿信号（叙事收束） | `flags.secondSignalHeard` 或通关 `enc_mid_signal` | CH-17 | 信用 500；招募券 ×2 |
+| 编号 | questId | 中文 / 英文 | 描述 | 完成条件 | 依赖 | 关键奖励 |
+| --- | --- | --- | --- | --- | --- | --- |
+| CH-15 | `ch5_line_tier` | 产线升阶 / Line Tier Up | 任一已建产线升到 T2 | 任一产线 `tier ≥ 2` | CH-14 | 信用 250；残片 ×2；军粮 ×2 |
+| CH-16 | `ch5_static_clear` | 静电清扫 / Static Sweep | 清剿静电场编队 | `flags.midStaticCleared`（通关 `enc_mid_static`） | CH-15 | 信用 280；废料 ×30；能量芯 ×4 |
+| CH-17 | `ch5_module_push` | 舰装加压 / Module Push | 模块等级合计 ≥ 10 | `ShipModuleLevelSum ≥ 10` | CH-16 | 信用 300；废料 ×40；维修包 ×2 |
+| CH-18 | `ch5_ration_prep` | 出航口粮 / Sortie Rations | 使用一份军粮叠出击准备 | `flags.midRationPrepped` | CH-17 | 信用 220；军粮 ×3；零件 ×6 |
 
-骨架任务必须：有前置依赖、有奖励、`validate_quests` 可达、不因 `chapterComplete` 卡死（`chapterComplete` 仅在**全部** Story Claim 后置位）。
+#### 第 6 章完整主线（`CH-19`…`CH-22`）
+
+| 编号 | questId | 中文 / 英文 | 描述 | 完成条件 | 依赖 | 关键奖励 |
+| --- | --- | --- | --- | --- | --- | --- |
+| CH-19 | `ch6_rare_stock` | 稀有囤积 / Rare Stockpile | 仓库航网残片 ≥ 5 | `mat_nav_shard ≥ 5` | CH-18 | 信用 350；合金板 ×6；维修包 ×2 |
+| CH-20 | `ch6_overcharge_clear` | 过载编队 / Overcharge Pack | 击败过载编队 | `flags.midOverchargeCleared`（`enc_mid_overcharge`） | CH-19 | 信用 320；残片 ×2；废料 ×25 |
+| CH-21 | `ch6_echo_scout` | 回声侦察 / Echo Scout | 清剿回声侦察编队 | `flags.midEchoCleared`（`enc_mid_echo`） | CH-20 | 信用 360；能量芯 ×8；军粮 ×2 |
+| CH-22 | `ch6_second_signal` | 第二前沿信号 / Second Frontier Signal | 通关信号拦截 Boss | `flags.secondSignalHeard`（`enc_mid_signal`） | CH-21 | 信用 500；招募券 ×2；残片 ×3 |
+
+完整任务必须：有前置依赖、有奖励、`validate_quests` 可达、不因 `chapterComplete` 卡死（`chapterComplete` 仅在**全部** Story Claim 后置位）。
 
 #### 区域 / 分叉对照（第 3→4 章）
 
@@ -165,10 +174,14 @@ CH-00 序章
                         → CH-12 深渊边界
                           → CH-13 高压航标
                             → CH-14 港口产线
-                              → CH-15 产线升阶（Ch5 骨架）
-                                → CH-16 舰装加压
-                                  → CH-17 稀有囤积（Ch6 骨架）
-                                    → CH-18 第二前沿信号
+                              → CH-15 产线升阶
+                                → CH-16 静电清扫
+                                  → CH-17 舰装加压
+                                    → CH-18 出航口粮
+                                      → CH-19 稀有囤积
+                                        → CH-20 过载编队
+                                          → CH-21 回声侦察
+                                            → CH-22 第二前沿信号
 
 外缘 EX-R1..R3 在 CH-03 之后可推进（不阻塞矿脉剧情）
 矿脉 EX-R1..R3 在 CH-05 之后可推进
@@ -202,7 +215,7 @@ LP-* 在对应节点 R2（挂机解锁）之后可接
 
 ## 5. 剧情主链 `chapter_v1`（19）
 
-链 id：`chapter_v1`。实现：`QuestCatalog`（CH-00…CH-10 首圈；CH-11…CH-14 第 4 章完整；CH-15…CH-18 第 5–6 章骨架）。
+链 id：`chapter_v1`。实现：`QuestCatalog`（CH-00…CH-10 首圈；CH-11…CH-14 第 4 章；CH-15…CH-18 第 5 章；CH-19…CH-22 第 6 章）。
 
 ### 5.1 Wave A（已落地）
 
@@ -327,7 +340,7 @@ N 默认：**战斗挂机 3 周期**、**采集 3 周期**、**商店 1 次买�
 | 类型 | 条数 | 落地（代码） |
 | --- | ---: | --- |
 | Onboarding | 5 | 5（`QuestType.Onboarding` + `QuestRules`） |
-| Story | 11 + 8 | `CH-00`…`CH-10`；midgame `CH-11`…`CH-18`（第 4 完整、第 5–6 骨架） |
+| Story | 11 + 12 | `CH-00`…`CH-10`；midgame `CH-11`…`CH-22`（第 4–6 完整） |
 | Expedition | 18 | 18（阶段/航标完成条件已接线） |
 | Ship | 4 | 4（舰船门检已接线） |
 | Loop | 13 | 13（可重复计数 + Claim） |

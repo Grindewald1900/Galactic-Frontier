@@ -8,16 +8,16 @@ namespace GalacticFrontier.Tests.EditMode
     public class QuestCatalogTests
     {
         [Test]
-        public void Catalog_HasFiftyNineDefs()
+        public void Catalog_HasSixtyThreeDefs()
         {
-            Assert.AreEqual(59, QuestCatalog.All.Count);
+            Assert.AreEqual(63, QuestCatalog.All.Count);
         }
 
         [Test]
         public void Catalog_CountsByType()
         {
             Assert.AreEqual(5, Count(QuestType.Onboarding));
-            Assert.AreEqual(19, Count(QuestType.Story));
+            Assert.AreEqual(23, Count(QuestType.Story));
             Assert.AreEqual(18, Count(QuestType.Expedition));
             Assert.AreEqual(4, Count(QuestType.Ship));
             Assert.AreEqual(13, Count(QuestType.Loop));
@@ -31,11 +31,16 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.IsTrue(DependsOn(QuestIds.ChAbyssBeacon, QuestIds.ChAbyssEdge));
             Assert.IsTrue(DependsOn(QuestIds.ChLineOnline, QuestIds.ChAbyssBeacon));
             Assert.IsTrue(DependsOn(QuestIds.ChLineTier, QuestIds.ChLineOnline));
-            Assert.IsTrue(DependsOn(QuestIds.ChModulePush, QuestIds.ChLineTier));
-            Assert.IsTrue(DependsOn(QuestIds.ChRareStock, QuestIds.ChModulePush));
-            Assert.IsTrue(DependsOn(QuestIds.ChSecondSignal, QuestIds.ChRareStock));
+            Assert.IsTrue(DependsOn(QuestIds.ChStaticClear, QuestIds.ChLineTier));
+            Assert.IsTrue(DependsOn(QuestIds.ChModulePush, QuestIds.ChStaticClear));
+            Assert.IsTrue(DependsOn(QuestIds.ChRationPrep, QuestIds.ChModulePush));
+            Assert.IsTrue(DependsOn(QuestIds.ChRareStock, QuestIds.ChRationPrep));
+            Assert.IsTrue(DependsOn(QuestIds.ChOverchargeClear, QuestIds.ChRareStock));
+            Assert.IsTrue(DependsOn(QuestIds.ChEchoScout, QuestIds.ChOverchargeClear));
+            Assert.IsTrue(DependsOn(QuestIds.ChSecondSignal, QuestIds.ChEchoScout));
             Assert.AreEqual(4, QuestCatalog.Get(QuestIds.ChSecondSpur).chapterGroup);
             Assert.AreEqual(5, QuestCatalog.Get(QuestIds.ChLineTier).chapterGroup);
+            Assert.AreEqual(5, QuestCatalog.Get(QuestIds.ChRationPrep).chapterGroup);
             Assert.AreEqual(6, QuestCatalog.Get(QuestIds.ChSecondSignal).chapterGroup);
         }
 
@@ -105,10 +110,18 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChLineOnline));
             flags.midLineTierUpgraded = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChLineTier));
+            flags.midStaticCleared = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChStaticClear));
             flags.midModulesPushed = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChModulePush));
+            flags.midRationPrepped = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChRationPrep));
             flags.rareStocked = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChRareStock));
+            flags.midOverchargeCleared = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChOverchargeClear));
+            flags.midEchoCleared = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChEchoScout));
             flags.secondSignalHeard = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChSecondSignal));
         }
