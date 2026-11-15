@@ -91,6 +91,11 @@ namespace GalacticFrontier.DebugTools
         internal static ExitCode ValidateEconomy(CommandContext cmd) =>
             Write(cmd, GfDebugSession.ValidateEconomy);
 
+        [CliGroupCommand(Group, "Validate Localization locales: project locale selectable (no No Locale error).",
+            Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "localization", "validate" })]
+        internal static ExitCode ValidateLocales(CommandContext cmd) =>
+            Write(cmd, GfDebugSession.ValidateLocales);
+
         [CliGroupCommand(Group, "Simulate early resource curve for N hours; writes CSV/Markdown under Temp/gf-economy.",
             Effect = CommandEffect.ReadOnly, Tags = new[] { "debug", "economy", "simulate" })]
         internal static ExitCode SimulateEconomy(

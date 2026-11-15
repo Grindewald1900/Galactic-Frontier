@@ -212,6 +212,10 @@ namespace GalacticFrontier.DebugTools
         public static void MenuValidateEconomy() =>
             Debug.Log(JsonConvert.SerializeObject(GfDebugSession.ValidateEconomy(), Formatting.Indented));
 
+        [MenuItem("Tools/Galactic Frontier/Debug/Validate Locales")]
+        public static void MenuValidateLocales() =>
+            Debug.Log(JsonConvert.SerializeObject(GfDebugSession.ValidateLocales(), Formatting.Indented));
+
         [MenuItem("Tools/Galactic Frontier/Debug/Simulate Economy (6h)")]
         public static void MenuSimulateEconomy() =>
             Debug.Log(JsonConvert.SerializeObject(GfDebugSession.SimulateEconomy(6), Formatting.Indented));

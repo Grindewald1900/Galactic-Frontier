@@ -953,6 +953,35 @@ namespace GalacticFrontier.DebugTools
                 : GfDebugResult.Fail("Economy integrity failed (" + report.Issues.Count + ").", data);
         }
 
+        /// <summary>EditMode-safe: ensure Locale assets cover project locale (no "No Locale" startup error).</summary>
+        public static GfDebugResult ValidateLocales()
+        {
+            var report = LocaleIntegrityValidator.Validate();
+            var issues = new List<object>();
+            foreach (var issue in report.Issues)
+            {
+                issues.Add(new Dictionary<string, object>
+                {
+                    ["code"] = issue.Code,
+                    ["message"] = issue.Message
+                });
+            }
+
+            var data = new Dictionary<string, object>
+            {
+                ["ok"] = report.Ok,
+                ["issueCount"] = report.Issues.Count,
+                ["issues"] = issues,
+                ["projectLocale"] = report.ProjectLocaleCode,
+                ["selectedLocale"] = report.SelectedLocaleCode,
+                ["locales"] = report.LocaleCodes,
+                ["markdown"] = report.ToMarkdown()
+            };
+            return report.Ok
+                ? GfDebugResult.Ok("Locale integrity passed.", data)
+                : GfDebugResult.Fail("Locale integrity failed (" + report.Issues.Count + ").", data);
+        }
+
         /// <summary>EditMode-safe: simulate early resource curve for N hours; writes CSV under Temp/gf-economy.</summary>
         public static GfDebugResult SimulateEconomy(int hours = 6)
         {
