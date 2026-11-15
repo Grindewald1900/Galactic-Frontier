@@ -14,7 +14,7 @@
 | 2 | 新敌人 + 机制 + 胜率校准 | `93ad7fc` | `01–04` battle；`10-battle-sim-chapter.*` |
 | 3 | Batch3 卡牌 + 舰船模块 | `64aaced` | `27-card-balance.md` |
 | 4 | 军粮经济沉 + 18h 模拟 | `0fc9622` | `economy-sim-18h.*` |
-| 5 | VisualDiff + 冲刺小结 | （见下方列表末条） | `late-content-vdiff/`；diff 报告 |
+| 5 | VisualDiff + 冲刺小结 | `66bcb4e` | `late-content-vdiff/`；diff 报告 |
 
 EditMode：**212 passed / 0 failed**。`gf validate_quests` PASS。章节战斗曲线 `Targets within ±22%: OK`。
 
@@ -108,5 +108,5 @@ c956f5b Complete Ch5-6 story quests CH-15 through CH-22.
 93ad7fc Add Ch5-6 residual enemies with overcharge and echo_pulse.
 64aaced Add late-content roster Batch3 and midgame ship modules.
 0fc9622 Keep field rations as a Ch5-6 economy sink through chapter 6.
-PLACEHOLDER Document late-content sprint and VisualDiff results.
+66bcb4e Document late-content sprint and VisualDiff results.
 ```
