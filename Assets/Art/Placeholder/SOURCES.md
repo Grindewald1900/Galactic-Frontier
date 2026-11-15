@@ -14,6 +14,7 @@ They are not third-party downloads; replace them with final art later.
 | `quest_*` | Quest type markers (story, onboarding, expedition, ship, loop) |
 | `item_generic` | Fallback item icon |
 | `ui_*` | UI feedback glyphs |
+| `enemy_*` | Enemy card portraits by role (`enemy_guard` / `hunter` / `raider` / `support` / `boss`); copied to `Images/Cards/Characters/` |
 
 Regenerate with menu **Galactic Frontier → UI → Generate Item Placeholder Icons** (`PlaceholderIconGenerator`).
 

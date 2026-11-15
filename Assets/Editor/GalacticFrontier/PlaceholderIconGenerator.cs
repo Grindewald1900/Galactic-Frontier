@@ -45,6 +45,11 @@ namespace GalacticFrontier.Editor
             ["fac_cargo"] = C(0x70, 0xA0, 0x80),
             ["fac_synth"] = C(0x70, 0xC0, 0xB0),
             ["item_generic"] = C(0x70, 0x78, 0x88),
+            ["enemy_guard"] = C(0x60, 0x78, 0xA0),
+            ["enemy_hunter"] = C(0xC0, 0x60, 0x50),
+            ["enemy_raider"] = C(0xC0, 0x90, 0x30),
+            ["enemy_support"] = C(0x70, 0xA0, 0xC0),
+            ["enemy_boss"] = C(0x90, 0x40, 0xA0),
         };
 
         [MenuItem("Galactic Frontier/UI/Generate Item Placeholder Icons")]
@@ -77,6 +82,17 @@ namespace GalacticFrontier.Editor
                 written++;
             }
 
+            // Enemy card faces also live under Cards/Characters for ImageUtil.characterImagePath.
+            foreach (var enemyKey in new[]
+                     {
+                         "enemy_guard", "enemy_hunter", "enemy_raider", "enemy_support", "enemy_boss"
+                     })
+            {
+                var color = Palette[enemyKey];
+                WriteEnemyPortrait(enemyKey, color, GlyphFor(enemyKey));
+                written++;
+            }
+
             AssetDatabase.Refresh();
             return written;
         }
@@ -85,6 +101,15 @@ namespace GalacticFrontier.Editor
         {
             Directory.CreateDirectory(Path.Combine(Application.dataPath, "Art", "Placeholder"));
             Directory.CreateDirectory(Path.Combine(Application.dataPath, "Resources", "Images", "Placeholder"));
+            Directory.CreateDirectory(Path.Combine(Application.dataPath, "Resources", "Images", "Cards", "Characters"));
+        }
+
+        static void WriteEnemyPortrait(string key, Color32 fill, char glyph)
+        {
+            WriteIcon(key, fill, glyph);
+            var src = ArtPath(key);
+            var dest = Path.Combine(Application.dataPath, "Resources", "Images", "Cards", "Characters", key + ".png");
+            File.Copy(src, dest, overwrite: true);
         }
 
         static string ArtPath(string key) =>

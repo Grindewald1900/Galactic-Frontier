@@ -71,6 +71,21 @@ namespace Assets.Resources.Scripts.World.Domain
     public static class EnemyCatalog
     {
         public const string PlaceholderSprite = "EnemyPlaceholder";
+
+        /// <summary>Role → distinct placeholder art under Images/Cards/Characters/.</summary>
+        public static string PortraitKeyFor(string role, bool boss = false)
+        {
+            if (boss) return "enemy_boss";
+            if (string.IsNullOrEmpty(role)) return PlaceholderSprite;
+            return role.Trim().ToLowerInvariant() switch
+            {
+                "guard" or "tank" or "warrior" => "enemy_guard",
+                "hunter" or "assassin" => "enemy_hunter",
+                "raider" or "striker" => "enemy_raider",
+                "support" or "caster" or "potioneer" => "enemy_support",
+                _ => PlaceholderSprite
+            };
+        }
         public const float Accuracy = Assets.Resources.Scripts.Battle.Domain.CombatPowerRules.EnemyAccuracy;
         public const float Dodge = Assets.Resources.Scripts.Battle.Domain.CombatPowerRules.EnemyDodge;
         public const float Critical = Assets.Resources.Scripts.Battle.Domain.CombatPowerRules.EnemyCritical;

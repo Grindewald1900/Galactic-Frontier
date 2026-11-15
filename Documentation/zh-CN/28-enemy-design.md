@@ -1,6 +1,6 @@
 # 敌方卡牌 / 遭遇设计
 
-> 文档版本：v1.0  
+> 文档版本：v1.1（polish）  
 > 文档类型：**规则 / 内容表**  
 > 代码权威：`EnemyCatalog`、`EnemyTierRules`、`EncounterCatalog`、`NodeCampaignCatalog`  
 > 关联：`12-auto-battle.md`、`13-region-and-ship.md`、`20-stellar-map-and-navigation.md`、`27-card-balance.md`
@@ -57,7 +57,21 @@
 
 胜率目标（推荐战力编队，见战斗模拟器文档）：普通 ~85%、精英 ~60%、Boss 首次 ~40%。
 
-## 5. 验收
+## 5. 敌方卡面 placeholder
 
-- EditMode：`EnemyCatalogTests`、`EnemyTierRulesTests`
+`EncounterPartyBuilder` 按角色写入 `portraitKey`（`EnemyCatalog.PortraitKeyFor`）：
+
+| 角色 | 资源名（`Images/Cards/Characters/`） |
+| --- | --- |
+| Guard / Tank | `enemy_guard` |
+| Hunter / Assassin | `enemy_hunter` |
+| Raider / Striker | `enemy_raider` |
+| Support / Caster | `enemy_support` |
+| Boss 遭遇 | `enemy_boss` |
+
+生成：`Galactic Frontier → UI → Generate Item Placeholder Icons`。
+
+## 6. 验收
+
+- EditMode：`EnemyCatalogTests`、`EnemyTierRulesTests`、`EnemyPortraitTests`
 - 改机制时同步更新本表与 `EnemyTierRules` 常量
