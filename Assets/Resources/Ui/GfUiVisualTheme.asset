@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b493dcb138a2004b981de408287419b, type: 3}
+  m_Name: GfUiVisualTheme
+  m_EditorClassIdentifier: 
+  Background: {r: 0.02745098, g: 0.03529412, b: 0.101960786, a: 1}
+  Surface: {r: 0.050980393, g: 0.07058824, b: 0.15686275, a: 1}
+  SurfaceRaised: {r: 0.06666667, g: 0.09411765, b: 0.1882353, a: 1}
+  SurfaceHover: {r: 0.09411765, g: 0.1254902, b: 0.2509804, a: 1}
+  Border: {r: 0.15686275, g: 0.19607843, b: 0.3019608, a: 1}
+  Gold: {r: 0.9098039, g: 0.65882355, b: 0.19607843, a: 1}
+  Cyan: {r: 0.21960784, g: 0.7411765, b: 0.972549, a: 1}
+  Green: {r: 0.20392157, g: 0.827451, b: 0.6, a: 1}
+  Purple: {r: 0.654902, g: 0.54509807, b: 0.98039216, a: 1}
+  Red: {r: 0.972549, g: 0.44313726, b: 0.44313726, a: 1}
+  Text: {r: 0.8862745, g: 0.9098039, b: 0.9411765, a: 1}
+  MutedText: {r: 0.39215687, g: 0.45490196, b: 0.54509807, a: 1}
+  DimText: {r: 0.5803922, g: 0.6392157, b: 0.72156864, a: 1}
+  FontHero: 58
+  FontPageTitle: 22
+  FontSection: 15
+  FontBody: 14
+  FontBodySmall: 12
+  FontCaption: 11
+  FontButton: 14
+  SpaceXs: 4
+  SpaceSm: 8
+  SpaceMd: 12
+  SpaceLg: 16
+  SpaceXl: 24
+  SpacePagePad: 28
+  ButtonHeight: 40
+  CornerRadius: 8
+  StrokeWidth: 1.5
+  ShadowOffsetY: -4
+  ShadowAlpha: 0.35
+  RefWidth1600: 1600
+  RefHeight900: 900
+  RefWidth1080p: 1920
+  RefHeight1080p: 1080
+  ContentSafePad: 28
