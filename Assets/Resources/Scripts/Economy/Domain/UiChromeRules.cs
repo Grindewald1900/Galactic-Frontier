@@ -18,6 +18,13 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public const float BrandLeft = 116f;
         public const float BrandTop = 96f;
 
+        // Battle HUD chrome (1920×1080 reference)
+        public const float BattleLogWidth = 340f;
+        public const float BattleTeamStripHeight = 36f;
+        public const float BattleIntentHeight = 28f;
+        public const float BattleHitPulseScale = 1.08f;
+        public const float BattleHitPulseSeconds = 0.12f;
+
         /// <summary>Maps legacy MainMenuScene button object names to Nexus roles.</summary>
         public static string RoleForMenuButton(string buttonName)
         {
@@ -36,6 +43,19 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 default:
                     return "Secondary";
             }
+        }
+
+        /// <summary>0–1 fill for aggregate HP strip; empty parties report 0.</summary>
+        public static float AggregateHpRatio(float currentSum, float maxSum)
+        {
+            if (maxSum <= 0f)
+                return 0f;
+            if (currentSum <= 0f)
+                return 0f;
+            float ratio = currentSum / maxSum;
+            if (ratio < 0f) return 0f;
+            if (ratio > 1f) return 1f;
+            return ratio;
         }
     }
 }

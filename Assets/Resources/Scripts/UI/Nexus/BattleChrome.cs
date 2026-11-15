@@ -1,6 +1,7 @@
 using System.Collections;
 using Assets.Resources.Scripts.Battle;
 using Assets.Resources.Scripts.Cards;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Main;
 using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Scene;
@@ -24,15 +25,22 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private TextMeshProUGUI logLabel;
         private TextMeshProUGUI logHeader;
         private TextMeshProUGUI tabLabel;
+        private TextMeshProUGUI allyHpLabel;
+        private TextMeshProUGUI enemyHpLabel;
+        private TextMeshProUGUI intentLabel;
+        private TextMeshProUGUI energyLabel;
+        private Image allyHpFill;
+        private Image enemyHpFill;
         private RectTransform logPanel;
         private ScrollRect logScroll;
         private bool logOpen;
         private bool logDirty;
         private bool scrollToEnd;
+        private bool barsStyled;
         private int unread;
         private int lastRound = -1;
 
-        private const float LogWidth = 340f;
+        private const float LogWidth = UiChromeRules.BattleLogWidth;
         private const float TabWidth = 40f;
         private const float TabHeight = 104f;
         private const float OpenX = -8f;
@@ -135,26 +143,24 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 new Vector2(32f, 32f),
                 NexusTheme.Gold);
 
-            NexusUiFactory.CreateButton(
+            NexusUiFactory.CreateRoleButton(
                 top.transform,
                 "Flee",
                 UiText.BattleFlee,
                 new Vector2(1470f, 8f),
                 new Vector2(200f, 32f),
                 FleeBattle,
-                NexusTheme.WithAlpha(NexusTheme.Red, 0.18f),
-                NexusTheme.Red,
+                NexusButtonRole.Danger,
                 13f);
 
-            NexusUiFactory.CreateButton(
+            NexusUiFactory.CreateRoleButton(
                 top.transform,
                 "Pause Return",
                 UiText.ReturnToBridge,
                 new Vector2(1680f, 8f),
                 new Vector2(200f, 32f),
                 ReturnToBridge,
-                NexusTheme.WithAlpha(NexusTheme.Gold, 0.14f),
-                NexusTheme.Gold,
+                NexusButtonRole.Primary,
                 13f);
 
             GameObject status = chrome.transform.Find("Status Bar").gameObject;
@@ -167,6 +173,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 10f,
                 NexusTheme.DimText);
 
+            BuildTeamStrip(chrome.transform);
+            BuildIntentStrip(chrome.transform);
             BuildLogSidebar(chrome.transform);
             string formationHint = QuestService.FormationBattleHint();
             if (!string.IsNullOrEmpty(formationHint))
@@ -174,6 +182,158 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             StyleBattleInfoIfPresent();
             FillSideBanners(chrome.transform);
+            StyleCardBars();
+        }
+
+        private void BuildTeamStrip(Transform chrome)
+        {
+            float h = UiChromeRules.BattleTeamStripHeight;
+            var strip = NexusUiFactory.CreatePanel(
+                chrome,
+                "Team Strip",
+                NexusTheme.WithAlpha(NexusTheme.Surface, 0.88f),
+                new Vector2(0f, 0f),
+                new Vector2(1f, 0f),
+                new Vector2(0f, NexusTheme.StatusBarHeight),
+                new Vector2(0f, NexusTheme.StatusBarHeight + h),
+                false);
+
+            NexusUiFactory.CreateText(
+                strip.transform, "AllyCaption", UiText.BattleTeamAlly,
+                new Vector2(16f, 6f), new Vector2(80f, 24f), NexusTheme.FontCaption, NexusTheme.Cyan);
+
+            var allyTrack = NexusUiFactory.CreateBox(
+                strip.transform, "AllyTrack",
+                new Vector2(90f, 10f), new Vector2(280f, 16f),
+                NexusTheme.WithAlpha(NexusTheme.Border, 0.55f));
+            allyHpFill = NexusUiFactory.CreateBox(
+                allyTrack.transform, "Fill",
+                Vector2.zero, new Vector2(280f, 16f),
+                NexusTheme.Green).GetComponent<Image>();
+            allyHpFill.type = Image.Type.Filled;
+            allyHpFill.fillMethod = Image.FillMethod.Horizontal;
+            allyHpFill.fillAmount = 1f;
+            var allyFillRt = allyHpFill.rectTransform;
+            allyFillRt.anchorMin = Vector2.zero;
+            allyFillRt.anchorMax = Vector2.one;
+            allyFillRt.offsetMin = Vector2.zero;
+            allyFillRt.offsetMax = Vector2.zero;
+
+            allyHpLabel = NexusUiFactory.CreateText(
+                strip.transform, "AllyHp", "100%",
+                new Vector2(380f, 6f), new Vector2(120f, 24f), NexusTheme.FontCaption, NexusTheme.Text);
+
+            energyLabel = NexusUiFactory.CreateText(
+                strip.transform, "EnergyReady", UiText.BattleEnergyReady(0),
+                new Vector2(520f, 6f), new Vector2(220f, 24f), NexusTheme.FontCaption, NexusTheme.Gold);
+
+            NexusUiFactory.CreateText(
+                strip.transform, "EnemyCaption", UiText.BattleTeamEnemy,
+                new Vector2(1100f, 6f), new Vector2(80f, 24f), NexusTheme.FontCaption, NexusTheme.Red);
+
+            var enemyTrack = NexusUiFactory.CreateBox(
+                strip.transform, "EnemyTrack",
+                new Vector2(1180f, 10f), new Vector2(280f, 16f),
+                NexusTheme.WithAlpha(NexusTheme.Border, 0.55f));
+            enemyHpFill = NexusUiFactory.CreateBox(
+                enemyTrack.transform, "Fill",
+                Vector2.zero, new Vector2(280f, 16f),
+                NexusTheme.Red).GetComponent<Image>();
+            enemyHpFill.type = Image.Type.Filled;
+            enemyHpFill.fillMethod = Image.FillMethod.Horizontal;
+            enemyHpFill.fillAmount = 1f;
+            var enemyFillRt = enemyHpFill.rectTransform;
+            enemyFillRt.anchorMin = Vector2.zero;
+            enemyFillRt.anchorMax = Vector2.one;
+            enemyFillRt.offsetMin = Vector2.zero;
+            enemyFillRt.offsetMax = Vector2.zero;
+
+            enemyHpLabel = NexusUiFactory.CreateText(
+                strip.transform, "EnemyHp", "100%",
+                new Vector2(1470f, 6f), new Vector2(120f, 24f), NexusTheme.FontCaption, NexusTheme.Text);
+        }
+
+        private void BuildIntentStrip(Transform chrome)
+        {
+            float top = NexusTheme.TopBarHeight;
+            float h = UiChromeRules.BattleIntentHeight;
+            var strip = NexusUiFactory.CreatePanel(
+                chrome,
+                "Intent Strip",
+                NexusTheme.WithAlpha(NexusTheme.SurfaceRaised, 0.82f),
+                new Vector2(0f, 1f),
+                new Vector2(1f, 1f),
+                new Vector2(0f, -(top + h)),
+                new Vector2(0f, -top),
+                false);
+
+            intentLabel = NexusUiFactory.CreateText(
+                strip.transform, "Intent",
+                UiText.BattleIntentIdle,
+                new Vector2(18f, 4f), new Vector2(1200f, 22f),
+                NexusTheme.FontBodySmall, NexusTheme.Gold);
+        }
+
+        private void StyleCardBars()
+        {
+            barsStyled = true;
+            foreach (var card in Object.FindObjectsByType<Card>(FindObjectsSortMode.None))
+            {
+                if (card == null) continue;
+                if (card.healthBar != null)
+                    card.healthBar.color = card.isPlayerCard ? NexusTheme.Green : NexusTheme.Red;
+                if (card.energyBar != null)
+                    card.energyBar.color = NexusTheme.Cyan;
+            }
+        }
+
+        private void RefreshTeamHud()
+        {
+            float allyCur = 0f, allyMax = 0f, enemyCur = 0f, enemyMax = 0f;
+            int energyReady = 0, enemySpecial = 0;
+            foreach (var card in Object.FindObjectsByType<Card>(FindObjectsSortMode.None))
+            {
+                if (card == null || !card.gameObject.activeInHierarchy || card.cardEntity == null)
+                    continue;
+                float max = Mathf.Max(1f, card.cardEntity.Health);
+                float cur = Mathf.Clamp(card.currentHealth, 0f, max);
+                if (card.isPlayerCard)
+                {
+                    allyCur += cur;
+                    allyMax += max;
+                    if (card.cardEntity.maxEnergy > 0f
+                        && card.currentEnergy >= card.cardEntity.maxEnergy - 0.01f)
+                        energyReady++;
+                }
+                else
+                {
+                    enemyCur += cur;
+                    enemyMax += max;
+                    if (card.cardEntity.maxEnergy > 0f
+                        && card.currentEnergy >= card.cardEntity.maxEnergy - 0.01f)
+                        enemySpecial++;
+                }
+            }
+
+            float allyRatio = UiChromeRules.AggregateHpRatio(allyCur, allyMax);
+            float enemyRatio = UiChromeRules.AggregateHpRatio(enemyCur, enemyMax);
+            if (allyHpFill != null) allyHpFill.fillAmount = allyRatio;
+            if (enemyHpFill != null) enemyHpFill.fillAmount = enemyRatio;
+            if (allyHpLabel != null)
+                allyHpLabel.text = $"{Mathf.RoundToInt(allyRatio * 100f)}%";
+            if (enemyHpLabel != null)
+                enemyHpLabel.text = $"{Mathf.RoundToInt(enemyRatio * 100f)}%";
+            if (energyLabel != null)
+                energyLabel.text = UiText.BattleEnergyReady(energyReady);
+            if (intentLabel != null)
+            {
+                intentLabel.text = enemySpecial > 0
+                    ? UiText.BattleIntentSpecial(enemySpecial)
+                    : UiText.BattleIntentIdle;
+            }
+
+            if (!barsStyled)
+                StyleCardBars();
         }
 
         /// <summary>
@@ -342,6 +502,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                         modeLabel.text = UiText.BattleEnd;
                 }
 
+                RefreshTeamHud();
                 yield return new WaitForSeconds(0.25f);
             }
         }
@@ -352,9 +513,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
         /// </summary>
         private void BuildLogSidebar(Transform chrome)
         {
-            float top = NexusTheme.TopBarHeight + 8f;
+            float top = NexusTheme.TopBarHeight + UiChromeRules.BattleIntentHeight + 8f;
             // BattleScene's SpeedControlPanel occupies the bottom-right corner up to ~70px.
-            float bottom = Mathf.Max(NexusTheme.StatusBarHeight + 8f, 80f);
+            // Team strip sits above the status bar — keep the log clear of both.
+            float bottom = Mathf.Max(
+                NexusTheme.StatusBarHeight + UiChromeRules.BattleTeamStripHeight + 8f, 80f);
 
             var panelObject = NexusUiFactory.CreatePanel(
                 chrome,

@@ -738,6 +738,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string BattleSpectateNext => G("ui.battle.spectate_next");
         public static string ReturnToBridge => G("ui.battle.return_bridge");
         public static string BattleFlee => G("ui.battle.flee");
+        public static string BattleContinue => G("ui.battle.continue");
+        public static string BattleReturn => G("ui.battle.return");
+        public static string BattleTeamAlly => G("ui.battle.team_ally");
+        public static string BattleTeamEnemy => G("ui.battle.team_enemy");
+        public static string BattleIntentIdle => G("ui.battle.intent_idle");
+        public static string BattleIntentSpecial(int n) => F("ui.battle.intent_special", n);
+        public static string BattleEnergyReady(int n) => F("ui.battle.energy_ready", n);
         public static string BattleStatusHint => G("ui.battle.status_hint");
         public static string BattleLogHeader => G("ui.battle.log_header");
         public static string BattleLogStart => G("ui.battle.log_start");

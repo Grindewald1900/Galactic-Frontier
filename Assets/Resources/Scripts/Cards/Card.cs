@@ -155,8 +155,30 @@ namespace Assets.Resources.Scripts.Cards
         public void TakeDamage(Card player, List<DamageEntity> damage)
         {
             BattleLog.Hits(player, this, damage);
+            PulseHit();
             StartCoroutine(ApplyDamage(player, damage));
-            CardEffectManager.Instance.SpawnHitEffect(this);
+            if (CardEffectManager.Instance != null)
+                CardEffectManager.Instance.SpawnHitEffect(this);
+        }
+
+        /// <summary>Lightweight Nexus hit feedback (LeanTween scale pop).</summary>
+        public void PulseHit()
+        {
+            if (!gameObject.activeInHierarchy)
+                return;
+            var baseScale = originalScale.sqrMagnitude > 0.001f ? originalScale : transform.localScale;
+            LeanTween.cancel(gameObject);
+            transform.localScale = baseScale;
+            LeanTween
+                .scale(gameObject, baseScale * Assets.Resources.Scripts.Economy.Domain.UiChromeRules.BattleHitPulseScale,
+                    Assets.Resources.Scripts.Economy.Domain.UiChromeRules.BattleHitPulseSeconds)
+                .setEaseOutQuad()
+                .setIgnoreTimeScale(true)
+                .setOnComplete(() =>
+                {
+                    if (this != null && gameObject != null)
+                        LeanTween.scale(gameObject, baseScale, 0.1f).setEaseOutQuad().setIgnoreTimeScale(true);
+                });
         }
 
         private IEnumerator ApplyDamage(Card player, List<DamageEntity> damage)

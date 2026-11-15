@@ -2301,6 +2301,41 @@
       "zh": "逃离"
     },
     {
+      "id": "ui.battle.continue",
+      "en": "Continue",
+      "zh": "继续"
+    },
+    {
+      "id": "ui.battle.return",
+      "en": "Return",
+      "zh": "返回"
+    },
+    {
+      "id": "ui.battle.team_ally",
+      "en": "Allies",
+      "zh": "我方"
+    },
+    {
+      "id": "ui.battle.team_enemy",
+      "en": "Enemies",
+      "zh": "敌方"
+    },
+    {
+      "id": "ui.battle.intent_idle",
+      "en": "Intent: charging…",
+      "zh": "意图：蓄力中…"
+    },
+    {
+      "id": "ui.battle.intent_special",
+      "en": "Intent: {0} special ready",
+      "zh": "意图：{0} 体大招就绪"
+    },
+    {
+      "id": "ui.battle.energy_ready",
+      "en": "Energy ready ×{0}",
+      "zh": "能量就绪 ×{0}"
+    },
+    {
       "id": "ui.battle.status_hint",
       "en": "Auto combat · Return to Bridge keeps fighting in background · Flee / Esc aborts · Report confirm returns to Explore",
       "zh": "自动战斗 · 返回舰桥后后台继续战斗 · 逃离 / Esc 终止战斗 · 战报确认后返回探索"
