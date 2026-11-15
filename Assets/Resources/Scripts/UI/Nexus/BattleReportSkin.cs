@@ -24,6 +24,29 @@ namespace Assets.Resources.Scripts.UI.Nexus
             StyleSummaryBox(reportPanel);
             StyleTabs(reportPanel);
             StyleConfirm(reportPanel, outcome);
+            PlayOutcomeEnter(reportPanel, outcome);
+        }
+
+        static void PlayOutcomeEnter(GameObject reportPanel, BattleOutcome outcome)
+        {
+            var rt = reportPanel.GetComponent<RectTransform>();
+            if (rt == null)
+                return;
+            var group = reportPanel.GetComponent<CanvasGroup>();
+            if (group == null)
+                group = reportPanel.AddComponent<CanvasGroup>();
+            GfUiMotion.PanelEnter(rt, group);
+
+            var kind = outcome == BattleOutcome.Victory
+                ? Economy.Domain.UiFeedbackRules.Kind.QuestComplete
+                : Economy.Domain.UiFeedbackRules.Kind.BossWarning;
+            var title = reportPanel.transform.Find("ReportTitle");
+            if (title != null)
+            {
+                var rest = title.localScale.sqrMagnitude > 0.001f ? title.localScale : Vector3.one;
+                GfUiFeedback.PulseScale(title, kind, rest);
+            }
+            GfUiVfx.PlayFeedbackBurst(reportPanel.transform, Vector3.zero, kind);
         }
 
         static void EnsureMarker(Transform root)

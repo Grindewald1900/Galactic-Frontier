@@ -34,6 +34,8 @@ namespace Assets.Resources.Scripts.Entity
         public float criticalMultiplier;
         // 命中判定失败（区别于技能附带的装饰性 MISS 飘字）
         public bool missed;
+        /// <summary>Presentation: HP absorbed by shield this hit (feel-pass cyan flash).</summary>
+        public float shieldAbsorbed;
         public Status.BuffType buffType;
         public Status.DebuffType debuffType;
 

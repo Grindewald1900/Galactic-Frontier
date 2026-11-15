@@ -484,6 +484,27 @@ namespace Assets.Resources.Scripts.Battle
         }
 #endif
 
+        /// <summary>Feel-pass boss entrance warning on enemy cards (presentation only).</summary>
+        void PlayBossWarningFeedback()
+        {
+            if (enemyCards == null) return;
+            for (int i = 0; i < enemyCards.Count; i++)
+            {
+                var card = enemyCards[i];
+                if (card == null || !card.gameObject.activeInHierarchy) continue;
+                var rest = card.transform.localScale;
+                GfUiFeedback.PulseScale(card.transform, UiFeedbackRules.Kind.BossWarning, rest);
+                GfUiFeedback.Shake(card.transform, UiFeedbackRules.Kind.BossWarning, card.transform.localPosition);
+                if (card.baseColorImage != null)
+                    GfUiFeedback.FlashGraphic(card.baseColorImage, UiFeedbackRules.Kind.BossWarning);
+            }
+            if (enemyCards.Count > 0 && enemyCards[0] != null)
+            {
+                GfUiVfx.PlayFeedbackBurst(enemyCards[0].transform.parent,
+                    enemyCards[0].transform.localPosition, UiFeedbackRules.Kind.BossWarning);
+            }
+        }
+
         private void StartBattleResumed()
         {
             if (GameStatusManager.Instance.IsBattle) return;
@@ -665,6 +686,13 @@ namespace Assets.Resources.Scripts.Battle
 
                 if (currentRound == 1 && !fromResume && BattleInfo.Instance != null)
                 {
+                    var enc = EncounterCatalog.Get(PendingEncounterId);
+                    if (enc != null && enc.isBoss)
+                    {
+                        BattleInfo.Instance.PlayBattleInfoAnimation("BOSS");
+                        PlayBossWarningFeedback();
+                        yield return new WaitUntil(() => !BattleInfo.Instance.isBattleInfoActive);
+                    }
                     BattleInfo.Instance.PlayBattleInfoAnimation("Battle Start");
                     yield return new WaitUntil(() => !BattleInfo.Instance.isBattleInfoActive);
                 }

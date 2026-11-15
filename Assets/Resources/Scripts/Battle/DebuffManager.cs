@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Props;
+using Assets.Resources.Scripts.UI.Nexus;
+using Assets.Resources.Scripts.Economy.Domain;
 
 namespace Assets.Resources.Scripts.Battle
 {
@@ -24,7 +26,8 @@ namespace Assets.Resources.Scripts.Battle
 
             Debug.Log("AddDebuff: " + newDebuff.name);
             DebuffEntity debuffEntity = currentDebuffs.Find(d => d.name == newDebuff.name);
-            if (debuffEntity == null)
+            bool isNew = debuffEntity == null;
+            if (isNew)
                 BattleLog.StatusApplied(card, newDebuff);
             if (debuffEntity != null)
             {
@@ -48,6 +51,21 @@ namespace Assets.Resources.Scripts.Battle
                 card.cardEntity.ChangeBattleAttribute(debuffEntity.attributeType, debuffEntity.attribute);
             }
             UpdateDebuffUI();
+            if (isNew)
+                PulseNewestIcon();
+        }
+
+        void PulseNewestIcon()
+        {
+            if (debuffImages == null || currentDebuffs == null) return;
+            int idx = Mathf.Min(currentDebuffs.Count - 1, debuffImages.Length - 1);
+            if (idx < 0) return;
+            var slot = debuffImages[idx];
+            if (slot == null || !slot.gameObject.activeInHierarchy) return;
+            var t = slot.transform;
+            var rest = t.localScale.sqrMagnitude > 0.001f ? t.localScale : Vector3.one;
+            GfUiFeedback.PulseScale(t, UiFeedbackRules.Kind.DebuffApply, rest);
+            GfUiFeedback.FlashGraphic(slot, UiFeedbackRules.Kind.DebuffApply);
         }
 
         public void UpdateDebuffs()

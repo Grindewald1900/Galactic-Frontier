@@ -1,21 +1,23 @@
+using Assets.Resources.Scripts.Economy.Domain;
 using UnityEngine;
 
 namespace Assets.Resources.Scripts.UI.Nexus
 {
     /// <summary>
     /// Spawns Canvas UIParticle prefabs (ParticleEffectForUGUI) for play-trail/hit and resource gain.
+    /// Density / lifetime scale from <see cref="GfUiFeedbackTheme"/>.
     /// </summary>
     public static class GfUiVfx
     {
         const string PlayTrailHitPath = "Prefabs/UI/VFX/vfx_play_trail_hit";
         const string ResourceGainPath = "Prefabs/UI/VFX/vfx_resource_gain";
 
-        public static GameObject PlayTrailThenHit(Transform parent, Vector3 localFrom, Vector3 localTo)
+        public static GameObject PlayTrailThenHit(Transform parent, Vector3 localFrom, Vector3 localTo,
+            UiFeedbackRules.Kind kind = UiFeedbackRules.Kind.NormalAttack)
         {
-            var go = Spawn(PlayTrailHitPath, parent, localFrom);
+            var go = Spawn(PlayTrailHitPath, parent, localFrom, kind);
             if (go == null)
                 return null;
-            // Simple lerp of root toward target while particles play.
             var rider = go.AddComponent<GfUiVfxFlight>();
             rider.Configure(localFrom, localTo, GfUiMotion.Theme != null ? GfUiMotion.Theme.PlayFlightSeconds : 0.28f);
             return go;
@@ -23,15 +25,20 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         public static GameObject PlayHitBurst(Transform parent, Vector3 localPos)
         {
-            return Spawn(PlayTrailHitPath, parent, localPos);
+            return PlayFeedbackBurst(parent, localPos, UiFeedbackRules.Kind.NormalAttack);
+        }
+
+        public static GameObject PlayFeedbackBurst(Transform parent, Vector3 localPos, UiFeedbackRules.Kind kind)
+        {
+            return Spawn(PlayTrailHitPath, parent, localPos, kind);
         }
 
         public static GameObject PlayResourceGain(Transform parent, Vector3 localPos)
         {
-            return Spawn(ResourceGainPath, parent, localPos);
+            return Spawn(ResourceGainPath, parent, localPos, UiFeedbackRules.Kind.ResourceGain);
         }
 
-        static GameObject Spawn(string path, Transform parent, Vector3 localPos)
+        static GameObject Spawn(string path, Transform parent, Vector3 localPos, UiFeedbackRules.Kind kind)
         {
             var prefab = UnityEngine.Resources.Load<GameObject>(path);
             if (prefab == null)
@@ -39,9 +46,22 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var go = Object.Instantiate(prefab, parent, false);
             go.transform.localPosition = localPos;
             go.transform.localRotation = Quaternion.identity;
-            go.transform.localScale = Vector3.one;
-            Object.Destroy(go, 1.6f);
+            var entry = GfUiFeedback.Entry(kind);
+            float density = Mathf.Clamp01(entry.ParticleDensity);
+            go.transform.localScale = Vector3.one * (0.7f + density * 0.6f);
+            TintParticles(go, entry.Color);
+            Object.Destroy(go, Mathf.Clamp(entry.DurationSeconds + 0.8f, 1f, 2.5f));
             return go;
+        }
+
+        static void TintParticles(GameObject go, Color color)
+        {
+            var systems = go.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < systems.Length; i++)
+            {
+                var main = systems[i].main;
+                main.startColor = color;
+            }
         }
     }
 

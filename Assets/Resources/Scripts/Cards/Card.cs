@@ -159,7 +159,24 @@ namespace Assets.Resources.Scripts.Cards
         public void TakeDamage(Card player, List<DamageEntity> damage)
         {
             BattleLog.Hits(player, this, damage);
-            PulseHit();
+            bool crit = false;
+            bool shield = false;
+            if (damage != null)
+            {
+                for (int i = 0; i < damage.Count; i++)
+                {
+                    var d = damage[i];
+                    if (d == null) continue;
+                    if (d.criticalMultiplier > 1f) crit = true;
+                    if (d.shieldAbsorbed > 0.01f) shield = true;
+                }
+            }
+            if (shield)
+                PulseShieldAbsorb();
+            else if (crit)
+                PulseCriticalHit();
+            else
+                PulseHit();
             StartCoroutine(ApplyDamage(player, damage));
             if (CardEffectManager.Instance != null)
                 CardEffectManager.Instance.SpawnHitEffect(this);
@@ -177,7 +194,43 @@ namespace Assets.Resources.Scripts.Cards
             transform.localScale = baseScale;
             GfUiMotion.HitShake(transform, restPos);
             GfUiMotion.HitPulse(transform, baseScale);
-            GfUiVfx.PlayHitBurst(transform.parent, transform.localPosition);
+            GfUiVfx.PlayFeedbackBurst(transform.parent, transform.localPosition,
+                Economy.Domain.UiFeedbackRules.Kind.NormalAttack);
+        }
+
+        /// <summary>Crit amplify: stronger shake/pulse + denser red burst.</summary>
+        public void PulseCriticalHit()
+        {
+            if (!gameObject.activeInHierarchy)
+                return;
+            var baseScale = originalScale.sqrMagnitude > 0.001f ? originalScale : transform.localScale;
+            var restPos = startPos.sqrMagnitude > 0.001f || startPos != Vector3.zero
+                ? startPos
+                : transform.localPosition;
+            transform.localScale = baseScale;
+            GfUiFeedback.Shake(transform, Economy.Domain.UiFeedbackRules.Kind.CriticalHit, restPos);
+            GfUiFeedback.PulseScale(transform, Economy.Domain.UiFeedbackRules.Kind.CriticalHit, baseScale);
+            GfUiVfx.PlayFeedbackBurst(transform.parent, transform.localPosition,
+                Economy.Domain.UiFeedbackRules.Kind.CriticalHit);
+            if (baseColorImage != null)
+                GfUiFeedback.FlashGraphic(baseColorImage, Economy.Domain.UiFeedbackRules.Kind.CriticalHit);
+        }
+
+        /// <summary>Shield absorb: cyan flash, light shake, muted particles.</summary>
+        public void PulseShieldAbsorb()
+        {
+            if (!gameObject.activeInHierarchy)
+                return;
+            var baseScale = originalScale.sqrMagnitude > 0.001f ? originalScale : transform.localScale;
+            var restPos = startPos.sqrMagnitude > 0.001f || startPos != Vector3.zero
+                ? startPos
+                : transform.localPosition;
+            GfUiFeedback.Shake(transform, Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb, restPos);
+            GfUiFeedback.PulseScale(transform, Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb, baseScale);
+            GfUiVfx.PlayFeedbackBurst(transform.parent, transform.localPosition,
+                Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb);
+            if (baseColorImage != null)
+                GfUiFeedback.FlashGraphic(baseColorImage, Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb);
         }
 
         private IEnumerator ApplyDamage(Card player, List<DamageEntity> damage)
@@ -202,18 +255,25 @@ namespace Assets.Resources.Scripts.Cards
                 else if (d.damageType == DamageType.DAMAGE)
                 {
                     text = $"-{Mathf.RoundToInt(d.damageAmount)}";
-                    textColor = d.criticalMultiplier > 1 ? ColorUtil.criticalDamagelColor : ColorUtil.plainDamagelColor;
+                    textColor = d.criticalMultiplier > 1
+                        ? GfUiFeedback.Entry(Economy.Domain.UiFeedbackRules.Kind.CriticalHit).Color
+                        : ColorUtil.plainDamagelColor;
                     cardBattleInfoEntity.injury += d.damageAmount;
                     player.cardBattleInfoEntity.damage += d.damageAmount;
                 }
                 else if (d.damageType == DamageType.SPECIAL_DAMAGE)
                 {
                     text = $"-{Mathf.RoundToInt(d.damageAmount)}";
-                    textColor = d.criticalMultiplier > 1 ? ColorUtil.criticalDamagelColor : ColorUtil.plainDamagelColor;
+                    textColor = d.criticalMultiplier > 1
+                        ? GfUiFeedback.Entry(Economy.Domain.UiFeedbackRules.Kind.CriticalHit).Color
+                        : ColorUtil.plainDamagelColor;
                     cardBattleInfoEntity.injury += d.damageAmount;
                 }
 
-                dt.SetDamageText(text, textColor);
+                float popScale = d.criticalMultiplier > 1f
+                    ? GfUiFeedback.Entry(Economy.Domain.UiFeedbackRules.Kind.CriticalHit).PeakScale
+                    : 1f;
+                dt.SetDamageText(text, textColor, popScale);
                 currentHealth -= d.damageAmount;
                 if (healthBar != null)
                     healthBar.fillAmount = Mathf.Clamp01(currentHealth / Mathf.Max(1f, cardEntity.Health));
@@ -255,7 +315,8 @@ namespace Assets.Resources.Scripts.Cards
             Vector3 attackPos = isPlayerCard ? startPos + new Vector3(moveDistance, 0, 0) : startPos - new Vector3(moveDistance, 0, 0);
             // LitMotion flight out, then return — presentation only.
             GfUiMotion.PlayFlight(transform, startPos, attackPos);
-            GfUiVfx.PlayTrailThenHit(transform.parent, startPos, attackPos);
+            GfUiVfx.PlayTrailThenHit(transform.parent, startPos, attackPos,
+                Economy.Domain.UiFeedbackRules.Kind.NormalAttack);
             var theme = GfUiMotion.Theme;
             float outSec = theme != null ? theme.PlayFlightSeconds : 0.28f;
             DOVirtual.DelayedCall(outSec, () =>
