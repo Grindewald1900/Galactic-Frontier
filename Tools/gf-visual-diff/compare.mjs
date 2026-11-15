@@ -21,8 +21,16 @@ function printHelp() {
 Usage:
   node compare.mjs --current-dir <path> [options]
 
+Pairing order:
+  1. subject   baseline quest-<id>.png / battle-<encounter>.png  <->  current NN-quest-<id>.png / NN-battle-<encounter>.png
+  2. exact     same filename
+  3. screen    canonical baseline (<screen>.png) <-> best current shot for that screen
+  Subject baselines are only used for their own quest/encounter, never as a generic fallback.
+
 Options:
   --baseline-dir <path>      Directory containing baseline PNGs (default: Screenshots/baseline)
+  --baseline-set <csv>       Optional sub-folder(s) of --baseline-dir (e.g. midgame) whose PNGs override
+                             same-named root baselines for this run (context-specific screens)
   --current-dir <path>       Directory containing current run PNGs (required)
   --out-dir <path>           Output directory for diff PNGs and reports (default: Screenshots/diff/<label>)
   --threshold <number>       pixelmatch color threshold 0..1 (default: 0.1)
@@ -38,6 +46,7 @@ Options:
 function parseArgs(argv) {
   const opts = {
     baselineDir: "Screenshots/baseline",
+    baselineSets: [],
     currentDir: "",
     outDir: "",
     threshold: 0.1,
@@ -65,6 +74,14 @@ function parseArgs(argv) {
         break;
       case "--baseline-dir":
         opts.baselineDir = next();
+        break;
+      case "--baseline-set":
+        opts.baselineSets.push(
+          ...next()
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        );
         break;
       case "--current-dir":
         opts.currentDir = next();
@@ -121,8 +138,21 @@ function canonicalizeScreen(token) {
  * Classifies a screenshot filename into a canonical screen ID and priority rank.
  * Higher rank = stronger/more specific match when multiple current shots map to the same screen.
  */
+/** Subject baseline stem: quest-<questId> or battle-<encounterId> (content-specific, opt-in by id). */
+const SUBJECT_STEM = /^(quest|battle)-(.+)$/;
+
+/** Current shot stem without the gf-verify "NN-" index prefix (e.g. 03-battle-enc_mid_static -> battle-enc_mid_static). */
+function subjectKey(stem) {
+  return stem.replace(/^\d+-/, "");
+}
+
 function classifyFilename(filename) {
   const stem = path.basename(filename, path.extname(filename)).toLowerCase();
+
+  const subject = stem.match(SUBJECT_STEM);
+  if (subject) {
+    return { screen: subject[1] === "quest" ? "missions" : "battle", rank: 50, stem, subject: true };
+  }
 
   // Exact canonical or alias filename (e.g., battle.png, battle_report.png, formation.png)
   const exact = canonicalizeScreen(stem);
@@ -182,16 +212,15 @@ function loadMaskForScreen(masksDir, screenKey, stem) {
 
   const defaultMask = loadJsonIfExists(path.join(masksDir, "_default.json"));
   const candidates = [];
-  if (screenKey) {
-    candidates.push(screenKey);
+  // Most specific first: a subject mask (e.g. battle-enc_mid_static.json) beats the screen mask.
+  if (stem) candidates.push(stem);
+  if (screenKey && !candidates.includes(screenKey)) {
+    if (!candidates.includes(screenKey)) candidates.push(screenKey);
     if (SCREEN_ALIASES[screenKey]) {
       for (const alias of SCREEN_ALIASES[screenKey]) {
         if (!candidates.includes(alias)) candidates.push(alias);
       }
     }
-  }
-  if (stem && !candidates.includes(stem)) {
-    candidates.push(stem);
   }
 
   let screenMask = null;
@@ -207,14 +236,22 @@ function loadMaskForScreen(masksDir, screenKey, stem) {
 
   if (!defaultMask && !screenMask) return null;
 
+  // "extends": "<mask>" inherits ignoreRects (and unset threshold / maxDiffPercent) from another mask.
+  let baseMask = null;
+  if (screenMask?.extends) {
+    baseMask = loadJsonIfExists(path.join(masksDir, `${screenMask.extends}.json`));
+    if (!baseMask) console.warn(`Warning: mask ${maskFile} extends missing ${screenMask.extends}.json`);
+  }
+
   return {
     maskFile,
     description: screenMask?.description ?? defaultMask?.description ?? "",
-    threshold: screenMask?.threshold ?? defaultMask?.threshold,
-    maxDiffPercent: screenMask?.maxDiffPercent ?? defaultMask?.maxDiffPercent,
-    includeAA: screenMask?.includeAA ?? defaultMask?.includeAA ?? false,
+    threshold: screenMask?.threshold ?? baseMask?.threshold ?? defaultMask?.threshold,
+    maxDiffPercent: screenMask?.maxDiffPercent ?? baseMask?.maxDiffPercent ?? defaultMask?.maxDiffPercent,
+    includeAA: screenMask?.includeAA ?? baseMask?.includeAA ?? defaultMask?.includeAA ?? false,
     ignoreRects: [
       ...(Array.isArray(defaultMask?.ignoreRects) ? defaultMask.ignoreRects : []),
+      ...(Array.isArray(baseMask?.ignoreRects) ? baseMask.ignoreRects : []),
       ...(Array.isArray(screenMask?.ignoreRects) ? screenMask.ignoreRects : []),
     ],
     defaultUnits: screenMask?.units ?? defaultMask?.units ?? "pixels",
@@ -304,9 +341,16 @@ function overlayMaskedTint(diffData, maskedMap, width, height) {
   }
 }
 
-function pairFiles(baselineFiles, currentFiles, screenFilter) {
-  const baseInfo = baselineFiles.map((file) => ({ file, ...classifyFilename(file) }));
-  const currInfo = currentFiles.map((file) => ({ file, ...classifyFilename(file) }));
+function pairFiles(baselineFiles, currentFiles, screenFilter, currentDir) {
+  // baselineFiles: [{ file, name }] where file may include a set folder (midgame/missions.png)
+  const baseInfo = baselineFiles.map((b) => ({ file: b.file, name: b.name, ...classifyFilename(b.name) }));
+  // mtime lets reused label folders prefer this run's shot over stale ones from older runs.
+  const currInfo = currentFiles.map((file) => ({
+    file,
+    mtime: currentDir ? fs.statSync(path.join(currentDir, file)).mtimeMs : 0,
+    ...classifyFilename(file),
+  }));
+  const newestFirst = (a, c) => c.mtime - a.mtime || a.file.localeCompare(c.file);
 
   const filteredBase = screenFilter
     ? baseInfo.filter((b) => b.screen && screenFilter.has(b.screen))
@@ -316,9 +360,29 @@ function pairFiles(baselineFiles, currentFiles, screenFilter) {
   const usedBase = new Set();
   const pairs = [];
 
+  // Pass 0: subject match (quest-<id> / battle-<encounter> baselines pair only with that id)
+  for (const b of filteredBase) {
+    if (!b.subject) continue;
+    const curr = currInfo
+      .filter((c) => !usedCurr.has(c.file) && subjectKey(c.stem) === b.stem)
+      .sort(newestFirst)[0];
+    if (curr) {
+      usedBase.add(b.file);
+      usedCurr.add(curr.file);
+      pairs.push({
+        screen: b.stem,
+        canonicalScreen: b.screen,
+        matchType: "subject",
+        baselineFile: b.file,
+        currentFile: curr.file,
+      });
+    }
+  }
+
   // Pass 1: exact filename match
   for (const b of filteredBase) {
-    const exactCurr = currInfo.find((c) => !usedCurr.has(c.file) && c.file.toLowerCase() === b.file.toLowerCase());
+    if (usedBase.has(b.file)) continue;
+    const exactCurr = currInfo.find((c) => !usedCurr.has(c.file) && c.file.toLowerCase() === b.name.toLowerCase());
     if (exactCurr) {
       usedBase.add(b.file);
       usedCurr.add(exactCurr.file);
@@ -332,12 +396,12 @@ function pairFiles(baselineFiles, currentFiles, screenFilter) {
     }
   }
 
-  // Pass 2: logical screen match (highest rank first)
+  // Pass 2: logical screen match (highest rank first); subject baselines never act as fallback
   for (const b of filteredBase) {
-    if (usedBase.has(b.file) || !b.screen) continue;
+    if (usedBase.has(b.file) || !b.screen || b.subject) continue;
     const candidates = currInfo
       .filter((c) => !usedCurr.has(c.file) && c.screen === b.screen)
-      .sort((a, c) => c.rank - a.rank || a.file.localeCompare(c.file));
+      .sort((a, c) => c.rank - a.rank || newestFirst(a, c));
 
     if (candidates.length > 0) {
       const chosen = candidates[0];
@@ -353,10 +417,14 @@ function pairFiles(baselineFiles, currentFiles, screenFilter) {
     }
   }
 
-  const missingInCurrent = filteredBase.filter((b) => !usedBase.has(b.file)).map((b) => ({
-    file: b.file,
-    screen: b.screen ?? b.stem,
-  }));
+  const missingInCurrent = filteredBase
+    .filter((b) => !usedBase.has(b.file) && !b.subject)
+    .map((b) => ({
+      file: b.file,
+      screen: b.screen ?? b.stem,
+    }));
+  // Subject baselines for quests/encounters this run did not capture (informational only).
+  const subjectNotCaptured = filteredBase.filter((b) => !usedBase.has(b.file) && b.subject).map((b) => b.file);
 
   const unmatchedInCurrent = currInfo
     .filter((c) => !usedCurr.has(c.file))
@@ -366,7 +434,36 @@ function pairFiles(baselineFiles, currentFiles, screenFilter) {
       screen: c.screen ?? c.stem,
     }));
 
-  return { pairs, missingInCurrent, unmatchedInCurrent };
+  return { pairs, missingInCurrent, unmatchedInCurrent, subjectNotCaptured };
+}
+
+/**
+ * Root baselines plus optional set folders. A set PNG overrides the root PNG with the same name
+ * (e.g. midgame/missions.png replaces missions.png for a Ch5-6 run); root PNGs stay as fallback.
+ */
+function collectBaselines(baselineDir, sets) {
+  const byName = new Map();
+  for (const name of listPngs(baselineDir)) {
+    byName.set(name.toLowerCase(), { file: name, name, absPath: path.join(baselineDir, name), set: null });
+  }
+  const missingSets = [];
+  for (const set of sets) {
+    const setDir = path.join(baselineDir, set);
+    if (!fs.existsSync(setDir)) {
+      missingSets.push(set);
+      continue;
+    }
+    for (const name of listPngs(setDir)) {
+      byName.set(name.toLowerCase(), {
+        file: `${set}/${name}`,
+        name,
+        absPath: path.join(setDir, name),
+        set,
+      });
+    }
+  }
+  const list = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return { list, missingSets };
 }
 
 function buildMarkdownReport(report) {
@@ -378,6 +475,7 @@ function buildMarkdownReport(report) {
   lines.push(`- **Current Dir:** \`${report.currentDir}\``);
   lines.push(`- **Output Dir:** \`${report.outDir}\``);
   lines.push(`- **Masks Dir:** \`${report.masksDir}\``);
+  lines.push(`- **Baseline Sets:** ${report.baselineSets.length ? report.baselineSets.map((s) => `\`${s}\``).join(", ") : "_(root only)_"}`);
   lines.push(`- **Default Threshold:** \`${report.defaultThreshold}\` | **Default Max Diff %:** \`${report.defaultMaxDiffPercent}%\``);
   lines.push(
     `- **Summary:** ${report.summary.passed} passed, ${report.summary.failed} failed, ${report.summary.sizeMismatch} size mismatch, ${report.summary.missingInCurrent} missing in current, ${report.summary.unmatchedInCurrent} unmatched in current`
@@ -433,6 +531,13 @@ function buildMarkdownReport(report) {
     lines.push("");
   }
 
+  if (report.subjectNotCaptured.length > 0) {
+    lines.push("## Subject Baselines Not Captured (info)");
+    lines.push("");
+    lines.push(report.subjectNotCaptured.map((f) => `\`${f}\``).join(", "));
+    lines.push("");
+  }
+
   if (report.unmatchedInCurrent.length > 0) {
     lines.push("## Unmatched in Current");
     lines.push("");
@@ -471,8 +576,12 @@ function main() {
 
   fs.mkdirSync(outDir, { recursive: true });
 
-  const baselineFiles = listPngs(baselineDir);
+  const { list: baselineFiles, missingSets } = collectBaselines(baselineDir, opts.baselineSets);
   const currentFiles = listPngs(currentDir);
+  for (const set of missingSets) {
+    console.warn(`Warning: baseline set folder not found: ${path.join(baselineDir, set)}`);
+  }
+  const baselineByFile = new Map(baselineFiles.map((b) => [b.file, b]));
 
   if (!fs.existsSync(baselineDir) || baselineFiles.length === 0) {
     console.warn(
@@ -480,21 +589,22 @@ function main() {
     );
   }
 
-  const { pairs, missingInCurrent, unmatchedInCurrent } = pairFiles(
+  const { pairs, missingInCurrent, unmatchedInCurrent, subjectNotCaptured } = pairFiles(
     baselineFiles,
     currentFiles,
-    opts.screens
+    opts.screens,
+    currentDir
   );
 
   const results = [];
   for (const pair of pairs) {
-    const baselinePath = path.join(baselineDir, pair.baselineFile);
+    const baselinePath = baselineByFile.get(pair.baselineFile).absPath;
     const currentPath = path.join(currentDir, pair.currentFile);
 
     const baselinePng = PNG.sync.read(fs.readFileSync(baselinePath));
     const currentPng = PNG.sync.read(fs.readFileSync(currentPath));
 
-    const stem = path.basename(pair.baselineFile, path.extname(pair.baselineFile));
+    const stem = path.basename(pair.baselineFile, path.extname(pair.baselineFile)).toLowerCase();
     const maskConfig = loadMaskForScreen(masksDir, pair.canonicalScreen ?? pair.screen, stem);
     const effectiveThreshold = maskConfig?.threshold ?? opts.threshold;
     const effectiveMaxDiff = maskConfig?.maxDiffPercent ?? opts.maxDiffPercent;
@@ -542,7 +652,8 @@ function main() {
       overlayMaskedTint(diffPng.data, maskedMap, width, height);
     }
 
-    const diffFilename = `${pair.screen.replace(/[^\w.-]+/g, "_")}-diff.png`;
+    // One diff per baseline file so two battle pairs no longer overwrite each other.
+    const diffFilename = `${pair.baselineFile.replace(/\.png$/i, "").replace(/[^\w.-]+/g, "_")}-diff.png`;
     const diffPath = path.join(outDir, diffFilename);
     fs.writeFileSync(diffPath, PNG.sync.write(diffPng));
 
@@ -590,6 +701,7 @@ function main() {
     currentDir: path.relative(cwd, currentDir).replace(/\\/g, "/") || ".",
     outDir: path.relative(cwd, outDir).replace(/\\/g, "/") || ".",
     masksDir: path.relative(cwd, masksDir).replace(/\\/g, "/") || ".",
+    baselineSets: opts.baselineSets,
     defaultThreshold: opts.threshold,
     defaultMaxDiffPercent: opts.maxDiffPercent,
     summary: {
@@ -599,10 +711,12 @@ function main() {
       sizeMismatch,
       missingInCurrent: missingInCurrent.length,
       unmatchedInCurrent: unmatchedInCurrent.length,
+      subjectNotCaptured: subjectNotCaptured.length,
     },
     results,
     missingInCurrent,
     unmatchedInCurrent,
+    subjectNotCaptured,
   };
 
   const jsonPath = path.join(outDir, "report.json");
@@ -618,7 +732,7 @@ function main() {
       console.log(`  [${r.status.toUpperCase()}] ${r.screen}: ${r.baselineFile} vs ${r.currentFile}`);
     } else {
       console.log(
-        `  [${r.status.toUpperCase()}] ${r.screen}: diff=${r.diffPercent.toFixed(4)}% (${r.diffPixels}/${r.comparedPixels} px, masked=${r.maskedPercent.toFixed(2)}%) -> ${r.diffImage}`
+        `  [${r.status.toUpperCase()}] ${r.screen} (${r.matchType}: ${r.baselineFile}): diff=${r.diffPercent.toFixed(4)}% (${r.diffPixels}/${r.comparedPixels} px, masked=${r.maskedPercent.toFixed(2)}%) -> ${r.diffImage}`
       );
     }
   }

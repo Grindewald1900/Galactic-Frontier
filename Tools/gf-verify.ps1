@@ -11,6 +11,10 @@
 .EXAMPLE
   .\Tools\gf-verify.ps1 -Scenes quest:CH-08,screen:missions -Label p0-v2
   .\Tools\gf-verify.ps1 -Scenes "quest:ch1_formation,screen:formation" -SkipTests
+  .\Tools\gf-verify.ps1 -Scenes quest:CH-16,battle:enc_mid_static,screen:missions -Label midgame -VisualDiff -BaselineSet midgame
+
+  -BaselineSet <name>  Screenshots/baseline/<name>/ PNGs override same-named root baselines (e.g. midgame missions).
+  -FailOnDiff          With -VisualDiff: any FAIL / size mismatch / nothing compared flips ok=false (exit 1).
 #>
 [CmdletBinding()]
 param(
@@ -24,6 +28,8 @@ param(
     [switch] $SkipTests,
     [switch] $KeepPlaying,
     [switch] $VisualDiff,
+    [string[]] $BaselineSet = @(),
+    [switch] $FailOnDiff,
     [int] $Width = 1600,
     [int] $Height = 900,
     [int] $TimeoutSec = 180
@@ -242,14 +248,23 @@ if (-not $SkipTests) {
             $total = $d.testCount; if ($null -eq $total) { $total = $d.total }
         }
     }
+    if ($null -eq $total -and $tr.Raw) {
+        # test run streams one JSON object per test (NDJSON); count statuses when no summary object.
+        $st = @([regex]::Matches($tr.Raw, '"status"\s*:\s*"(\w+)"') | ForEach-Object { $_.Groups[1].Value })
+        if ($st.Count -gt 0) {
+            $total = $st.Count
+            $passed = @($st | Where-Object { $_ -eq "Passed" }).Count
+            $failed = @($st | Where-Object { $_ -eq "Failed" }).Count
+        }
+    }
     $summary.tests = @{
         exitCode = $tr.ExitCode
         passed = $passed
         failed = $failed
         total = $total
     }
-    if ($tr.ExitCode -ne 0) {
-        Write-Warning "EditMode tests reported failure (exit $($tr.ExitCode)). Continuing to Play Mode shots."
+    if ($tr.ExitCode -ne 0 -or ($failed -is [int] -and $failed -gt 0)) {
+        Write-Warning "EditMode tests reported failure (exit $($tr.ExitCode), failed=$failed). Continuing to Play Mode shots."
         $summary.ok = $false
     }
 } else {
@@ -424,22 +439,47 @@ if ($VisualDiff) {
         $summary.ok = $false
         $summary.visualDiff = @{ skipped = $false; error = "missing node_modules" }
     } else {
-        $vd = & $comparePs1 `
-            --baseline-dir $baselineDir `
-            --current-dir $shotRoot `
-            --out-dir $diffOut `
-            --run-label $Label `
-            --masks-dir (Join-Path $ProjectPath "Tools\gf-visual-diff\masks") `
-            --threshold 0.1
+        $vdArgs = @(
+            "--baseline-dir", $baselineDir,
+            "--current-dir", $shotRoot,
+            "--out-dir", $diffOut,
+            "--run-label", $Label,
+            "--masks-dir", (Join-Path $ProjectPath "Tools\gf-visual-diff\masks"),
+            "--threshold", "0.1"
+        )
+        $sets = @($BaselineSet | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        if ($sets.Count -gt 0) { $vdArgs += @("--baseline-set", ($sets -join ",")) }
+        if ($FailOnDiff) { $vdArgs += "--fail-on-diff" }
+        $vd = & $comparePs1 @vdArgs
         $vdCode = $LASTEXITCODE
-        $summary.visualDiff = @{
+        foreach ($line in @($vd)) { Write-Host "  $line" }
+        $reportPath = Join-Path $diffOut "report.json"
+        $summary.visualDiff = [ordered]@{
             exitCode = $vdCode
+            baselineSets = $sets
             outDir = $diffOut
-            report = (Join-Path $diffOut "report.json")
+            report = $reportPath
+        }
+        if (Test-Path -LiteralPath $reportPath) {
+            try {
+                $rep = Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 | ConvertFrom-Json
+                $summary.visualDiff.compared = $rep.summary.totalCompared
+                $summary.visualDiff.passed = $rep.summary.passed
+                $summary.visualDiff.failed = $rep.summary.failed
+                $summary.visualDiff.sizeMismatch = $rep.summary.sizeMismatch
+                $summary.visualDiff.failures = @($rep.results | Where-Object { $_.status -ne "pass" } |
+                    ForEach-Object {
+                        $pct = if ($_.PSObject.Properties["diffPercent"]) { "$($_.diffPercent)%" } else { "" }
+                        "$($_.baselineFile) vs $($_.currentFile): $($_.status) $pct"
+                    })
+            } catch {
+                Write-Warning "Could not read $reportPath : $($_.Exception.Message)"
+            }
         }
         if ($vdCode -ne 0) {
             Write-Warning "Visual diff exited $vdCode (report may still be useful)."
-            # Soft-fail: do not flip ok unless baselines exist and compare hard-failed with --fail-on-diff.
+            # Soft-fail by default; -FailOnDiff passes --fail-on-diff and makes a FAIL flip ok.
+            if ($FailOnDiff) { $summary.ok = $false }
         }
     }
 } else {

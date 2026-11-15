@@ -1,0 +1,8 @@
+{
+  "screen": "battle",
+  "extends": "battle",
+  "description": "Ch5-6 subject baseline battle-enc_mid_overcharge: inherits battle.json ignore rects; looser color threshold for hit VFX and sub-pixel card motion on hand-made card art. Captures are taken mid-combat (run-to-run noise 0.2-3.8% at threshold 0.2); a content or layout swap measures 60%+.",
+  "threshold": 0.2,
+  "maxDiffPercent": 6.0,
+  "ignoreRects": []
+}

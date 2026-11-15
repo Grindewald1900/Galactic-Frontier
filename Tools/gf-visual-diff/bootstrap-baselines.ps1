@@ -13,16 +13,30 @@
     mainmenu   -> *-screen-mainmenu*.png, *mainmenu*.png
     settlement -> *-screen-battle_report*.png, *battle_report*.png, *settlement*.png
 
-  Existing files in Screenshots/baseline/ are preserved unless -Force is passed.
+  -Subjects also copies every NN-quest-<id>.png / NN-battle-<encounter>.png as
+  quest-<id>.png / battle-<encounter>.png (subject baselines: compared only against the
+  same quest/encounter, never used as the generic missions/battle baseline).
+
+  -Set <name> writes into Screenshots/baseline/<name>/ instead of the root (context-specific
+  overrides such as a mid-game missions board; see gf-verify -BaselineSet).
+  -Screens limits the canonical screens copied (e.g. -Screens missions).
+
+  Existing files are preserved unless -Force is passed, so prologue/root baselines are never
+  overwritten by accident.
 
 .EXAMPLE
   .\Tools\gf-visual-diff\bootstrap-baselines.ps1
   .\Tools\gf-visual-diff\bootstrap-baselines.ps1 -SourceDir Screenshots/ui/after -Force
+  .\Tools\gf-visual-diff\bootstrap-baselines.ps1 -SourceDir Screenshots/midgame -Subjects -Screens none
+  .\Tools\gf-visual-diff\bootstrap-baselines.ps1 -SourceDir Screenshots/midgame -Set midgame -Screens missions
 #>
 [CmdletBinding()]
 param(
     [string] $SourceDir = "Screenshots/tooling",
     [string] $BaselineDir = "Screenshots/baseline",
+    [string] $Set = "",
+    [string[]] $Screens = @(),
+    [switch] $Subjects,
     [switch] $Force
 )
 
@@ -32,6 +46,11 @@ $ErrorActionPreference = "Stop"
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $srcPath = if ([System.IO.Path]::IsPathRooted($SourceDir)) { $SourceDir } else { Join-Path $repoRoot $SourceDir }
 $dstPath = if ([System.IO.Path]::IsPathRooted($BaselineDir)) { $BaselineDir } else { Join-Path $repoRoot $BaselineDir }
+if ($Set) {
+    if ($Set -notmatch '^[A-Za-z0-9_-]+$') { throw "Bad -Set name '$Set' (letters, digits, _ and - only)" }
+    $dstPath = Join-Path $dstPath $Set
+}
+$screenFilter = @($Screens | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
 
 if (-not (Test-Path -LiteralPath $srcPath)) {
     throw "Source directory not found: $srcPath"
@@ -83,6 +102,7 @@ $skipped = 0
 $missing = @()
 
 foreach ($screen in $mappings.Keys) {
+    if ($screenFilter.Count -gt 0 -and ($screenFilter -notcontains $screen)) { continue }
     $destFile = Join-Path $dstPath "$screen.png"
     if ((Test-Path -LiteralPath $destFile) -and (-not $Force)) {
         Write-Host "  [KEEP]    $screen.png (already exists)"
@@ -98,6 +118,23 @@ foreach ($screen in $mappings.Keys) {
     } else {
         Write-Host "  [MISSING] $screen.png (no match in $SourceDir)"
         $missing += $screen
+    }
+}
+
+if ($Subjects) {
+    foreach ($f in $files) {
+        if ($f.BaseName -notmatch '^\d+-(quest|battle)-(.+)$') { continue }
+        if ($f.Name -like "*battle_report*") { continue }
+        $subjectName = "$($Matches[1])-$($Matches[2]).png"
+        $destFile = Join-Path $dstPath $subjectName
+        if ((Test-Path -LiteralPath $destFile) -and (-not $Force)) {
+            Write-Host "  [KEEP]    $subjectName (already exists)"
+            $skipped++
+            continue
+        }
+        Copy-Item -LiteralPath $f.FullName -Destination $destFile -Force
+        Write-Host "  [COPY]    $subjectName <- $($f.Name)"
+        $copied++
     }
 }
 
