@@ -755,3 +755,113 @@ Canvas VFX under `Assets/Art/Placeholder/VFX/` are procedural ParticleSystem + *
 - 19 faction/role plates `portrait_enemy_*_s45001–45072` → Art + Resources Placeholder + Cards/Characters
 - Manifest: Tools/gf-comfy/batch_portraits.json
 - Wired via EnemyPortraitRules / EncounterPartyBuilder
+
+### Generated `Assets/Art/Placeholder/Generated/card-art/card-art_card_attack_s46001.png` (2026-11-15 19:46 UTC)
+- type: `card-art`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/card_art_api.json`
+- seed: `46001`
+- rembg: `False`
+- prompt: vertical card illustration, sci-fi anime, subject upper half, dark lower half for UI overlay, galactic frontier, attack archetype warrior with pulse rifle upper half, dark navy lower half empty for card text, gold cyan accents
+- negative: watermark, low contrast, text UI, cropped face
+
+### Generated `Assets/Art/Placeholder/Generated/card-art/card-art_card_defense_s46002.png` (2026-11-15 19:46 UTC)
+- type: `card-art`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/card_art_api.json`
+- seed: `46002`
+- rembg: `False`
+- prompt: vertical card illustration, sci-fi anime, subject upper half, dark lower half for UI overlay, galactic frontier, defense archetype armored guard with shield vest upper half, dark navy lower half empty for card text
+- negative: watermark, low contrast, text UI, cropped face
+
+### Generated `Assets/Art/Placeholder/Generated/card-art/card-art_card_skill_s46003.png` (2026-11-15 19:46 UTC)
+- type: `card-art`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/card_art_api.json`
+- seed: `46003`
+- rembg: `False`
+- prompt: vertical card illustration, sci-fi anime, subject upper half, dark lower half for UI overlay, galactic frontier, skill archetype magician caster with energy glyphs upper half, dark navy lower half empty for card text, cyan glow
+- negative: watermark, low contrast, text UI, cropped face
+
+### Generated `Assets/Art/Placeholder/Generated/card-art/card-art_card_tech_s46004.png` (2026-11-15 19:47 UTC)
+- type: `card-art`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/card_art_api.json`
+- seed: `46004`
+- rembg: `False`
+- prompt: vertical card illustration, sci-fi anime, subject upper half, dark lower half for UI overlay, galactic frontier, tech archetype mechanician engineer with coil tools upper half, dark navy lower half empty for card text, gold accents
+- negative: watermark, low contrast, text UI, cropped face
+
+### Generated `Assets/Art/Placeholder/Generated/background/background_bg_outer_s47001.png` (2026-11-15 19:48 UTC)
+- type: `background`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_background_api.json`
+- seed: `47001`
+- rembg: `False`
+- prompt: cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier, outer belt frontier haven deep navy starfield distant wreck silhouettes gold cyan stars right side, center dark for UI
+- negative: busy UI, watermark, high noise, overexposed
+
+### Generated `Assets/Art/Placeholder/Generated/background/background_bg_mining_s47002.png` (2026-11-15 19:49 UTC)
+- type: `background`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_background_api.json`
+- seed: `47002`
+- rembg: `False`
+- prompt: cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier, mining spur asteroid belt ore veins amber dust nebula deep navy, center left dark for UI
+- negative: busy UI, watermark, high noise, overexposed
+
+### Generated `Assets/Art/Placeholder/Generated/background/background_bg_convoy_s47003.png` (2026-11-15 19:50 UTC)
+- type: `background`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_background_api.json`
+- seed: `47003`
+- rembg: `False`
+- prompt: cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier, convoy trade lane with faint ship lights deep navy cyan trails, center dark for UI
+- negative: busy UI, watermark, high noise, overexposed
+
+### Generated `Assets/Art/Placeholder/Generated/background/background_bg_rift_s47004.png` (2026-11-15 19:51 UTC)
+- type: `background`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_background_api.json`
+- seed: `47004`
+- rembg: `False`
+- prompt: cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier, quantum rift purple phase tear in space deep navy, rift glow on right, center dark for UI
+- negative: busy UI, watermark, high noise, overexposed
+
+### Generated `Assets/Art/Placeholder/Generated/background/background_bg_abyss_s47005.png` (2026-11-15 19:52 UTC)
+- type: `background`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_background_api.json`
+- seed: `47005`
+- rembg: `False`
+- prompt: cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier, abyssal edge dark purple void fog deep navy, sparse gold stars upper right, center dark for UI
+- negative: busy UI, watermark, high noise, overexposed
+
+### Generated `Assets/Art/Placeholder/Generated/background/background_bg_anchor_s47006.png` (2026-11-15 19:53 UTC)
+- type: `background`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_background_api.json`
+- seed: `47006`
+- rembg: `False`
+- prompt: cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier, frontier anchor beacon megastructure silhouette deep navy gold cyan rim light right, center dark for UI
+- negative: busy UI, watermark, high noise, overexposed
+
+### art-pass card-art (2026-11-15 19:56 UTC)
+- Engine: Illustrious-XL-v1.1 (card_art_api.json)
+- 4 plates card_attack/defense/skill/tech → Images/Cards/Art/
+- Wired via CardArtRules into Card.SetImage / NexusCardVisual
+
+### art-pass region backgrounds (2026-11-15 19:56 UTC)
+- Engine: z_image_turbo (z_image_background_api.json)
+- bg_outer/mining/convoy/rift/abyss/anchor → Images/Placeholder/
+- Wired via RegionBackgroundRules into ExploreScreen + BattleChrome
