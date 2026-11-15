@@ -1,0 +1,44 @@
+{
+  "apiBase": "http://127.0.0.1:8188",
+  "outputRoot": "Assets/Art/Placeholder/Generated",
+  "sourcesMd": "Assets/Art/Placeholder/SOURCES.md",
+  "modelsNote": "Local Comfy Desktop shared models: z_image_turbo, Illustrious-XL, anima (see ComfyUI-Shared/models).",
+  "types": {
+    "icon": {
+      "width": 64,
+      "height": 64,
+      "seed": 42001,
+      "workflow": "workflows/icon_api.json",
+      "stylePrefix": "flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background,",
+      "negative": "blurry, photo, noisy, cluttered, text watermark, low contrast, busy background",
+      "rembg": true
+    },
+    "portrait": {
+      "width": 768,
+      "height": 768,
+      "seed": 42002,
+      "workflow": "workflows/portrait_api.json",
+      "stylePrefix": "anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background,",
+      "negative": "full body cropped badly, extra limbs, blurry face, watermark, busy background",
+      "rembg": true
+    },
+    "card-art": {
+      "width": 768,
+      "height": 1024,
+      "seed": 42003,
+      "workflow": "workflows/card_art_api.json",
+      "stylePrefix": "vertical card illustration, sci-fi anime, subject upper half, dark lower half for UI overlay, galactic frontier,",
+      "negative": "watermark, low contrast, text UI, cropped face",
+      "rembg": false
+    },
+    "background": {
+      "width": 1920,
+      "height": 1080,
+      "seed": 42004,
+      "workflow": "workflows/background_api.json",
+      "stylePrefix": "cinematic space background, deep navy, subtle gold cyan stars, center negative space for UI, galactic frontier,",
+      "negative": "busy UI, watermark, high noise, overexposed",
+      "rembg": false
+    }
+  }
+}

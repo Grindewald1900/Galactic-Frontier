@@ -1,0 +1,6 @@
+# Pinned dependencies for Tools/gf-comfy (.venv on Python 3.10)
+# rembg is MIT-licensed; onnxruntime provides CPU inference via rembg[cpu].
+rembg[cpu]==2.0.69
+onnxruntime==1.23.2
+pillow==12.3.0
+requests==2.34.2

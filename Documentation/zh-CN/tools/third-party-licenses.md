@@ -15,5 +15,6 @@
 Prefab：`Assets/Art/Placeholder/VFX/vfx_play_trail_hit.prefab`、`vfx_resource_gain.prefab`（Resources 镜像：`Prefabs/UI/VFX/`）。生成菜单：`Galactic Frontier → UI → Generate Canvas VFX Prefabs`。
 
 | pixelmatch (+ pngjs) | 视觉回归截图比对 | ISC (+ MIT for pngjs) | `Tools/gf-visual-diff` 本地 `npm`（见该目录 `package-lock.json`） | tooling |
-
-后续条目（rembg 等）在对应子项落地后追加到本表。
+| rembg | AI 生成图标/立绘背景抠图 | MIT | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
+| Pillow | AI 生成图像裁切与缩放 | HPND (MIT-CMU-style) | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
+| requests | ComfyUI 本地 HTTP API 客户端 | Apache-2.0 | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
