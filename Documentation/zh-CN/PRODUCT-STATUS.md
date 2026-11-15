@@ -1,6 +1,6 @@
 # 产品与文档状态（唯一权威）
 
-> 更新日期：2026-11-15（midgame 大纲：第 4–6 章进 `25` / `15`；实现见冲刺记录）  
+> 更新日期：2026-11-15（late-content：第 5–6 章完整主线 CH-15…22；见 `sprints/2026-11-late-content.md`）  
 > **本文是唯一**记录实现状态 / 验收完成度的地方。规则文档不写「已落地」。  
 > 叙事权威：[03-worldbuilding.md](03-worldbuilding.md)（v1.3）。舰队/探索度：[21](21-fleet-factions-and-exploration.md)。航网探索：[20](20-stellar-map-and-navigation.md)。程序生成航网：[23](23-procedural-universe-generation.md)（M3 试点已落地）。首章前期 Wave A：[24](24-early-chapter-experience.md)（附录分镜；任务权威见 [25](25-mvp-quest-flow.md)）。成长权威：[19](19-characters-and-progression.md)（代码能级费用以 `ProgressionCatalog` 为准）。
 
@@ -53,7 +53,7 @@
 | 22 | [ux-loop-and-ia](22-ux-loop-and-ia.md) | 产品/UX | 部分 | 进行中 | P6 IA 已拍板；M6 验收待 PlayMode |
 | 23 | [procedural-universe-generation](23-procedural-universe-generation.md) | 规则/方向 | 部分 | 进行中 | `UniverseGenerator` 试点 + `gf validate_map` / `report_map` |
 | 24 | [early-chapter-experience](24-early-chapter-experience.md) | 内容/体验 | 部分 | 进行中 | **附录**：首章分镜与对白；11 步剧情已全部在 `QuestCatalog` |
-| 25 | [mvp-quest-flow](25-mvp-quest-flow.md) | 内容 | 部分 | 进行中 | **任务圣经**：**59** 条（含 CH-11…18 midgame）；`quests.json` 是存档不是目录 |
+| 25 | [mvp-quest-flow](25-mvp-quest-flow.md) | 内容 | 部分 | 进行中 | **任务圣经**：**63** 条（含 CH-11…22 第 4–6 章完整）；`quests.json` 是存档不是目录 |
 
 ---
 
