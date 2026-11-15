@@ -400,13 +400,7 @@ namespace Assets.Resources.Scripts.Cards
             Sprite characterSprite = ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, cardEntity.characterName.ToString() + "_01");
             Sprite baseColorSprite = ImageUtil.GetSpriteByName(ImageUtil.cardBkImagePath, cardEntity.CharacterTier.ToString() + "_Default");
             Sprite logoSprite = ImageUtil.GetSpriteByName(ImageUtil.badgeImagePath, cardEntity.CharacterTier.ToString());
-            // Prefer archetype card-art plate (dark lower third reserved for UI text) when present.
-            var artKey = Assets.Resources.Scripts.Economy.Domain.CardArtRules.KeyForArchetypeName(
-                cardEntity.archetype.ToString());
-            var cardArt = UnityEngine.Resources.Load<Sprite>(
-                Assets.Resources.Scripts.Economy.Domain.CardArtRules.ResourceFolder + artKey);
-            if (cardArt != null)
-                baseColorSprite = cardArt;
+            // Hand-made Tier*_Default backgrounds are the card base; no AI card-art override.
 
             if (logoImage != null)
                 logoImage.enabled = true;

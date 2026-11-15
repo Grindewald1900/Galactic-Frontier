@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 2ec11f5dd122c574badedb56d452eac5
+guid: 63a8ea5fa5edf80419c8cf5ff51976be
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3727866954250846573
-    second: card-art_card_attack_s46001_0
+      213: 1266926494604420124
+    second: enemy_outer_raider_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -72,7 +72,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 64
+    maxTextureSize: 1024
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 0
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: card-art_card_attack_s46001_0
+      name: enemy_outer_raider_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 768
-        height: 1024
+        height: 768
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 39ef5f591c4f34cc0800000000000000
-      internalID: -3727866954250846573
+      spriteID: c146d633fe6059110800000000000000
+      internalID: 1266926494604420124
       vertices: []
       indices: 
       edges: []
@@ -134,7 +134,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      enemy_outer_raider_0: 1266926494604420124
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

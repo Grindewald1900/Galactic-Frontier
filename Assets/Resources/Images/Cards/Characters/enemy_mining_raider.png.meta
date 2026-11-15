@@ -1,10 +1,16 @@
 fileFormatVersion: 2
-guid: 5f0d2990c78859d45b52cadde9dc6973
+guid: 7dfe8d1a11f82ea478a1569d41cdea88
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4634585793750416032
-    second: card_skill_0
+      213: 6230829626881892763
+    second: enemy_mining_raider_0
+  - first:
+      213: 5070917392338413324
+    second: enemy_mining_raider_1
+  - first:
+      213: 5650904122003521626
+    second: enemy_mining_raider_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +106,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: card_skill_0
+      name: enemy_mining_raider_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 768
-        height: 1024
+        height: 768
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +121,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0aab09d693b515040800000000000000
-      internalID: 4634585793750416032
+      spriteID: b916646888a587650800000000000000
+      internalID: 6230829626881892763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_mining_raider_1
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 529
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c076eaf50848f5640800000000000000
+      internalID: 5070917392338413324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_mining_raider_2
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 536
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a508fc3fb5b0c6e40800000000000000
+      internalID: 5650904122003521626
       vertices: []
       indices: 
       edges: []
@@ -135,7 +185,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      card_skill_0: 4634585793750416032
+      enemy_mining_raider_0: 6230829626881892763
+      enemy_mining_raider_1: 5070917392338413324
+      enemy_mining_raider_2: 5650904122003521626
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,10 +1,13 @@
 fileFormatVersion: 2
-guid: 93ec5eae706e8f54a9158fe7128340fd
+guid: 4c8849d7b4bcdd342903fad3ce3539b9
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4634585793750416032
-    second: card_skill_0
+      213: -7032614485452273570
+    second: enemy_rift_raider_0
+  - first:
+      213: 2224636716313421048
+    second: enemy_rift_raider_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +103,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: card_skill_0
+      name: enemy_rift_raider_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 768
-        height: 1024
+        height: 768
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +118,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0aab09d693b515040800000000000000
-      internalID: 4634585793750416032
+      spriteID: e58c958c262276e90800000000000000
+      internalID: -7032614485452273570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_rift_raider_1
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 762
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f4272e8e4f7fde10800000000000000
+      internalID: 2224636716313421048
       vertices: []
       indices: 
       edges: []
@@ -134,7 +159,9 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      enemy_rift_raider_0: -7032614485452273570
+      enemy_rift_raider_1: 2224636716313421048
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

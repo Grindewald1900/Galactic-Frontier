@@ -870,3 +870,39 @@ Canvas VFX under `Assets/Art/Placeholder/VFX/` are procedural ParticleSystem + *
 - Screenshots/art-pass/01-battle, 02-inventory, 03-formation, 04-explore (1600x900)
 - Baselines refreshed under Screenshots/baseline/
 - Importer: PlaceholderIconImporter now covers Cards/Characters, Cards/Art, bg_* plates
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_mid_overcharge_s45081.png` (2026-11-15 20:26 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45081`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, industrial overcharge raider crackling orange energy helm amber sparks, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_mid_echo_s45082.png` (2026-11-15 20:26 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45082`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, signal echo scout lean antenna visor purple cyan pulse, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_mid_patrol_s45083.png` (2026-11-15 20:26 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45083`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, workshop patrol guard navy industrial helm gold rim light, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### art-pass rollback: card-art plates removed (2026-11-15)
+- Removed the 4 AI card-art plates (card_attack/defense/skill/tech, seeds 46001-46004) from `Art/Placeholder/`, `Generated/card-art/` and `Resources/Images/Cards/Art/`. They are recoverable from commit `ce3e9d1`. Their generation entries above are kept as history only.
+- `Card.SetImage` and `NexusCardVisual` use the hand-made `Images/Cards/Background/Tier*_Default.png` card backgrounds again, with no archetype override.
+- `PlaceholderIconImporter` no longer touches hand-made portraits in `Images/Cards/Characters`. It only manages the generated `enemy_*` portraits there (Single, max 1024). Hand-made portraits such as Asra_01, Sernia_01, Magki_01, Ibalon_01 and Luna keep their own import settings (max 2048).
+- gf-comfy portraits now default to `rembg: false`, because u2net left semi-transparent ghosting on dark enemy portraits.

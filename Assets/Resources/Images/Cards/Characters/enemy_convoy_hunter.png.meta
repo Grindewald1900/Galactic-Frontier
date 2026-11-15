@@ -1,10 +1,16 @@
 fileFormatVersion: 2
-guid: cf15544a6bc150d4c97aaae1042ef010
+guid: d8e245d5c969bbf4c9aa150bbd8adc32
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3600956796233011303
-    second: card_defense_0
+      213: 7300021422735666708
+    second: enemy_convoy_hunter_0
+  - first:
+      213: 4553913515249198152
+    second: enemy_convoy_hunter_1
+  - first:
+      213: 8960935602616646805
+    second: enemy_convoy_hunter_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +106,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: card_defense_0
+      name: enemy_convoy_hunter_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 768
-        height: 1024
+        x: 6
+        y: 609
+        width: 7
+        height: 9
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +121,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7605ff2a02b29f130800000000000000
-      internalID: 3600956796233011303
+      spriteID: 41ea6ea8ec2ee4560800000000000000
+      internalID: 7300021422735666708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_convoy_hunter_1
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 0
+        width: 693
+        height: 757
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8446746e630c23f30800000000000000
+      internalID: 4553913515249198152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_convoy_hunter_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 551
+        width: 8
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59cbd191473ab5c70800000000000000
+      internalID: 8960935602616646805
       vertices: []
       indices: 
       edges: []
@@ -134,7 +184,10 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      enemy_convoy_hunter_0: 7300021422735666708
+      enemy_convoy_hunter_1: 4553913515249198152
+      enemy_convoy_hunter_2: 8960935602616646805
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

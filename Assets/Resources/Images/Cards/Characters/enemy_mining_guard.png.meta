@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 3866f1eea361ef54aa8101fdbe158c78
+guid: 544eca4bcaa6d184aae43c32b39a4d64
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1333078294997599087
-    second: card_tech_0
+      213: -5390101574571455031
+    second: enemy_mining_guard_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: card_tech_0
+      name: enemy_mining_guard_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 768
-        height: 1024
+        height: 768
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 19c72e88a54ff7de0800000000000000
-      internalID: -1333078294997599087
+      spriteID: 9cd05680d238235b0800000000000000
+      internalID: -5390101574571455031
       vertices: []
       indices: 
       edges: []
@@ -134,7 +134,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      enemy_mining_guard_0: -5390101574571455031
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

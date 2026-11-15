@@ -47,7 +47,8 @@
       "workflow": "workflows/portrait_api.json",
       "stylePrefix": "anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background,",
       "negative": "full body cropped badly, extra limbs, blurry face, watermark, busy background",
-      "rembg": true
+      "rembgNote": "Off: default u2net rembg left ~80% semi-transparent pixels on dark portraits (ghosting). Cut out per asset with an anime matting model (e.g. isnet-anime) instead.",
+      "rembg": false
     },
     "card-art": {
       "width": 768,

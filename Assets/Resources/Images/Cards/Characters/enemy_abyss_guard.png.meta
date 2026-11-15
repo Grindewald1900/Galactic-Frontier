@@ -1,10 +1,22 @@
 fileFormatVersion: 2
-guid: 2c9008a2255a11b4aaa3c03b887a39ff
+guid: f17ebcd15bbce08499032c9f2fbf3b5b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1333078294997599087
-    second: card_tech_0
+      213: -5230082723436823247
+    second: enemy_abyss_guard_0
+  - first:
+      213: 5109128151305323111
+    second: enemy_abyss_guard_1
+  - first:
+      213: -29578182912516314
+    second: enemy_abyss_guard_2
+  - first:
+      213: -1792285455136599745
+    second: enemy_abyss_guard_3
+  - first:
+      213: 2583555719389458580
+    second: enemy_abyss_guard_4
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +112,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: card_tech_0
+      name: enemy_abyss_guard_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 768
-        height: 1024
+        x: 13
+        y: 383
+        width: 382
+        height: 358
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +127,96 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 19c72e88a54ff7de0800000000000000
-      internalID: -1333078294997599087
+      spriteID: 13df3a329730b67b0800000000000000
+      internalID: -5230082723436823247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_abyss_guard_1
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 470
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 762808afbf447e640800000000000000
+      internalID: 5109128151305323111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_abyss_guard_2
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 332
+        width: 334
+        height: 361
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62fd562accae69ff0800000000000000
+      internalID: -29578182912516314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_abyss_guard_3
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 18
+        width: 372
+        height: 362
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f31db7edfd58027e0800000000000000
+      internalID: -1792285455136599745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_abyss_guard_4
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 75
+        width: 209
+        height: 245
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49033af0d32aad320800000000000000
+      internalID: 2583555719389458580
       vertices: []
       indices: 
       edges: []
@@ -135,7 +235,11 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      card_tech_0: -1333078294997599087
+      enemy_abyss_guard_0: -5230082723436823247
+      enemy_abyss_guard_1: 5109128151305323111
+      enemy_abyss_guard_2: -29578182912516314
+      enemy_abyss_guard_3: -1792285455136599745
+      enemy_abyss_guard_4: 2583555719389458580
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

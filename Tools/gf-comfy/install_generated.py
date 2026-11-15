@@ -54,7 +54,9 @@ def install_card_art() -> int:
     n = 0
     for src in sorted((GEN / "card-art").glob("card-art_*_s46*.png")):
         key = key_from_stem(src.stem, "card-art_")
-        copy(src, ART / f"{key}.png", RES_ART / f"{key}.png")
+        # Runtime no longer reads Images/Cards/Art (hand-made Tier*_Default backgrounds are used);
+        # generated plates stay under Art/Placeholder for review only.
+        copy(src, ART / f"{key}.png")
         n += 1
     return n
 

@@ -11,11 +11,14 @@ namespace GalacticFrontier.Editor
             if (assetPath == null)
                 return;
             var path = assetPath.Replace('\\', '/');
+            string file = System.IO.Path.GetFileName(path);
             bool art = path.Contains("/Art/Placeholder/");
             bool resPh = path.Contains("/Resources/Images/Placeholder/");
-            bool chars = path.Contains("/Resources/Images/Cards/Characters/");
-            bool cardArt = path.Contains("/Resources/Images/Cards/Art/");
-            if (!art && !resPh && !chars && !cardArt)
+            // Cards/Characters also holds hand-made player portraits (Asra_01, Sernia_01, ...).
+            // Only the generated enemy_* placeholder portraits there are managed by this importer;
+            // never touch hand-made art (it keeps its own max size / sprite mode from its .meta).
+            bool enemyChars = path.Contains("/Resources/Images/Cards/Characters/") && file.StartsWith("enemy_");
+            if (!art && !resPh && !enemyChars)
                 return;
 
             var importer = (TextureImporter)assetImporter;
@@ -27,10 +30,9 @@ namespace GalacticFrontier.Editor
             importer.alphaIsTransparency = true;
             importer.npotScale = TextureImporterNPOTScale.None;
 
-            string file = System.IO.Path.GetFileName(path);
             bool fullPlate = file.StartsWith("ui_starfield") || file.StartsWith("bg_");
             bool portrait = file.StartsWith("enemy_") || path.Contains("/Generated/portrait/");
-            bool verticalCard = file.StartsWith("card_") || path.Contains("/Cards/Art/") || path.Contains("/Generated/card-art/");
+            bool verticalCard = file.StartsWith("card_") || path.Contains("/Generated/card-art/");
             if (fullPlate)
                 importer.maxTextureSize = 2048;
             else if (portrait || verticalCard)
@@ -46,12 +48,13 @@ namespace GalacticFrontier.Editor
             {
                 "Assets/Art/Placeholder",
                 "Assets/Resources/Images/Placeholder",
-                "Assets/Resources/Images/Cards/Characters",
-                "Assets/Resources/Images/Cards/Art"
+                "Assets/Resources/Images/Cards/Characters"
             });
             foreach (string guid in guids)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (path.Contains("/Cards/Characters/") && !System.IO.Path.GetFileName(path).StartsWith("enemy_"))
+                    continue;
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
             }
         }

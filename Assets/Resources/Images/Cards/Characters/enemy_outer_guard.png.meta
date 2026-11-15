@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 99fc5ac70517c704bb1acd4211f6f398
+guid: d511ba4ca76db174f8c554845b01a712
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 869303189176900946
-    second: card-art_card_tech_s46004_0
+      213: 2512332909651453837
+    second: enemy_outer_guard_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -72,7 +72,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 64
+    maxTextureSize: 1024
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 0
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: card-art_card_tech_s46004_0
+      name: enemy_outer_guard_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 768
-        height: 1024
+        height: 768
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 25dd00115a2601c00800000000000000
-      internalID: 869303189176900946
+      spriteID: d876c4d68799dd220800000000000000
+      internalID: 2512332909651453837
       vertices: []
       indices: 
       edges: []
@@ -134,7 +134,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      enemy_outer_guard_0: 2512332909651453837
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
