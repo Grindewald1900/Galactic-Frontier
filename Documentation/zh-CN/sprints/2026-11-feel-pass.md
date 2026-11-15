@@ -21,7 +21,7 @@
 | 3 | 星图 / 探索 | `8ac2235` | 节点解锁 pop、可选分支 pulse、跃迁淡出、战役点动画 |
 | 4 | 面板 / 按钮 | `298acce` | 任务/编成/仓库/奖励/主菜单入场；列表交错；LitMotion 悬停按下 |
 | 5 | 视觉主题接线 | `73043c7` | `NexusTheme.Visual` + 1600×900 / 1920×1080 可用区校验 |
-| 6 | 本小结 + 截图/基线 | （本 commit） | `Screenshots/feel-pass/` + baseline 刷新 |
+| 6 | 本小结 + 截图/基线 | `cc05c3d` | `Screenshots/feel-pass/` + baseline 刷新 |
 
 EditMode：**212 passed / 0 failed**（含 `UiFeedbackRulesTests` 8 项）。
 
@@ -79,4 +79,5 @@ VisualDiff（对齐全基线）：battle / cards / missions / mainmenu **PASS**�
 8ac2235 Add feel-pass starmap and explore node motion.
 298acce Unify panel enter, list stagger, and button hover for Nexus screens.
 73043c7 Expose GfUiVisualTheme through NexusTheme and document resolution fit.
+cc05c3d Document feel-pass sprint and refresh VisualDiff baselines.
 ```
