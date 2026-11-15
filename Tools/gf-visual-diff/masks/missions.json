@@ -1,0 +1,7 @@
+{
+  "screen": "missions",
+  "description": "Missions list — tolerate minor scroll/progress flicker.",
+  "threshold": 0.1,
+  "maxDiffPercent": 1.0,
+  "ignoreRects": []
+}

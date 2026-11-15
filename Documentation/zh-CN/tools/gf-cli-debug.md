@@ -73,7 +73,24 @@ cd "J:\Unity3d\Projects\Galactic Frontier"
 | `battle:enc_id` 或 `battle:enc_id,region_id` | 跳战斗后截 battle |
 | `screen:formation` | 直接截指定页面 |
 
-常用开关：`-SkipTests`、`-SkipRecompile`、`-KeepPlaying`、`-Width`/`-Height`、`-ProjectPath`。
+常用开关：`-SkipTests`、`-SkipRecompile`、`-KeepPlaying`、`-VisualDiff`、`-Width`/`-Height`、`-ProjectPath`。
+
+`-VisualDiff`：截图后调用 `Tools/gf-visual-diff`（pixelmatch，ISC），对比 `Screenshots/baseline/`，写出 `Screenshots/diff/<Label>/report.md`。先在 `Tools/gf-visual-diff` 执行一次 `npm install`。
+
+**改 UI 后必须跑截图比对**（布局 / 主题 / 卡牌 chrome / 主菜单），流程：
+
+```powershell
+.\Tools\gf-verify.ps1 -Scenes @(
+  "battle:enc_prologue_sweep",
+  "screen:formation",
+  "screen:explore",
+  "screen:missions",
+  "screen:mainmenu",
+  "screen:battle_report"
+) -Label ui-check -VisualDiff
+```
+
+基线说明见 `Screenshots/baseline/README.md` 与 `Tools/gf-visual-diff/README.md`。
 
 汇总写在 `Screenshots/<Label>/gf-verify-summary.json`。
 

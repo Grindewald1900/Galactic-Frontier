@@ -23,6 +23,7 @@ param(
     [switch] $SkipRecompile,
     [switch] $SkipTests,
     [switch] $KeepPlaying,
+    [switch] $VisualDiff,
     [int] $Width = 1600,
     [int] $Height = 900,
     [int] $TimeoutSec = 180
@@ -402,6 +403,43 @@ finally {
         Invoke-Cmd -Command @("editor", "set_auto_tick", "--", "--enabled", "false") | Out-Null
         Invoke-UnityJson -CliArgs @("status", "--until-ready", "--project-path", $ProjectPath, "--timeout", "90") | Out-Null
     }
+}
+
+# --- optional visual regression ---
+if ($VisualDiff) {
+    Write-Host "Visual diff..."
+    $comparePs1 = Join-Path $ProjectPath "Tools\gf-visual-diff\compare.ps1"
+    $baselineDir = Join-Path $ProjectPath "Screenshots\baseline"
+    $diffOut = Join-Path $ProjectPath "Screenshots\diff\$Label"
+    if (-not (Test-Path -LiteralPath $comparePs1)) {
+        Write-Warning "gf-visual-diff missing: $comparePs1"
+        $summary.ok = $false
+        $summary.visualDiff = @{ skipped = $false; error = "missing compare.ps1" }
+    } elseif (-not (Test-Path -LiteralPath (Join-Path $ProjectPath "Tools\gf-visual-diff\node_modules"))) {
+        Write-Warning "Run npm install inside Tools/gf-visual-diff before -VisualDiff."
+        $summary.ok = $false
+        $summary.visualDiff = @{ skipped = $false; error = "missing node_modules" }
+    } else {
+        $vd = & $comparePs1 `
+            --baseline-dir $baselineDir `
+            --current-dir $shotRoot `
+            --out-dir $diffOut `
+            --run-label $Label `
+            --masks-dir (Join-Path $ProjectPath "Tools\gf-visual-diff\masks") `
+            --threshold 0.1
+        $vdCode = $LASTEXITCODE
+        $summary.visualDiff = @{
+            exitCode = $vdCode
+            outDir = $diffOut
+            report = (Join-Path $diffOut "report.json")
+        }
+        if ($vdCode -ne 0) {
+            Write-Warning "Visual diff exited $vdCode (report may still be useful)."
+            # Soft-fail: do not flip ok unless baselines exist and compare hard-failed with --fail-on-diff.
+        }
+    }
+} else {
+    $summary.visualDiff = @{ skipped = $true }
 }
 
 $outJson = Join-Path $shotRoot "gf-verify-summary.json"

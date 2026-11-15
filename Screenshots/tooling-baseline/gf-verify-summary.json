@@ -1,0 +1,73 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "tooling-baseline",
+    "recompile":  {
+                      "skipped":  true
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"d000373d-3436-4e02-941a-c661308c01a6\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "battle:enc_prologue_sweep",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling-baseline\\01-battle-enc_prologue_sweep.png",
+                       "encounterId":  "enc_prologue_sweep",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   },
+                   {
+                       "spec":  "screen:formation",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling-baseline\\02-screen-formation.png"
+                   },
+                   {
+                       "spec":  "screen:explore",
+                       "kind":  "screen",
+                       "exitCode":  6,
+                       "path":  null
+                   },
+                   {
+                       "spec":  "screen:missions",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling-baseline\\04-screen-missions.png"
+                   },
+                   {
+                       "spec":  "screen:mainmenu",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling-baseline\\05-screen-mainmenu.png"
+                   },
+                   {
+                       "spec":  "screen:battle_report",
+                       "kind":  "screen",
+                       "exitCode":  6,
+                       "path":  null
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling-baseline\\01-battle-enc_prologue_sweep.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling-baseline\\02-screen-formation.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling-baseline\\04-screen-missions.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\tooling-baseline\\05-screen-mainmenu.png"
+              ],
+    "ok":  false,
+    "visualDiff":  {
+                       "skipped":  true
+                   }
+}

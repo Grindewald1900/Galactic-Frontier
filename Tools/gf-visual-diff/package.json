@@ -1,0 +1,15 @@
+{
+  "name": "gf-visual-diff",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local visual regression comparison tool for Galactic Frontier screenshots using pixelmatch.",
+  "type": "module",
+  "main": "compare.mjs",
+  "scripts": {
+    "compare": "node compare.mjs"
+  },
+  "dependencies": {
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0"
+  }
+}

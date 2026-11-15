@@ -1,0 +1,22 @@
+{
+  "screen": "battle",
+  "description": "Sample mask for battle screen (1600x900). Ignores dynamic bottom HP bars and right-side live combat log while keeping arena, ship, character cards, and top HUD verified.",
+  "threshold": 0.1,
+  "maxDiffPercent": 1.0,
+  "ignoreRects": [
+    {
+      "x": 0,
+      "y": 842,
+      "width": 1410,
+      "height": 58,
+      "reason": "Bottom ally/enemy HP bars and status footer"
+    },
+    {
+      "x": 1310,
+      "y": 140,
+      "width": 280,
+      "height": 640,
+      "reason": "Live battle log panel whose entries vary per combat tick"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "screen": "cards",
+  "description": "Formation deck — ignore subtle portrait VFX only.",
+  "threshold": 0.1,
+  "maxDiffPercent": 1.0,
+  "ignoreRects": []
+}

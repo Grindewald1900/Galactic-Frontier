@@ -1,0 +1,15 @@
+{
+  "screen": "explore",
+  "description": "Ignore animated star map filler; keep POI/chrome.",
+  "threshold": 0.12,
+  "maxDiffPercent": 2.0,
+  "ignoreRects": [
+    {
+      "x": 80,
+      "y": 120,
+      "width": 1200,
+      "height": 640,
+      "reason": "Procedural starfield / map glitter"
+    }
+  ]
+}

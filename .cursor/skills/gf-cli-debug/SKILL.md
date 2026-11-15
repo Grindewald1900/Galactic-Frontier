@@ -44,3 +44,20 @@ unity command gf report_map --seed 42 --size 900
 ```
 
 Play Mode: always `editor set_auto_tick` + `editor.playmode set_run_in_background` before start; wait for `Time.frameCount` change before trusting shots.
+
+## Visual regression (required after UI changes)
+
+After layout / theme / card chrome / menu changes, capture fixed 1600×900 shots and compare:
+
+```powershell
+.\Tools\gf-verify.ps1 -Scenes @(
+  "battle:enc_prologue_sweep",
+  "screen:formation",
+  "screen:explore",
+  "screen:missions",
+  "screen:mainmenu",
+  "screen:battle_report"
+) -Label ui-check -VisualDiff
+```
+
+Tool: `Tools/gf-visual-diff` (pixelmatch ISC; `npm install` once in that folder). Baselines: `Screenshots/baseline/`. Masks for starfield/particles: `Tools/gf-visual-diff/masks/`.
