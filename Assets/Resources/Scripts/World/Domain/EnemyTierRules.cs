@@ -20,6 +20,10 @@ namespace Assets.Resources.Scripts.World.Domain
         public const string MechEntropyVeil = "entropy_veil";
         /// <summary>Midgame industrial static: slows board, raises DEF (Ch5 elite).</summary>
         public const string MechStaticField = "static_field";
+        /// <summary>Late-content industrial overload: ATK up, DEF down (Ch6 elite).</summary>
+        public const string MechOvercharge = "overcharge";
+        /// <summary>Late-content signal scout: synced SPD pressure (Ch6 normal).</summary>
+        public const string MechEchoPulse = "echo_pulse";
         /// <summary>Midgame signal intercept: accuracy tug + SPD (Ch6 foreshadow).</summary>
         public const string MechSignalJam = "signal_jam";
         public const string MechBossPhases = "boss_phases";
@@ -78,6 +82,7 @@ namespace Assets.Resources.Scripts.World.Domain
                 if (id.Contains("abyss")) return MechLeech;
                 if (id.Contains("frontier")) return MechEntropyVeil;
                 if (id.Contains("mid_static")) return MechStaticField;
+                if (id.Contains("mid_overcharge")) return MechOvercharge;
                 if (id.Contains("mid_signal")) return MechSignalJam;
                 return MechCommandAura;
             }
@@ -89,6 +94,7 @@ namespace Assets.Resources.Scripts.World.Domain
                 return MechFogAccuracy;
             if (id.Contains("outer") && id.Contains("s2"))
                 return MechHoldPierce;
+            if (id.Contains("mid_echo")) return MechEchoPulse;
             if (id.Contains("rift")) return MechPhaseShift;
             if (id.Contains("abyss")) return MechLeech;
             return MechNone;
@@ -154,6 +160,13 @@ namespace Assets.Resources.Scripts.World.Domain
                     m.AtkAdd = 1f;
                     m.NoteEn = "Leech tide: slightly tankier strikers";
                     m.NoteZh = "噬能潮：稍厚血量";
+                    break;
+                case MechEchoPulse:
+                    m.SpdAdd = 5f;
+                    m.AtkAdd = 1f;
+                    m.AccAdd = 0.03f;
+                    m.NoteEn = "Echo pulse: synced speed pressure";
+                    m.NoteZh = "回声脉冲：同步速度压迫";
                     break;
             }
         }
@@ -230,6 +243,16 @@ namespace Assets.Resources.Scripts.World.Domain
                     m.HpMul = 1.12f;
                     m.NoteEn = "Signal jam: contested aim, faster strikes";
                     m.NoteZh = "信号干扰：命中拉扯并加快出手";
+                    break;
+                case MechOvercharge:
+                    m.AtkAdd = 5f;
+                    m.DefAdd = -4f;
+                    m.SpdAdd = 3f;
+                    m.HpMul = 1.12f;
+                    m.RoleOverride = "Raider";
+                    m.SkillOverride = "Sernia";
+                    m.NoteEn = "Overcharge: ATK up, DEF down";
+                    m.NoteZh = "过载：攻升防降";
                     break;
                 default:
                     m.HpMul = 1.15f;

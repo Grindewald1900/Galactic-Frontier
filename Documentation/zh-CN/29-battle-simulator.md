@@ -52,7 +52,7 @@
 
 ---
 
-## 4. 章节曲线结果（seed=42，80 场，midgame）
+## 4. 章节曲线结果（seed=42，80 场，late-content）
 
 | 遭遇 | 档 | 推荐战力 | 胜率 | 目标 | Δ | 均回合 | 伤害 P50 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -65,10 +65,13 @@
 | enc_rift_main | Normal | 1181 | 85.0% | 85% | 0.0 | 13.4 | 437 |
 | enc_rift_s7 | Elite | 1290 | 71.3% | 60% | 11.3 | 13.9 | 470 |
 | enc_frontier_boss | Boss | 1059 | 37.5% | 40% | -2.5 | 15.2 | 499 |
+| enc_mid_patrol | Normal | 1348 | 85.0% | 85% | 0.0 | 12.6 | 481 |
 | enc_mid_static | Elite | 1571 | 58.8% | 60% | -1.3 | 14.5 | 635 |
+| enc_mid_overcharge | Elite | 1514 | 65.0% | 60% | 5.0 | 14.4 | 566 |
+| enc_mid_echo | Normal | 1449 | 85.0% | 85% | 0.0 | 13.0 | 542 |
 | enc_mid_signal | Boss | 2081 | 38.8% | 40% | -1.3 | 15.5 | 976 |
 
-容差：普通/精英 ±22%；Boss 首次目标带 **35–45%**。`Targets within ±22%: OK`。
+容差：普通/精英 ±22%；Boss 首次目标带 **35–45%**。`Targets within ±22%: OK`。权威副本：`Screenshots/late-content/10-battle-sim-chapter.*`。
 
 ---
 
@@ -76,6 +79,8 @@
 
 ```powershell
 unity command gf simulate_battle -- --fights 80 --seed 42 --format json
-unity command gf simulate_battle -- --encounter-id enc_mid_static --fights 80 --format json
+unity command gf simulate_battle -- --encounter-id enc_mid_patrol --fights 80 --format json
+unity command gf simulate_battle -- --encounter-id enc_mid_overcharge --fights 80 --format json
+unity command gf simulate_battle -- --encounter-id enc_mid_echo --fights 80 --format json
 unity command gf simulate_battle -- --encounter-id enc_mid_signal --fights 80 --format json
 ```

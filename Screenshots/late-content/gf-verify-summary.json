@@ -18,65 +18,54 @@
     "scenes":  [
                    {
                        "step":  "new_player",
-                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"cc1676fb-33c4-4649-bae7-461e23a23f79\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"351c6af3-2ff1-4d1a-8f5f-50cc3b22a3cb\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
                        "exitCode":  0
                    },
                    {
-                       "spec":  "quest:CH-16",
-                       "kind":  "quest",
+                       "spec":  "battle:enc_mid_patrol",
+                       "kind":  "battle",
                        "exitCode":  0,
-                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\01-quest-ch5_static_clear.png",
-                       "questId":  "ch5_static_clear",
-                       "jumpExit":  0,
-                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch5_static_clear\",\"titleEn\":\"Static Sweep\",\"titleZh\":\"静电清扫\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch5_static_clear\",\"activeOnboardingId\":\"ob_formation\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\",\"ch1_two_routes\",\"ch1_expedition_prep\",\"ch1_open_the_lock\",\"ch4_second_spur\",\"ch4_abyss_edge\",\"ch4_abyss_beacon\",\"ch4_line_online\",\"ch5_line_tier\"]}}",
-                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\cc1676fb-33c4-4649-bae7-461e23a23f79\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261115-152356-444.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\01-battle-enc_mid_patrol.png",
+                       "encounterId":  "enc_mid_patrol",
+                       "regionId":  "",
+                       "jumpExit":  0
                    },
                    {
-                       "spec":  "quest:CH-18",
-                       "kind":  "quest",
+                       "spec":  "battle:enc_mid_overcharge",
+                       "kind":  "battle",
                        "exitCode":  0,
-                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\02-quest-ch5_ration_prep.png",
-                       "questId":  "ch5_ration_prep",
-                       "jumpExit":  0,
-                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch5_ration_prep\",\"titleEn\":\"Sortie Rations\",\"titleZh\":\"出航口粮\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch5_ration_prep\",\"activeOnboardingId\":\"ob_formation\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\",\"ch1_two_routes\",\"ch1_expedition_prep\",\"ch1_open_the_lock\",\"ch4_second_spur\",\"ch4_abyss_edge\",\"ch4_abyss_beacon\",\"ch4_line_online\",\"ch5_line_tier\",\"ch5_static_clear\",\"ch5_module_push\"]}}",
-                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\cc1676fb-33c4-4649-bae7-461e23a23f79\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261115-152357-632.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\02-battle-enc_mid_overcharge.png",
+                       "encounterId":  "enc_mid_overcharge",
+                       "regionId":  "",
+                       "jumpExit":  0
                    },
                    {
-                       "spec":  "quest:CH-20",
-                       "kind":  "quest",
+                       "spec":  "battle:enc_mid_echo",
+                       "kind":  "battle",
                        "exitCode":  0,
-                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\03-quest-ch6_overcharge_clear.png",
-                       "questId":  "ch6_overcharge_clear",
-                       "jumpExit":  0,
-                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch6_overcharge_clear\",\"titleEn\":\"Overcharge Pack\",\"titleZh\":\"过载编队\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch6_overcharge_clear\",\"activeOnboardingId\":\"ob_formation\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\",\"ch1_two_routes\",\"ch1_expedition_prep\",\"ch1_open_the_lock\",\"ch4_second_spur\",\"ch4_abyss_edge\",\"ch4_abyss_beacon\",\"ch4_line_online\",\"ch5_line_tier\",\"ch5_static_clear\",\"ch5_module_push\",\"ch5_ration_prep\",\"ch6_rare_stock\"]}}",
-                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\cc1676fb-33c4-4649-bae7-461e23a23f79\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261115-152358-811.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\03-battle-enc_mid_echo.png",
+                       "encounterId":  "enc_mid_echo",
+                       "regionId":  "",
+                       "jumpExit":  0
                    },
                    {
-                       "spec":  "quest:CH-22",
-                       "kind":  "quest",
+                       "spec":  "battle:enc_mid_signal",
+                       "kind":  "battle",
                        "exitCode":  0,
-                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\04-quest-ch6_second_signal.png",
-                       "questId":  "ch6_second_signal",
-                       "jumpExit":  0,
-                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch6_second_signal\",\"titleEn\":\"Second Frontier Signal\",\"titleZh\":\"第二前沿信号\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch6_second_signal\",\"activeOnboardingId\":\"ob_formation\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\",\"ch1_two_routes\",\"ch1_expedition_prep\",\"ch1_open_the_lock\",\"ch4_second_spur\",\"ch4_abyss_edge\",\"ch4_abyss_beacon\",\"ch4_line_online\",\"ch5_line_tier\",\"ch5_static_clear\",\"ch5_module_push\",\"ch5_ration_prep\",\"ch6_rare_stock\",\"ch6_overcharge_clear\",\"ch6_echo_scout\"]}}",
-                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\cc1676fb-33c4-4649-bae7-461e23a23f79\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261115-152400-417.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
-                   },
-                   {
-                       "spec":  "screen:missions",
-                       "kind":  "screen",
-                       "exitCode":  0,
-                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\05-screen-missions.png"
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\04-battle-enc_mid_signal.png",
+                       "encounterId":  "enc_mid_signal",
+                       "regionId":  "",
+                       "jumpExit":  0
                    }
                ],
     "consoleErrors":  [
 
                       ],
     "shots":  [
-                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\01-quest-ch5_static_clear.png",
-                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\02-quest-ch5_ration_prep.png",
-                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\03-quest-ch6_overcharge_clear.png",
-                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\04-quest-ch6_second_signal.png",
-                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\05-screen-missions.png"
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\01-battle-enc_mid_patrol.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\02-battle-enc_mid_overcharge.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\03-battle-enc_mid_echo.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\04-battle-enc_mid_signal.png"
               ],
     "ok":  true,
     "visualDiff":  {

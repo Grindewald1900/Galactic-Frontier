@@ -31,7 +31,7 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
-        public void MidgameEncounters_UseStaticFieldAndSignalJam()
+        public void LateContentEncounters_UseDistinctMechanisms()
         {
             var elite = EncounterCatalog.Get("enc_mid_static");
             Assert.AreEqual(BattleStageType.Elite, elite.stageType);
@@ -40,6 +40,20 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.AreEqual("mid_static_pylon", pylon.ProfileId);
             Assert.AreEqual(EnemyTierRules.MechStaticField, pylon.MechanismKey);
             Assert.Greater(pylon.Defense, 20f);
+
+            var over = EncounterCatalog.Get("enc_mid_overcharge");
+            Assert.AreEqual(BattleStageType.Elite, over.stageType);
+            Assert.AreEqual(EnemyTierRules.MechOvercharge, over.mechanismKey);
+            var coreUnit = EnemyCatalog.Resolve(over, over.enemies[0], 0);
+            Assert.AreEqual("mid_overcharge_core", coreUnit.ProfileId);
+            Assert.Greater(coreUnit.Attack, 18f);
+
+            var echo = EncounterCatalog.Get("enc_mid_echo");
+            Assert.AreEqual(BattleStageType.Normal, echo.stageType);
+            Assert.AreEqual(EnemyTierRules.MechEchoPulse, echo.mechanismKey);
+
+            var patrol = EncounterCatalog.Get("enc_mid_patrol");
+            Assert.AreEqual(BattleStageType.Normal, patrol.stageType);
 
             var boss = EncounterCatalog.Get("enc_mid_signal");
             Assert.IsTrue(boss.isBoss);

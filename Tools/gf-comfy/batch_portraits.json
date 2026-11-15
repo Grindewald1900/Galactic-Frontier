@@ -17,5 +17,8 @@
   {"key": "enemy_anchor_guard", "subject": "frontier anchor entropy veil guardian gold cyan rim, head and shoulders", "seed": 45061, "engine": "illustrious"},
   {"key": "enemy_anchor_boss", "subject": "frontier anchor core captain commanding gold nexus crest, head and shoulders", "seed": 45062, "engine": "illustrious"},
   {"key": "enemy_mid_static", "subject": "midgame static field warden crackling helm cyan sparks, head and shoulders", "seed": 45071, "engine": "illustrious"},
-  {"key": "enemy_mid_signal", "subject": "midgame signal jammer operator antenna headset purple cyan, head and shoulders", "seed": 45072, "engine": "illustrious"}
+  {"key": "enemy_mid_signal", "subject": "midgame signal jammer operator antenna headset purple cyan, head and shoulders", "seed": 45072, "engine": "illustrious"},
+  {"key": "enemy_mid_overcharge", "subject": "industrial overcharge raider crackling orange energy helm amber sparks, head and shoulders", "seed": 45081, "engine": "illustrious"},
+  {"key": "enemy_mid_echo", "subject": "signal echo scout lean antenna visor purple cyan pulse, head and shoulders", "seed": 45082, "engine": "illustrious"},
+  {"key": "enemy_mid_patrol", "subject": "workshop patrol guard navy industrial helm gold rim light, head and shoulders", "seed": 45083, "engine": "illustrious"}
 ]

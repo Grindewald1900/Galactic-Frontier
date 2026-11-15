@@ -74,8 +74,14 @@ namespace Assets.Resources.Scripts.World.Domain
 
             if (faction == "anchor" && (profileId ?? "").Contains("mid_static"))
                 return "enemy_mid_static";
+            if (faction == "anchor" && (profileId ?? "").Contains("mid_overcharge"))
+                return "enemy_mid_overcharge";
+            if (faction == "anchor" && (profileId ?? "").Contains("mid_echo"))
+                return "enemy_mid_echo";
             if (faction == "anchor" && (profileId ?? "").Contains("mid_signal"))
                 return "enemy_mid_signal";
+            if (faction == "anchor" && (profileId ?? "").Contains("mid_patrol"))
+                return roleKey == "enemy_guard" ? "enemy_mid_patrol" : "enemy_mid_echo";
 
             return factionRole ?? roleKey;
         }

@@ -223,10 +223,16 @@ namespace Assets.Resources.Scripts.World.Domain
                     "The exposed core surges the rear line.",
                     "核心暴露，开始后排涌动打击。")));
 
-            // Midgame (Ch5–6) residual threats — mechanism-first, not flat ×N
-            // Tuned vs recommended-power party: Elite ~60%, Boss first-clear ~40%.
+            // Midgame / late-content (Ch5–6) residual threats — mechanism-first, not flat ×N
+            // Tuned vs recommended-power party: Normal ~85%, Elite ~60–70%, Boss ~35–45%.
             Add(Unit("mid_static_pylon", "Static Pylon", "静电塔", "Guard", "Magki", 7, 15f, 22f, 230f, 12f));
             Add(Unit("mid_static_drone", "Static Drone", "静电无人机", "Raider", "Sernia", 6, 17f, 10f, 135f, 21f));
+            Add(Unit("mid_patrol_guard", "Workshop Patrol", "工坊巡逻", "Guard", "Magki", 5, 12f, 14f, 150f, 15f));
+            Add(Unit("mid_patrol_raider", "Lane Skimmer", "航道掠艇", "Raider", "Sernia", 5, 14f, 8f, 110f, 19f));
+            Add(Unit("mid_overcharge_core", "Overcharge Core", "过载核心", "Raider", "Sernia", 8, 21f, 8f, 155f, 21f));
+            Add(Unit("mid_overcharge_cap", "Capacitor Guard", "电容护卫", "Guard", "Magki", 7, 14f, 13f, 175f, 16f));
+            Add(Unit("mid_echo_scout", "Echo Scout", "回声侦察", "Hunter", "Cole", 6, 14f, 9f, 120f, 20f));
+            Add(Unit("mid_echo_relay", "Echo Relay", "回声中继", "Raider", "Sernia", 6, 13f, 9f, 115f, 19f));
             Add(Unit("mid_signal_jammer", "Signal Jammer", "信号干扰机", "Raider", "Sernia", 8, 19f, 12f, 175f, 23f));
             Add(Unit("mid_signal_guard", "Signal Guard", "信号护卫", "Guard", "Magki", 8, 16f, 20f, 220f, 14f));
             Add(Boss("mid_signal_core", "Signal Core", "信号核心·外壳",
@@ -357,8 +363,14 @@ namespace Assets.Resources.Scripts.World.Domain
                 return (EnemyTierRules.MechEntropyVeil, "Entropy veil", "熵幕");
             if (profileId.Contains("mid_static"))
                 return (EnemyTierRules.MechStaticField, "Static field", "静电场");
+            if (profileId.Contains("mid_overcharge"))
+                return (EnemyTierRules.MechOvercharge, "Overcharge", "过载");
+            if (profileId.Contains("mid_echo"))
+                return (EnemyTierRules.MechEchoPulse, "Echo pulse", "回声脉冲");
             if (profileId.Contains("mid_signal"))
                 return (EnemyTierRules.MechSignalJam, "Signal jam", "信号干扰");
+            if (profileId.Contains("mid_patrol"))
+                return (EnemyTierRules.MechNone, "Workshop patrol", "工坊巡逻");
             if (profileId.Contains("fast_boat") || profileId.Contains("elite_rear"))
                 return (EnemyTierRules.MechRearStrike, "Rear-line strike", "后排突袭");
             if (profileId.Contains("hold_piercer"))

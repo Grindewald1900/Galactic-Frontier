@@ -28,6 +28,7 @@
 | 护航 | `enc_convoy_s6` | `mark_target` | 高命中/暴击集火 | `convoy_elite_cruiser` |
 | 锚点 | `enc_frontier_s7` | `entropy_veil` | 命中拉扯 + 抬防 | `frontier_elite_veil` |
 | 中后期·工业 | `enc_mid_static` | `static_field` | 降速抬防，工业压制 | `mid_static_pylon` |
+| 中后期·过载 | `enc_mid_overcharge` | `overcharge` | 攻升防降，过载输出 | `mid_overcharge_core` |
 | 中后期·信号 | `enc_mid_signal`（Boss） | `signal_jam` | 命中拉扯 + 加快出手；多阶段 | `mid_signal_core` |
 
 普通档区域风味（节选）：
@@ -39,6 +40,8 @@
 | `fog_accuracy` | 外缘熵雾伏击 | 命中↓、暴击↑ |
 | `phase_shift` | 裂隙普通 | SPD/闪避微幅 |
 | `leech` | 深渊普通 | HP 微幅 |
+| `echo_pulse` | 中后期回声侦察 `enc_mid_echo` | SPD↑、命中微幅，同步压迫 |
+| （无） | 工坊巡逻 `enc_mid_patrol` | 普通曲线开场 |
 
 ## 3. Boss 多阶段
 
@@ -57,10 +60,10 @@
 - 第 1 章外缘：教站位与后排威胁（普通）→ 精英指挥光环 → 旗舰换形。
 - 第 2 章矿脉：护盾承伤精英 → 巨兽换形。
 - 第 3 章裂隙→锚点：相位 / 熵幕 / 锚点 Boss。
-- 第 5 章工业：残存静电场精英 `enc_mid_static`（产线加压旁支遭遇）。
-- 第 6 章信号：第二前沿拦截 Boss `enc_mid_signal`（通关置 `secondSignalHeard`，叙事收束）。
+- 第 5 章工业：工坊巡逻 `enc_mid_patrol`（普通）→ 静电场精英 `enc_mid_static`（`CH-16`）。
+- 第 6 章信号：过载精英 `enc_mid_overcharge`（`CH-20`，新机制）→ 回声侦察 `enc_mid_echo`（`CH-21`，新机制）→ 信号 Boss `enc_mid_signal`（`CH-22`，通关置 `secondSignalHeard`）。
 
-胜率目标（推荐战力编队，见战斗模拟器文档）：普通 ~85%、精英 ~60%、Boss 首次 ~40%。
+胜率目标（推荐战力编队，见战斗模拟器文档）：普通 80–90%、精英 60–70%、Boss 首次 35–45%。
 
 ## 5. 敌方卡面 placeholder
 

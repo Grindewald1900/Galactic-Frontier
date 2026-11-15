@@ -48,7 +48,7 @@ namespace GalacticFrontier.Tests.EditMode
         public void ChapterCurve_StaysWithinToleranceBands()
         {
             var chapter = EncounterBattleSim.SimulateChapterCurve(80, 42);
-            Assert.AreEqual(11, chapter.Rows.Count);
+            Assert.AreEqual(14, chapter.Rows.Count);
             Assert.IsNotEmpty(chapter.Markdown);
             Assert.IsTrue(chapter.TargetsOk, chapter.Markdown);
         }

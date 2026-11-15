@@ -45,8 +45,11 @@ namespace Assets.Resources.Scripts.World.Domain
             if (encounterId.Contains("abyss")) return 1.15f;
             // Convoy is an early trade fork after Outer (not late-game).
             if (encounterId.Contains("convoy")) return 1.05f;
-            // Midgame residual packs: tip power tuned for Elite~60% / Boss~40%.
+            // Late-content residual: tip power tuned for Normal 80–90% / Elite 60–70% / Boss 35–45%.
             if (encounterId.Contains("mid_signal")) return 1.035f;
+            if (encounterId.Contains("mid_echo")) return 1.14f;
+            if (encounterId.Contains("mid_patrol")) return 1.12f;
+            if (encounterId.Contains("mid_overcharge")) return 1.08f;
             if (encounterId.Contains("mid_")) return 1.05f;
             return 1f;
         }
@@ -158,8 +161,8 @@ namespace Assets.Resources.Scripts.World.Domain
                 "enc_mining_main", "enc_mining_s5", "enc_mining_boss",
                 // Ch3 rift → frontier
                 "enc_rift_main", "enc_rift_s7", "enc_frontier_boss",
-                // Ch5–6 midgame residual
-                "enc_mid_static", "enc_mid_signal"
+                // Ch5–6 late-content residual
+                "enc_mid_patrol", "enc_mid_static", "enc_mid_overcharge", "enc_mid_echo", "enc_mid_signal"
             };
 
             var chapter = new ChapterReport();

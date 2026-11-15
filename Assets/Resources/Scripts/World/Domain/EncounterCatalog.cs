@@ -153,10 +153,18 @@ namespace Assets.Resources.Scripts.World.Domain
                 Enc("enc_frontier_farm", "Anchor Debris Field", "锚点残骸带", FactionTags.RiftSyndicate, false, 6,
                     Slot("Asra", 5), Slot("Magki", 5)),
 
-                // Midgame residual (Ch5 industry / Ch6 signal) — not bound to a campaign stage yet
+                // Late-content residual (Ch5 industry / Ch6 signal) — quest-bound + anchor residual stages
+                Enc("enc_mid_patrol", "Workshop Patrol", "工坊巡逻", FactionTags.RiftSyndicate, false, 10,
+                    Prof("mid_patrol_guard"), Prof("mid_patrol_raider"), Slot("Asra", 6)),
                 EncElite("enc_mid_static", "Static Field Pack", "静电场编队", FactionTags.RiftSyndicate, 14,
                     EnemyTierRules.MechStaticField,
                     Prof("mid_static_pylon"), Prof("mid_static_drone"), Slot("Sernia", 6)),
+                EncElite("enc_mid_overcharge", "Overcharge Pack", "过载编队", FactionTags.RiftSyndicate, 16,
+                    EnemyTierRules.MechOvercharge,
+                    Prof("mid_overcharge_core"), Prof("mid_overcharge_cap"), Slot("Cole", 7)),
+                EncNormal("enc_mid_echo", "Echo Scout Pack", "回声侦察编队", FactionTags.RiftSyndicate, 12,
+                    EnemyTierRules.MechEchoPulse,
+                    Prof("mid_echo_scout"), Prof("mid_echo_relay"), Slot("Magki", 7)),
                 EncBoss("enc_mid_signal", "Second Frontier Signal", "第二前沿信号拦截", FactionTags.RiftSyndicate, 18,
                     Prof("mid_signal_core"), Prof("mid_signal_jammer"), Prof("mid_signal_guard"))
             };
@@ -197,6 +205,23 @@ namespace Assets.Resources.Scripts.World.Domain
                 isBoss = false,
                 isTutorial = false,
                 stageType = BattleStageType.Elite,
+                mechanismKey = mechanism ?? "",
+                lootScrap = loot,
+                enemies = enemies
+            };
+
+        private static EncounterConfig EncNormal(
+            string id, string nameEn, string nameZh, string faction, int loot, string mechanism,
+            params EncounterEnemySlot[] enemies) =>
+            new EncounterConfig
+            {
+                encounterId = id,
+                displayName = nameEn,
+                displayNameZh = nameZh,
+                factionTag = faction ?? "",
+                isBoss = false,
+                isTutorial = false,
+                stageType = BattleStageType.Normal,
                 mechanismKey = mechanism ?? "",
                 lootScrap = loot,
                 enemies = enemies

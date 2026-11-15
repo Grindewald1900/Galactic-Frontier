@@ -27,6 +27,12 @@ namespace Assets.Tests.EditMode
             Assert.AreEqual(
                 "enemy_mid_static",
                 EnemyPortraitRules.PortraitKey("Guard", false, null, "enc_mid_static", "mid_static_pylon"));
+            Assert.AreEqual(
+                "enemy_mid_overcharge",
+                EnemyPortraitRules.PortraitKey("Raider", false, null, "enc_mid_overcharge", "mid_overcharge_core"));
+            Assert.AreEqual(
+                "enemy_mid_echo",
+                EnemyPortraitRules.PortraitKey("Hunter", false, null, "enc_mid_echo", "mid_echo_scout"));
         }
 
         [Test]
