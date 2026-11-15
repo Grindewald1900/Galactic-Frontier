@@ -228,6 +228,20 @@ namespace Assets.Resources.Scripts.World.Domain
                 Phase("Core Surge", "锚点核心·涌动", "Raider", "Sernia", 24f, 12f, 200f, 24f, 0f,
                     "The exposed core surges the rear line.",
                     "核心暴露，开始后排涌动打击。")));
+
+            // Midgame (Ch5–6) residual threats — mechanism-first, not flat ×N
+            // Tuned vs recommended-power party: Elite ~60%, Boss first-clear ~40%.
+            Add(Unit("mid_static_pylon", "Static Pylon", "静电塔", "Guard", "Magki", 7, 15f, 22f, 230f, 12f));
+            Add(Unit("mid_static_drone", "Static Drone", "静电无人机", "Raider", "Sernia", 6, 17f, 10f, 135f, 21f));
+            Add(Unit("mid_signal_jammer", "Signal Jammer", "信号干扰机", "Raider", "Sernia", 8, 19f, 12f, 175f, 23f));
+            Add(Unit("mid_signal_guard", "Signal Guard", "信号护卫", "Guard", "Magki", 8, 16f, 20f, 220f, 14f));
+            Add(Boss("mid_signal_core", "Signal Core", "信号核心·外壳",
+                Phase("Beacon Echo", "信标回声", "Guard", "Magki", 19f, 24f, 275f, 14f, 0f,
+                    "The intercept core hardens into a beacon shell.",
+                    "拦截核心硬化为信标外壳。"),
+                Phase("Second Frontier Ping", "第二前沿脉冲", "Raider", "Sernia", 25f, 12f, 205f, 24f, 0f,
+                    "A second-frontier ping tears the rear line.",
+                    "第二前沿脉冲撕裂后排。")));
         }
 
         private static void Add(EnemyProfile profile)
@@ -347,6 +361,10 @@ namespace Assets.Resources.Scripts.World.Domain
                 return (EnemyTierRules.MechMarkTarget, "Mark focus fire", "标记集火");
             if (profileId.Contains("frontier_elite"))
                 return (EnemyTierRules.MechEntropyVeil, "Entropy veil", "熵幕");
+            if (profileId.Contains("mid_static"))
+                return (EnemyTierRules.MechStaticField, "Static field", "静电场");
+            if (profileId.Contains("mid_signal"))
+                return (EnemyTierRules.MechSignalJam, "Signal jam", "信号干扰");
             if (profileId.Contains("fast_boat") || profileId.Contains("elite_rear"))
                 return (EnemyTierRules.MechRearStrike, "Rear-line strike", "后排突袭");
             if (profileId.Contains("hold_piercer"))

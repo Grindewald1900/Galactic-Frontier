@@ -1,6 +1,6 @@
 # 敌方卡牌 / 遭遇设计
 
-> 文档版本：v1.1（polish）  
+> 文档版本：v1.2（midgame）  
 > 文档类型：**规则 / 内容表**  
 > 代码权威：`EnemyCatalog`、`EnemyTierRules`、`EncounterCatalog`、`NodeCampaignCatalog`  
 > 关联：`12-auto-battle.md`、`13-region-and-ship.md`、`20-stellar-map-and-navigation.md`、`27-card-balance.md`
@@ -27,6 +27,8 @@
 | 深渊 | `enc_abyss_s7` | `leech` | 厚血噬能合唱 | `abyss_elite_shepherd` |
 | 护航 | `enc_convoy_s6` | `mark_target` | 高命中/暴击集火 | `convoy_elite_cruiser` |
 | 锚点 | `enc_frontier_s7` | `entropy_veil` | 命中拉扯 + 抬防 | `frontier_elite_veil` |
+| 中后期·工业 | `enc_mid_static` | `static_field` | 降速抬防，工业压制 | `mid_static_pylon` |
+| 中后期·信号 | `enc_mid_signal`（Boss） | `signal_jam` | 命中拉扯 + 加快出手；多阶段 | `mid_signal_core` |
 
 普通档区域风味（节选）：
 
@@ -45,6 +47,7 @@
 | 外缘劫掠旗舰 `outer_flagship` | Guard/Magki 护盾 | Raider/Sernia 核心突袭 |
 | 矿核巨兽 `mining_leviathan` | Guard 甲壳 | Striker 过载灼烧 |
 | 锚点核心 `frontier_anchor_core` | Guard 外壳 | Raider 涌动 |
+| 信号核心 `mid_signal_core` | Guard 信标回声 | Raider 第二前沿脉冲 |
 
 裂隙 / 深渊 / 护航 Boss 仍可走曲线 + `isBoss` 强化；后续可补独立多阶段档。
 
@@ -54,6 +57,8 @@
 - 第 1 章外缘：教站位与后排威胁（普通）→ 精英指挥光环 → 旗舰换形。
 - 第 2 章矿脉：护盾承伤精英 → 巨兽换形。
 - 第 3 章裂隙→锚点：相位 / 熵幕 / 锚点 Boss。
+- 第 5 章工业：残存静电场精英 `enc_mid_static`（产线加压旁支遭遇）。
+- 第 6 章信号：第二前沿拦截 Boss `enc_mid_signal`（通关置 `secondSignalHeard`，叙事收束）。
 
 胜率目标（推荐战力编队，见战斗模拟器文档）：普通 ~85%、精英 ~60%、Boss 首次 ~40%。
 

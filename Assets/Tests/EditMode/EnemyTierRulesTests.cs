@@ -31,6 +31,26 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
+        public void MidgameEncounters_UseStaticFieldAndSignalJam()
+        {
+            var elite = EncounterCatalog.Get("enc_mid_static");
+            Assert.AreEqual(BattleStageType.Elite, elite.stageType);
+            Assert.AreEqual(EnemyTierRules.MechStaticField, elite.mechanismKey);
+            var pylon = EnemyCatalog.Resolve(elite, elite.enemies[0], 0);
+            Assert.AreEqual("mid_static_pylon", pylon.ProfileId);
+            Assert.AreEqual(EnemyTierRules.MechStaticField, pylon.MechanismKey);
+            Assert.Greater(pylon.Defense, 20f);
+
+            var boss = EncounterCatalog.Get("enc_mid_signal");
+            Assert.IsTrue(boss.isBoss);
+            Assert.AreEqual(EnemyTierRules.MechSignalJam, boss.mechanismKey);
+            var core = EnemyCatalog.Resolve(boss, boss.enemies[0], 0);
+            Assert.AreEqual("mid_signal_core", core.ProfileId);
+            Assert.IsTrue(core.HasPhases);
+            Assert.AreEqual(BattleStageType.Boss, core.StageType);
+        }
+
+        [Test]
         public void Bosses_KeepPhasesOrHeavyCurve()
         {
             var outer = EnemyCatalog.Get("outer_flagship");

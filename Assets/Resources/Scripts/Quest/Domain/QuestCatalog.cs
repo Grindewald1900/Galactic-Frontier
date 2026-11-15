@@ -202,8 +202,8 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 "Inventory", new[] { QuestIds.ChModulePush }, "", "", "",
                 Credit(350), Item("mat_alloy_plate", 6)));
             list.Add(Story(QuestIds.ChSecondSignal, "CH-18", 18, 6, "Second Frontier Signal", "第二前沿信号",
-                "Hear the second-frontier signal in the anchor debris field (narrative capstone).",
-                "在锚点残骸带听见第二前沿信号（叙事收束）。",
+                "Hear the second-frontier signal (or clear enc_mid_signal) — narrative capstone.",
+                "听见第二前沿信号（或通关 enc_mid_signal）——叙事收束。",
                 "Cliffhanger only — no second-sector teleport.",
                 "仅叙事收束，不传送第二星域。",
                 "Battle", new[] { QuestIds.ChRareStock }, "", "", "",

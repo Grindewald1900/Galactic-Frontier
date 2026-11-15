@@ -151,7 +151,14 @@ namespace Assets.Resources.Scripts.World.Domain
                 EncBoss("enc_frontier_boss", "Frontier Anchor Boss", "边境锚点首领", FactionTags.RiftSyndicate, 12,
                     Prof("frontier_anchor_core")),
                 Enc("enc_frontier_farm", "Anchor Debris Field", "锚点残骸带", FactionTags.RiftSyndicate, false, 6,
-                    Slot("Asra", 5), Slot("Magki", 5))
+                    Slot("Asra", 5), Slot("Magki", 5)),
+
+                // Midgame residual (Ch5 industry / Ch6 signal) — not bound to a campaign stage yet
+                EncElite("enc_mid_static", "Static Field Pack", "静电场编队", FactionTags.RiftSyndicate, 14,
+                    EnemyTierRules.MechStaticField,
+                    Prof("mid_static_pylon"), Prof("mid_static_drone"), Slot("Sernia", 6)),
+                EncBoss("enc_mid_signal", "Second Frontier Signal", "第二前沿信号拦截", FactionTags.RiftSyndicate, 18,
+                    Prof("mid_signal_core"), Prof("mid_signal_jammer"), Prof("mid_signal_guard"))
             };
         }
 
@@ -197,8 +204,13 @@ namespace Assets.Resources.Scripts.World.Domain
 
         private static EncounterConfig EncBoss(
             string id, string nameEn, string nameZh, string faction, int loot,
-            params EncounterEnemySlot[] enemies) =>
-            Enc(id, nameEn, nameZh, faction, true, loot, false, enemies);
+            params EncounterEnemySlot[] enemies)
+        {
+            var enc = Enc(id, nameEn, nameZh, faction, true, loot, false, enemies);
+            if (id != null && id.Contains("mid_signal"))
+                enc.mechanismKey = EnemyTierRules.MechSignalJam;
+            return enc;
+        }
 
         private static EncounterEnemySlot Slot(string key, int level) =>
             new EncounterEnemySlot { characterKey = key, level = level, weight = 1 };

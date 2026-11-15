@@ -588,6 +588,16 @@ namespace Assets.Resources.Scripts.Quest
             Save();
         }
 
+        /// <summary>Maps encounter clears that are not region-bound (midgame residual fights).</summary>
+        public static void NotifyEncounterVictory(string encounterId)
+        {
+            EnsureLoaded();
+            if (string.IsNullOrEmpty(encounterId)) return;
+            if (encounterId == "enc_mid_signal")
+                State.flags.secondSignalHeard = true;
+            Evaluate(persist: true);
+        }
+
         public static bool TryChooseRoute(string route)
         {
             EnsureLoaded();

@@ -952,6 +952,7 @@ namespace Assets.Resources.Scripts.Battle
             if (result.Success)
             {
                 QuestService.NotifyRegionVictory(regionId);
+                QuestService.NotifyEncounterVictory(encounterId);
                 lastGrant = RewardService.GrantForRegionVictory(regionId, result);
                 if (regionId == WorldConstants.OuterBeltId)
                     ChapterQuestService.NotifyOuterCleanupWon();

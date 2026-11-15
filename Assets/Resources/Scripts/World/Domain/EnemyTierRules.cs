@@ -18,6 +18,10 @@ namespace Assets.Resources.Scripts.World.Domain
         public const string MechMarkTarget = "mark_target";
         public const string MechLeech = "leech";
         public const string MechEntropyVeil = "entropy_veil";
+        /// <summary>Midgame industrial static: slows board, raises DEF (Ch5 elite).</summary>
+        public const string MechStaticField = "static_field";
+        /// <summary>Midgame signal intercept: accuracy tug + SPD (Ch6 foreshadow).</summary>
+        public const string MechSignalJam = "signal_jam";
         public const string MechBossPhases = "boss_phases";
 
         public sealed class MechMods
@@ -73,6 +77,8 @@ namespace Assets.Resources.Scripts.World.Domain
                 if (id.Contains("rift")) return MechPhaseShift;
                 if (id.Contains("abyss")) return MechLeech;
                 if (id.Contains("frontier")) return MechEntropyVeil;
+                if (id.Contains("mid_static")) return MechStaticField;
+                if (id.Contains("mid_signal")) return MechSignalJam;
                 return MechCommandAura;
             }
 
@@ -207,6 +213,24 @@ namespace Assets.Resources.Scripts.World.Domain
                     m.NoteEn = "Entropy veil: contested accuracy";
                     m.NoteZh = "熵幕：双方命中拉扯";
                     break;
+                case MechStaticField:
+                    m.SpdAdd = -4f;
+                    m.DefAdd = 7f;
+                    m.HpMul = 1.18f;
+                    m.AtkAdd = 1f;
+                    m.RoleOverride = "Guard";
+                    m.SkillOverride = "Magki";
+                    m.NoteEn = "Static field: slows the board, raises DEF";
+                    m.NoteZh = "静电场：降速抬防，工业压制";
+                    break;
+                case MechSignalJam:
+                    m.AccAdd = -0.06f;
+                    m.SpdAdd = 5f;
+                    m.AtkAdd = 3f;
+                    m.HpMul = 1.12f;
+                    m.NoteEn = "Signal jam: contested aim, faster strikes";
+                    m.NoteZh = "信号干扰：命中拉扯并加快出手";
+                    break;
                 default:
                     m.HpMul = 1.15f;
                     m.AtkAdd = 2f;
@@ -221,6 +245,16 @@ namespace Assets.Resources.Scripts.World.Domain
             m.HpMul = 1.45f;
             m.AtkAdd = 2f;
             m.DefAdd = 3f;
+            if (key == MechSignalJam)
+            {
+                m.HpMul = 1.35f;
+                m.SpdAdd = 4f;
+                m.AccAdd = -0.05f;
+                m.NoteEn = "Signal intercept: jammed targeting, multi-form";
+                m.NoteZh = "信号拦截：瞄准干扰，多形态";
+                return;
+            }
+
             m.NoteEn = "Boss form: multi-phase or heavy curve";
             m.NoteZh = "Boss 形态：多阶段或强化曲线";
         }
