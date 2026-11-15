@@ -233,3 +233,449 @@ Canvas VFX under `Assets/Art/Placeholder/VFX/` are procedural ParticleSystem + *
 - `Generated/icon/compare_icon_illustrious_s43001.png` vs `compare_icon_z_image_s43001.png` (seed 43001) → **default icon = z_image**
 - `Generated/background/compare_bg_z_image_s43002.png` vs `compare_bg_illustrious_s43002.png` (seed 43002) → **default background = z_image**
 - Portraits/card-art remain **illustrious** (anime style-guide fit).
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_scrap_s44001.png` (2026-11-15 19:05 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44001`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, twisted scrap metal hull fragments pile
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_iron_s44002.png` (2026-11-15 19:06 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44002`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, dense iron ore chunk with rusty metallic facets
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_crystal_s44003.png` (2026-11-15 19:07 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44003`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, refractive cyan crystal sand shard cluster
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_organic_s44004.png` (2026-11-15 19:08 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44004`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, green fungal biomass mat pod
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_energy_s44005.png` (2026-11-15 19:09 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44005`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, compact glowing energy cell cylinder cyan gold
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_biofiber_s44006.png` (2026-11-15 19:10 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44006`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, coiled green biofiber strands spool
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_nav_shard_s44007.png` (2026-11-15 19:11 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44007`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, fractured purple nav mesh crystal fragment
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_alloy_s44008.png` (2026-11-15 19:12 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44008`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, stamped alloy plate panel with rivets
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_parts_s44009.png` (2026-11-15 19:13 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44009`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, repair fasteners bolts seals parts kit
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_ingot_s44010.png` (2026-11-15 19:14 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44010`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, refined metal ingot bar gold accents
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_core_s44011.png` (2026-11-15 19:14 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44011`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, charged crystal energy core orb cyan glow
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_mesh_s44012.png` (2026-11-15 19:15 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44012`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, woven synth mesh fabric square green cyan
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_frame_s44013.png` (2026-11-15 19:17 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44013`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, rigid armor frame chassis silhouette
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_coil_s44014.png` (2026-11-15 19:18 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44014`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, wound reactor coil copper cyan energy
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_thread_s44015.png` (2026-11-15 19:18 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44015`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, spool of ultra-fine nano thread purple
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_repair_s44016.png` (2026-11-15 19:19 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44016`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, field repair kit case with tools
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_ration_s44017.png` (2026-11-15 19:20 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44017`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, compressed field ration pack bar
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_ticket_s44018.png` (2026-11-15 19:21 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44018`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, recruit voucher ticket gold seal
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_res_credits_s44019.png` (2026-11-15 19:22 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44019`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, frontier credit chip gold hexagon
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_eq_pulse_rifle_s44020.png` (2026-11-15 19:23 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44020`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, sci-fi pulse energy rifle weapon icon
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_eq_plasma_blade_s44021.png` (2026-11-15 19:24 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44021`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, plasma edged short blade weapon icon
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_eq_composite_armor_s44022.png` (2026-11-15 19:24 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44022`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, composite armor chest plate icon
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_eq_shield_vest_s44023.png` (2026-11-15 19:25 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44023`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, personal shield vest with cyan barrier
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_eq_scope_s44024.png` (2026-11-15 19:26 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44024`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, combat optic scope accessory icon
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_eq_gather_drill_s44025.png` (2026-11-15 19:27 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44025`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, handheld mining gather drill tool
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_eq_energy_pack_s44026.png` (2026-11-15 19:28 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44026`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, portable energy pack backpack cells
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_eq_synth_cloak_s44027.png` (2026-11-15 19:29 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44027`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, adaptive synth cloak fabric hood
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_fac_armor_s44028.png` (2026-11-15 19:29 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44028`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, workshop armor bay module crate
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_fac_reactor_s44029.png` (2026-11-15 19:30 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44029`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, workshop reactor bay module core
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_fac_cargo_s44030.png` (2026-11-15 19:31 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44030`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, workshop cargo bay hold module
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_fac_synth_s44031.png` (2026-11-15 19:32 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44031`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, workshop synth loom bay module
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/icon/icon_item_generic_s44032.png` (2026-11-15 19:33 UTC)
+- type: `icon`
+- engine: `z_image`
+- model: `z_image_turbo_bf16.safetensors`
+- workflow: `Tools/gf-comfy/workflows/z_image_icon_api.json`
+- seed: `44032`
+- rembg: `True`
+- prompt: flat game item icon, clear silhouette, nexus gold and cyan accents, readable at 48-96px, centered, transparent background, generic cargo crate icon slate
+- negative: blurry, photo, noisy, cluttered, text watermark, low contrast, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_guard_s45001.png` (2026-11-15 19:35 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45001`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, frontier guard drone armored navy-blue visor gold bureau crest rim light, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_hunter_s45002.png` (2026-11-15 19:35 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45002`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, lean hunter scout predatory visor cyan edge light, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_raider_s45003.png` (2026-11-15 19:35 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45003`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, rift syndicate raider pirate scarred cheek purple accents, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_support_s45004.png` (2026-11-15 19:36 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45004`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, support medic drone soft cyan glow headset, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_boss_s45005.png` (2026-11-15 19:36 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45005`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, capital captain boss commanding stare gold rim light armored collar, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_outer_guard_s45011.png` (2026-11-15 19:36 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45011`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, outer belt escort guard deep navy armor gold accents, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_outer_raider_s45012.png` (2026-11-15 19:36 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45012`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, outer belt lane raider scavenger helm, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_mining_guard_s45021.png` (2026-11-15 19:37 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45021`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, mining spur industrial drill barge enforcer mask ore dust, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_mining_raider_s45022.png` (2026-11-15 19:37 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45022`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, mining spur ore spotter industrial goggles amber light, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_convoy_hunter_s45031.png` (2026-11-15 19:37 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45031`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, convoy lane escort breaker hunter sharp helm cyan, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_convoy_raider_s45032.png` (2026-11-15 19:37 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45032`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, convoy jam picket operator headset antenna, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### Generated `Assets/Art/Placeholder/Generated/portrait/portrait_enemy_rift_raider_s45041.png` (2026-11-15 19:37 UTC)
+- type: `portrait`
+- engine: `checkpoint`
+- model: `Illustrious-XL-v1.1.safetensors`
+- workflow: `Tools/gf-comfy/workflows/portrait_api.json`
+- seed: `45041`
+- rembg: `True`
+- prompt: anime sci-fi character portrait, head and shoulders, readable face, galactic frontier crew or enemy, dark void background, quantum rift warden purple phase accents visor, head and shoulders
+- negative: full body cropped badly, extra limbs, blurry face, watermark, busy background
+
+### art-pass catalog icons (2026-11-15 19:38 UTC)
+- Engine: z_image_turbo_bf16 + qwen_3_4b + ae (workflow z_image_icon_api.json)
+- 32 icons `icon_*_s44001–44032` installed to Art/Placeholder + Resources/Images/Placeholder
+- Manifest: Tools/gf-comfy/batch_icons.json
+- Production lines no longer use Steel/Reactor/Synth legacy icon keys

@@ -1,0 +1,21 @@
+[
+  {"key": "enemy_guard", "subject": "frontier guard drone armored navy-blue visor gold bureau crest rim light, head and shoulders", "seed": 45001, "engine": "illustrious"},
+  {"key": "enemy_hunter", "subject": "lean hunter scout predatory visor cyan edge light, head and shoulders", "seed": 45002, "engine": "illustrious"},
+  {"key": "enemy_raider", "subject": "rift syndicate raider pirate scarred cheek purple accents, head and shoulders", "seed": 45003, "engine": "illustrious"},
+  {"key": "enemy_support", "subject": "support medic drone soft cyan glow headset, head and shoulders", "seed": 45004, "engine": "illustrious"},
+  {"key": "enemy_boss", "subject": "capital captain boss commanding stare gold rim light armored collar, head and shoulders", "seed": 45005, "engine": "illustrious"},
+  {"key": "enemy_outer_guard", "subject": "outer belt escort guard deep navy armor gold accents, head and shoulders", "seed": 45011, "engine": "illustrious"},
+  {"key": "enemy_outer_raider", "subject": "outer belt lane raider scavenger helm, head and shoulders", "seed": 45012, "engine": "illustrious"},
+  {"key": "enemy_mining_guard", "subject": "mining spur industrial drill barge enforcer mask ore dust, head and shoulders", "seed": 45021, "engine": "illustrious"},
+  {"key": "enemy_mining_raider", "subject": "mining spur ore spotter industrial goggles amber light, head and shoulders", "seed": 45022, "engine": "illustrious"},
+  {"key": "enemy_convoy_hunter", "subject": "convoy lane escort breaker hunter sharp helm cyan, head and shoulders", "seed": 45031, "engine": "illustrious"},
+  {"key": "enemy_convoy_raider", "subject": "convoy jam picket operator headset antenna, head and shoulders", "seed": 45032, "engine": "illustrious"},
+  {"key": "enemy_rift_raider", "subject": "quantum rift warden purple phase accents visor, head and shoulders", "seed": 45041, "engine": "illustrious"},
+  {"key": "enemy_rift_hunter", "subject": "quantum rift mirror blade hunter purple edge light, head and shoulders", "seed": 45042, "engine": "illustrious"},
+  {"key": "enemy_abyss_guard", "subject": "abyssal edge host shepherd deep purple bio armor, head and shoulders", "seed": 45051, "engine": "illustrious"},
+  {"key": "enemy_abyss_striker", "subject": "abyssal leech chorus striker dark purple glow eyes, head and shoulders", "seed": 45052, "engine": "illustrious"},
+  {"key": "enemy_anchor_guard", "subject": "frontier anchor entropy veil guardian gold cyan rim, head and shoulders", "seed": 45061, "engine": "illustrious"},
+  {"key": "enemy_anchor_boss", "subject": "frontier anchor core captain commanding gold nexus crest, head and shoulders", "seed": 45062, "engine": "illustrious"},
+  {"key": "enemy_mid_static", "subject": "midgame static field warden crackling helm cyan sparks, head and shoulders", "seed": 45071, "engine": "illustrious"},
+  {"key": "enemy_mid_signal", "subject": "midgame signal jammer operator antenna headset purple cyan, head and shoulders", "seed": 45072, "engine": "illustrious"}
+]

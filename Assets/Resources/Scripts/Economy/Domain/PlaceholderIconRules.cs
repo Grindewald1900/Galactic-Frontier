@@ -12,11 +12,17 @@ namespace Assets.Resources.Scripts.Economy.Domain
 
             return icon switch
             {
-                // Legacy Resources/Images/Items names → placeholders
-                "Steel" or "Copper" or "scrap" or "res_scrap" => "res_scrap",
-                "SteelBar" or "GoldBar" or "iron" or "res_iron" => "res_iron",
+                // Legacy Resources/Images/Items names → distinct placeholders (no Steel.png share)
+                "Steel" or "scrap" or "res_scrap" => "res_scrap",
+                "Copper" => "res_alloy",
+                "SteelBar" or "iron" or "res_iron" => "res_iron",
+                "GoldBar" => "res_ingot",
                 "Crystal" or "crystal" or "CrystalSand" or "res_crystal" => "res_crystal",
-                "Organic" or "Wood" or "Water" or "organic" or "res_organic" => "res_organic",
+                "Organic" or "organic" or "res_organic" => "res_organic",
+                "Wood" => "res_biofiber",
+                "Water" => "res_ration",
+                "Reactor" or "fac_reactor" => "fac_reactor",
+                "Synth" or "fac_synth" => "fac_synth",
                 "energy" or "res_energy" => "res_energy",
                 "credits" or "credit" or "res_credits" => "res_credits",
                 "repair" or "res_repair" => "res_repair",

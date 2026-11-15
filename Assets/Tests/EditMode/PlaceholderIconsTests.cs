@@ -10,8 +10,14 @@ namespace Assets.Tests.EditMode
         {
             Assert.AreEqual("res_scrap", PlaceholderIconRules.CanonicalResourceKey("Steel"));
             Assert.AreEqual("res_iron", PlaceholderIconRules.CanonicalResourceKey("SteelBar"));
+            Assert.AreEqual("res_ingot", PlaceholderIconRules.CanonicalResourceKey("GoldBar"));
+            Assert.AreEqual("res_alloy", PlaceholderIconRules.CanonicalResourceKey("Copper"));
+            Assert.AreEqual("res_biofiber", PlaceholderIconRules.CanonicalResourceKey("Wood"));
+            Assert.AreEqual("res_ration", PlaceholderIconRules.CanonicalResourceKey("Water"));
             Assert.AreEqual("res_crystal", PlaceholderIconRules.CanonicalResourceKey("Crystal"));
             Assert.AreEqual("res_organic", PlaceholderIconRules.CanonicalResourceKey("Organic"));
+            Assert.AreEqual("fac_reactor", PlaceholderIconRules.CanonicalResourceKey("Reactor"));
+            Assert.AreEqual("fac_synth", PlaceholderIconRules.CanonicalResourceKey("Synth"));
             Assert.AreEqual("item_generic", PlaceholderIconRules.CanonicalResourceKey(null));
         }
 

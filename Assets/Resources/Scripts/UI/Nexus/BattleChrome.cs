@@ -70,6 +70,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             Canvas chrome = NexusUiFactory.CreateCanvas("Battle Chrome", 120, true);
             chrome.transform.SetParent(transform, false);
 
+            ApplyRegionBattleBackdrop(chrome.transform);
+
             NexusUiFactory.CreatePanel(
                 chrome.transform,
                 "Top Bar",
@@ -715,6 +717,41 @@ namespace Assets.Resources.Scripts.UI.Nexus
             float speed = (ClosedX - OpenX) / LogSlideSeconds;
             position.x = Mathf.MoveTowards(position.x, target, speed * Time.unscaledDeltaTime);
             logPanel.anchoredPosition = position;
+        }
+
+        private static void ApplyRegionBattleBackdrop(Transform chromeRoot)
+        {
+            if (chromeRoot == null)
+                return;
+            var encounterId = BattleController.PendingEncounterId;
+            if (string.IsNullOrEmpty(encounterId))
+                encounterId = LiveBattleSession.EncounterId;
+            var regionId = BattleController.PendingBattleTargetId;
+            if (string.IsNullOrEmpty(regionId))
+                regionId = LiveBattleSession.RegionId;
+            var key = !string.IsNullOrEmpty(encounterId)
+                ? RegionBackgroundRules.KeyForEncounter(encounterId)
+                : RegionBackgroundRules.KeyForRegion(regionId);
+            var sprite = UnityEngine.Resources.Load<Sprite>(RegionBackgroundRules.ResourceFolder + key);
+            if (sprite == null)
+                sprite = UnityEngine.Resources.Load<Sprite>(UiChromeRules.StarfieldResourcePath);
+            if (sprite == null)
+                return;
+
+            var go = new GameObject("RegionBackdrop", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(chromeRoot, false);
+            go.transform.SetAsFirstSibling();
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.color = new Color(1f, 1f, 1f, 0.72f);
+            img.raycastTarget = false;
+            img.type = Image.Type.Simple;
+            img.preserveAspect = false;
         }
 
         private void OnDestroy()

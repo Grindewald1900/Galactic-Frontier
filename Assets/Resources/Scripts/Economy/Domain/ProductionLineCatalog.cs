@@ -41,7 +41,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 displayNameZh = "冶金流水线",
                 descriptionEn = "Automates the metal chain: ingots, armor frames and composite plating.",
                 descriptionZh = "自动化金属链：精炼锭、装甲框架与复合装甲。",
-                icon = "Steel",
+                icon = "fac_armor",
                 tierCap = 3,
                 allowedRecipeIds = new[]
                 {
@@ -62,7 +62,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 displayNameZh = "反应堆流水线",
                 descriptionEn = "Automates the energy chain: charged cores, reactor coils and pulse rifles.",
                 descriptionZh = "自动化能源链：充能核心、反应线圈与脉冲步枪。",
-                icon = "Reactor",
+                icon = "fac_reactor",
                 tierCap = 3,
                 allowedRecipeIds = new[]
                 {
@@ -83,7 +83,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 displayNameZh = "合成流水线",
                 descriptionEn = "Automates the synth chain: woven mesh, nano thread and synth cloaks.",
                 descriptionZh = "自动化合成链：合成网、纳米丝与合成斗篷。",
-                icon = "Synth",
+                icon = "fac_synth",
                 tierCap = 3,
                 allowedRecipeIds = new[]
                 {

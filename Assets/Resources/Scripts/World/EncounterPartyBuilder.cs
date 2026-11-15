@@ -51,7 +51,12 @@ namespace Assets.Resources.Scripts.World
                     .SetEnergyGenerateRate((int)resolved.Energy)
                     .SetSpeed(resolved.Speed)
                     .SetId(resolved.ProfileId + "@" + encounter.encounterId + "#" + i);
-                entity.portraitKey = EnemyCatalog.PortraitKeyFor(resolved.Role, encounter.isBoss);
+                entity.portraitKey = EnemyCatalog.PortraitKeyFor(
+                    resolved.Role,
+                    encounter.isBoss,
+                    null,
+                    encounter.encounterId,
+                    resolved.ProfileId);
                 entity.enemyProfileId = resolved.ProfileId;
                 entity.enemyPhaseIndex = 0;
                 result.Add(entity);

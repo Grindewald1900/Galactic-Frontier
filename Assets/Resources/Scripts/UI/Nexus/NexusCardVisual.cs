@@ -1,4 +1,5 @@
 using Assets.Resources.Scripts.Cards;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Utils;
 using UnityEngine;
@@ -22,6 +23,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return ImageUtil.GetSpriteByName(
                 ImageUtil.characterImagePath,
                 entity.characterName + "_01");
+        }
+
+        /// <summary>Vertical card-art plate by archetype (attack/defense/skill/tech); null if missing.</summary>
+        public static Sprite CardArtSprite(CardEntity entity)
+        {
+            if (entity == null)
+                return null;
+            var key = CardArtRules.KeyForArchetypeName(entity.archetype.ToString());
+            var sprite = UnityEngine.Resources.Load<Sprite>(CardArtRules.ResourceFolder + key);
+            return sprite;
         }
 
         public static Sprite TierFrameSprite(CardEntity entity)
@@ -80,7 +91,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 NexusTheme.SurfaceRaised,
                 NexusTheme.BorderSoft);
 
-            Sprite frame = TierFrameSprite(entity);
+            Sprite frame = CardArtSprite(entity) ?? TierFrameSprite(entity);
             if (frame != null)
             {
                 NexusUiFactory.CreateIcon(

@@ -5,6 +5,7 @@ using Assets.Resources.Scripts.ChapterQuest;
 using Assets.Resources.Scripts.ChapterQuest.Domain;
 using Assets.Resources.Scripts.Deck;
 using Assets.Resources.Scripts.Deck.Domain;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Progression;
 using Assets.Resources.Scripts.Progression.Domain;
 using Assets.Resources.Scripts.Quest;
@@ -227,6 +228,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var image = backdropGo.GetComponent<Image>();
             image.color = NexusTheme.Surface;
             image.raycastTarget = false;
+            ApplyRegionBackdrop(image, null);
 
             float ringW = MapW * 0.72f;
             float ringH = MapH * 0.72f;
@@ -248,6 +250,25 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     new Vector2(x, y),
                     new Vector2(size, size),
                     NexusTheme.WithAlpha(NexusTheme.Text, 0.12f + (float)random.NextDouble() * 0.22f));
+            }
+        }
+
+        private void ApplyRegionBackdrop(Image image, string regionId)
+        {
+            if (image == null)
+                return;
+            var key = string.IsNullOrEmpty(regionId)
+                ? RegionBackgroundRules.DefaultKey
+                : RegionBackgroundRules.KeyForRegion(regionId);
+            var sprite = UnityEngine.Resources.Load<Sprite>(RegionBackgroundRules.ResourceFolder + key);
+            if (sprite == null)
+                sprite = UnityEngine.Resources.Load<Sprite>(UiChromeRules.StarfieldResourcePath);
+            if (sprite != null)
+            {
+                image.sprite = sprite;
+                image.color = Color.white;
+                image.type = Image.Type.Simple;
+                image.preserveAspect = false;
             }
         }
 
