@@ -60,9 +60,19 @@ namespace GalacticFrontier.Editor
             Debug.Log("[PlaceholderIconGenerator] Wrote " + n + " icons.");
         }
 
+        [MenuItem("Galactic Frontier/UI/Generate Starfield Placeholder")]
+        public static void GenerateStarfieldMenu()
+        {
+            EnsureDirs();
+            WriteStarfield();
+            AssetDatabase.Refresh();
+            Debug.Log("[PlaceholderIconGenerator] Wrote ui_starfield.png");
+        }
+
         public static int GenerateAll()
         {
             EnsureDirs();
+            WriteStarfield();
             var keys = new HashSet<string>(Palette.Keys);
             foreach (var kv in ItemCatalog.All)
             {
@@ -118,6 +128,64 @@ namespace GalacticFrontier.Editor
 
         static string ResPath(string key) =>
             Path.Combine(Application.dataPath, "Resources", "Images", "Placeholder", key + ".png");
+
+        /// <summary>1920×1080 procedural night sky for main-menu / chrome placeholders.</summary>
+        public static void WriteStarfield()
+        {
+            const int w = 1920;
+            const int h = 1080;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var pixels = new Color32[w * h];
+            var deep = new Color32(0x07, 0x09, 0x1A, 255);
+            var mid = new Color32(0x0D, 0x12, 0x28, 255);
+            var nebula = new Color32(0x18, 0x28, 0x48, 255);
+            var gold = new Color32(0xE8, 0xA8, 0x32, 220);
+            var cyan = new Color32(0x38, 0xBD, 0xF8, 200);
+
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float v = y / (float)(h - 1);
+                byte r = (byte)Mathf.Lerp(deep.r, mid.r, v * 0.65f);
+                byte g = (byte)Mathf.Lerp(deep.g, mid.g, v * 0.65f);
+                byte b = (byte)Mathf.Lerp(deep.b, mid.b, v * 0.65f);
+                // Soft nebula bands
+                float n = 0.5f + 0.5f * Mathf.Sin(x * 0.004f + y * 0.0025f) * Mathf.Sin(y * 0.006f);
+                if (n > 0.72f)
+                {
+                    float t = (n - 0.72f) / 0.28f;
+                    r = (byte)Mathf.Lerp(r, nebula.r, t * 0.45f);
+                    g = (byte)Mathf.Lerp(g, nebula.g, t * 0.45f);
+                    b = (byte)Mathf.Lerp(b, nebula.b, t * 0.45f);
+                }
+                pixels[y * w + x] = new Color32(r, g, b, 255);
+            }
+
+            var rng = new System.Random(42);
+            for (int i = 0; i < 1400; i++)
+            {
+                int x = rng.Next(0, w);
+                int y = rng.Next(0, h);
+                int radius = rng.NextDouble() < 0.08 ? 2 : 1;
+                var col = rng.NextDouble() < 0.12 ? gold : (rng.NextDouble() < 0.18 ? cyan : new Color32(230, 236, 245, 255));
+                for (int dy = -radius; dy <= radius; dy++)
+                for (int dx = -radius; dx <= radius; dx++)
+                {
+                    int px = x + dx;
+                    int py = y + dy;
+                    if (px < 0 || py < 0 || px >= w || py >= h) continue;
+                    if (dx * dx + dy * dy > radius * radius) continue;
+                    pixels[py * w + px] = col;
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+            var bytes = tex.EncodeToPNG();
+            UnityEngine.Object.DestroyImmediate(tex);
+            File.WriteAllBytes(ArtPath("ui_starfield"), bytes);
+            File.WriteAllBytes(ResPath("ui_starfield"), bytes);
+        }
 
         static void WriteIcon(string key, Color32 fill, char glyph)
         {

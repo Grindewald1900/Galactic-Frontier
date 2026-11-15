@@ -91,6 +91,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string StatusShortcuts => G("ui.status.shortcuts");
         public static string StatusVersion => G("ui.status.version");
         public static string MainMenuTagline => G("ui.main.tagline");
+        public static string MainMenuNewGame => G("ui.main.new_game");
+        public static string MainMenuLoad => G("ui.main.load");
+        public static string MainMenuSettings => G("ui.main.settings");
+        public static string MainMenuQuit => G("ui.main.quit");
         public static string LoadDelete => G("ui.load.delete");
         public static string LoadDeleteConfirm => G("ui.load.delete_confirm");
         public static string LoadDeleteConfirmTitle => G("ui.load.delete_confirm_title");

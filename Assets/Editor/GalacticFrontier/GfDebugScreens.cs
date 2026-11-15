@@ -45,7 +45,8 @@ namespace GalacticFrontier.DebugTools
             Nexus,
             RecruitResult,
             Battle,
-            BattleReport
+            BattleReport,
+            MainMenu
         }
 
         sealed class ScreenDef
@@ -80,7 +81,9 @@ namespace GalacticFrontier.DebugTools
             new ScreenDef { Id = "battle", Marker = "Battle Chrome", Kind = ScreenKind.Battle,
                 Note = "If already in BattleScene with Battle Chrome, captures in place; else jumps an encounter (default prologue, or --encounter-id)." },
             new ScreenDef { Id = "battle_report", Marker = "ReportPanel", Kind = ScreenKind.BattleReport,
-                Note = "Shows the existing BattleScene ReportPanel and BattleReportManager summary. Does not grant rewards." }
+                Note = "Shows the existing BattleScene ReportPanel and BattleReportManager summary. Does not grant rewards." },
+            new ScreenDef { Id = "mainmenu", Marker = "App Main Menu Branding", Kind = ScreenKind.MainMenu,
+                Note = "Loads MainMenuScene. No sandbox player required." }
         };
 
         static readonly Dictionary<string, string> Aliases = new Dictionary<string, string>
@@ -93,39 +96,79 @@ namespace GalacticFrontier.DebugTools
             ["gacha"] = "recruit",
             ["gacha_result"] = "recruit_result",
             ["report"] = "battle_report",
-            ["settlement"] = "battle_report"
+            ["settlement"] = "battle_report",
+            ["main"] = "mainmenu",
+            ["menu"] = "mainmenu",
+            ["main_menu"] = "mainmenu"
         };
 
         public static GfDebugResult OpenScreen(string screenId)
         {
-            var error = RequirePlayer(out var data);
-            if (error != null)
-                return FailScreen(screenId, error);
-            error = RefuseOfficial(data);
-            if (error != null)
-                return FailScreen(screenId, error);
+            if (!TryResolve(screenId, out var spec, out var resolveError))
+                return FailScreen(screenId, resolveError, CatalogData(screenId));
 
-            if (!TryResolve(screenId, out var spec, out error))
-                return FailScreen(screenId, error, CatalogData(screenId));
+            // Main menu is the entry scene — no sandbox player binding required.
+            if (spec.Kind != ScreenKind.MainMenu)
+            {
+                var error = RequirePlayer(out var data);
+                if (error != null)
+                    return FailScreen(screenId, error);
+                error = RefuseOfficial(data);
+                if (error != null)
+                    return FailScreen(screenId, error);
+            }
 
             try
             {
-                error = spec.Kind switch
+                string openError = spec.Kind switch
                 {
                     ScreenKind.Battle => OpenBattle(),
                     ScreenKind.BattleReport => OpenBattleReport(),
                     ScreenKind.RecruitResult => OpenRecruitResult(),
+                    ScreenKind.MainMenu => OpenMainMenu(),
                     _ => OpenNexus(spec)
                 };
+                if (openError != null)
+                    return FailScreen(spec.Id, openError);
             }
             catch (Exception ex)
             {
                 return FailScreen(spec.Id, ex.GetType().Name + ": " + ex.Message);
             }
 
-            if (error != null)
-                return FailScreen(spec.Id, error);
             return OkScreen(spec, "Opened " + spec.Id + ".");
+        }
+
+        static string OpenMainMenu()
+        {
+            if (!EditorApplication.isPlaying)
+                return "Play Mode is required to open the main menu.";
+
+            string scene = SceneManager.GetActiveScene().name;
+            if (scene != nameof(SceneLoader.SceneName.MainMenuScene))
+            {
+                LoadingOverlay.LoadScene(nameof(SceneLoader.SceneName.MainMenuScene));
+                var waited = Pump(SceneChangeSteps, () =>
+                    SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.MainMenuScene)
+                    && MarkerVisible("App Main Menu Branding")
+                    && !LoadingCoverVisible());
+                if (waited != null)
+                    return "MainMenuScene did not show branding. " + waited;
+            }
+            else
+            {
+                // Re-apply skin if branding already exists (idempotent).
+                MainMenuSkin.Apply();
+                var waited = Pump(SameSceneSteps, () =>
+                    MarkerVisible("App Main Menu Branding") || MarkerVisible("Main Menu Skin"));
+                if (waited != null)
+                    return "Main menu markers missing. " + waited;
+            }
+
+            SettlePage();
+            if (!MarkerVisible("App Main Menu Branding") && !MarkerVisible("Main Menu Skin"))
+                return "Main menu branding/skin was not visible.";
+            return null;
         }
 
         public static GfDebugResult CaptureScreen(

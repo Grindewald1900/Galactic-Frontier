@@ -256,6 +256,26 @@
       "zh": "界面重写 · 全自动战斗"
     },
     {
+      "id": "ui.main.new_game",
+      "en": "New Game",
+      "zh": "新游戏"
+    },
+    {
+      "id": "ui.main.load",
+      "en": "Load",
+      "zh": "读取存档"
+    },
+    {
+      "id": "ui.main.settings",
+      "en": "Settings",
+      "zh": "设置"
+    },
+    {
+      "id": "ui.main.quit",
+      "en": "Quit",
+      "zh": "退出"
+    },
+    {
       "id": "ui.load.delete",
       "en": "Delete save",
       "zh": "删除存档"

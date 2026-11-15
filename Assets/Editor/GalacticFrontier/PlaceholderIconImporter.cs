@@ -23,7 +23,9 @@ namespace GalacticFrontier.Editor
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.alphaIsTransparency = true;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.maxTextureSize = 64;
+            // Full-screen chrome plates (starfield) vs 64px icon tiles.
+            bool fullPlate = assetPath.Replace('\\', '/').EndsWith("/ui_starfield.png");
+            importer.maxTextureSize = fullPlate ? 2048 : 64;
         }
 
         [MenuItem("Galactic Frontier/UI/Reimport Placeholder Icons")]

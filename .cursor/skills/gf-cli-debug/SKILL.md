@@ -29,6 +29,8 @@ unity command gf --help
 
 Commands: `unity command gf <name>` — logic lives in `GfDebugSession` / `GfDebugScreens`; MCP tools stay separate.
 
+`gf open_screen` / `capture_screen` screen-id `mainmenu`（别名 main/menu）：进主菜单，无需沙盒存档。
+
 `gf capture_screen --screen-id battle`：已在战斗中则就地截图；否则 `--encounter-id`（可选）进入指定遭遇，默认序章。
 
 `gf jump_battle`：可链式跳转；已在 BattleScene 时先停甲板再 `LaunchEncounter`。中后期残局 `enc_mid_static` / `enc_mid_signal` 默认挂 `sec01_frontier_boss`。`gf simulate_battle` 空 encounter 含这两场。

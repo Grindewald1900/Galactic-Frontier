@@ -42,7 +42,9 @@ unity command gf capture_screen -- --screen-id missions --width 1600 --height 90
 
 返回 JSON：`{ success, message, data }`。写档只落在 `Temp/gf-debug-saves`；截图在 `Temp/gf-ui-shots`。
 
-`screen-id` 常用：`bridge`、`explore`、`formation`、`missions`、`ship`、`inventory`、`crafting`、`battle`、`battle_report` 等（与 `gf_open_screen` 相同）。
+`screen-id` 常用：`bridge`、`explore`、`formation`、`missions`、`ship`、`inventory`、`crafting`、`battle`、`battle_report`、`mainmenu` 等（与 `gf_open_screen` 相同）。
+
+**`mainmenu`：** 加载 `MainMenuScene`，**不需要**沙盒存档；别名 `main` / `menu` / `main_menu`。
 
 **`battle` 截图：** 若当前已在 `BattleScene` 且 Battle Chrome 可见，则**直接截当前战斗**，不再强制序章遭遇。未在战斗中时，可用 `--encounter-id`（可选 `--region-id`）指定遭遇；省略则进序章 `enc_prologue_sweep`。
 
