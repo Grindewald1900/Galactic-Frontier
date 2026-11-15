@@ -18,9 +18,15 @@ namespace Assets.Resources.Scripts.Battle.Domain
 
         /// <summary>Approx Asra burn on player specials: DoT share of ATK for <see cref="BurnRoundsOnHit"/> rounds.</summary>
         public const float BurnDamageShare = 0.12f;
+        /// <summary>Enemy burn kits are muted so role flavor does not invert the power budget.</summary>
+        public const float EnemyBurnDamageShare = 0.07f;
         public const int BurnRoundsOnHit = 3;
-        /// <summary>Approx Magki stun: player specials have this chance to skip the target's next action.</summary>
-        public const float StunOnSpecialChance = 0.25f;
+        /// <summary>Approx Magki stun: player specials skip the target's next action at this rate.</summary>
+        public const float StunOnSpecialChance = 0.22f;
+        /// <summary>Enemy Guard stun chance (lower than player Magki proxy).</summary>
+        public const float EnemyStunOnSpecialChance = 0.10f;
+        /// <summary>Guard special: grant self shield equal to this share of MaxHp.</summary>
+        public const float ShieldOnSpecialShare = 0.10f;
 
         public sealed class Fighter
         {
@@ -40,10 +46,14 @@ namespace Assets.Resources.Scripts.Battle.Domain
             public float Energy;
             public float DamageDealt;
             public float DamageTaken;
-            /// <summary>Per-round burn damage remaining (player skill approximation).</summary>
+            /// <summary>Per-round burn damage remaining (skill approximation).</summary>
             public float BurnDamagePerRound;
             public int BurnRoundsRemaining;
             public int StunRoundsRemaining;
+            /// <summary>Absorb pool from Guard specials (shield approximation).</summary>
+            public float ShieldHp;
+            /// <summary>Optional role tag (Guard/Hunter/…) for enemy skill approximation.</summary>
+            public string Role = "";
         }
 
         public sealed class FightResult
@@ -122,7 +132,7 @@ namespace Assets.Resources.Scripts.Battle.Domain
             string id, bool isPlayer, int slot,
             float hp, float attack, float defense, float speed,
             float accuracy, float dodge, float critical, float criticalDamage,
-            float damageReduction = 0f)
+            float damageReduction = 0f, string role = "")
         {
             return new Fighter
             {
@@ -139,7 +149,8 @@ namespace Assets.Resources.Scripts.Battle.Domain
                 Critical = critical,
                 CriticalDamage = criticalDamage,
                 DamageReduction = damageReduction,
-                Energy = 0f
+                Energy = 0f,
+                Role = role ?? ""
             };
         }
 
@@ -207,24 +218,18 @@ namespace Assets.Resources.Scripts.Battle.Domain
                         target.DamageReduction,
                         mul,
                         rng);
+                    if (special)
+                        ApplySpecialSelfEffects(actor);
+
                     if (roll.Hit)
                     {
-                        var dmg = roll.Damage;
-                        target.Hp = Math.Max(0f, target.Hp - dmg);
+                        var dmg = ApplyDamageThroughShield(target, roll.Damage);
                         actor.DamageDealt += dmg;
                         target.DamageTaken += dmg;
 
-                        // Common player kits (Asra burn / Magki stun) — specials only, so
-                        // normal auto-attacks stay on the CombatMath band.
-                        if (actor.IsPlayer && special)
-                        {
-                            var burnTick = actor.Attack * BurnDamageShare;
-                            if (burnTick > target.BurnDamagePerRound)
-                                target.BurnDamagePerRound = burnTick;
-                            target.BurnRoundsRemaining = BurnRoundsOnHit;
-                            if (rng.Value < StunOnSpecialChance)
-                                target.StunRoundsRemaining = Math.Max(target.StunRoundsRemaining, 1);
-                        }
+                        // Specials only: burn / stun for both sides (role-flavored for enemies).
+                        if (special)
+                            ApplySpecialOnHit(actor, target, rng);
                     }
 
                     if (!AnyAlive(pSide) || !AnyAlive(eSide))
@@ -232,6 +237,72 @@ namespace Assets.Resources.Scripts.Battle.Domain
                             rounds, pSide, eSide, seed);
                 }
             }
+        }
+
+        private static void ApplySpecialSelfEffects(Fighter actor)
+        {
+            if (actor == null) return;
+            // Player Magki proxy: light absorb on every player special.
+            // Enemy Guard role (or boss Guard phase): absorb shield on special.
+            var playerShield = actor.IsPlayer;
+            var enemyGuard = !actor.IsPlayer && IsGuardRole(actor.Role);
+            if (!playerShield && !enemyGuard) return;
+            var share = playerShield ? ShieldOnSpecialShare * 0.75f : ShieldOnSpecialShare;
+            var grant = actor.MaxHp * share;
+            if (grant > actor.ShieldHp)
+                actor.ShieldHp = grant;
+        }
+
+        private static bool IsGuardRole(string role) =>
+            !string.IsNullOrEmpty(role) && (
+                role.Equals("Guard", StringComparison.OrdinalIgnoreCase) ||
+                role.Equals("Tank", StringComparison.OrdinalIgnoreCase));
+
+        private static bool IsBurnRole(string role) =>
+            !string.IsNullOrEmpty(role) && (
+                role.Equals("Striker", StringComparison.OrdinalIgnoreCase) ||
+                role.Equals("Raider", StringComparison.OrdinalIgnoreCase) ||
+                role.Equals("Hunter", StringComparison.OrdinalIgnoreCase) ||
+                role.Equals("Assassin", StringComparison.OrdinalIgnoreCase));
+
+        private static void ApplySpecialOnHit(Fighter actor, Fighter target, BattleRng rng)
+        {
+            if (actor == null || target == null) return;
+
+            // Players: always approx Asra burn + Magki stun on special.
+            // Enemies: muted burn on striker kits; muted stun on Guard role only.
+            var applyBurn = actor.IsPlayer || IsBurnRole(actor.Role);
+            var applyStun = actor.IsPlayer || IsGuardRole(actor.Role);
+
+            if (applyBurn)
+            {
+                var share = actor.IsPlayer ? BurnDamageShare : EnemyBurnDamageShare;
+                var burnTick = actor.Attack * share;
+                if (burnTick > target.BurnDamagePerRound)
+                    target.BurnDamagePerRound = burnTick;
+                target.BurnRoundsRemaining = BurnRoundsOnHit;
+            }
+
+            var stunChance = actor.IsPlayer ? StunOnSpecialChance : EnemyStunOnSpecialChance;
+            if (applyStun && rng.Value < stunChance)
+                target.StunRoundsRemaining = Math.Max(target.StunRoundsRemaining, 1);
+        }
+
+        /// <returns>Damage that actually left the shield/HP pool (for dealt/taken stats).</returns>
+        private static float ApplyDamageThroughShield(Fighter target, float raw)
+        {
+            if (target == null || raw <= 0f) return 0f;
+            var remaining = raw;
+            if (target.ShieldHp > 0f)
+            {
+                var absorbed = Math.Min(target.ShieldHp, remaining);
+                target.ShieldHp -= absorbed;
+                remaining -= absorbed;
+            }
+
+            if (remaining > 0f)
+                target.Hp = Math.Max(0f, target.Hp - remaining);
+            return raw;
         }
 
         private static void TickBurns(List<Fighter> players, List<Fighter> enemies)
@@ -335,7 +406,8 @@ namespace Assets.Resources.Scripts.Battle.Domain
                     Critical = f.Critical,
                     CriticalDamage = f.CriticalDamage,
                     DamageReduction = f.DamageReduction,
-                    Energy = 0f
+                    Energy = 0f,
+                    Role = f.Role ?? ""
                 });
             }
 

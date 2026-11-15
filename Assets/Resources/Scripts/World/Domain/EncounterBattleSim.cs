@@ -26,12 +26,12 @@ namespace Assets.Resources.Scripts.World.Domain
         {
             var ratio = stage switch
             {
-                BattleStageType.Normal => 1.25f,
-                BattleStageType.Elite => 1.22f,
-                // Boss tip power below raw enemy score so first-clear lands near 40% (35–45%)
-                // with special-only burn/stun approximations in BattleSimulator.
-                BattleStageType.Boss => 0.99f,
-                _ => 1.25f
+                // Tuned with muted enemy burn/stun/shield + player Magki/Asra proxies.
+                BattleStageType.Normal => 1.30f,
+                BattleStageType.Elite => 1.28f,
+                // First-clear band 35–45% with skill approximations active.
+                BattleStageType.Boss => 1.16f,
+                _ => 1.30f
             };
             return ratio * RegionFactor(encounterId);
         }
@@ -109,7 +109,9 @@ namespace Assets.Resources.Scripts.World.Domain
                     resolved.Accuracy,
                     resolved.Dodge,
                     resolved.Critical,
-                    resolved.CriticalDamage));
+                    resolved.CriticalDamage,
+                    0f,
+                    resolved.Role));
             }
 
             return list;
