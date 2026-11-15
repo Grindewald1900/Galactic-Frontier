@@ -1,0 +1,39 @@
+---
+description: Galactic Frontier Unity C# / uGUI agent workflow rules
+globs:
+  - Assets/**/*.cs
+  - Assets/**/*.prefab
+  - Assets/**/*.unity
+  - Tools/**/*.ps1
+alwaysApply: false
+---
+
+# Galactic Frontier — Unity / uGUI workflow
+
+## Prefer CLI over MCP
+
+- Drive the open Editor with `unity` CLI + `gf` commands (`gf-cli-debug` skill).
+- Do **not** start Unity MCP or a second Editor.
+- Prefer existing EditMode tests, `GfDebugSession` / `GfDebugScreens`, `Tools/gf-verify.ps1`.
+
+## Numbers and rules
+
+- Before changing balance / economy / unlock / combat math: find the Domain rules + EditMode tests + simulators (`gf simulate_*`, validators).
+- Keep tunables in Catalog / ScriptableObject / `*Rules` — not magic literals scattered in UI.
+
+## UI changes
+
+- Prefer Nexus factory / theme tokens; avoid one-off colors.
+- Motion: `GfUiMotion` + `GfUiMotionTheme` (LitMotion). Effects: `GfUiEffect` (UIEffect). Canvas VFX: `GfUiVfx`.
+- **After UI layout/theme/chrome changes, run screenshot regression:**
+  `.\Tools\gf-verify.ps1 -Scenes ... -Label <name> -VisualDiff`
+- Baselines: `Screenshots/baseline/` (1600×900). Masks: `Tools/gf-visual-diff/masks/`.
+
+## Art placeholders
+
+- Put replaceable art under `Assets/Art/Placeholder/` and log sources in `SOURCES.md`.
+- AI drafts: `Tools/gf-comfy` (dry-run if ComfyUI offline); follow `Documentation/zh-CN/art/style-guide.md`.
+
+## Licenses
+
+- Only add MIT/BSD/ISC/Apache libraries; register in `Documentation/zh-CN/tools/third-party-licenses.md`.
