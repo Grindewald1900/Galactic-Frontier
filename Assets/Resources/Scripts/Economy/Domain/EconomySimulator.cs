@@ -5,8 +5,8 @@ using System.Text;
 namespace Assets.Resources.Scripts.Economy.Domain
 {
     /// <summary>
-    /// Deterministic early-game resource curve: gather → salvage parts → stamp alloy → repair kits,
-    /// with a flat combat kit sink. EditMode / CLI friendly (no UnityEngine).
+    /// Deterministic resource curve through midgame (chapters 1–6): gather → craft → kit sink,
+    /// plus nav-shard inflow and module/line upgrade sinks after chapter 3.
     /// </summary>
     public static class EconomySimulator
     {
@@ -22,6 +22,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
             public int Parts;
             public int Alloy;
             public int Kits;
+            public int NavShards;
             public int Credits;
         }
 
@@ -46,18 +47,18 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 ["mat_energy_cell"] = 0,
                 ["mat_repair_parts"] = 0,
                 ["mat_alloy_plate"] = 0,
-                ["con_repair_kit"] = 0
+                ["con_repair_kit"] = 0,
+                [EconomyConstants.NavShardDefId] = 0
             };
             int credits = startCredits;
             var report = new Report();
 
             for (int h = 1; h <= hours; h++)
             {
-                int chapter = h <= 1 ? 1 : h <= 3 ? 2 : 3;
-                // Per-hour gather (integer cycles)
+                int chapter = MidgameEconomyRules.ChapterForHour(h);
                 int cycles = 3600 / EconomyConstants.GatherCycleSeconds;
                 Add(inv, "mat_iron_ore", 2 * cycles);
-                Add(inv, "mat_scrap", chapter == 1 ? 24 : chapter == 2 ? 30 : 36);
+                Add(inv, "mat_scrap", ScrapPerHour(chapter));
                 if (chapter >= 2)
                 {
                     Add(inv, "mat_crystal_sand", 2 * cycles);
@@ -67,18 +68,20 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 if (chapter >= 3)
                     Add(inv, "mat_energy_cell", 1 * cycles);
 
-                // Prefer crafting: parts → kits → alloy (when spare iron/scrap)
-                CraftLoop(inv, "rcp_salvage_parts", cycles);
-                CraftLoop(inv, "rcp_make_repair_kit", System.Math.Max(1, cycles / 2));
-                CraftLoop(inv, "rcp_stamp_alloy", System.Math.Max(1, cycles / 3));
-                CraftLoop(inv, "rcp_smelt_ingot", System.Math.Max(1, cycles / 4));
+                // Midgame rare inflow (quest seeds + elite average), capped later by sinks.
+                if (chapter >= 4)
+                    Add(inv, EconomyConstants.NavShardDefId, NavShardInflow(chapter));
 
-                // Combat kit sink
-                int sink = chapter == 1 ? 2 : chapter == 2 ? 3 : 4;
+                int craftBatches = chapter >= 5 ? cycles + cycles / 4 : cycles;
+                CraftLoop(inv, "rcp_salvage_parts", craftBatches);
+                CraftLoop(inv, "rcp_make_repair_kit", System.Math.Max(1, craftBatches / 2));
+                CraftLoop(inv, "rcp_stamp_alloy", System.Math.Max(1, craftBatches / 3));
+                CraftLoop(inv, "rcp_smelt_ingot", System.Math.Max(1, craftBatches / 4));
+
+                int sink = KitSinkPerHour(chapter);
                 int kits = Get(inv, "con_repair_kit");
                 int used = System.Math.Min(kits, sink);
                 inv["con_repair_kit"] = kits - used;
-                // Buy deficit kits from shop if broke on durability needs
                 int need = sink - used;
                 while (need > 0 && credits >= EconomyBudgetRules.ShopBuyPrice("con_repair_kit"))
                 {
@@ -86,14 +89,24 @@ namespace Assets.Resources.Scripts.Economy.Domain
                     need--;
                 }
 
-                // Soft credit from selling surplus rations path: sell 1 scrap if rich in scrap
+                // Midgame sinks: one module-style scrap+shard burn + occasional line upgrade.
+                if (chapter >= 4)
+                    ApplyMidgameSinks(inv, ref credits, chapter, h);
+
                 if (Get(inv, "mat_scrap") > 80)
                 {
                     inv["mat_scrap"] -= 5;
-                    credits += 2; // sellback-ish
+                    credits += 2;
                 }
 
-                var sample = new HourSample
+                // Soft cap: sell surplus iron when warehouse would explode (anti-overflow).
+                if (Get(inv, "mat_iron_ore") > 2000)
+                {
+                    inv["mat_iron_ore"] -= 100;
+                    credits += 20;
+                }
+
+                report.Samples.Add(new HourSample
                 {
                     Hour = h,
                     Chapter = chapter,
@@ -105,14 +118,81 @@ namespace Assets.Resources.Scripts.Economy.Domain
                     Parts = Get(inv, "mat_repair_parts"),
                     Alloy = Get(inv, "mat_alloy_plate"),
                     Kits = Get(inv, "con_repair_kit"),
+                    NavShards = Get(inv, EconomyConstants.NavShardDefId),
                     Credits = credits
-                };
-                report.Samples.Add(sample);
+                });
             }
 
             report.Csv = ToCsv(report.Samples);
             report.Markdown = ToMarkdown(report.Samples);
             return report;
+        }
+
+        private static int ScrapPerHour(int chapter) => chapter switch
+        {
+            1 => 24,
+            2 => 30,
+            3 => 36,
+            4 => 48,
+            5 => 54,
+            _ => 60
+        };
+
+        private static int KitSinkPerHour(int chapter) => chapter switch
+        {
+            1 => 2,
+            2 => 3,
+            3 => 4,
+            4 => 5,
+            5 => 6,
+            _ => 7
+        };
+
+        private static int NavShardInflow(int chapter) => chapter switch
+        {
+            4 => 1, // ~0.5–1 from elites/quests averaged per hour of active play
+            5 => 1,
+            _ => 0 // ch6: inflow ≤ sink; rare stockpile quest uses inventory, not passive drip
+        };
+
+        private static void ApplyMidgameSinks(Dictionary<string, int> inv, ref int credits, int chapter, int hour)
+        {
+            // Every hour: burn scrap as if upgrading one mid-tier module step.
+            int nextLevel = chapter + 2; // ch4→6, ch5→7, ch6→8
+            int scrapCost = 12 * nextLevel;
+            if (nextLevel >= MidgameEconomyRules.ModuleNavShardMinLevel)
+                scrapCost = (scrapCost * 3 + 1) / 2;
+            int shardCost = MidgameEconomyRules.NavShardCostForModule(nextLevel);
+            int creditCost = 14 * nextLevel;
+            if (nextLevel >= MidgameEconomyRules.ModuleNavShardMinLevel)
+                creditCost = (creditCost * 3 + 1) / 2;
+
+            if (Get(inv, "mat_scrap") >= scrapCost && credits >= creditCost
+                && Get(inv, EconomyConstants.NavShardDefId) >= shardCost)
+            {
+                inv["mat_scrap"] -= scrapCost;
+                credits -= creditCost;
+                if (shardCost > 0)
+                    inv[EconomyConstants.NavShardDefId] -= shardCost;
+            }
+
+            // Every 3rd hour in ch4–5: pay a line upgrade batch (iron+scrap+shard).
+            if (chapter >= 4 && chapter <= 5 && hour % 3 == 0)
+            {
+                int tier = chapter == 4 ? 1 : 2;
+                int iron = 10 * tier;
+                int scrap = 5 * tier;
+                int shards = MidgameEconomyRules.NavShardCostForLineUpgrade(tier);
+                if (Get(inv, "mat_iron_ore") >= iron
+                    && Get(inv, "mat_scrap") >= scrap
+                    && Get(inv, EconomyConstants.NavShardDefId) >= shards)
+                {
+                    inv["mat_iron_ore"] -= iron;
+                    inv["mat_scrap"] -= scrap;
+                    if (shards > 0)
+                        inv[EconomyConstants.NavShardDefId] -= shards;
+                }
+            }
         }
 
         private static void CraftLoop(Dictionary<string, int> inv, string recipeId, int maxBatches)
@@ -151,7 +231,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
         private static string ToCsv(List<HourSample> samples)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("hour,chapter,iron_ore,scrap,crystal,fungal,energy,parts,alloy,kits,credits");
+            sb.AppendLine("hour,chapter,iron_ore,scrap,crystal,fungal,energy,parts,alloy,kits,nav_shards,credits");
             foreach (var s in samples)
             {
                 sb.Append(s.Hour).Append(',')
@@ -164,6 +244,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
                     .Append(s.Parts).Append(',')
                     .Append(s.Alloy).Append(',')
                     .Append(s.Kits).Append(',')
+                    .Append(s.NavShards).Append(',')
                     .Append(s.Credits).AppendLine();
             }
 
@@ -173,10 +254,10 @@ namespace Assets.Resources.Scripts.Economy.Domain
         private static string ToMarkdown(List<HourSample> samples)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("# Economy simulation");
+            sb.AppendLine("# Economy simulation (chapters 1–6)");
             sb.AppendLine();
-            sb.AppendLine("| Hour | Ch | Iron | Scrap | Crystal | Fungal | Energy | Parts | Alloy | Kits | Credits |");
-            sb.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+            sb.AppendLine("| Hour | Ch | Iron | Scrap | Crystal | Fungal | Energy | Parts | Alloy | Kits | Nav | Credits |");
+            sb.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
             foreach (var s in samples)
             {
                 sb.Append("| ").Append(s.Hour)
@@ -189,6 +270,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
                     .Append(" | ").Append(s.Parts)
                     .Append(" | ").Append(s.Alloy)
                     .Append(" | ").Append(s.Kits)
+                    .Append(" | ").Append(s.NavShards)
                     .Append(" | ").Append(s.Credits)
                     .AppendLine(" |");
             }
@@ -196,7 +278,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
             sb.AppendLine();
             sb.AppendLine("Gather cycle = ")
                 .Append(EconomyConstants.GatherCycleSeconds.ToString(CultureInfo.InvariantCulture))
-                .AppendLine("s. Craft order: salvage parts → repair kits → stamp alloy → smelt ingot.");
+                .AppendLine("s. Midgame sinks: module scrap/credit/nav-shard + line upgrade batches.");
             return sb.ToString();
         }
     }

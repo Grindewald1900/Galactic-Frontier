@@ -60,10 +60,35 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
-        public void ChapterBudgets_AreThreeRows()
+        public void ChapterBudgets_CoverMidgame()
         {
-            Assert.AreEqual(3, EconomyBudgetRules.ChapterBudgets().Count);
+            Assert.AreEqual(6, EconomyBudgetRules.ChapterBudgets().Count);
             Assert.Greater(EconomyBudgetRules.ChapterBudgets()[0].IronOrePerHour, 0f);
+            Assert.Greater(EconomyBudgetRules.ChapterBudgets()[3].ScrapPerHour, EconomyBudgetRules.ChapterBudgets()[2].ScrapPerHour);
+            Assert.Greater(EconomyBudgetRules.ChapterBudgets()[3].NavShardPerHour, 0f);
+        }
+
+        [Test]
+        public void MidgameRules_NavShardTax_StartsAtModuleLevelFour()
+        {
+            Assert.AreEqual(0, MidgameEconomyRules.NavShardCostForModule(3));
+            Assert.AreEqual(1, MidgameEconomyRules.NavShardCostForModule(4));
+            Assert.AreEqual(2, MidgameEconomyRules.NavShardCostForModule(6));
+            Assert.AreEqual(1, MidgameEconomyRules.NavShardCostForLineUpgrade(1));
+            Assert.AreEqual(2, MidgameEconomyRules.NavShardCostForLineUpgrade(2));
+            Assert.AreEqual(4, MidgameEconomyRules.ChapterForHour(8));
+            Assert.AreEqual(6, MidgameEconomyRules.ChapterForHour(18));
+        }
+
+        [Test]
+        public void Simulator_RunsThroughChapterSix()
+        {
+            var report = EconomySimulator.Run(18);
+            Assert.AreEqual(18, report.Samples.Count);
+            Assert.AreEqual(6, report.Samples[17].Chapter);
+            Assert.IsTrue(report.Csv.Contains("nav_shards"));
+            // Nav shards should not explode — sinks keep them bounded.
+            Assert.Less(report.Samples[17].NavShards, 40);
         }
     }
 }
