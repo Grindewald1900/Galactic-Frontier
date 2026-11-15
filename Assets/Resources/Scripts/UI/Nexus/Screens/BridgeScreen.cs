@@ -314,14 +314,22 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private static Transform CreateBoardScroll(Transform parent, Vector2 position, Vector2 size)
         {
+            var host = new GameObject("QuestScrollHost", typeof(RectTransform));
+            host.transform.SetParent(parent, false);
+            var hostRect = host.GetComponent<RectTransform>();
+            hostRect.anchorMin = new Vector2(0f, 1f);
+            hostRect.anchorMax = new Vector2(0f, 1f);
+            hostRect.pivot = new Vector2(0f, 1f);
+            hostRect.anchoredPosition = new Vector2(position.x, -position.y);
+            hostRect.sizeDelta = size;
+
             var viewport = new GameObject("QuestScroll", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
-            viewport.transform.SetParent(parent, false);
+            viewport.transform.SetParent(host.transform, false);
             var viewportRect = viewport.GetComponent<RectTransform>();
-            viewportRect.anchorMin = new Vector2(0f, 1f);
-            viewportRect.anchorMax = new Vector2(0f, 1f);
-            viewportRect.pivot = new Vector2(0f, 1f);
-            viewportRect.anchoredPosition = new Vector2(position.x, -position.y);
-            viewportRect.sizeDelta = size;
+            viewportRect.anchorMin = Vector2.zero;
+            viewportRect.anchorMax = Vector2.one;
+            viewportRect.offsetMin = Vector2.zero;
+            viewportRect.offsetMax = new Vector2(-14f, 0f);
             var image = viewport.GetComponent<Image>();
             image.color = new Color(0f, 0f, 0f, 0.01f);
             image.raycastTarget = true;
@@ -341,7 +349,41 @@ namespace Assets.Resources.Scripts.UI.Nexus
             scroll.horizontal = false;
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 24f;
+            scroll.scrollSensitivity = 28f;
+
+            var track = new GameObject("QuestScrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+            track.transform.SetParent(host.transform, false);
+            var trackRect = track.GetComponent<RectTransform>();
+            trackRect.anchorMin = new Vector2(1f, 0f);
+            trackRect.anchorMax = new Vector2(1f, 1f);
+            trackRect.pivot = new Vector2(1f, 1f);
+            trackRect.offsetMin = new Vector2(-12f, 0f);
+            trackRect.offsetMax = Vector2.zero;
+            track.GetComponent<Image>().color = NexusTheme.WithAlpha(NexusTheme.BorderSoft, 0.45f);
+
+            var slidingArea = new GameObject("Sliding Area", typeof(RectTransform));
+            slidingArea.transform.SetParent(track.transform, false);
+            var slidingRect = slidingArea.GetComponent<RectTransform>();
+            slidingRect.anchorMin = Vector2.zero;
+            slidingRect.anchorMax = Vector2.one;
+            slidingRect.offsetMin = new Vector2(1f, 2f);
+            slidingRect.offsetMax = new Vector2(-1f, -2f);
+
+            var handle = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+            handle.transform.SetParent(slidingArea.transform, false);
+            var handleRect = handle.GetComponent<RectTransform>();
+            handleRect.anchorMin = Vector2.zero;
+            handleRect.anchorMax = Vector2.one;
+            handleRect.offsetMin = Vector2.zero;
+            handleRect.offsetMax = Vector2.zero;
+            handle.GetComponent<Image>().color = NexusTheme.WithAlpha(NexusTheme.Gold, 0.55f);
+
+            var scrollbar = track.GetComponent<Scrollbar>();
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            scrollbar.handleRect = handleRect;
+            scrollbar.targetGraphic = handle.GetComponent<Image>();
+            scroll.verticalScrollbar = scrollbar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
             return content.transform;
         }
 

@@ -122,26 +122,120 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 claimable > 0 ? NexusTheme.Green : NexusTheme.DimText,
                 TextAlignmentOptions.Right);
 
-            float y = 156f;
+            // Fixed chrome ends ~150; clear footer / F-key strip so the last row is fully visible.
+            const float listTop = 156f;
+            const float listBottomPad = 96f;
+            var listParent = CreateQuestListScroll(root, listTop, listBottomPad);
+            float y = 0f;
             if (visible.Count == 0)
             {
                 NexusUiFactory.CreateText(
-                    root, "EmptyTab", UiText.MissionsTabEmpty(TabLabel(selectedTab)),
-                    new Vector2(28f, y), new Vector2(900f, 48f), 14f, NexusTheme.MutedText);
+                    listParent, "EmptyTab", UiText.MissionsTabEmpty(TabLabel(selectedTab)),
+                    new Vector2(0f, y), new Vector2(900f, 48f), 14f, NexusTheme.MutedText);
                 y += 56f;
             }
             else
             {
                 foreach (var view in visible)
-                    DrawRow(view, ref y);
+                    DrawRow(listParent, view, ref y);
             }
+
+            var contentRect = listParent as RectTransform;
+            if (contentRect != null)
+                contentRect.sizeDelta = new Vector2(0f, Mathf.Max(y + 24f, 80f));
 
             if (!string.IsNullOrEmpty(statusMessage))
             {
-                NexusUiFactory.CreateText(
+                var status = NexusUiFactory.CreateText(
                     root, "Status", statusMessage,
-                    new Vector2(28f, y + 8f), new Vector2(1400f, 28f), 12f, NexusTheme.Cyan);
+                    new Vector2(28f, 12f), new Vector2(1400f, 28f), 12f, NexusTheme.Cyan);
+                var statusRect = status.rectTransform;
+                statusRect.anchorMin = new Vector2(0f, 0f);
+                statusRect.anchorMax = new Vector2(0f, 0f);
+                statusRect.pivot = new Vector2(0f, 0f);
+                statusRect.anchoredPosition = new Vector2(28f, 12f);
             }
+        }
+
+        /// <summary>
+        /// ScrollRect + vertical scrollbar so long story lists (e.g. CH-09) remain reachable
+        /// at default Game view heights (~900). Mouse wheel uses ScrollRect.scrollSensitivity.
+        /// </summary>
+        private static Transform CreateQuestListScroll(Transform parent, float top, float bottomPad)
+        {
+            var host = new GameObject("QuestListHost", typeof(RectTransform));
+            host.transform.SetParent(parent, false);
+            var hostRect = host.GetComponent<RectTransform>();
+            hostRect.anchorMin = Vector2.zero;
+            hostRect.anchorMax = Vector2.one;
+            hostRect.offsetMin = new Vector2(NexusTheme.SpacePagePad, bottomPad);
+            hostRect.offsetMax = new Vector2(-NexusTheme.SpacePagePad, -top);
+
+            var viewport = new GameObject(
+                "QuestListScroll", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
+            viewport.transform.SetParent(host.transform, false);
+            var viewportRect = viewport.GetComponent<RectTransform>();
+            viewportRect.anchorMin = Vector2.zero;
+            viewportRect.anchorMax = Vector2.one;
+            viewportRect.offsetMin = Vector2.zero;
+            viewportRect.offsetMax = new Vector2(-18f, 0f);
+            var image = viewport.GetComponent<Image>();
+            image.color = new Color(0f, 0f, 0f, 0.01f);
+            image.raycastTarget = true;
+
+            var content = new GameObject("Content", typeof(RectTransform));
+            content.transform.SetParent(viewport.transform, false);
+            var contentRect = content.GetComponent<RectTransform>();
+            contentRect.anchorMin = new Vector2(0f, 1f);
+            contentRect.anchorMax = new Vector2(1f, 1f);
+            contentRect.pivot = new Vector2(0f, 1f);
+            contentRect.anchoredPosition = Vector2.zero;
+            contentRect.sizeDelta = new Vector2(0f, 80f);
+
+            var scroll = viewport.GetComponent<ScrollRect>();
+            scroll.content = contentRect;
+            scroll.viewport = viewportRect;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 36f;
+
+            var track = new GameObject("QuestListScrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+            track.transform.SetParent(host.transform, false);
+            var trackRect = track.GetComponent<RectTransform>();
+            trackRect.anchorMin = new Vector2(1f, 0f);
+            trackRect.anchorMax = new Vector2(1f, 1f);
+            trackRect.pivot = new Vector2(1f, 1f);
+            trackRect.offsetMin = new Vector2(-14f, 0f);
+            trackRect.offsetMax = Vector2.zero;
+            var trackImage = track.GetComponent<Image>();
+            trackImage.color = NexusTheme.WithAlpha(NexusTheme.BorderSoft, 0.45f);
+            trackImage.raycastTarget = true;
+
+            var slidingArea = new GameObject("Sliding Area", typeof(RectTransform));
+            slidingArea.transform.SetParent(track.transform, false);
+            var slidingRect = slidingArea.GetComponent<RectTransform>();
+            slidingRect.anchorMin = Vector2.zero;
+            slidingRect.anchorMax = Vector2.one;
+            slidingRect.offsetMin = new Vector2(1f, 4f);
+            slidingRect.offsetMax = new Vector2(-1f, -4f);
+
+            var handle = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+            handle.transform.SetParent(slidingArea.transform, false);
+            var handleRect = handle.GetComponent<RectTransform>();
+            handleRect.anchorMin = Vector2.zero;
+            handleRect.anchorMax = Vector2.one;
+            handleRect.offsetMin = Vector2.zero;
+            handleRect.offsetMax = Vector2.zero;
+            handle.GetComponent<Image>().color = NexusTheme.WithAlpha(NexusTheme.Gold, 0.55f);
+
+            var scrollbar = track.GetComponent<Scrollbar>();
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            scrollbar.handleRect = handleRect;
+            scrollbar.targetGraphic = handle.GetComponent<Image>();
+            scroll.verticalScrollbar = scrollbar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            return content.transform;
         }
 
         private void ClaimCurrentTab()
@@ -199,7 +293,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             _ => type.ToString()
         };
 
-        private void DrawRow(QuestView view, ref float y)
+        private void DrawRow(Transform listParent, QuestView view, ref float y)
         {
             if (view?.Def == null) return;
             var def = view.Def;
@@ -219,27 +313,29 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.16f)
                     : NexusTheme.SurfaceRaised;
 
+            // Content is inset by page pad already; rows span the scroll viewport width.
+            const float rowWidth = 1480f;
             NexusUiFactory.CreateBox(
-                root, "Step " + def.questId,
-                new Vector2(NexusTheme.SpacePagePad, y), new Vector2(1480f, 78f),
+                listParent, "Step " + def.questId,
+                new Vector2(0f, y), new Vector2(rowWidth, 78f),
                 bg, NexusTheme.BorderSoft);
 
             var typeIcon = PlaceholderIcons.QuestTypeIcon(def.type);
             NexusUiFactory.CreateIcon(
-                root, "TypeIcon " + def.questId, typeIcon,
-                new Vector2(40f, y + 18f), new Vector2(NexusTheme.IconSm + 8f, NexusTheme.IconSm + 8f),
+                listParent, "TypeIcon " + def.questId, typeIcon,
+                new Vector2(12f, y + 18f), new Vector2(NexusTheme.IconSm + 8f, NexusTheme.IconSm + 8f),
                 Color.white);
 
             NexusUiFactory.CreateText(
-                root, "Title " + def.questId,
+                listParent, "Title " + def.questId,
                 $"{def.displayId}  {title}  ·  {statusLabel}",
-                new Vector2(84f, y + 8f), new Vector2(860f, 24f), NexusTheme.FontSection, NexusTheme.Text,
+                new Vector2(56f, y + 8f), new Vector2(860f, 24f), NexusTheme.FontSection, NexusTheme.Text,
                 TextAlignmentOptions.Left, FontStyles.Bold);
 
             NexusUiFactory.CreateText(
-                root, "Hint " + def.questId,
+                listParent, "Hint " + def.questId,
                 QuestService.LocalizedHint(def),
-                new Vector2(84f, y + 36f), new Vector2(940f, 28f), NexusTheme.FontBodySmall, NexusTheme.MutedText);
+                new Vector2(56f, y + 36f), new Vector2(940f, 28f), NexusTheme.FontBodySmall, NexusTheme.MutedText);
 
             bool claimed = view.Status == QuestStatus.Claimed;
             if (!claimed && (view.Status == QuestStatus.Active || view.Status == QuestStatus.Ready)
@@ -247,8 +343,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             {
                 var target = MapTarget(QuestService.TargetScreen(def));
                 NexusUiFactory.CreateRoleButton(
-                    root, "Go " + def.questId, UiText.MissionsGo,
-                    new Vector2(1080f, y + 20f), new Vector2(140f, NexusTheme.ButtonHeight),
+                    listParent, "Go " + def.questId, UiText.MissionsGo,
+                    new Vector2(1052f, y + 20f), new Vector2(140f, NexusTheme.ButtonHeight),
                     () => navigate?.Invoke(target),
                     NexusButtonRole.Secondary, NexusTheme.FontButtonSmall);
             }
@@ -256,8 +352,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (view.CanClaim)
             {
                 NexusUiFactory.CreateRoleButton(
-                    root, "Claim " + def.questId, UiText.MissionsClaim,
-                    new Vector2(1240f, y + 20f), new Vector2(160f, NexusTheme.ButtonHeight),
+                    listParent, "Claim " + def.questId, UiText.MissionsClaim,
+                    new Vector2(1212f, y + 20f), new Vector2(160f, NexusTheme.ButtonHeight),
                     () =>
                     {
                         var r = QuestService.TryClaim(def.questId);
