@@ -242,19 +242,32 @@ namespace GalacticFrontier.DebugTools
             if (deck == null || deck.MemberCount < 1)
                 return GfDebugResult.Fail("Combat deck has no members.");
 
+            // Chain midgame residual jumps: leave any in-flight MainCombat / BattleScene first.
             bool stopped = false;
-            var start = DeckService.TryStart(deck.deckId, DeckActionType.MainCombat, regionId, cards);
-            if (!start.Success && start.Error == DeckCommandError.DeckBusy)
-            {
-                var stop = DeckService.TryStop(deck.deckId);
-                if (!stop.Success)
-                    return GfDebugResult.Fail(stop.Message);
+            var stop = DeckService.TryStop(deck.deckId);
+            if (stop.Success)
                 stopped = true;
-                start = DeckService.TryStart(deck.deckId, DeckActionType.MainCombat, regionId, cards);
-            }
+            LiveBattleSession.Clear();
 
-            if (!start.Success)
-                return GfDebugResult.Fail(string.IsNullOrEmpty(start.Message) ? "Could not start combat." : start.Message);
+            bool alreadyInBattle =
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+                == nameof(SceneLoader.SceneName.BattleScene);
+
+            if (!alreadyInBattle)
+            {
+                var start = DeckService.TryStart(deck.deckId, DeckActionType.MainCombat, regionId, cards);
+                if (!start.Success && start.Error == DeckCommandError.DeckBusy)
+                {
+                    stop = DeckService.TryStop(deck.deckId);
+                    if (!stop.Success)
+                        return GfDebugResult.Fail(stop.Message);
+                    stopped = true;
+                    start = DeckService.TryStart(deck.deckId, DeckActionType.MainCombat, regionId, cards);
+                }
+
+                if (!start.Success)
+                    return GfDebugResult.Fail(string.IsNullOrEmpty(start.Message) ? "Could not start combat." : start.Message);
+            }
 
             BattleController.LaunchEncounter(regionId, encounterId);
             return GfDebugResult.Ok("Launching battle.", new Dictionary<string, object>
@@ -262,6 +275,7 @@ namespace GalacticFrontier.DebugTools
                 ["encounterId"] = encounterId,
                 ["regionId"] = regionId,
                 ["stoppedPreviousAction"] = stopped,
+                ["relaunchedFromBattle"] = alreadyInBattle,
                 ["scene"] = nameof(SceneLoader.SceneName.BattleScene)
             });
         }
@@ -704,6 +718,10 @@ namespace GalacticFrontier.DebugTools
                         return region.regionId;
                 }
             }
+
+            // Midgame residual fights are not stage-bound; host under the frontier anchor.
+            if (!string.IsNullOrEmpty(encounterId) && encounterId.Contains("mid_"))
+                return WorldConstants.FrontierBossId;
 
             return null;
         }
