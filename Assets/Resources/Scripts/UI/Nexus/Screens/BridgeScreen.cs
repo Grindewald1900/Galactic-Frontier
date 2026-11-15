@@ -1013,8 +1013,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
                         TextAlignmentOptions.Center);
                 }
 
-                if (locked)
+                if (!locked)
                 {
+                    GfUiScreenMotion.UnlockPop(cell.transform);
+                    GfUiEffect.ApplySelectedOutline(cellImage, false);
+                }
+                else
+                {
+                    GfUiEffect.ApplyGrayscale(cellImage, true);
                     Sprite lockSprite = NexusCardVisual.UiIcon("Lock");
                     if (lockSprite != null)
                     {

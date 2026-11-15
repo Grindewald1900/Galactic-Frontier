@@ -105,6 +105,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (!GridService.IsBodyOnMap(selectedBodyId))
                 selectedBodyId = WorldConstants.OuterHavenBodyId;
 
+            GfUiScreenMotion.PlayPanelEnter(root);
+
             NexusUiFactory.CreateText(
                 root, "Title", UiText.ExploreTitle,
                 new Vector2(28f, 20f), new Vector2(720f, 40f), 22f, NexusTheme.Text,
@@ -501,6 +503,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             if (!fogged && view != null && view.StageCount > 1)
                 DrawMarkerProgress(map, local, size, view);
+
+            // Feel-pass: optional branch pulse / unlock pop on map nodes.
+            if (reachable && !cleared && !fogged)
+                GfUiScreenMotion.PulseAvailable(marker.transform);
+            else if (cleared)
+                GfUiScreenMotion.UnlockPop(marker.transform);
         }
 
         private static void DrawMarkerProgress(Transform map, Vector2 local, float size, RegionView view)
@@ -1226,12 +1234,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
                         complete ? NexusTheme.Gold : NexusTheme.WithAlpha(NexusTheme.DimText, 0.45f));
                 }
 
-                NexusUiFactory.CreateBox(
+                var dot = NexusUiFactory.CreateBox(
                     side, "CampDot" + i,
                     new Vector2(x, y + (18f - size) * 0.5f),
                     new Vector2(size, size),
                     fill,
                     outline);
+                if (current)
+                    GfUiScreenMotion.PulseAvailable(dot.transform);
+                else if (complete && i == done - 1)
+                    GfUiScreenMotion.UnlockPop(dot.transform);
                 x += size + 12f;
             }
 
@@ -1572,6 +1584,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private static void LaunchBattle(string regionId, string encounterId)
         {
+            // Jump fade before scene load (feel-pass vocabulary).
+            if (AppShell.Instance != null)
+            {
+                var group = AppShell.Instance.GetComponent<CanvasGroup>();
+                if (group == null)
+                    group = AppShell.Instance.gameObject.AddComponent<CanvasGroup>();
+                GfUiFeedback.JumpFade(group, fadeOut: true);
+            }
             BattleController.LaunchEncounter(regionId, encounterId);
         }
 
