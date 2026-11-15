@@ -124,12 +124,12 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 "Crafting", new[] { QuestIds.ChIdleGather }, QuestIds.ObCraft, "", "",
                 Credit(100), Item("con_repair_kit", 1)));
 
-            // Chapter 3 — rift push & supplies
-            list.Add(Story(QuestIds.ChTwoRoutes, "CH-08", 8, 3, "Rift Beacon", "裂隙航标",
-                "Push the Quantum Rift campaign and restore its navigation beacon.",
-                "推进量子裂隙战役并恢复裂隙航标。",
-                "One mid-game spatial goal — no fake route fork.",
-                "中段只给一个空间目标，不再假装分叉。",
+            // Chapter 3 — real mid-game fork (Mining / Convoy / Rift), then supplies + anchor
+            list.Add(Story(QuestIds.ChTwoRoutes, "CH-08", 8, 3, "Pick a Spur", "选择航线",
+                "Restore any mid-game beacon: Mining Spur, Convoy Lane, or Quantum Rift.",
+                "恢复任一中段航标：矿脉支线、护航航道或量子裂隙。",
+                "Real fork — pick one lane, then converge later.",
+                "真分叉：任选一条航线推进，之后汇合。",
                 "Battle", new[] { QuestIds.ChHullLeak }, "", "", "",
                 Credit(120), Item("mat_energy_cell", 4)));
             list.Add(Story(QuestIds.ChExpeditionPrep, "CH-09", 9, 3, "Prep the Push", "为远征准备补给",
@@ -144,7 +144,7 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 "击败边境锚点 Boss，恢复航标。",
                 "Capstone: combat + supplies + beacon.",
                 "终章：战斗+补给+航标综合验收。",
-                "Battle", new[] { QuestIds.ChExpeditionPrep, QuestIds.ExRiftR3 }, "", "", "",
+                "Battle", new[] { QuestIds.ChExpeditionPrep }, "", "", "",
                 Credit(400), Item("con_recruit_ticket", 2, 1)));
 
             AddExpedition(list, "outer", WorldConstants.OuterBeltId, QuestIds.BodyOuter, 3,
@@ -161,34 +161,40 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 new[] { "矿口采集权", "矿道驻留", "修复矿脉航标" },
                 new[] { new[] { Credit(50), Item("mat_iron_ore", 10) }, new[] { Credit(60), Item("mat_scrap", 16) }, new[] { Credit(160), Item("mat_energy_cell", 12) } },
                 new[] { QuestIds.ChMiningSpur });
+            // Mid-game fork: Mining / Convoy / Rift all unlock after hull-leak teaching, not a linear EX chain.
             AddExpedition(list, "rift", WorldConstants.QuantumRiftId, QuestIds.BodyRift, 9,
                 new[] { "EX-rift-R1", "EX-rift-R2", "EX-rift-R3" },
                 new[] { QuestIds.ExRiftR1, QuestIds.ExRiftR2, QuestIds.ExRiftR3 },
                 new[] { "Fog Gather Rights", "Rift Garrison", "Restore Rift Beacon" },
                 new[] { "雾中采集权", "裂隙驻留", "修复裂隙航标" },
                 new[] { new[] { Credit(70), Item("mat_energy_cell", 6) }, new[] { Credit(80), Item("mat_energy_cell", 8) }, new[] { Credit(200), Item("mat_energy_cell", 8) } },
-                new[] { QuestIds.ExMiningR3 });
+                new[] { QuestIds.ChHullLeak });
+            AddExpedition(list, "convoy", WorldConstants.ConvoyLaneId, QuestIds.BodyConvoy, 10,
+                new[] { "EX-convoy-R1", "EX-convoy-R2", "EX-convoy-R3" },
+                new[] { QuestIds.ExConvoyR1, QuestIds.ExConvoyR2, QuestIds.ExConvoyR3 },
+                new[] { "Lane Gather Rights", "Convoy Garrison", "Restore Convoy Beacon" },
+                new[] { "航道采集权", "护航驻留", "修复护航航标" },
+                new[] { new[] { Credit(90), Item("mat_biofiber", 8) }, new[] { Credit(140) }, new[] { Credit(280), Item("con_recruit_ticket", 1, 1) } },
+                new[] { QuestIds.ChHullLeak });
+            // Abyss merges after Mining or Rift (dependsOnAny).
             AddExpedition(list, "abyss", WorldConstants.AbyssalEdgeId, QuestIds.BodyAbyss, 12,
                 new[] { "EX-abyss-R1", "EX-abyss-R2", "EX-abyss-R3" },
                 new[] { QuestIds.ExAbyssR1, QuestIds.ExAbyssR2, QuestIds.ExAbyssR3 },
                 new[] { "Edge Scrap Rights", "Abyss Garrison", "Restore Edge Beacon" },
                 new[] { "边界废料权", "深渊驻留", "修复深渊航标" },
                 new[] { new[] { Credit(80), Item("mat_scrap", 20) }, new[] { Credit(90), Item("con_repair_kit", 2) }, new[] { Credit(240), Item("mat_scrap", 8) } },
-                new[] { QuestIds.ExRiftR3 });
-            AddExpedition(list, "convoy", WorldConstants.ConvoyLaneId, QuestIds.BodyConvoy, 15,
-                new[] { "EX-convoy-R1", "EX-convoy-R2", "EX-convoy-R3" },
-                new[] { QuestIds.ExConvoyR1, QuestIds.ExConvoyR2, QuestIds.ExConvoyR3 },
-                new[] { "Lane Gather Rights", "Convoy Garrison", "Restore Convoy Beacon" },
-                new[] { "航道采集权", "护航驻留", "修复护航航标" },
-                new[] { new[] { Credit(90), Item("mat_biofiber", 8) }, new[] { Credit(140) }, new[] { Credit(280), Item("con_recruit_ticket", 1, 1) } },
-                new[] { QuestIds.ExAbyssR3 });
+                new[] { QuestIds.ExMiningR3, QuestIds.ExRiftR3 });
+            var abyssR1 = list.Find(q => q != null && q.questId == QuestIds.ExAbyssR1);
+            if (abyssR1 != null) abyssR1.dependsOnAny = true;
             AddExpedition(list, "anchor", WorldConstants.FrontierBossId, QuestIds.BodyAnchor, 18,
                 new[] { "EX-anchor-R1", "EX-anchor-R2", "EX-anchor-R3" },
                 new[] { QuestIds.ExAnchorR1, QuestIds.ExAnchorR2, QuestIds.ExAnchorR3 },
                 new[] { "Anchor Screen", "Anchor Garrison", "Restart Frontier Anchor" },
                 new[] { "锚点外围", "锚点驻留", "重启边境锚点" },
                 new[] { new[] { Credit(100), Item("mat_scrap", 10), Item("mat_iron_ore", 6), Item("mat_energy_cell", 4) }, new[] { Credit(120), Item("con_repair_kit", 3) }, new[] { Credit(200), Item("mat_scrap", 30) } },
-                new[] { QuestIds.ExConvoyR3 });
+                new[] { QuestIds.ExAbyssR3, QuestIds.ExConvoyR3 });
+            var anchorR1 = list.Find(q => q != null && q.questId == QuestIds.ExAnchorR1);
+            if (anchorR1 != null) anchorR1.dependsOnAny = true;
 
             list.Add(Ship(QuestIds.ShRangeCargo, "SH-01", 1, "Pin the Range", "把航程钉住",
                 "Upgrade range and cargo to enter Mining Spur.",
@@ -197,15 +203,19 @@ namespace Assets.Resources.Scripts.Quest.Domain
             list.Add(Ship(QuestIds.ShRiftGate, "SH-02", 2, "Hold the Phase", "抗住相位干扰",
                 "Meet the Quantum Rift ship gate.",
                 "为量子裂隙补齐能源、熵抗与扫描等门槛。",
-                WorldConstants.QuantumRiftId, QuestIds.BodyRift, new[] { QuestIds.ExMiningR3 }, Credit(80), Item("mat_energy_cell", 4)));
+                WorldConstants.QuantumRiftId, QuestIds.BodyRift, new[] { QuestIds.ChHullLeak }, Credit(80), Item("mat_energy_cell", 4)));
             list.Add(Ship(QuestIds.ShAbyssGate, "SH-03", 3, "Brace the Hull", "加固船体",
                 "Meet the Abyssal Edge ship gate.",
                 "为深渊边界补齐船体、熵抗与货舱。",
-                WorldConstants.AbyssalEdgeId, QuestIds.BodyAbyss, new[] { QuestIds.ExRiftR3 }, Credit(100), Item("con_repair_kit", 2)));
+                WorldConstants.AbyssalEdgeId, QuestIds.BodyAbyss, new[] { QuestIds.ExMiningR3, QuestIds.ExRiftR3 }, Credit(100), Item("con_repair_kit", 2)));
+            var shAbyss = list[list.Count - 1];
+            shAbyss.dependsOnAny = true;
             list.Add(Ship(QuestIds.ShAnchorGate, "SH-04", 4, "Full Spectrum", "全谱适航",
                 "Meet every Frontier Anchor ship gate.",
                 "满足边境锚点全部舰船门槛。",
-                WorldConstants.FrontierBossId, QuestIds.BodyAnchor, new[] { QuestIds.ExConvoyR3 }, Credit(150)));
+                WorldConstants.FrontierBossId, QuestIds.BodyAnchor, new[] { QuestIds.ExAbyssR3, QuestIds.ExConvoyR3 }, Credit(150)));
+            var shAnchor = list[list.Count - 1];
+            shAnchor.dependsOnAny = true;
 
             list.Add(Loop(QuestIds.LpFarmOuter, "LP-farm-outer", QuestLoopKind.Farm, "outer", 3, "",
                 "Sweep Debris", "清扫残骸", Credit(30), Item("mat_scrap", 8)));

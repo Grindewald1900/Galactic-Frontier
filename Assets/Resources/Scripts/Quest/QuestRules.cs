@@ -25,6 +25,17 @@ namespace Assets.Resources.Scripts.Quest
         public static bool DependsMet(QuestState state, QuestDef def)
         {
             if (def?.dependsOn == null || def.dependsOn.Length == 0) return true;
+            if (def.dependsOnAny)
+            {
+                foreach (var id in def.dependsOn)
+                {
+                    if (PrerequisiteSatisfied(state, id))
+                        return true;
+                }
+
+                return false;
+            }
+
             foreach (var id in def.dependsOn)
             {
                 if (!PrerequisiteSatisfied(state, id))
@@ -37,6 +48,15 @@ namespace Assets.Resources.Scripts.Quest
         /// <summary>
         /// Accepts the next quest once the prerequisite is done. Claiming its reward is separate.
         /// </summary>
+        /// <summary>True when any mid-game fork lane (Mining / Convoy / Rift) is finished.</summary>
+        public static bool MidLaneBeaconOrExpeditionDone(QuestState state) =>
+            BeaconRestored(WorldConstants.MiningSpurId)
+            || BeaconRestored(WorldConstants.ConvoyLaneId)
+            || BeaconRestored(WorldConstants.QuantumRiftId)
+            || IsClaimed(state, QuestIds.ExMiningR3)
+            || IsClaimed(state, QuestIds.ExConvoyR3)
+            || IsClaimed(state, QuestIds.ExRiftR3);
+
         public static bool PrerequisiteSatisfied(QuestState state, string questId)
         {
             if (IsClaimed(state, questId)) return true;
@@ -72,7 +92,9 @@ namespace Assets.Resources.Scripts.Quest
                         QuestIds.ChMiningSpur => f.miningSpurWon || StageAtLeast(WorldConstants.MiningSpurId, 1),
                         QuestIds.ChIdleGather => f.gatherCycleSettled,
                         QuestIds.ChHullLeak => f.craftedOnce && (f.heldRepairKit || HasItem(EconomyConstants.RepairKitDefId)),
-                        QuestIds.ChTwoRoutes => f.riftBeaconRestored || BeaconRestored(WorldConstants.QuantumRiftId),
+                        QuestIds.ChTwoRoutes => f.riftBeaconRestored || BeaconRestored(WorldConstants.QuantumRiftId)
+                            || BeaconRestored(WorldConstants.MiningSpurId)
+                            || BeaconRestored(WorldConstants.ConvoyLaneId),
                         QuestIds.ChExpeditionPrep => f.pendingLootClaimed && HasExpeditionSupplies() && f.shopTradedOnce,
                         QuestIds.ChOpenTheLock => f.frontierBossWon || BeaconRestored(WorldConstants.FrontierBossId),
                         _ => QuestFlagRules.IsStoryFlagMet(f, def.questId)
@@ -101,7 +123,7 @@ namespace Assets.Resources.Scripts.Quest
                     if (def.questId == QuestIds.ChIdleGather)
                         return StageAtLeast(WorldConstants.OuterBeltId, 2) || StageAtLeast(WorldConstants.MiningSpurId, 2);
                     if (def.questId == QuestIds.ChOpenTheLock)
-                        return BeaconRestored(WorldConstants.ConvoyLaneId) || IsClaimed(state, QuestIds.ExConvoyR3);
+                        return MidLaneBeaconOrExpeditionDone(state);
                     return true;
                 case QuestType.Expedition:
                     return CanChallenge(def.regionId) || StageAtLeast(def.regionId, 1) || BeaconRestored(def.regionId);

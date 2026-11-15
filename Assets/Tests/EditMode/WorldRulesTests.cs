@@ -97,10 +97,10 @@ namespace GalacticFrontier.Tests.EditMode
         public void BossVictory_SetsBossDefeated()
         {
             var world = WorldRules.CreateNewPlayerWorld();
+            // Outer → Mining fork → Abyss merge is enough; Convoy is the parallel fork.
             string[] chain =
             {
-                WorldConstants.OuterBeltId, WorldConstants.MiningSpurId, WorldConstants.QuantumRiftId,
-                WorldConstants.AbyssalEdgeId, WorldConstants.ConvoyLaneId
+                WorldConstants.OuterBeltId, WorldConstants.MiningSpurId, WorldConstants.AbyssalEdgeId
             };
             foreach (var id in chain)
                 Assert.IsTrue(WorldRules.CompleteCampaign(world, id, 1).Success);
@@ -109,6 +109,35 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.IsTrue(WorldRules.IsSectorComplete(world));
             var view = WorldRules.BuildView(world, ShipRules.CreateStarterShip(), WorldConstants.FrontierBossId);
             Assert.AreEqual(RegionProgressState.BossDefeated, view.Progress);
+        }
+
+        [Test]
+        public void RegionPrereqs_ForkAfterOuter_AndMergeWithAny()
+        {
+            var mining = RegionCatalog.Get(WorldConstants.MiningSpurId);
+            var convoy = RegionCatalog.Get(WorldConstants.ConvoyLaneId);
+            var rift = RegionCatalog.Get(WorldConstants.QuantumRiftId);
+            var abyss = RegionCatalog.Get(WorldConstants.AbyssalEdgeId);
+            var anchor = RegionCatalog.Get(WorldConstants.FrontierBossId);
+
+            CollectionAssert.AreEqual(new[] { WorldConstants.OuterBeltId }, mining.prereqRegionIds);
+            CollectionAssert.AreEqual(new[] { WorldConstants.OuterBeltId }, convoy.prereqRegionIds);
+            CollectionAssert.AreEqual(new[] { WorldConstants.OuterBeltId }, rift.prereqRegionIds);
+            Assert.IsTrue(abyss.prereqAny);
+            CollectionAssert.Contains(abyss.prereqRegionIds, WorldConstants.MiningSpurId);
+            CollectionAssert.Contains(abyss.prereqRegionIds, WorldConstants.QuantumRiftId);
+            Assert.IsTrue(anchor.prereqAny);
+
+            var world = WorldRules.CreateNewPlayerWorld();
+            Assert.IsFalse(WorldRules.PrerequisitesCleared(world, abyss));
+            Assert.IsTrue(WorldRules.CompleteCampaign(world, WorldConstants.OuterBeltId, 1).Success);
+            Assert.IsTrue(WorldRules.CompleteCampaign(world, WorldConstants.MiningSpurId, 1).Success);
+            Assert.IsTrue(WorldRules.PrerequisitesCleared(world, abyss),
+                "Abyss should unlock after Mining alone (OR merge).");
+            Assert.IsFalse(WorldRules.PrerequisitesCleared(world, anchor));
+            Assert.IsTrue(WorldRules.CompleteCampaign(world, WorldConstants.AbyssalEdgeId, 1).Success);
+            Assert.IsTrue(WorldRules.PrerequisitesCleared(world, anchor),
+                "Anchor should unlock after Abyss alone (OR merge with Convoy).");
         }
 
         [Test]

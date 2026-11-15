@@ -30,7 +30,8 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 QuestIds.ChMiningSpur => flags.miningSpurWon,
                 QuestIds.ChIdleGather => flags.gatherCycleSettled,
                 QuestIds.ChHullLeak => flags.craftedOnce && flags.heldRepairKit,
-                QuestIds.ChTwoRoutes => flags.riftBeaconRestored || flags.routeChoiceMade,
+                QuestIds.ChTwoRoutes => flags.riftBeaconRestored || flags.routeChoiceMade
+                    || flags.miningSpurWon,
                 QuestIds.ChExpeditionPrep => flags.pendingLootClaimed && flags.shopTradedOnce,
                 QuestIds.ChOpenTheLock => flags.frontierBossWon,
                 _ => false

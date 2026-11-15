@@ -115,6 +115,8 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public string teachingIntentZh = "";
         public string targetScreen;
         public string[] dependsOn;
+        /// <summary>When true, any one dependsOn quest satisfies the gate (branch merge).</summary>
+        public bool dependsOnAny;
         public string regionId = "";
         public string bodyId = "";
         public int ring;

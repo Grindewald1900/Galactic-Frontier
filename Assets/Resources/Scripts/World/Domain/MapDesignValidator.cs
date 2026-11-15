@@ -194,42 +194,56 @@ namespace Assets.Resources.Scripts.World.Domain
 
         private static void ValidateRegionChain(Report report)
         {
-            // Hard gates stay linear (p0): outer → mining → rift → abyss → convoy → anchor.
-            // Spatial star-map edges may still branch for fog/scan choices.
-            string[] order =
+            // Real fork after Outer: Mining / Convoy / Rift in parallel; Abyss merges Mining|Rift;
+            // Frontier merges Abyss|Convoy (prereqAny).
+            ExpectPrereq(report, WorldConstants.MiningSpurId, WorldConstants.OuterBeltId, any: false);
+            ExpectPrereq(report, WorldConstants.ConvoyLaneId, WorldConstants.OuterBeltId, any: false);
+            ExpectPrereq(report, WorldConstants.QuantumRiftId, WorldConstants.OuterBeltId, any: false);
+
+            var abyss = RegionCatalog.Get(WorldConstants.AbyssalEdgeId);
+            if (abyss == null)
+                Add(report, "missing_region", WorldConstants.AbyssalEdgeId, "Expected region missing from catalog.");
+            else
             {
-                WorldConstants.OuterBeltId,
-                WorldConstants.MiningSpurId,
-                WorldConstants.QuantumRiftId,
-                WorldConstants.AbyssalEdgeId,
-                WorldConstants.ConvoyLaneId,
-                WorldConstants.FrontierBossId
-            };
-
-            for (int i = 1; i < order.Length; i++)
-            {
-                var cfg = RegionCatalog.Get(order[i]);
-                if (cfg == null)
-                {
-                    Add(report, "missing_region", order[i], "Expected region missing from catalog.");
-                    continue;
-                }
-
-                bool hasPrev = false;
-                if (cfg.prereqRegionIds != null)
-                {
-                    foreach (var p in cfg.prereqRegionIds)
-                    {
-                        if (p == order[i - 1]) hasPrev = true;
-                    }
-                }
-
-                if (!hasPrev)
-                {
-                    Add(report, "prereq_chain", order[i],
-                        $"Expected prereq '{order[i - 1]}' for linear chapter spine.");
-                }
+                if (!abyss.prereqAny)
+                    Add(report, "prereq_fork", abyss.regionId, "Abyss should use prereqAny (Mining|Rift merge).");
+                if (!HasPrereq(abyss, WorldConstants.MiningSpurId) || !HasPrereq(abyss, WorldConstants.QuantumRiftId))
+                    Add(report, "prereq_fork", abyss.regionId, "Abyss should list Mining and Rift as OR prereqs.");
             }
+
+            var anchor = RegionCatalog.Get(WorldConstants.FrontierBossId);
+            if (anchor == null)
+                Add(report, "missing_region", WorldConstants.FrontierBossId, "Expected region missing from catalog.");
+            else
+            {
+                if (!anchor.prereqAny)
+                    Add(report, "prereq_fork", anchor.regionId, "Anchor should use prereqAny (Abyss|Convoy merge).");
+                if (!HasPrereq(anchor, WorldConstants.AbyssalEdgeId) || !HasPrereq(anchor, WorldConstants.ConvoyLaneId))
+                    Add(report, "prereq_fork", anchor.regionId, "Anchor should list Abyss and Convoy as OR prereqs.");
+            }
+        }
+
+        private static void ExpectPrereq(Report report, string regionId, string expectedPrereq, bool any)
+        {
+            var cfg = RegionCatalog.Get(regionId);
+            if (cfg == null)
+            {
+                Add(report, "missing_region", regionId, "Expected region missing from catalog.");
+                return;
+            }
+
+            if (cfg.prereqAny != any)
+                Add(report, "prereq_fork", regionId, any ? "Expected prereqAny." : "Expected all-prereq (not Any).");
+            if (!HasPrereq(cfg, expectedPrereq))
+                Add(report, "prereq_fork", regionId, $"Expected prereq '{expectedPrereq}' after Outer fork.");
+        }
+
+        private static bool HasPrereq(RegionConfig cfg, string id)
+        {
+            if (cfg?.prereqRegionIds == null) return false;
+            foreach (var p in cfg.prereqRegionIds)
+                if (p == id) return true;
+            return false;
         }
 
         private static void ValidateUniverseSeed(Report report, int seed)

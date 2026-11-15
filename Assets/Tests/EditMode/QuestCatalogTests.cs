@@ -29,7 +29,7 @@ namespace GalacticFrontier.Tests.EditMode
             var def = QuestCatalog.Get(QuestIds.ChOpenTheLock);
             Assert.NotNull(def);
             CollectionAssert.Contains(def.dependsOn, QuestIds.ChExpeditionPrep);
-            CollectionAssert.Contains(def.dependsOn, QuestIds.ExRiftR3);
+            CollectionAssert.DoesNotContain(def.dependsOn, QuestIds.ExRiftR3);
         }
 
         [Test]
