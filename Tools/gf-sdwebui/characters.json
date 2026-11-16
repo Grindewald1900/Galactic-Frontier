@@ -28,7 +28,7 @@
       "class": "刺客",
       "faction": "边境卫队",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "adult,short black hair,grey eyes,scarf over mouth,hooded cloak,twin daggers,assassin,serious,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
     },
     {
@@ -39,7 +39,7 @@
       "class": "机械师",
       "faction": "边境卫队",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "young man,messy orange hair,goggles on head,soot on face,work gloves,tool belt,grenade,grin,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
     },
     {
@@ -72,7 +72,7 @@
       "class": "战士",
       "faction": "边境卫队",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus,mature male",
       "tags": "adult,short brown hair,stubble,scar,heavy armor,large shield,war hammer,veteran,calm,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
     },
     {
@@ -83,7 +83,7 @@
       "class": "异变体",
       "faction": "裂隙商盟",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "muscular male,mutant,cyborg,mechanical arm,exposed bones,chains,torn clothes,glowing eyes,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
@@ -105,7 +105,7 @@
       "class": "术士",
       "faction": "裂隙商盟",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "adult,long grey hair,ponytail,blue eyes,trench coat,weather instruments,snowflakes,sly smile,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
@@ -116,7 +116,7 @@
       "class": "机械师",
       "faction": "边境卫队",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "teenager,short red hair,apprentice,mechanic jumpsuit,flamethrower,welding mask on head,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
     },
     {
@@ -138,7 +138,7 @@
       "class": "术士",
       "faction": "边境卫队",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "young man,white short hair,cyan eyes,technician uniform,frost aura,energy core,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
     },
     {
@@ -149,7 +149,7 @@
       "class": "异变体",
       "faction": "边境卫队",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "muscular male,miner,mutant,rock skin,crystal growths,pickaxe,hard hat,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
     },
     {
@@ -182,7 +182,7 @@
       "class": "战士",
       "faction": "边境卫队",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "adult,short blue hair,spear,light armor,lancer,determined,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
     },
     {
@@ -204,7 +204,7 @@
       "class": "机械师",
       "faction": "边境卫队",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus,mature male",
       "tags": "adult,buzz cut,beard,jet engine,flight suit,thrusters,exhaust flames,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
     },
     {
@@ -248,7 +248,7 @@
       "class": "异变体",
       "faction": "裂隙商盟",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "muscular male,crystals on spine,mutant,thug,bandages,glowing crystals,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
@@ -259,7 +259,7 @@
       "class": "术士",
       "faction": "裂隙商盟",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "adult,long white hair,pale skin,sailor coat,frost magic,icicles,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
@@ -281,7 +281,7 @@
       "class": "战士",
       "faction": "裂隙商盟",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "adult,feather ornament,deserter,torn military uniform,sword,mercenary,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
@@ -292,7 +292,7 @@
       "class": "机械师",
       "faction": "裂隙商盟",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "adult,dark hair,mechanical eye,cutting torch,scrap metal,salvager,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
@@ -325,7 +325,7 @@
       "class": "异变体",
       "faction": "裂隙商盟",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "knight,armor covered in fungus,thorns,vines,mushrooms,mutant,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
@@ -347,7 +347,7 @@
       "class": "战士",
       "faction": "裂隙商盟",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus,mature male",
       "tags": "muscular male,bald,heavy armor,tower shield,chess piece emblem,bodyguard,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
@@ -369,7 +369,7 @@
       "class": "异变体",
       "faction": "裂隙商盟",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "large male,cyborg,cargo hook,mechanical legs,warehouse guard,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
@@ -391,7 +391,7 @@
       "class": "战士",
       "faction": "边境卫队",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "adult,short blonde hair,power armor,shield,peacekeeper,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,",
       "note": "Batch3 无中文名/背景设定，中文名与标签为暂拟"
     },
@@ -416,7 +416,7 @@
       "faction": "边境卫队",
       "profile": "turnaround",
       "subject": "1girl",
-      "tags": "long golden hair,mechanical wings,halo,engineer,flame thrusters,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,",
+      "tags": "(long golden hair:1.2),(mechanical wings:1.3),halo,engineer,flame thrusters,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,",
       "note": "Batch3 无中文名/背景设定，中文名与标签为暂拟"
     },
     {
@@ -427,7 +427,7 @@
       "class": "刺客",
       "faction": "裂隙商盟",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "young man,spiky brown hair,flint and steel,sparks,leather jacket,knives,rift syndicate,black coat,gold trim,belt pouches,",
       "note": "Batch3 无中文名/背景设定，中文名与标签为暂拟"
     },
@@ -437,7 +437,7 @@
       "portraitKey": "enemy_raider",
       "nameZh": "掠夺者",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "space pirate,raider,scavenged armor,goggles,rifle,bandana,"
     },
     {
@@ -455,7 +455,7 @@
       "portraitKey": "enemy_boss",
       "nameZh": "敌方舰长",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus,mature male",
       "tags": "pirate captain,greatcoat,eyepatch,cybernetic arm,saber,commanding,"
     },
     {
@@ -464,7 +464,7 @@
       "portraitKey": "enemy_outer_raider",
       "nameZh": "外缘掠夺者",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "scavenger,patchwork armor,rust,gas mask,pipe weapon,"
     },
     {
@@ -473,7 +473,7 @@
       "portraitKey": "enemy_mining_raider",
       "nameZh": "矿区暴徒",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "miner,hard hat,pickaxe,dusty overalls,thug,"
     },
     {
@@ -491,7 +491,7 @@
       "portraitKey": "enemy_convoy_raider",
       "nameZh": "劫船者",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "boarding party,space suit,breaching axe,"
     },
     {
@@ -509,7 +509,7 @@
       "portraitKey": "enemy_rift_hunter",
       "nameZh": "裂隙猎手",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "rift syndicate,hooded,quantum rifle,purple glow,"
     },
     {
@@ -518,7 +518,7 @@
       "portraitKey": "enemy_abyss_striker",
       "nameZh": "深渊突击者",
       "profile": "turnaround",
-      "subject": "1boy",
+      "subject": "1boy,male focus",
       "tags": "mutant,abyss,tentacles,bioluminescent,claws,"
     },
     {

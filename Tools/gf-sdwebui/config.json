@@ -21,14 +21,23 @@
         "{lora}"
       ],
       "defaultSubject": "1girl",
-      "lora": { "name": "charturnbetalora", "weight": 0.5 },
+      "lora": {
+        "name": "charturnbetalora",
+        "weight": 0.5
+      },
       "sampler": "DPM++ 2M",
       "scheduler": "Karras",
       "steps": 25,
       "cfgScale": 7,
       "width": 768,
       "height": 320,
-      "hires": { "enabled": true, "scale": 2, "upscaler": "R-ESRGAN 4x+", "denoise": 0.6, "secondPassSteps": 0 },
+      "hires": {
+        "enabled": true,
+        "scale": 2,
+        "upscaler": "R-ESRGAN 4x+",
+        "denoise": 0.6,
+        "secondPassSteps": 0
+      },
       "controlnet": {
         "enabled": true,
         "model": "control_v11p_sd15_openpose_fp16",
@@ -43,13 +52,14 @@
         "guidanceEnd": 1.0,
         "pixelPerfect": false,
         "pose": "poses/forward_first.png"
-      }
+      },
+      "negativeExtra": "mecha,giant robot,skull,background objects,scenery,gradient background,dark background,"
     },
     "mech": {
-      "description": "机械/无人机敌人：同模型同画风，不挂 CharTurner、不用 OpenPose（人形骨架会把机甲拉成人）",
+      "description": "机械/无人机敌人：同模型同画风，不挂 CharTurner、不用 OpenPose；全身、多视角、白底，负面词压掉 mecha/特写/裁切",
       "promptLines": [
-        "masterpiece,best quality,{subject},simple background,(white background:1.5),multiple views,",
-        "game cg,faux_traditional_media,science fiction,mecha,{tags}"
+        "masterpiece,best quality,(no humans:1.3),robot,drone,machine,(full body:1.2),multiple views,from side,from front,simple background,(white background:1.5),",
+        "game cg,faux_traditional_media,science fiction,{tags}"
       ],
       "defaultSubject": "no humans",
       "lora": null,
@@ -59,8 +69,17 @@
       "cfgScale": 7,
       "width": 768,
       "height": 320,
-      "hires": { "enabled": true, "scale": 2, "upscaler": "R-ESRGAN 4x+", "denoise": 0.6, "secondPassSteps": 0 },
-      "controlnet": { "enabled": false }
+      "hires": {
+        "enabled": true,
+        "scale": 2,
+        "upscaler": "R-ESRGAN 4x+",
+        "denoise": 0.6,
+        "secondPassSteps": 0
+      },
+      "controlnet": {
+        "enabled": false
+      },
+      "negativeExtra": "mecha,gundam,(humanoid:1.3),android,power armor,close-up,cropped,out of frame,portrait,upper body,1girl,1boy,"
     }
   }
 }

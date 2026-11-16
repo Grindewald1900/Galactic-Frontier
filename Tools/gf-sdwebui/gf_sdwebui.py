@@ -183,14 +183,14 @@ def resolve_names(api: WebUi, cfg: dict, needs: dict) -> dict:
 
 
 # ---------------------------------------------------------------- jobs
-def character_seeds(ch: dict, count: int, cli_seeds: list[int] | None) -> list[int]:
+def character_seeds(ch: dict, count: int, cli_seeds: list[int] | None, offset: int = 0) -> list[int]:
     if cli_seeds:
         return list(cli_seeds)
     if ch.get("seeds"):
         return [int(s) for s in ch["seeds"]]
     n = int(ch.get("seedCount", count))
     base = zlib.crc32(ch["id"].encode("utf-8"))
-    return [(base + i * 104729) % 4294967295 for i in range(n)]
+    return [(base + i * 104729) % 4294967295 for i in range(offset, offset + n)]
 
 
 def build_prompt(profile: dict, ch: dict) -> str:
@@ -223,7 +223,7 @@ def job_settings(cfg: dict, ch: dict) -> dict:
     s = {
         "profile": ch.get("profile", "turnaround"),
         "prompt": build_prompt(profile, ch),
-        "negative": ch.get("negativePrompt", cfg["negativePrompt"]),
+        "negative": ch.get("negativePrompt", cfg["negativePrompt"] + profile.get("negativeExtra", "")),
         "sampler": ov.get("sampler", profile["sampler"]),
         "scheduler": ov.get("scheduler", profile["scheduler"]),
         "steps": int(ov.get("steps", profile["steps"])),
@@ -437,7 +437,7 @@ def cmd_gen(cfg, chars, args):
     jobs = []
     for ch in selected:
         s = job_settings(cfg, ch)
-        seeds = character_seeds(ch, count, args.seed)
+        seeds = character_seeds(ch, count, args.seed, args.seed_offset)
         for seed in seeds:
             jobs.append((ch, s, seed))
     log(f"[gen] {len(selected)} 个角色, {len(jobs)} 张 -> {out_root}")
@@ -645,6 +645,8 @@ def main(argv=None) -> int:
     p.add_argument("--unload-after", action="store_true", help="结束后卸载 WebUI 模型释放显存")
     p.add_argument("--restore-checkpoint", action="store_true", help="结束后（含中断）切回运行前的 checkpoint/VAE")
     p.add_argument("--retries", type=int, default=2, help="单张失败重试次数（默认 2）")
+    p.add_argument("--seed-offset", type=int, default=0,
+                   help="派生种子从第 K 个开始（重抽：已有 2 张时用 --seed-offset 2 得到新种子，旧图保留）")
 
     p = sub.add_parser("overview", help="多角色总览 JPG（每个角色前 N 张草稿并排）")
     p.add_argument("ids", nargs="*")

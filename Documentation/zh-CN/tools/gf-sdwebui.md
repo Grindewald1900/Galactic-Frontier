@@ -17,6 +17,7 @@
 .\Tools\gf-sdwebui\run.ps1 gen cole nyx --seeds 4       # 指定角色，每个 4 张
 .\Tools\gf-sdwebui\run.ps1 gen --group enemy --seeds 2  # 全部敌人
 .\Tools\gf-sdwebui\run.ps1 gen cole --seed 12345 --seed 678
+.\Tools\gf-sdwebui\run.ps1 gen kael orin --seeds 2 --seed-offset 2   # 重抽：取第 3、4 个派生种子，旧图保留
 .\Tools\gf-sdwebui\run.ps1 gen --all --seeds 2 --restore-checkpoint   # 所有角色和敌人；结束（含 Ctrl+C）后切回原 checkpoint/VAE
 .\Tools\gf-sdwebui\run.ps1 gen --all --unload-after     # 结束后卸载 WebUI 模型释放显存
 .\Tools\gf-sdwebui\run.ps1 overview --group hero --out heroes.jpg   # 总览：每个角色前 2 张并排、带中文名
@@ -62,7 +63,9 @@
 有两个 profile：
 
 - `turnaround`：人形角色和人形敌人，使用 CharTurner 和 OpenPose。
-- `mech`：机械、无人机类敌人，`no humans` 加 `mecha`，不挂 CharTurner，也不用 OpenPose，避免被人形骨架拉成人。
+- `turnaround` 额外负面词（`negativeExtra`）：`mecha,giant robot,skull,background objects,scenery,gradient background,dark background`，压掉背景杂物和顶部深色渐变带。
+- `mech`：机械、无人机类敌人，`(no humans:1.3),robot,drone,machine,(full body:1.2),multiple views,from side,from front`，负面词 `mecha,gundam,(humanoid:1.3),android,power armor,close-up,cropped,...`；不挂 CharTurner、不用 OpenPose。旧版带 `mecha` 会出高达式特写裁切。
+- 男性角色 `subject` 用 `1boy,male focus`（老兵/舰长再加 `mature male`）；只写 `1boy` 时 AWPainting 容易画成少女。
 
 ## characters.json
 
