@@ -377,6 +377,17 @@ namespace Assets.Resources.Scripts.Cards
                 hover.Recapture();
         }
 
+        /// <summary>
+        /// World point for a card-local offset measured from the card's rest pose, so pops and labels
+        /// stay put while the card is mid-flight, shaking, or pulsing.
+        /// </summary>
+        public Vector3 RestWorldPoint(Vector3 localOffset)
+        {
+            var scale = originalScale.sqrMagnitude > 0.001f ? originalScale : Vector3.one;
+            var local = startPos + Vector3.Scale(localOffset, scale);
+            return transform.parent != null ? transform.parent.TransformPoint(local) : transform.TransformPoint(localOffset);
+        }
+
         public void SetCardScale(float scale)
         {
             cardScale = scale;

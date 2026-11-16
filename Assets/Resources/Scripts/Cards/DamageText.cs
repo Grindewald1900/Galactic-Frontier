@@ -77,8 +77,10 @@ namespace Assets.Resources.Scripts.Cards
         {
             var popScale = originalScale * Mathf.Max(1f, criticalScaleMultiplier);
             transform.localScale = popScale;
-            var restWorld = transform.parent != null
-                ? transform.parent.TransformPoint(transform.localPosition)
+            // Anchor to the card's rest pose: a hit landing mid attack-flight still pops over the card's slot.
+            var card = GetComponentInParent<Card>();
+            var restWorld = card != null
+                ? card.RestWorldPoint(transform.localPosition)
                 : transform.position;
             GfUiMotion.DamagePop(transform, textMesh, restWorld, originalScale);
         }
