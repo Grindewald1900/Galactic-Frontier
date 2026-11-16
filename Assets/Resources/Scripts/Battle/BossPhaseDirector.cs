@@ -51,6 +51,7 @@ namespace Assets.Resources.Scripts.Battle
                 card.baseColorImage.color = tint;
             if (card.healthBar != null)
                 card.healthBar.fillAmount = 1f;
+            BattleCardReadability.RefreshHp(card);
 
             Debug.Log(
                 $"[BOSS PHASE] {profile.profileId} {current + 1}->{nextIndex + 1} " +

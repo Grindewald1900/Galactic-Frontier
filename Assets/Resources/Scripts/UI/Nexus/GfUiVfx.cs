@@ -33,6 +33,22 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return Spawn(PlayTrailHitPath, parent, localPos, kind);
         }
 
+        /// <summary>
+        /// Card hit burst: smaller and softer than <see cref="PlayFeedbackBurst"/> so it sits on the card edge
+        /// without hiding the art; HP/energy bars draw above it (see BattleCardReadability).
+        /// </summary>
+        public static GameObject PlayCardHitBurst(Transform parent, Vector3 localPos, UiFeedbackRules.Kind kind)
+        {
+            var go = Spawn(PlayTrailHitPath, parent, localPos, kind);
+            if (go == null)
+                return null;
+            go.transform.localScale *= CardReadabilityRules.HitBurstScale;
+            var color = GfUiFeedback.Entry(kind).Color;
+            color.a *= CardReadabilityRules.HitBurstAlpha;
+            TintParticles(go, color);
+            return go;
+        }
+
         public static GameObject PlayResourceGain(Transform parent, Vector3 localPos)
         {
             return Spawn(ResourceGainPath, parent, localPos, UiFeedbackRules.Kind.ResourceGain);

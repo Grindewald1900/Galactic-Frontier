@@ -80,6 +80,8 @@ namespace Assets.Resources.Scripts.Cards
             cardEntity.OnDataChanged += RefreshUI;
             if (IsBattleActive() && GetComponent<GfCardHoverLift>() == null)
                 gameObject.AddComponent<GfCardHoverLift>();
+            if (IsBattleActive())
+                BattleCardReadability.Apply(this);
             ApplyUiEffects();
         }
 
@@ -111,6 +113,7 @@ namespace Assets.Resources.Scripts.Cards
                     healthBar.fillAmount = 1f;
                 if (energyBar != null)
                     energyBar.fillAmount = 0f;
+                BattleCardReadability.Apply(this);
             }
         }
 
@@ -122,6 +125,7 @@ namespace Assets.Resources.Scripts.Cards
             currentEnergy = Mathf.Clamp(energy, 0f, cardEntity.maxEnergy);
             if (healthBar != null)
                 healthBar.fillAmount = currentHealth / Mathf.Max(1f, cardEntity.Health);
+            BattleCardReadability.RefreshHp(this);
             if (energyBar != null)
                 energyBar.fillAmount = cardEntity.maxEnergy > 0f
                     ? currentEnergy / cardEntity.maxEnergy
@@ -194,7 +198,7 @@ namespace Assets.Resources.Scripts.Cards
             transform.localScale = baseScale;
             GfUiMotion.HitShake(transform, restPos);
             GfUiMotion.HitPulse(transform, baseScale);
-            GfUiVfx.PlayFeedbackBurst(transform.parent, transform.localPosition,
+            GfUiVfx.PlayCardHitBurst(transform.parent, HitVfxLocalPosition(),
                 Economy.Domain.UiFeedbackRules.Kind.NormalAttack);
         }
 
@@ -210,7 +214,7 @@ namespace Assets.Resources.Scripts.Cards
             transform.localScale = baseScale;
             GfUiFeedback.Shake(transform, Economy.Domain.UiFeedbackRules.Kind.CriticalHit, restPos);
             GfUiFeedback.PulseScale(transform, Economy.Domain.UiFeedbackRules.Kind.CriticalHit, baseScale);
-            GfUiVfx.PlayFeedbackBurst(transform.parent, transform.localPosition,
+            GfUiVfx.PlayCardHitBurst(transform.parent, HitVfxLocalPosition(),
                 Economy.Domain.UiFeedbackRules.Kind.CriticalHit);
             if (baseColorImage != null)
                 GfUiFeedback.FlashGraphic(baseColorImage, Economy.Domain.UiFeedbackRules.Kind.CriticalHit);
@@ -227,7 +231,7 @@ namespace Assets.Resources.Scripts.Cards
                 : transform.localPosition;
             GfUiFeedback.Shake(transform, Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb, restPos);
             GfUiFeedback.PulseScale(transform, Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb, baseScale);
-            GfUiVfx.PlayFeedbackBurst(transform.parent, transform.localPosition,
+            GfUiVfx.PlayCardHitBurst(transform.parent, HitVfxLocalPosition(),
                 Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb);
             if (baseColorImage != null)
                 GfUiFeedback.FlashGraphic(baseColorImage, Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb);
@@ -277,6 +281,7 @@ namespace Assets.Resources.Scripts.Cards
                 currentHealth -= d.damageAmount;
                 if (healthBar != null)
                     healthBar.fillAmount = Mathf.Clamp01(currentHealth / Mathf.Max(1f, cardEntity.Health));
+                BattleCardReadability.RefreshHp(this);
                 yield return new WaitForSeconds(attackTime);
             }
             nextIndex = 0;
@@ -285,6 +290,7 @@ namespace Assets.Resources.Scripts.Cards
 
             if (healthBar != null)
                 healthBar.fillAmount = currentHealth / Mathf.Max(1f, cardEntity.Health);
+            BattleCardReadability.RefreshHp(this);
             if (currentHealth <= 0)
             {
                 Die();
@@ -425,6 +431,25 @@ namespace Assets.Resources.Scripts.Cards
 
             GfUiEffect.ApplyRarityGlow(target, cardEntity.CharacterTier);
             GfUiEffect.ApplySelectedOutline(target, selected);
+        }
+
+        /// <summary>Hit VFX anchor in world space: the card edge facing the attacker, upper half.</summary>
+        public Vector3 HitVfxWorldPosition()
+        {
+            var rt = transform as RectTransform;
+            if (rt == null)
+                return transform.position;
+            Economy.Domain.CardReadabilityRules.HitAnchor(
+                isPlayerCard, rt.rect.width, rt.rect.height, out float x, out float y);
+            return rt.TransformPoint(rt.rect.center + new Vector2(x, y));
+        }
+
+        /// <summary>Same anchor as <see cref="HitVfxWorldPosition"/>, in the parent's local space.</summary>
+        public Vector3 HitVfxLocalPosition()
+        {
+            if (transform.parent == null)
+                return transform.localPosition;
+            return transform.parent.InverseTransformPoint(HitVfxWorldPosition());
         }
 
         public void SetName(string name)
