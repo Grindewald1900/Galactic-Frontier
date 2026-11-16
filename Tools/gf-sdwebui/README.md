@@ -20,7 +20,7 @@ into `Assets/`; installing one is manual.
 | File | Purpose |
 | --- | --- |
 | `gf_sdwebui.py` | CLI (list / check / gen / sheet / compare / overview); `gen --restore-checkpoint --retries N` |
-| `config.json` | API URLs, checkpoint, VAE, negative prompt, profiles `turnaround` / `mech` |
+| `config.json` | API URLs, checkpoint, VAE, negative prompt, profiles `turnaround` / `mech` (legacy sheet) / `mech_single` (single-view machines) |
 | `characters.json` | id, group, profile, subject, Danbooru tags, optional seeds / prompt / overrides |
 | `poses/` | OpenPose sheets (`forward_first.png` = default, matches Asra (56)) |
 
@@ -43,6 +43,16 @@ Output per character: `<id>_s<seed>.png` (A1111 infotext in PNG `parameters`),
 - `turnaround` now uses `poses/front_first.png` (front, side, side, back + close-up; front in slot 0). Old drafts keep the pose recorded in their manifest (`legacyPose` = forward_first: back, side, front, side).
 - Front detection: WD14 tagger ONNX (`SmilingWolf/wd-v1-4-moat-tagger-v2`, Apache-2.0, auto-downloaded to `~/.u2net`), score = looking_at_viewer − max(from_behind, from_side) ≥ 0.20.
 - `fronts [--all]`: score only, lists characters without a usable front (`Drafts/_fronts.json`).
-- `cutout`: rembg isnet-anime, defringe, fit 570/8/242, 1 px inward alpha feather (`card.featherPx`, `--feather 0`), outputs in `Drafts/<id>/card/`.
+- `cutout`: rembg isnet-anime, defringe, standard framing, 1 px inward alpha feather (`card.featherPx`, `--feather 0`), outputs in `Drafts/<id>/card/` incl. a 256x256 `_bust.png`.
+  - `--framing standard` (default) scales humans head-top→feet to y=14..582 with the head centred at x=250. That keeps the head inside `GfPortraitCrop`'s top-centred 38 % square (x 136–364, y 0–228). Machines are fitted to their bbox (top 20, max width 470). `--framing legacy` gives the old 570/8/242 fit. `--no-bust` skips the bust.
+  - Mech mode (profiles `mech`/`mech_single`) skips front detection. Single-view drafts keep the largest blob; legacy multi-view sheets take the best WD14-scored column. `mech_quality` (no_humans, robot, humanoid penalties, edge touch, debris) is stored in `_card.json`.
+- `mech_single` prompt rule: use non-humanoid structure nouns (`quadruped robot`, `tripod legs`, `gun turret`, `quadcopter`, `tank treads`) plus `(full body:1.3)`. Don't use plain `robot` (it gives humanoid mechs) or `object focus` (it gives extreme close-ups). Give each entry its own colour scheme and the shared anti-humanoid `negativeExtra`.
 - `picks --all --out <prefix>`: paged pick sheets (best 2 per character).
-- `install <id> --pick s<seed> [--dry-run] [--force] [--target dir]`: heroes → `Resources/Images/Cards/Characters/<Key>_01.png` (transparent), enemies → `<enemy_key>.png` (baked on Tier bg). Writes the .meta first (Sprite Single, alpha transparency, no mips, bilinear, clamp, PPU 100, max 2048 / 1024 for enemies, uncompressed; existing GUID kept), backs up overwritten files to `Drafts/_install_backup/`, refuses `card.protected` hand-made portraits without `--force`, verifies importer settings in the open editor (Assets/Refresh → get_import_settings, set only on mismatch), appends `Assets/Art/CardPortraits/SOURCES.md`.
+- `install <id> --pick s<seed>|best [--layers auto|transparent|baked|both] [--tier TierX] [--recut] [--no-bust] [--dry-run] [--force] [--target dir]`:
+  - Heroes get `Resources/Images/Cards/Characters/<Key>_01.png` (transparent).
+  - Enemies get `<enemy_key>_01.png` (transparent; the runtime lays it over the `<Tier>_Default` of the enemy's stage tier: boss A, elite B, normal C) plus `<enemy_key>.png` (baked on the Tier bg, a fallback for the legacy path).
+  - Busts go to `Resources/Images/Cards/Busts/<Key>_01.png`, which `GfPortraitCrop` prefers over the runtime crop.
+  - `--pick best` uses the card score (front score / mech quality, preferring single view).
+  - Stale cutouts (framing, bust or tier changed) are re-cut automatically.
+- `frames [--all] [--json out]`: audits installed `<Key>_01.png` head top / head centre against the bust square.
+- The install step itself writes the .meta first (Sprite Single, alpha transparency, no mips, bilinear, clamp, PPU 100, max 2048 / 1024 for enemies / 512 for busts, uncompressed; existing GUID kept), backs up overwritten files to `Drafts/_install_backup/`, refuses `card.protected` hand-made portraits without `--force`, verifies importer settings in the open editor (Assets/Refresh → get_import_settings, set only on mismatch), appends `Assets/Art/CardPortraits/SOURCES.md`.

@@ -77,6 +77,20 @@ cd "J:\Unity3d\Projects\Galactic Frontier"
 
 `-VisualDiff`：截图后调用 `Tools/gf-visual-diff`（pixelmatch，ISC），对比 `Screenshots/baseline/`，写出 `Screenshots/diff/<Label>/report.md`。先在 `Tools/gf-visual-diff` 执行一次 `npm install`。
 
+配合 `-VisualDiff` 的两个开关（细节见 `Tools/gf-visual-diff/README.md`）：
+
+| 参数 | 作用 |
+| --- | --- |
+| `-BaselineSet <name>`（可多个） | 把 `Screenshots/baseline/<name>/*.png` 叠加在根基线之上：同名 PNG 覆盖根目录的那张，用于随进度变化的页面（如 `midgame/missions.png`）。传给 compare 的是 `--baseline-set`。 |
+| `-FailOnDiff` | 传 `--fail-on-diff`：任何 FAIL、尺寸不一致或一张都没比到，都会把汇总 `ok` 置为 false，脚本退出码 1。汇总 JSON 的 `visualDiff` 记录 `compared/passed/failed/failures`。 |
+
+```powershell
+.\Tools\gf-verify.ps1 -Scenes quest:CH-16,battle:enc_mid_static,screen:missions -Label midgame `
+  -VisualDiff -BaselineSet midgame -FailOnDiff
+```
+
+基线配对顺序：subject（`quest-<id>` / `battle-<encounter>`）→ 同名 → 画面名；遮罩先找 `masks/<baseline-stem>.json` 再找 `masks/<screen>.json`（可 `"extends": "battle"`）。
+
 **改 UI 后必须跑截图比对**（布局 / 主题 / 卡牌 chrome / 主菜单），流程：
 
 ```powershell
@@ -116,6 +130,8 @@ Resources：`Ui/GfUiFeedbackTheme`、`Ui/GfUiVisualTheme`、`Ui/GfUiMotionTheme`
 .\Tools\gf-sdwebui\run.ps1 gen cole nyx --seeds 4
 .\Tools\gf-sdwebui\run.ps1 gen --group enemy --seeds 2 --unload-after
 ```
+
+卡牌立绘：`cutout`（统一取景 + 头像 `_bust`；机械按 mech 模式取单个主体）→ `picks` → `install`（英雄透明 `<Key>_01`；敌人透明 `<key>_01` + 烘焙 `<key>` 兜底；头像装到 `Resources/Images/Cards/Busts/`）→ `frames`（检查头部是否落在 GfPortraitCrop 半身区）。
 
 详见 [gf-sdwebui.md](gf-sdwebui.md)。
 
