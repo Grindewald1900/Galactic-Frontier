@@ -53,6 +53,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             DrawFilter(308f, 80f, 2, UiText.CardFilterBound);
 
             var visible = ApplyFilter(all);
+            if (visible.Count > 0 && (selected == null || visible.Find(c => c.id == selected.id) == null))
+                selected = visible[0]; // never open on an empty detail panel
             const float cardW = 150f;
             const float cardH = 210f;
             const float gap = 12f;

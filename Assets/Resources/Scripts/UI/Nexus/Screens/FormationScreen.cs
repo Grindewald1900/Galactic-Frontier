@@ -884,13 +884,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 border);
             var rowImage = row.GetComponent<Image>();
             rowImage.raycastTarget = true;
-            NexusUiFactory.CreateIcon(
+            GfPortraitCrop.CreateBust(
                 row.transform,
                 "Portrait",
                 NexusCardVisual.CharacterSprite(entity),
                 new Vector2(6f, 6f),
-                new Vector2(44f, 44f),
-                Color.white);
+                new Vector2(44f, 44f));
             NexusUiFactory.CreateText(
                 row.transform,
                 "Label",
@@ -1943,13 +1942,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
                 if (occupant != null)
                 {
-                    NexusUiFactory.CreateIcon(
+                    GfPortraitCrop.CreateBust(
                         slot.transform,
                         "Portrait",
                         NexusCardVisual.CharacterSprite(occupant),
                         new Vector2(8f, 18f),
-                        new Vector2(44f, 44f),
-                        Color.white);
+                        new Vector2(44f, 44f));
                 }
 
                 NexusUiFactory.CreateText(

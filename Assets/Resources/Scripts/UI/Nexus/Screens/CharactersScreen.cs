@@ -62,6 +62,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 int t = Best(groups[b]).CharacterTier.CompareTo(Best(groups[a]).CharacterTier);
                 return t != 0 ? t : string.CompareOrdinal(a.ToString(), b.ToString());
             });
+            if (selectedName == CharacterName.Default && names.Count > 0)
+            {
+                // Open with the first character inspected instead of an empty detail panel.
+                selectedName = names[0];
+                selectedCopy = Best(groups[selectedName]);
+            }
 
             var content = CardCollectionUi.CreateScroll(root, new Vector2(28f, 88f), new Vector2(1080f, 800f));
             for (var i = 0; i < names.Count; i++)
