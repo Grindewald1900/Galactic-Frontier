@@ -11,5 +11,6 @@ if (-not (Test-Path -LiteralPath $py)) {
     if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 }
 $env:PYTHONIOENCODING = "utf-8"
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)  # decode python UTF-8 output (Chinese logs) correctly
 & $py (Join-Path $here "gf_sdwebui.py") @args
 exit $LASTEXITCODE

@@ -19,7 +19,7 @@ into `Assets/`; installing one is manual.
 
 | File | Purpose |
 | --- | --- |
-| `gf_sdwebui.py` | CLI (list / check / gen / sheet / compare) |
+| `gf_sdwebui.py` | CLI (list / check / gen / sheet / compare / overview); `gen --restore-checkpoint --retries N` |
 | `config.json` | API URLs, checkpoint, VAE, negative prompt, profiles `turnaround` / `mech` |
 | `characters.json` | id, group, profile, subject, Danbooru tags, optional seeds / prompt / overrides |
 | `poses/` | OpenPose sheets (`forward_first.png` = default, matches Asra (56)) |

@@ -457,7 +457,28 @@ def cmd_gen(cfg, chars, args):
         free_comfy(cfg.get("comfyApiBase", "http://127.0.0.1:8188"))
     names = resolve_names(api, cfg, collect_needs(cfg, selected))
     log(f"[gen] checkpoint={names['checkpoint']}")
+    previous = None
+    if args.restore_checkpoint:
+        opts = api.get("/sdapi/v1/options")
+        previous = {"sd_model_checkpoint": opts.get("sd_model_checkpoint"), "sd_vae": opts.get("sd_vae")}
+        log(f"[gen] 记住当前 checkpoint={previous['sd_model_checkpoint']} vae={previous['sd_vae']}，结束后切回")
+    try:
+        return _run_jobs(cfg, args, api, names, jobs, selected, out_root)
+    finally:
+        if previous and previous.get("sd_model_checkpoint"):
+            restore_checkpoint(api, previous)
 
+
+def restore_checkpoint(api: WebUi, previous: dict) -> None:
+    try:
+        api.post("/sdapi/v1/options", {k: v for k, v in previous.items() if v})
+        now = api.get("/sdapi/v1/options").get("sd_model_checkpoint")
+        log(f"[gen] 已切回 checkpoint={now}")
+    except (ToolError, requests.RequestException) as e:
+        log(f"[gen] 切回 checkpoint 失败: {e}")
+
+
+def _run_jobs(cfg, args, api, names, jobs, selected, out_root) -> int:
     done_by_char: dict[str, list[dict]] = {}
     failures = 0
     for i, (ch, s, seed) in enumerate(jobs, 1):
@@ -466,14 +487,31 @@ def cmd_gen(cfg, chars, args):
         out = char_dir / f"{ch['id']}_s{seed}.png"
         if out.exists() and not args.force:
             log(f"[{i}/{len(jobs)}] {out.name} 已存在，跳过（--force 覆盖）")
+            try:  # still list it in manifest/sheet (e.g. resuming after a crash)
+                with Image.open(out) as im:
+                    done_by_char.setdefault(ch["id"], []).append({
+                        "file": out.name, "seed": seed, "size": f"{im.width}x{im.height}",
+                        "created": datetime.fromtimestamp(out.stat().st_mtime).isoformat(timespec="seconds"),
+                        "profile": s["profile"], "pose": (s["controlnet"] or {}).get("pose"),
+                        "infotext": im.info.get("parameters", ""),
+                    })
+            except OSError:
+                pass
             continue
         payload = build_payload(s, seed, names)
         t0 = time.time()
-        try:
-            res = api.post("/sdapi/v1/txt2img", payload)
-        except (ToolError, requests.RequestException) as e:
+        res = None
+        for attempt in range(args.retries + 1):
+            try:
+                res = api.post("/sdapi/v1/txt2img", payload)
+                break
+            except (ToolError, requests.RequestException) as e:
+                log(f"[{i}/{len(jobs)}] {ch['id']} seed {seed} 失败（第 {attempt + 1} 次）: {e}")
+                if attempt < args.retries:
+                    time.sleep(15)
+                    wait_for_api(api, 300)
+        if res is None:
             failures += 1
-            log(f"[{i}/{len(jobs)}] {ch['id']} seed {seed} 失败: {e}")
             continue
         info = json.loads(res.get("info") or "{}")
         infotexts = info.get("infotexts") or [""]
@@ -501,6 +539,51 @@ def cmd_gen(cfg, chars, args):
         except (ToolError, requests.RequestException) as e:
             log(f"[gen] unload-checkpoint 失败: {e}")
     return 1 if failures else 0
+
+
+def cmd_overview(cfg, chars, args):
+    """One JPG grid: each character = its first N drafts side by side, labelled id + nameZh."""
+    out_root = Path(args.root or cfg["outputRoot"])
+    selected = select_characters(chars, args.ids, args.group, args.all)
+    cells = []
+    for ch in selected:
+        pngs = sorted(p for p in (out_root / ch["id"]).glob("*.png"))[: args.per_char]
+        if pngs:
+            cells.append((ch, pngs))
+    if not cells:
+        raise ToolError("没有可用的草稿 PNG")
+    tw = args.thumb
+    th = round(tw * 640 / 1536)
+    pad, label_h = 8, 30
+    cell_w = args.per_char * tw + (args.per_char - 1) * 4
+    cols = args.cols
+    rows = (len(cells) + cols - 1) // cols
+    W = cols * cell_w + (cols + 1) * pad * 2
+    H = rows * (th + label_h + pad) + pad + 50
+    sheet = Image.new("RGB", (W, H), (32, 34, 40))
+    d = ImageDraw.Draw(sheet)
+    font = tfont = None
+    for name in ("msyh.ttc", "simhei.ttf", "arial.ttf"):
+        try:
+            font, tfont = ImageFont.truetype(name, 20), ImageFont.truetype(name, 28)
+            break
+        except OSError:
+            continue
+    font = font or ImageFont.load_default()
+    tfont = tfont or font
+    d.text((pad * 2, 10), args.title or f"gf-sdwebui overview ({len(cells)})", fill=(240, 240, 240), font=tfont)
+    for i, (ch, pngs) in enumerate(cells):
+        x = pad * 2 + (i % cols) * (cell_w + pad * 2)
+        y = 50 + (i // cols) * (th + label_h + pad)
+        label = f"{ch['id']}  {ch.get('nameZh', '')}  {ch.get('class', '')}{'/' + ch['faction'] if ch.get('faction') else ''}"
+        d.text((x, y + 2), label, fill=(230, 230, 230), font=font)
+        for j, p in enumerate(pngs):
+            im = Image.open(p).convert("RGB").resize((tw, th), Image.LANCZOS)
+            sheet.paste(im, (x + j * (tw + 4), y + label_h))
+    out = Path(args.out)
+    sheet.save(out, quality=args.quality, optimize=True)
+    log(f"[overview] {out}  {W}x{H}  {out.stat().st_size / 1e6:.1f} MB  ({len(cells)} 个角色)")
+    return 0
 
 
 def cmd_sheet(cfg, chars, args):
@@ -560,6 +643,20 @@ def main(argv=None) -> int:
     p.add_argument("--force", action="store_true", help="覆盖已存在的同名 PNG")
     p.add_argument("--no-free-comfy", action="store_true", help="不调用 ComfyUI /free")
     p.add_argument("--unload-after", action="store_true", help="结束后卸载 WebUI 模型释放显存")
+    p.add_argument("--restore-checkpoint", action="store_true", help="结束后（含中断）切回运行前的 checkpoint/VAE")
+    p.add_argument("--retries", type=int, default=2, help="单张失败重试次数（默认 2）")
+
+    p = sub.add_parser("overview", help="多角色总览 JPG（每个角色前 N 张草稿并排）")
+    p.add_argument("ids", nargs="*")
+    p.add_argument("--group", choices=["hero", "enemy", "repro"])
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--out", required=True)
+    p.add_argument("--root", help="草稿根目录（默认 config.outputRoot）")
+    p.add_argument("--per-char", type=int, default=2)
+    p.add_argument("--cols", type=int, default=3)
+    p.add_argument("--thumb", type=int, default=480)
+    p.add_argument("--quality", type=int, default=85)
+    p.add_argument("--title")
 
     p = sub.add_parser("sheet", help="重建某角色的 contact_sheet.jpg")
     p.add_argument("ids", nargs="+")
@@ -575,7 +672,7 @@ def main(argv=None) -> int:
         cfg = load_json(Path(args.config))
         chars = load_json(Path(args.characters))["characters"]
         return {"list": cmd_list, "check": cmd_check, "gen": cmd_gen, "sheet": cmd_sheet,
-                "compare": cmd_compare}[args.cmd](cfg, chars, args)
+                "compare": cmd_compare, "overview": cmd_overview}[args.cmd](cfg, chars, args)
     except ToolError as e:
         print(f"[error] {e}", file=sys.stderr)
         return 2

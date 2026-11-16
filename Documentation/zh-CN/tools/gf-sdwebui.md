@@ -17,13 +17,15 @@
 .\Tools\gf-sdwebui\run.ps1 gen cole nyx --seeds 4       # 指定角色，每个 4 张
 .\Tools\gf-sdwebui\run.ps1 gen --group enemy --seeds 2  # 全部敌人
 .\Tools\gf-sdwebui\run.ps1 gen cole --seed 12345 --seed 678
-.\Tools\gf-sdwebui\run.ps1 gen --all --unload-after     # 所有角色和敌人，结束后卸载 WebUI 模型
+.\Tools\gf-sdwebui\run.ps1 gen --all --seeds 2 --restore-checkpoint   # 所有角色和敌人；结束（含 Ctrl+C）后切回原 checkpoint/VAE
+.\Tools\gf-sdwebui\run.ps1 gen --all --unload-after     # 结束后卸载 WebUI 模型释放显存
+.\Tools\gf-sdwebui\run.ps1 overview --group hero --out heroes.jpg   # 总览：每个角色前 2 张并排、带中文名
 .\Tools\gf-sdwebui\run.ps1 gen cole --dry-run           # 只打印 payload，不请求
 .\Tools\gf-sdwebui\run.ps1 sheet cole                   # 重建联系表
 .\Tools\gf-sdwebui\run.ps1 compare "K:\Galactic Frontier\Drafts\asra_repro\asra_repro_s1462563513.png" "K:\Galactic Frontier\01-Asra\Asra (56).png" --out cmp.jpg   # 复刻校验（MSE/PSNR）
 ```
 
-- 同名 PNG 已存在时跳过，用 `--force` 覆盖。
+- 同名 PNG 已存在时跳过（断电/中断后直接重跑即可续跑，manifest 与联系表会补齐），用 `--force` 覆盖。单张失败默认重试 2 次（`--retries`）。
 - API 不可达且没加 `--dry-run` 时，会打印 payload 并返回 3。
 - 名称校验失败时会列出 WebUI 里实际可选的名称。
 
@@ -42,7 +44,7 @@
 - 已排除的因素：batch 4（原图是批量 4 张中的第 2 张）、姿势图 RGBA/RGB、`batch_cond_uncond`、`cross_attention_optimization` 覆盖、ENSD/RNG（infotext 未记录，说明是默认值）。
 - 原因应是 infotext 不记录的运行时差异（显卡驱动、xformers 内核等）。结论：配方可用，但不能保证逐像素复刻旧图。
 
-注意：`gen` 会把 WebUI 当前 checkpoint/VAE 切到 AWPainting/所选 VAE，生成后不会切回（这样避免每张图都重载模型）。
+注意：`gen` 会把 WebUI 当前 checkpoint/VAE 切到 AWPainting/所选 VAE；加 `--restore-checkpoint` 会在结束后切回运行前的模型。
 ## 配方（config.json）
 
 | 项 | 值 |
