@@ -647,9 +647,13 @@ def _import_card():
         raise ToolError(f"cutout 依赖缺失（{e}）：.venv\\Scripts\\python -m pip install -r requirements-cutout.txt") from e
 
 
+def is_mech(ch) -> bool:
+    return ch.get("profile") in ("mech", "mech_single")
+
+
 def draft_pose(cfg, ch, sheet: Path) -> Path | None:
     """Pose a draft was generated with: manifest entry > legacy default for old drafts."""
-    if ch.get("profile") == "mech":
+    if is_mech(ch):
         return None
     man = sheet.parent / "manifest.json"
     if man.exists():
@@ -698,6 +702,8 @@ def _card_opts(cfg, args):
         "cx": card.get("centerX", 242),
         "model": getattr(args, "model", None) or card.get("rembgModel", "isnet-anime"),
         "feather": card.get("featherPx", 1.0) if feather is None else feather,
+        "framing": getattr(args, "framing", None) or card.get("framing", "standard"),
+        "bust": not getattr(args, "no_bust", False),
     }
 
 
@@ -709,6 +715,8 @@ def run_cutout(cfg, ch, sheet: Path, out_root: Path, args, figure=None, baked=No
     fig = figure if figure is not None else ch.get("cardFigure", "auto")
     if fig == "auto":
         fig = front_slots(cfg, pose) if pose else cfg.get("card", {}).get("mechFigure", 0)
+    if is_mech(ch) and figure is None:
+        fig = None  # mech mode: biggest subject (single view) / best-scoring column (old multi-view)
     if baked is None:
         baked = ch.get("group") == "enemy"
     out_dir = out_root / ch["id"] / "card"
@@ -716,7 +724,8 @@ def run_cutout(cfg, ch, sheet: Path, out_root: Path, args, figure=None, baked=No
     return cc.run(sheet, out_dir, ch.get("portraitKey", ch["id"]), figure=fig, pose=pose, model=o["model"],
                   bg_dir=o["bg_dir"], tier=o["tier"], height=o["height"], top=o["top"], cx=o["cx"],
                   compare=Path(args.compare) if getattr(args, "compare", None) else None, baked=baked,
-                  feather=o["feather"], suffix=getattr(args, "suffix", "") or "", log=log_ or log)
+                  feather=o["feather"], suffix=getattr(args, "suffix", "") or "", log=log_ or log,
+                  framing=o["framing"], mech=is_mech(ch), bust=o["bust"])
 
 
 def cmd_cutout(cfg, chars, args):
@@ -741,7 +750,7 @@ def cmd_fronts(cfg, chars, args):
     """Score every draft's front-view slots (no cutout) -> which characters lack a usable front."""
     cc = _import_card()
     out_root = Path(args.out or cfg["outputRoot"])
-    selected = [c for c in select_characters(chars, args.ids, args.group, args.all) if c.get("profile") != "mech"]
+    selected = [c for c in select_characters(chars, args.ids, args.group, args.all) if not is_mech(c)]
     report, missing = {}, []
     for ch in selected:
         rows = []
@@ -781,7 +790,7 @@ def cmd_picks(cfg, chars, args):
                 continue
             pv = Path(info["preview"])
             if pv.exists():
-                infos.append((max(info.get("faceScores", {0: 0}).values()) if info.get("faceScores") else 0, info, pv))
+                infos.append((card_score(info), info, pv))
         infos.sort(key=lambda t: -t[0])
         if infos:
             cells.append((ch, infos[: args.per_char]))
@@ -815,7 +824,7 @@ def cmd_picks(cfg, chars, args):
                 im = Image.open(pv).convert("RGB").resize((tw, th), Image.LANCZOS)
                 xx = x + m * (tw + 6)
                 sheet.paste(im, (xx, y + 28))
-                d.text((xx, y + 30 + th), f"{info['seedTag']}  face {score:.2f}", fill=(220, 220, 220), font=sfont)
+                d.text((xx, y + 30 + th), f"{info['seedTag']}  {'mech' if info.get('mechQuality') else 'face'} {score:.2f}", fill=(220, 220, 220), font=sfont)
         out = Path(f"{args.out}_{page // per_page + 1:02d}.jpg")
         sheet.save(out, quality=args.quality, optimize=True)
         outs.append(out)
@@ -823,8 +832,57 @@ def cmd_picks(cfg, chars, args):
     return 0
 
 
+def card_score(info: dict) -> float:
+    """Ranking score of one cutout: mech quality (mech mode) or best WD14 front score."""
+    if info.get("mechQuality"):
+        return float(info["mechQuality"].get("score", 0))
+    fs = info.get("faceScores") or {}
+    return float(max(fs.values())) if fs else 0.0
+
+
+def current_recipe_seeds(cfg: dict | None, out_root: Path, ch: dict) -> set[str]:
+    """Seed tags of drafts whose recorded prompt (PNG infotext) equals the character's current
+    prompt, i.e. drafts made with the current characters.json/config recipe."""
+    if cfg is None:
+        return set()
+    norm = lambda s: " ".join(s.split())
+    want = norm(job_settings(cfg, ch)["prompt"])
+    tags = set()
+    for png in (out_root / ch["id"]).glob(f"{ch['id']}_s*.png"):
+        try:
+            with Image.open(png) as im:
+                params = im.info.get("parameters", "")
+        except OSError:
+            continue
+        if norm(params.split("Negative prompt:")[0]) == want:
+            tags.add(png.stem.rsplit("_", 1)[-1])
+    return tags
+
+
+def best_pick(out_root: Path, ch: dict, cfg: dict | None = None) -> str | None:
+    """--pick best: highest card_score among existing (non-skipped) cutouts. Drafts made with
+    the current prompt recipe win over older ones; mechs prefer single-view (mech_single) drafts."""
+    infos = []
+    for jf in (out_root / ch["id"] / "card").glob("*_card.json"):
+        info = load_json(jf)
+        if info.get("skipped") or "_nofeather" in jf.name or not info.get("seedTag"):
+            continue
+        infos.append(info)
+    current = current_recipe_seeds(cfg, out_root, ch)
+    if any(i["seedTag"] in current for i in infos):
+        infos = [i for i in infos if i["seedTag"] in current]
+    if is_mech(ch) and any(i.get("singleView") for i in infos):
+        infos = [i for i in infos if i.get("singleView")]
+    if not infos:
+        return None
+    return max(infos, key=card_score)["seedTag"]
+
+
 def cmd_install(cfg, chars, args):
-    """Install a chosen cutout into Resources/Images/Cards/Characters (or --target) + meta + SOURCES."""
+    """Install a chosen cutout into Resources/Images/Cards/Characters (or --target) + meta + SOURCES.
+    Layers: heroes -> <Key>_01.png (transparent). Enemies -> <key>_01.png (transparent, runtime
+    Tier background) + <key>.png (opaque baked plate, fallback for older code paths).
+    Bust: <Key>_01.png in Resources/Images/Cards/Busts (dedicated head-and-shoulders sprite)."""
     import cardinstall as ci
     card = cfg.get("card", {})
     out_root = Path(cfg["outputRoot"])
@@ -834,41 +892,65 @@ def cmd_install(cfg, chars, args):
         raise ToolError(f"未知角色 id: {args.id}")
     key = ch.get("portraitKey", ch["id"])
     enemy = ch.get("group") == "enemy"
-    sheet = list_drafts(out_root, ch["id"], [args.pick])[0]
+    pick = args.pick
+    if pick == "best":
+        pick = best_pick(out_root, ch, cfg)
+        if not pick:
+            raise ToolError(f"{ch['id']}: 没有可用抠图，先 cutout")
+        log(f"[install] --pick best -> {pick}")
+    sheet = list_drafts(out_root, ch["id"], [pick])[0]
     tag = sheet.stem.rsplit("_", 1)[-1]
     cdir = out_root / ch["id"] / "card"
     tier = args.tier or card.get("defaultTier", "TierS")
-    src = cdir / (f"{key}_{tag}_baked_{tier}.png" if enemy else f"{key}_01_{tag}.png")
-    if args.figure is not None or args.recut or not src.exists():
-        log(f"[install] 生成抠图: {sheet.name}" + (f" --figure {args.figure}" if args.figure is not None else ""))
-        info = run_cutout(cfg, ch, sheet, out_root, args, figure=args.figure, baked=enemy)
-        if info.get("skipped"):
-            raise ToolError(f"{sheet.name} 没有可用正面（{info.get('faceScores')}），换图或加 --figure N")
     card_json = cdir / f"{key}_{tag}_card.json"
     cinfo = load_json(card_json) if card_json.exists() else {}
+    want_framing = getattr(args, "framing", None) or card.get("framing", "standard")
+    stale = (cinfo.get("fit", {}).get("framing", "legacy") != want_framing
+             or (not args.no_bust and not cinfo.get("bust")) or cinfo.get("tier") != tier)
+    trans_src = cdir / f"{key}_01_{tag}.png"
+    baked_src = cdir / f"{key}_{tag}_baked_{tier}.png"
+    if args.figure is not None or args.recut or stale or not trans_src.exists() or (enemy and not baked_src.exists()):
+        log(f"[install] 生成抠图: {sheet.name}" + (f" --figure {args.figure}" if args.figure is not None else "")
+            + (" (旧取景/缺头像，重切)" if stale and not args.recut else ""))
+        if args.dry_run and not args.recut and trans_src.exists():
+            log("[install] --dry-run：不重切，按现有抠图预览")
+        else:
+            info = run_cutout(cfg, ch, sheet, out_root, args, figure=args.figure, baked=enemy)
+            if info.get("skipped"):
+                raise ToolError(f"{sheet.name} 没有可用正面（{info.get('faceScores')}），换图或加 --figure N")
+            cinfo = info
+    layers = args.layers
+    if layers == "auto":
+        layers = "both" if enemy else "transparent"
 
-    dest_name = f"{key}.png" if enemy else f"{key}_01.png"
-    if args.dest_name:
-        dest_name = args.dest_name if args.dest_name.endswith(".png") else args.dest_name + ".png"
     chars_dir = PROJECT_ROOT / card.get("charactersDir", "Assets/Resources/Images/Cards/Characters")
+    bust_dir = PROJECT_ROOT / card.get("bustDir", "Assets/Resources/Images/Cards/Busts")
     target = Path(args.target) if args.target else chars_dir
     if not target.is_absolute():
         target = PROJECT_ROOT / target
-    dest = target / dest_name
-    meta = dest.with_name(dest.name + ".meta")
+    btarget = (target / "Busts") if args.target else bust_dir
+    files = []  # (src, dest, max_size, label)
+    if layers in ("transparent", "both"):
+        files.append((trans_src, target / f"{key}_01.png", 1024 if enemy else 2048, "透明立绘（运行时叠 Tier 背景）"))
+    if enemy and layers in ("baked", "both"):
+        files.append((baked_src, target / f"{key}.png", 1024, f"烘焙整卡（{tier}_Default，旧路径兜底）"))
+    if not args.no_bust and cinfo.get("bust"):
+        files.append((Path(cinfo["bust"]), btarget / f"{key}_01.png", 512, "头像/半身 256x256"))
+    if args.dest_name:
+        dn = args.dest_name if args.dest_name.endswith(".png") else args.dest_name + ".png"
+        files = [(files[0][0], files[0][1].with_name(dn), files[0][2], files[0][3])] + files[1:]
+
     protected = set(card.get("protected", []))
-    if dest.stem in protected and dest.exists() and not args.force:
-        raise ToolError(f"{dest_name} 是手工立绘（config.card.protected），拒绝覆盖；确需覆盖加 --force")
-    in_assets = (PROJECT_ROOT / "Assets").resolve() in dest.resolve().parents
-    max_size = 1024 if enemy else 2048
-    guid = ci.existing_guid(meta)
+    for _, dest, _, _ in files:
+        if dest.stem in protected and dest.exists() and not args.force:
+            raise ToolError(f"{dest.name} 是手工立绘（config.card.protected），拒绝覆盖；确需覆盖加 --force")
+    assets = (PROJECT_ROOT / "Assets").resolve()
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     backup_dir = Path(card.get("backupDir") or (out_root / "_install_backup")) / f"{stamp}_{key}"
     sources = Path(args.sources) if args.sources else (
         target / "SOURCES.md" if args.target else PROJECT_ROOT / card.get("sourcesFile", "Assets/Art/CardPortraits/SOURCES.md"))
-    man_info = ""
+    man_info, pose = "", None
     man = sheet.parent / "manifest.json"
-    pose = None
     if man.exists():
         for e in load_json(man).get("items", []):
             if e.get("file") == sheet.name:
@@ -877,37 +959,45 @@ def cmd_install(cfg, chars, args):
         with Image.open(sheet) as im:
             man_info = im.info.get("parameters", "")
     meta_i = ci.parse_infotext(man_info)
-    entry = (f"\n## {dest_name}  ({datetime.now().strftime('%Y-%m-%d %H:%M')})\n\n"
-             f"- 角色: {ch.get('nameZh', '')} `{ch['id']}` → `{dest_name}`（{'敌人：烘焙在 ' + tier + '_Default 上的不透明整卡' if enemy else '透明 500x600，运行时叠在 Tier*_Default 上'}）\n"
-             f"- 草稿: `{sheet}`  seed `{tag[1:]}`  姿势 `{pose or '?'}`  取第 {cinfo.get('figure', '?')} 个人物（脸部分数 {cinfo.get('faceScores', {})}）\n"
-             f"- 抠图: `{src.name}`  rembg `{cinfo.get('model', card.get('rembgModel', 'isnet-anime'))}`（Apache-2.0 权重）  缩放 {cinfo.get('fit', {}).get('scale', '?')}  羽化 {cinfo.get('fit', {}).get('feather', '?')}px\n"
+    fit = cinfo.get("fit", {})
+    existed = [d for _, d, _, _ in files if d.exists()]
+    score = (f"机械质量 {cinfo['mechQuality'].get('score')}" if cinfo.get("mechQuality")
+             else f"脸部分数 {cinfo.get('faceScores', {})}")
+    entry = (f"\n## {', '.join(d.name for _, d, _, _ in files)}  ({datetime.now().strftime('%Y-%m-%d %H:%M')})\n\n"
+             f"- 角色: {ch.get('nameZh', '')} `{ch['id']}` → "
+             + "；".join(f"`{d.relative_to(PROJECT_ROOT).as_posix() if PROJECT_ROOT in d.parents else d}` {lbl}" for _, d, _, lbl in files) + "\n"
+             f"- 草稿: `{sheet}`  seed `{tag[1:]}`  profile `{ch.get('profile', 'turnaround')}`  姿势 `{pose or '-'}`  取第 {cinfo.get('figure', '?')} 个主体（{score}）\n"
+             f"- 抠图: rembg `{cinfo.get('model', card.get('rembgModel', 'isnet-anime'))}`（Apache-2.0 权重）  取景 {fit.get('framing', 'legacy')}  缩放 {fit.get('scale', '?')}  "
+             f"头部 {fit.get('head', {})}  羽化 {fit.get('feather', '?')}px\n"
              f"- 生成: {meta_i['model']} [{meta_i['modelHash']}]  VAE {meta_i['vae']}  LoRA {meta_i['lora'] or '-'}  ControlNet {meta_i['controlnet'] or '-'}  "
              f"{meta_i['sampler']} {meta_i['steps']} steps CFG {meta_i['cfg']} {meta_i['size']} hires x2\n"
              f"- 许可: **AWPainting 仅限个人商用；公司/团体使用需作者书面授权**；CharTurner 允许出售生成图；ControlNet openpose OpenRAIL；rembg MIT / isnet-anime Apache-2.0\n"
-             + (f"- 覆盖前备份: `{backup_dir}`\n" if dest.exists() else ""))
-    plan = [f"源图      {src}", f"目标      {dest}" + ("（已存在 → 备份后覆盖）" if dest.exists() else "（新文件）"),
-            f".meta     {'保留 GUID ' + guid if guid else '新 GUID'}；Sprite Single, alphaIsTransparency, 无 mipmap, Bilinear, Clamp, PPU 100, max {max_size}, 不压缩",
-            f"来源记录  {sources}"]
-    if dest.exists():
-        plan.append(f"备份      {backup_dir}")
-    if in_assets:
-        plan.append("编辑器    unity command asset set_import_settings → get_import_settings 校验" + ("（--no-editor 跳过）" if args.no_editor else ""))
-    for line in plan:
-        log(f"[install] {line}")
+             + (f"- 覆盖前备份: `{backup_dir}`\n" if existed else ""))
+    for src, dest, mx, lbl in files:
+        meta = dest.with_name(dest.name + ".meta")
+        guid = ci.existing_guid(meta)
+        log(f"[install] {lbl}: {src.name} -> {dest}" + ("（已存在 → 备份后覆盖）" if dest.exists() else "（新文件）")
+            + f"  .meta {'保留 GUID ' + guid if guid else '新 GUID'} max {mx}")
+    log(f"[install] 来源记录  {sources}")
+    if existed:
+        log(f"[install] 备份      {backup_dir}")
     if args.dry_run:
         log("[install] --dry-run：以上为计划，未写入任何文件")
-        log("[install] SOURCES 条目预览:" + entry.rstrip())
         return 0
-
-    target.mkdir(parents=True, exist_ok=True)
-    if dest.exists() or meta.exists():
-        for b in ci.backup([dest, meta], backup_dir):
-            log(f"[install] 备份 {b}")
-    meta.write_text(ci.meta_text(guid, max_size), encoding="utf-8", newline="\n")
-    tmp = dest.with_name(dest.name + ".tmp")
-    Image.open(src).save(tmp, format="PNG", optimize=True)
-    tmp.replace(dest)
-    log(f"[install] 写入 {dest}  ({dest.stat().st_size // 1024} KB)  + {meta.name}")
+    for src, dest, mx, _ in files:
+        if not src.exists():
+            raise ToolError(f"源图不存在: {src}")
+    for src, dest, mx, _ in files:
+        meta = dest.with_name(dest.name + ".meta")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.exists() or meta.exists():
+            for b in ci.backup([dest, meta], backup_dir):
+                log(f"[install] 备份 {b}")
+        meta.write_text(ci.meta_text(ci.existing_guid(meta), mx), encoding="utf-8", newline="\n")
+        tmp = dest.with_name(dest.name + ".tmp")
+        Image.open(src).save(tmp, format="PNG", optimize=True)
+        tmp.replace(dest)
+        log(f"[install] 写入 {dest}  ({dest.stat().st_size // 1024} KB)  + {meta.name}")
     sources.parent.mkdir(parents=True, exist_ok=True)
     if not sources.exists():
         sources.write_text("# Card portrait sources\n\n由 `Tools/gf-sdwebui/run.ps1 install` 自动追加。每条记录对应 `Resources/Images/Cards/Characters` 中的一张立绘。\n",
@@ -915,15 +1005,50 @@ def cmd_install(cfg, chars, args):
     with sources.open("a", encoding="utf-8", newline="\n") as f:
         f.write(entry)
     log(f"[install] SOURCES 追加 {sources}")
-    if in_assets and not args.no_editor:
-        if ci.unity_ready(PROJECT_ROOT):
+    if args.no_editor:
+        return 0
+    rc = 0
+    if ci.unity_ready(PROJECT_ROOT):
+        for _, dest, mx, _ in files:
+            if assets not in dest.resolve().parents:
+                continue
             rel = dest.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
-            res = ci.apply_and_verify(PROJECT_ROOT, rel, max_size, log=log)
-            log(f"[install] 编辑器导入设置 {'OK' if res.get('ok') else '不一致/失败'}: {json.dumps(res, ensure_ascii=False)}")
+            res = ci.apply_and_verify(PROJECT_ROOT, rel, mx, log=log)
+            log(f"[install] 编辑器导入设置 {dest.name} {'OK' if res.get('ok') else '不一致/失败'}: {json.dumps(res.get('diff') or res.get('error') or 'match', ensure_ascii=False)}")
             if not res.get("ok"):
-                return 1
-        else:
-            log("[install] Unity 编辑器未就绪：.meta 已写好，下次打开/刷新时按该设置导入")
+                rc = 1
+    else:
+        log("[install] Unity 编辑器未就绪：.meta 已写好，下次打开/刷新时按该设置导入")
+    return rc
+
+
+def cmd_frames(cfg, chars, args):
+    """Framing audit: head top / centre of installed portraits vs the GfPortraitCrop bust square."""
+    cc = _import_card()
+    card = cfg.get("card", {})
+    chars_dir = PROJECT_ROOT / card.get("charactersDir", "Assets/Resources/Images/Cards/Characters")
+    rows, bad = [], []
+    for ch in select_characters(chars, args.ids, args.group, args.all):
+        key = ch.get("portraitKey", ch["id"])
+        p = chars_dir / f"{key}_01.png"
+        if not p.exists():
+            continue
+        try:
+            m = cc.measure_portrait(p)
+        except RuntimeError as e:
+            log(f"{key:<24} {e}")
+            continue
+        m["key"] = key
+        m["mech"] = is_mech(ch)
+        rows.append(m)
+        ok = m["inBust"] or m["mech"]
+        if not ok:
+            bad.append(key)
+        log(f"{key:<24} headTop {m['headTop']:>4}  headCx {m['headCx']:>6}  headW {m['headW']:>4}  feet {m['feet']:>4}  "
+            f"{'mech' if m['mech'] else ('OK' if m['inBust'] else 'OUTSIDE bust')}")
+    log(f"[frames] {len(rows)} 张，头部不在半身裁切区: {len(bad)} -> {' '.join(bad)}")
+    if args.json:
+        write_json(Path(args.json), {"bustRegion": list(cc.BUST_REGION), "frame": cc.FRAME, "rows": rows, "outside": bad})
     return 0
 
 
@@ -995,6 +1120,8 @@ def main(argv=None) -> int:
     p.add_argument("--baked", action="store_true", help="同时输出烘焙在 Tier 背景上的不透明版（敌人默认开）")
     p.add_argument("--no-baked", action="store_true")
     p.add_argument("--compare", help="与手工立绘对比（如 Assets/.../Asra_01.png，只读）")
+    p.add_argument("--framing", choices=["standard", "legacy"], help="取景：standard=统一头顶/脚底/头部居中（默认 config.card.framing），legacy=旧的整体高度 570")
+    p.add_argument("--no-bust", action="store_true", help="不输出头像/半身 <Key>_01_<seed>_bust.png")
     p.add_argument("--out", help="草稿根目录（默认 config.outputRoot）")
 
     p = sub.add_parser("fronts", help="给所有草稿的正面槽位打分，列出没有可用正面的角色（不抠图）")
@@ -1019,7 +1146,11 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("install", help="把选中的抠图装进游戏（Resources/Images/Cards/Characters）+ .meta + SOURCES")
     p.add_argument("id")
-    p.add_argument("--pick", required=True, help="草稿 s<seed>")
+    p.add_argument("--pick", required=True, help="草稿 s<seed>；best = 现有抠图里分数最高的（机械按 mech 质量分）")
+    p.add_argument("--layers", choices=["auto", "transparent", "baked", "both"], default="auto",
+                   help="auto：英雄=透明 <Key>_01；敌人=透明 <key>_01 + 烘焙 <key>（兜底）")
+    p.add_argument("--framing", choices=["standard", "legacy"])
+    p.add_argument("--no-bust", action="store_true", help="不安装 Busts/<Key>_01.png 头像")
     p.add_argument("--figure", type=int, help="强制取第几个人物（会重新抠图）")
     p.add_argument("--recut", action="store_true", help="重新抠图（如改了羽化/取景参数）")
     p.add_argument("--tier", help="敌人烘焙用的 Tier 背景（默认 config.card.defaultTier）")
@@ -1031,6 +1162,12 @@ def main(argv=None) -> int:
     p.add_argument("--dest-name", help="覆盖目标文件名（测试用，如 enemy_gfinstalltest）")
     p.add_argument("--dry-run", action="store_true")
 
+    p = sub.add_parser("frames", help="取景检查：已安装立绘的头顶/头部中心是否落在 GfPortraitCrop 半身裁切区")
+    p.add_argument("ids", nargs="*")
+    p.add_argument("--group", choices=["hero", "enemy", "repro"])
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--json")
+
     args = ap.parse_args(argv)
     try:
         cfg = load_json(Path(args.config))
@@ -1039,7 +1176,8 @@ def main(argv=None) -> int:
         chars = load_json(Path(args.characters))["characters"]
         return {"list": cmd_list, "check": cmd_check, "gen": cmd_gen, "sheet": cmd_sheet,
                 "compare": cmd_compare, "overview": cmd_overview, "cutout": cmd_cutout,
-                "fronts": cmd_fronts, "picks": cmd_picks, "install": cmd_install}[args.cmd](cfg, chars, args)
+                "fronts": cmd_fronts, "picks": cmd_picks, "install": cmd_install,
+                "frames": cmd_frames}[args.cmd](cfg, chars, args)
     except ToolError as e:
         print(f"[error] {e}", file=sys.stderr)
         return 2

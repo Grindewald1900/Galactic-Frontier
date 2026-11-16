@@ -28,6 +28,12 @@ BG_W, BG_H = 520, 600
 CHAR_RECT = (20, 20, 480, 576)  # x, y, w, h in 520x600 background pixels (x4 scale)
 TIERS = ["TierS", "TierA", "TierB", "TierC", "TierD", "TierE"]
 
+# Standard framing (500x600 portrait). GfPortraitCrop / CardReadabilityRules.PortraitBustUv crops a
+# top-centred square of side 0.38*600 = 228 px (x 136..364, y 0..228): the head must sit inside it.
+FRAME = {"headTop": 14, "feet": 582, "headCx": 250, "sideMargin": 6, "mechTop": 20, "mechWidth": 470}
+BUST_REGION = (136, 0, 364, 228)
+BUST_SIZE = 256
+
 
 def _np():
     import numpy as np
@@ -203,6 +209,207 @@ def fit_card(rgba: Image.Image, height: int = 570, top: int = 8, cx: float = 242
     return out, {"scale": round(scale, 4), "srcBox": bbox, "dstBox": [x, top, x + nw, top + nh], "feather": feather}
 
 
+def head_metrics(rgba: Image.Image) -> dict:
+    """Head position of a cut-out figure from its alpha mask (no ML): the head top is the first
+    row whose widest opaque run is >= 4.5% of the figure height (thin weapon tips / antennae /
+    hair strands above the head are narrower); head centre x = mean centre of the widest run over
+    the next 8% of the height. Returns pixel coords in `rgba`."""
+    np = _np()
+    a = np.asarray(rgba.getchannel("A")) > 128
+    ys = np.nonzero(a.any(1))[0]
+    xs = np.nonzero(a.any(0))[0]
+    if len(ys) == 0:
+        raise RuntimeError("抠图结果为空")
+    y0, y1, x0, x1 = int(ys[0]), int(ys[-1]), int(xs[0]), int(xs[-1])
+    H = y1 - y0 + 1
+
+    def widest(row):
+        r = np.concatenate([[0], row.astype(np.int8), [0]])
+        d = np.diff(r)
+        s, e = np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]
+        if len(s) == 0:
+            return 0, 0.0
+        k = int(np.argmax(e - s))
+        return int(e[k] - s[k]), float((s[k] + e[k] - 1) / 2)
+
+    thr = max(3, 0.045 * H)
+    top = y0
+    for y in range(y0, y0 + int(H * 0.35)):
+        w, _ = widest(a[y])
+        if w >= thr:
+            top = y
+            break
+    cs, ws = [], []
+    for y in range(top, min(y1, top + max(2, int(H * 0.08)))):
+        w, c = widest(a[y])
+        if w:
+            cs.append(c)
+            ws.append(w)
+    cx = float(np.median(cs)) if cs else (x0 + x1) / 2
+    return {"bbox": [x0, y0, x1 + 1, y1 + 1], "headTop": int(top), "headCx": round(cx, 1),
+            "headW": int(max(ws)) if ws else 0, "height": int(H)}
+
+
+def fit_standard(rgba: Image.Image, mech: bool = False, feather: float = 1.0, frame: dict | None = None
+                 ) -> tuple[Image.Image, dict]:
+    """Standard framing for every AI portrait: humans - head top at FRAME.headTop, feet (alpha bottom)
+    at FRAME.feet, head centre at x=FRAME.headCx (shrunk if props above the head or the width would
+    leave the card); mechs - bbox scaled to fit (mechTop..feet, mechWidth) and centred at headCx."""
+    f = dict(FRAME, **(frame or {}))
+    m = head_metrics(rgba)
+    x0, y0, x1, y1 = m["bbox"]
+    fig = rgba.crop((x0, y0, x1, y1))
+    fw, fh = fig.size
+    side = f["sideMargin"]
+    if mech:
+        scale = min((f["feet"] - f["mechTop"]) / fh, f["mechWidth"] / fw)
+        anchor_x = fw / 2
+        top_y = f["feet"] - fh * scale
+    else:
+        head_off = m["headTop"] - y0                     # props above the head (px, source)
+        scale = (f["feet"] - f["headTop"]) / max(1, fh - head_off)
+        if (f["headTop"] - head_off * scale) < 0:          # keep weapon tips / ears inside the card
+            scale = f["feet"] / fh
+        anchor_x = m["headCx"] - x0
+        top_y = f["feet"] - fh * scale
+    # width: the head anchor stays at headCx unless the figure would leave the card
+    left_need = anchor_x * scale
+    right_need = (fw - anchor_x) * scale
+    cx = f["headCx"]
+    room_l, room_r = cx - side, CARD_W - side - cx
+    if left_need > room_l or right_need > room_r:
+        if fw * scale > CARD_W - 2 * side:
+            scale = (CARD_W - 2 * side) / fw
+            top_y = f["feet"] - fh * scale
+            left_need = anchor_x * scale
+    nw, nh = max(1, round(fw * scale)), max(1, round(fh * scale))
+    x = round(cx - anchor_x * scale)
+    x = min(max(x, side), CARD_W - side - nw)
+    y = round(top_y)
+    out = Image.new("RGBA", (CARD_W, CARD_H), (0, 0, 0, 0))
+    out.alpha_composite(fig.resize((nw, nh), Image.LANCZOS), (x, y))
+    out = feather_alpha(out, feather)
+    head_top = round(y + (m["headTop"] - y0) * scale)
+    head_cx = round(x + (m["headCx"] - x0) * scale, 1)
+    head_w = round(m["headW"] * scale)
+    info = {"framing": "mech" if mech else "standard", "scale": round(scale, 4), "srcBox": m["bbox"],
+            "dstBox": [x, y, x + nw, y + nh], "feather": feather,
+            "head": {"top": head_top, "cx": head_cx, "w": head_w}}
+    info["headInBust"] = bool(mech or head_in_bust(head_top, head_cx, head_w, nh))
+    return out, info
+
+
+def head_in_bust(head_top: float, head_cx: float, head_w: float, fig_h: float) -> bool:
+    """Head box (top .. top + ~13% of figure height, cx +- w/2) inside the GfPortraitCrop square."""
+    bx0, by0, bx1, by1 = BUST_REGION
+    hh = max(head_w, 0.13 * fig_h)
+    return (bx0 <= head_cx - head_w / 2 and head_cx + head_w / 2 <= bx1
+            and by0 <= head_top and head_top + hh <= by1)
+
+
+def measure_portrait(path: Path) -> dict:
+    """Head metrics of an installed 500x600 portrait (for the framing audit)."""
+    im = Image.open(path).convert("RGBA")
+    m = head_metrics(im)
+    x0, y0, x1, y1 = m["bbox"]
+    m["inBust"] = head_in_bust(m["headTop"], m["headCx"], m["headW"], y1 - y0)
+    m["feet"] = y1
+    return m
+
+
+def make_bust(card: Image.Image, fit: dict, size: int = BUST_SIZE) -> Image.Image:
+    """Dedicated head-and-shoulders sprite (size x size, transparent) from a framed portrait:
+    humans - square of side 0.40*figure height centred on the head, starting 0.04*h above it;
+    mechs - top-centred square of the figure (side = min(w, 0.6*h))."""
+    x0, y0, x1, y1 = fit["dstBox"]
+    w, h = x1 - x0, y1 - y0
+    if fit.get("framing") == "mech":
+        sidepx = min(w, 0.6 * h)
+        cx, top = (x0 + x1) / 2, y0
+    else:
+        sidepx = 0.40 * h
+        cx, top = fit["head"]["cx"], fit["head"]["top"] - 0.04 * h
+    left = cx - sidepx / 2
+    box = tuple(round(v) for v in (left, top, left + sidepx, top + sidepx))
+    pad = Image.new("RGBA", (CARD_W + 400, CARD_H + 400), (0, 0, 0, 0))
+    pad.alpha_composite(card, (200, 200))
+    crop = pad.crop((box[0] + 200, box[1] + 200, box[2] + 200, box[3] + 200))
+    return crop.resize((size, size), Image.LANCZOS)
+
+
+def largest_figure_box(sheet: Image.Image, pad: int = 16) -> tuple[int, int, int, int]:
+    """Single-view sheet (mech_single) or fallback: bbox of the biggest non-white blob."""
+    np = _np()
+    import cv2
+    mask = nonwhite_mask(sheet).astype(np.uint8)
+    mask = cv2.dilate(mask, np.ones((9, 9), np.uint8))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+    if n <= 1:
+        raise RuntimeError("找不到主体：白底分割为空")
+    k = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    x, y, w, h = stats[k, :4]
+    W, H = sheet.size
+    return int(max(0, x - pad)), int(max(0, y - pad)), int(min(W, x + w + pad)), int(min(H, y + h + pad))
+
+
+def is_single_view(sheet: Image.Image) -> bool:
+    return sheet.height >= sheet.width * 0.9
+
+
+MECH_GOOD = ("no_humans", "robot", "mecha", "science_fiction")
+MECH_BAD = ("1girl", "1boy", "multiple_views", "humanoid_robot", "android", "reference_sheet")
+
+
+def wd_tags(crop: Image.Image, tags) -> dict | None:
+    m = _wd_load()
+    if not m:
+        return None
+    np = _np()
+    sess, names = m
+    inp = sess.get_inputs()[0]
+    S = inp.shape[1]
+    img = crop.convert("RGB")
+    w, h = img.size
+    side = max(w, h)
+    sq = Image.new("RGB", (side, side), (255, 255, 255))
+    sq.paste(img, ((side - w) // 2, (side - h) // 2))
+    a = np.asarray(sq.resize((S, S), Image.BICUBIC), dtype=np.float32)[:, :, ::-1]
+    p = sess.run(None, {inp.name: np.ascontiguousarray(a[None])})[0][0]
+    return {t: round(float(p[names.index(t)]), 3) for t in tags if t in names}
+
+
+def mech_quality(sheet: Image.Image, cut: Image.Image, box) -> dict:
+    """Auto-pick score for mech drafts (no face): WD14 no_humans/robot minus human/multi-view tags,
+    minus penalties for a subject touching the frame (cropped), extra blobs (multi views) or a
+    mostly semi-transparent cutout (background removal failed)."""
+    np = _np()
+    t = wd_tags(sheet.crop(box), MECH_GOOD + MECH_BAD) or {}
+    good = t.get("no_humans", 0) + 0.5 * max(t.get("robot", 0), t.get("mecha", 0))
+    bad = max([t.get(k, 0) for k in MECH_BAD] + [0])
+    W, H = sheet.size
+    x0, y0, x1, y1 = box
+    touch = sum([x0 <= 2, y0 <= 2, x1 >= W - 2, y1 >= H - 2])
+    al = np.asarray(cut.getchannel("A")) > 128
+    fill = float(al.mean())
+    blobs = 0
+    try:
+        import cv2
+        n, _, st, _ = cv2.connectedComponentsWithStats(al.astype(np.uint8), 8)
+        if n > 1:
+            areas = st[1:, cv2.CC_STAT_AREA]
+            blobs = int((areas >= areas.max() * 0.15).sum()) - 1
+    except Exception:  # noqa: BLE001
+        pass
+    # rembg failures leave a ghostly, mostly semi-transparent subject: share of soft alpha pixels
+    a = np.asarray(cut.getchannel("A"))
+    on = a > 20
+    soft = float(((a > 20) & (a < 235)).sum() / max(int(on.sum()), 1))
+    score = (good - bad - 0.25 * touch - 0.2 * blobs - (0.3 if fill < 0.08 else 0)
+             - max(0.0, soft - 0.3) / 0.7)
+    return {"score": round(score, 3), "tags": t, "touch": touch, "blobs": blobs, "fill": round(fill, 3),
+            "soft": round(soft, 3)}
+
+
 def compose_preview(portrait: Image.Image, bg_path: Path) -> Image.Image:
     bg = Image.open(bg_path).convert("RGBA").resize((BG_W, BG_H), Image.LANCZOS)
     x, y, w, h = CHAR_RECT
@@ -359,8 +566,13 @@ def score_sheet(sheet: Image.Image, pose: Path | None, cands: list[int]) -> dict
 
 def run(sheet_path: Path, out_dir: Path, name: str, *, figure: int, pose: Path | None, model: str,
         bg_dir: Path, tier: str, height: int, top: int, cx: float, compare: Path | None = None,
-        baked: bool = False, feather: float = 1.0, suffix: str = "", log=print) -> dict:
+        baked: bool = False, feather: float = 1.0, suffix: str = "", log=print,
+        framing: str = "standard", mech: bool = False, bust: bool = True) -> dict:
     sheet = Image.open(sheet_path).convert("RGB")
+    if mech:
+        return _run_mech(sheet, sheet_path, out_dir, name, figure=figure, model=model, bg_dir=bg_dir, tier=tier,
+                         baked=baked, feather=feather, suffix=suffix, log=log, framing=framing, bust=bust,
+                         height=height, top=top, cx=cx)
     auto = isinstance(figure, (list, tuple))
     cands = list(figure) if auto else [figure]
     scores, boxes = {}, {}
@@ -381,7 +593,52 @@ def run(sheet_path: Path, out_dir: Path, name: str, *, figure: int, pose: Path |
     box = boxes[figure]
     crop = sheet.crop(box)
     cut = clean_alpha(remove_bg(crop, model))
-    card, fit = fit_card(cut, height=height, top=top, cx=cx, feather=feather)
+    if framing == "standard":
+        card, fit = fit_standard(cut, mech=False, feather=feather)
+    else:
+        card, fit = fit_card(cut, height=height, top=top, cx=cx, feather=feather)
+    return _finish(sheet_path, out_dir, name, crop, box, card, fit, {"figure": figure, "faceScores": scores},
+                   model=model, bg_dir=bg_dir, tier=tier, baked=baked, suffix=suffix, compare=compare,
+                   bust=bust, log=log)
+
+
+def _run_mech(sheet, sheet_path, out_dir, name, *, figure, model, bg_dir, tier, baked, feather, suffix, log,
+              framing, bust, height, top, cx) -> dict:
+    """mech mode: no front view to find. Single-view sheets (mech_single) -> the biggest subject;
+    old multi-view sheets -> every figure column is cut and the best mech_quality one wins
+    (or --figure N)."""
+    if is_single_view(sheet):
+        boxes = {0: largest_figure_box(sheet)}
+    else:
+        segs = white_segments(nonwhite_mask(sheet))
+        H = sheet.height
+        boxes = {i: (int(max(0, a - 12)), 0, int(min(sheet.width, b + 12)), H) for i, (a, b) in enumerate(segs)}
+        if isinstance(figure, int) and figure in boxes:
+            boxes = {figure: boxes[figure]}
+    if not boxes:
+        raise RuntimeError("找不到主体")
+    best = None
+    for fi, box in boxes.items():
+        crop = sheet.crop(box)
+        cut = clean_alpha(remove_bg(crop, model))
+        q = mech_quality(sheet, cut, box)
+        if best is None or q["score"] > best[3]["score"]:
+            best = (fi, box, cut, q, crop)
+    fi, box, cut, q, crop = best
+    if framing == "standard":
+        card, fit = fit_standard(cut, mech=True, feather=feather)
+    else:
+        card, fit = fit_card(cut, height=height, top=top, cx=cx, feather=feather)
+    return _finish(sheet_path, out_dir, name, crop, box, card, fit,
+                   {"figure": fi, "faceScores": {}, "mechQuality": q, "singleView": is_single_view(sheet)},
+                   model=model, bg_dir=bg_dir, tier=tier, baked=baked, suffix=suffix, compare=None,
+                   bust=bust, log=log)
+
+
+def _finish(sheet_path, out_dir, name, crop, box, card, fit, extra, *, model, bg_dir, tier, baked, suffix,
+            compare, bust, log) -> dict:
+    figure = extra.get("figure")
+    scores = extra.get("faceScores", {})
     out_dir.mkdir(parents=True, exist_ok=True)
     tag = sheet_path.stem.rsplit("_", 1)[-1]
     tag = tag if tag[:1] == "s" and tag[1:].isdigit() else ""
@@ -398,6 +655,13 @@ def run(sheet_path: Path, out_dir: Path, name: str, *, figure: int, pose: Path |
         panels.append((t, compose_preview(card, bg_dir / f"{t}_Default.png")))
     info = {"sheet": str(sheet_path), "seedTag": tag, "name": name, "figure": figure, "faceScores": scores, "cropBox": list(box), "model": model,
             "fit": fit, "portrait": str(portrait), "preview": str(preview), "tier": tier}
+    info.update({k: v for k, v in extra.items() if k not in ("figure", "faceScores")})
+    if bust:
+        bimg = make_bust(card, fit)
+        bpath = out_dir / ((f"{name}_01_{tag}" if tag else f"{name}_01") + suffix + "_bust.png")
+        bimg.save(bpath, optimize=True)
+        info["bust"] = str(bpath)
+        panels.append(("bust", bimg))
     if baked:
         bk = out_dir / f"{stem}_baked_{tier}.png"
         prev.convert("RGB").save(bk)
@@ -413,6 +677,10 @@ def run(sheet_path: Path, out_dir: Path, name: str, *, figure: int, pose: Path |
     review_sheet(panels, review)
     info["review"] = str(review)
     (out_dir / f"{stem}_card.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
-    log(f"[cutout] {name}: fig#{figure} {scores if len(scores) > 1 else ''} crop {box} scale {fit['scale']} -> {portrait.name}, {preview.name}"
+    log(f"[cutout] {name}: fig#{figure} {scores if len(scores) > 1 else ''}"
+        + (f"mech q={extra['mechQuality']['score']} " if "mechQuality" in extra else "")
+        + f"crop {box} {fit.get('framing', 'legacy')} scale {fit['scale']}"
+        + ("" if fit.get("headInBust", True) else " HEAD-OUTSIDE-BUST")
+        + f" -> {portrait.name}, {preview.name}"
         + (f"  IoU vs {compare.name} = {info['compare']['alphaIoU']}" if "compare" in info else ""))
     return info

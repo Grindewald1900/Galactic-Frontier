@@ -80,6 +80,33 @@
         "enabled": false
       },
       "negativeExtra": "mecha,gundam,(humanoid:1.3),android,power armor,close-up,cropped,out of frame,portrait,upper body,1girl,1boy,"
+    },
+    "mech_single": {
+      "description": "机械/无人机敌人单视图（卡牌立绘用）：同模型同画风，竖幅 512x640 单个主体、白底。主体词要写非人形结构（robot animal / quadruped / tripod / tank treads / quadcopter）+ (full body)，不要写 robot / object focus（前者出人形机甲，后者会特写裁切）；cutout 按 mech 模式取最大主体",
+      "promptLines": [
+        "masterpiece,best quality,no humans,{tags}(full body:1.3),",
+        "centered,simple background,(white background:1.6),",
+        "game cg,faux_traditional_media,science fiction,"
+      ],
+      "defaultSubject": "no humans",
+      "lora": null,
+      "sampler": "DPM++ 2M",
+      "scheduler": "Karras",
+      "steps": 25,
+      "cfgScale": 7,
+      "width": 512,
+      "height": 640,
+      "hires": {
+        "enabled": true,
+        "scale": 2,
+        "upscaler": "R-ESRGAN 4x+",
+        "denoise": 0.55,
+        "secondPassSteps": 0
+      },
+      "controlnet": {
+        "enabled": false
+      },
+      "negativeExtra": "(multiple views:1.4),reference sheet,turnaround,character sheet,(mecha:1.3),gundam,(close-up:1.5),(cropped:1.5),(out of frame:1.5),portrait,upper body,text,logo,signature,dark background,grey background,(scenery:1.2)"
     }
   },
   "card": {
@@ -90,6 +117,9 @@
     "frontSlots": {"forward_first.png": [2, 0], "front_first.png": [0], "backward_first.png": [0]},
     "mechFigure": 0,
     "featherPx": 1.0,
+    "framing": "standard",
+    "framingNote": "standard：人物头顶 y=14、脚底 y=582、头部中心 x=250（500x600），保证头部落在 GfPortraitCrop 的顶部居中 228px 方块里；机械按主体包围盒缩放居中。头像 Busts/<Key>_01.png 256x256。",
+    "bustDir": "Assets/Resources/Images/Cards/Busts",
     "charactersDir": "Assets/Resources/Images/Cards/Characters",
     "sourcesFile": "Assets/Art/CardPortraits/SOURCES.md",
     "protected": ["Asra_01", "Sernia_01", "Magki_01", "Ibalon_01", "Ibalon", "Luna", "Luna2"],

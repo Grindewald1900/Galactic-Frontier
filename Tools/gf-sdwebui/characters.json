@@ -468,6 +468,16 @@
       "tags": "scavenger,patchwork armor,rust,gas mask,pipe weapon,"
     },
     {
+      "id": "enemy_outer_guard",
+      "group": "enemy",
+      "portraitKey": "enemy_outer_guard",
+      "nameZh": "外缘护卫",
+      "note": "外缘区 Guard 职业敌人（Lane Raider 航道劫掠者、Escort Guard 护航卫兵等）的立绘；人形",
+      "profile": "turnaround",
+      "subject": "1boy,male focus",
+      "tags": "frontier guard,security officer,riot shield,body armor,helmet,visor,olive drab and gunmetal armor,"
+    },
+    {
       "id": "enemy_mining_raider",
       "group": "enemy",
       "portraitKey": "enemy_mining_raider",
@@ -535,65 +545,110 @@
       "group": "enemy",
       "portraitKey": "enemy_guard",
       "nameZh": "护卫无人机",
-      "profile": "mech",
+      "note": "外缘/通用 Guard 角色（Lane Raider 等 Guard 职业敌人的兜底立绘）",
+      "profile": "mech_single",
       "subject": "no humans",
-      "tags": "hovering shield drone,quadruped drone,shield generator,armored chassis,olive drab and rust orange color scheme,outer rim pirates,",
-      "negativeExtra": "(humanoid:1.5),bipedal,arms,human head,"
+      "tags": "(robot animal:1.3),(quadruped robot:1.3),sentry robot,armored shell,red sensor eye,shoulder gun pods,shield plates,olive drab and rust orange color scheme,",
+      "negativeExtra": "(humanoid:1.5),(humanoid robot:1.5),(1girl:1.5),(1boy:1.5),human,bipedal,human head,face,android,cyborg,power armor,camera,photography,photorealistic,"
     },
     {
       "id": "enemy_support",
       "group": "enemy",
       "portraitKey": "enemy_support",
       "nameZh": "支援无人机",
-      "profile": "mech",
+      "note": "Support/Caster 职业兜底立绘",
+      "profile": "mech_single",
       "subject": "no humans",
-      "tags": "support drone,floating robot,repair arms,medical cross,white and teal color scheme,"
+      "tags": "(floating drone:1.3),(quadcopter:1.2),propellers,mechanical repair arms,medical cross emblem,antenna,white and teal color scheme,",
+      "negativeExtra": "(humanoid:1.5),(humanoid robot:1.5),(1girl:1.5),(1boy:1.5),human,bipedal,human head,face,android,cyborg,power armor,camera,photography,photorealistic,"
     },
     {
       "id": "enemy_mining_guard",
       "group": "enemy",
       "portraitKey": "enemy_mining_guard",
       "nameZh": "矿区机甲",
-      "profile": "mech",
+      "note": "矿脉 Guard",
+      "profile": "mech_single",
       "subject": "no humans",
-      "tags": "mining mech,drill arm,heavy robot,yellow and black hazard stripes,industrial color scheme,"
+      "tags": "(robot animal:1.2),(quadruped robot:1.3),heavy mining walker,drill arm,boxy armored hull,yellow and black hazard stripes,industrial color scheme,",
+      "negativeExtra": "(humanoid:1.5),(humanoid robot:1.5),(1girl:1.5),(1boy:1.5),human,bipedal,human head,face,android,cyborg,power armor,camera,photography,photorealistic,"
     },
     {
       "id": "enemy_abyss_guard",
       "group": "enemy",
       "portraitKey": "enemy_abyss_guard",
       "nameZh": "深渊守卫",
-      "profile": "mech",
+      "note": "深渊 Guard",
+      "profile": "mech_single",
       "subject": "no humans",
-      "tags": "biomechanical,organic armor,monster,glowing core,deep purple and bioluminescent cyan color scheme,"
+      "tags": "(biomechanical creature:1.3),(beast:1.2),quadruped,organic armor plates,tentacles,glowing core,deep purple and bioluminescent cyan color scheme,",
+      "negativeExtra": "(humanoid:1.5),(humanoid robot:1.5),(1girl:1.5),(1boy:1.5),human,bipedal,human head,face,android,cyborg,power armor,camera,photography,photorealistic,"
     },
     {
       "id": "enemy_anchor_guard",
       "group": "enemy",
       "portraitKey": "enemy_anchor_guard",
       "nameZh": "锚点哨戒机",
-      "profile": "mech",
+      "note": "锚点 Guard",
+      "profile": "mech_single",
       "subject": "no humans",
-      "tags": "sentry turret robot,tripod legs,antenna array,white and navy blue color scheme,frontier station,",
-      "negativeExtra": "(humanoid:1.5),bipedal,arms,human head,"
+      "tags": "(gun turret:1.3),(tripod legs:1.2),sci-fi weapon emplacement,sensor dome,antenna array,white and navy blue color scheme,",
+      "negativeExtra": "(humanoid:1.5),(humanoid robot:1.5),(1girl:1.5),(1boy:1.5),human,bipedal,human head,face,android,cyborg,power armor,camera,photography,photorealistic,"
     },
     {
       "id": "enemy_mid_static",
       "group": "enemy",
       "portraitKey": "enemy_mid_static",
       "nameZh": "静电干扰体",
-      "profile": "mech",
+      "note": "中期 enc_mid_static：Static Pylon 静电塔 / Static Drone 静电无人机（机械）",
+      "profile": "mech_single",
       "subject": "no humans",
-      "tags": "floating machine,orb,electric sparks,static,silver and electric blue color scheme,"
+      "tags": "(tesla coil tower:1.3),(tripod legs:1.1),sci-fi pylon machine,electric arcs,glowing coils,silver and electric blue color scheme,",
+      "negativeExtra": "(humanoid:1.5),(humanoid robot:1.5),(1girl:1.5),(1boy:1.5),human,bipedal,human head,face,android,cyborg,power armor,camera,photography,photorealistic,"
     },
     {
       "id": "enemy_mid_signal",
       "group": "enemy",
       "portraitKey": "enemy_mid_signal",
       "nameZh": "信号鬼影",
-      "profile": "mech",
+      "note": "中期 enc_mid_signal：Signal Core 信号核心 / Signal Jammer 信号干扰机 / Signal Guard 信号护卫，及 anchor 区 Raider（机械）",
+      "profile": "mech_single",
       "subject": "no humans",
-      "tags": "drone swarm,antennas,signal waves,glitch,dark grey and magenta color scheme,"
+      "tags": "(sci-fi jammer machine:1.3),(tripod legs:1.1),spherical core,satellite dish,antenna array,signal waves,dark grey and magenta color scheme,",
+      "negativeExtra": "(humanoid:1.5),(humanoid robot:1.5),(1girl:1.5),(1boy:1.5),human,bipedal,human head,face,android,cyborg,power armor,camera,photography,photorealistic,"
+    },
+    {
+      "id": "enemy_mid_patrol",
+      "group": "enemy",
+      "portraitKey": "enemy_mid_patrol",
+      "nameZh": "工坊巡逻",
+      "note": "中期 enc_mid_patrol：Workshop Patrol 工坊巡逻（Guard，机械巡逻机）",
+      "profile": "mech_single",
+      "subject": "no humans",
+      "tags": "(tracked security robot:1.3),(tank treads:1.3),boxy body,sensor turret head,warning lights,gunmetal grey and safety orange color scheme,",
+      "negativeExtra": "(humanoid:1.5),(humanoid robot:1.5),(1girl:1.5),(1boy:1.5),human,bipedal,human head,face,android,cyborg,power armor,camera,photography,photorealistic,"
+    },
+    {
+      "id": "enemy_mid_overcharge",
+      "group": "enemy",
+      "portraitKey": "enemy_mid_overcharge",
+      "nameZh": "过载核心",
+      "note": "中期 enc_mid_overcharge：Overcharge Core 过载核心 / Capacitor Guard 电容护卫（机械）",
+      "profile": "mech_single",
+      "subject": "no humans",
+      "tags": "(robot animal:1.1),(quadruped robot:1.2),glowing reactor core on back,capacitor coils,heavy armored frame,black and amber color scheme,",
+      "negativeExtra": "(humanoid:1.5),(humanoid robot:1.5),(1girl:1.5),(1boy:1.5),human,bipedal,human head,face,android,cyborg,power armor,camera,photography,photorealistic,"
+    },
+    {
+      "id": "enemy_mid_echo",
+      "group": "enemy",
+      "portraitKey": "enemy_mid_echo",
+      "nameZh": "回声侦察",
+      "note": "中期 enc_mid_echo：Echo Scout 回声侦察 / Echo Relay 回声中继；mid_patrol 的 Lane Skimmer 航道掠艇也用此图（机械）",
+      "profile": "mech_single",
+      "subject": "no humans",
+      "tags": "(drone:1.3),(quadcopter:1.2),propellers,sonar dish,relay antenna,swept wings,pale green and dark grey color scheme,",
+      "negativeExtra": "(humanoid:1.5),(humanoid robot:1.5),(1girl:1.5),(1boy:1.5),human,bipedal,human head,face,android,cyborg,power armor,camera,photography,photorealistic,"
     }
   ]
 }
