@@ -15,6 +15,8 @@
 
   -BaselineSet <name>  Screenshots/baseline/<name>/ PNGs override same-named root baselines (e.g. midgame missions).
   -FailOnDiff          With -VisualDiff: any FAIL / size mismatch / nothing compared flips ok=false (exit 1).
+  -BattleLogStates closed,open  Capture each battle with the log drawer in each state; "open" shots get a -log_open suffix.
+                       Empty (default) leaves the drawer as the game opened it.
 #>
 [CmdletBinding()]
 param(
@@ -30,6 +32,7 @@ param(
     [switch] $VisualDiff,
     [string[]] $BaselineSet = @(),
     [switch] $FailOnDiff,
+    [string[]] $BattleLogStates = @(),
     [int] $Width = 1600,
     [int] $Height = 900,
     [int] $TimeoutSec = 180
@@ -355,22 +358,31 @@ try {
                     Write-Warning "jump_battle failed for $enc"
                 }
                 Wait-FramesGrown -Seconds 20 | Out-Null
-                $cap = Invoke-Cmd -Command @(
-                    "gf", "capture_screen", "--",
-                    "--screen-id", "battle",
-                    "--width", "$Width",
-                    "--height", "$Height"
-                ) -Timeout 180
-                $step.exitCode = $cap.ExitCode
-                $src = Get-ResultPath $cap
-                if ($src) {
-                    $name = ("{0:D2}-battle-{1}.png" -f $index, ($enc -replace '[^\w\-]', '_'))
-                    $dest = Copy-Shot $src $name
-                    $step.path = $dest
-                    $summary.shots += $dest
-                } else {
-                    $summary.ok = $false
-                    Write-Warning "No capture path for battle $enc"
+                $logStates = @($BattleLogStates | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
+                if ($logStates.Count -eq 0) { $logStates = @("") }
+                $step.paths = @()
+                foreach ($logState in $logStates) {
+                    $capArgs = @(
+                        "gf", "capture_screen", "--",
+                        "--screen-id", "battle",
+                        "--width", "$Width",
+                        "--height", "$Height"
+                    )
+                    if ($logState) { $capArgs += @("--battle-log", $logState) }
+                    $cap = Invoke-Cmd -Command $capArgs -Timeout 180
+                    $step.exitCode = $cap.ExitCode
+                    $src = Get-ResultPath $cap
+                    if ($src) {
+                        $suffix = if ($logState -eq "open") { "-log_open" } else { "" }
+                        $name = ("{0:D2}-battle-{1}{2}.png" -f $index, ($enc -replace '[^\w\-]', '_'), $suffix)
+                        $dest = Copy-Shot $src $name
+                        $step.path = $dest
+                        $step.paths += $dest
+                        $summary.shots += $dest
+                    } else {
+                        $summary.ok = $false
+                        Write-Warning "No capture path for battle $enc ($logState)"
+                    }
                 }
             }
             "screen" {

@@ -372,6 +372,19 @@ namespace Assets.Resources.Scripts.Cards
             transform.DOScale(new Vector3(cardScale, cardScale, 1f), animationDuration).SetEase(Ease.InBack);
             ApplyUiEffects(selected: false);
         }
+        /// <summary>
+        /// Re-reads the rest pose after the battle board re-parents this card into a layout slot,
+        /// so attack flights, shakes, and hit pulses return to the slot centre at rest scale.
+        /// </summary>
+        public void ResetRestPose()
+        {
+            startPos = transform.localPosition;
+            originalScale = transform.localScale.sqrMagnitude > 0.001f ? transform.localScale : Vector3.one;
+            var hover = GetComponent<GfCardHoverLift>();
+            if (hover != null)
+                hover.Recapture();
+        }
+
         public void SetCardScale(float scale)
         {
             cardScale = scale;

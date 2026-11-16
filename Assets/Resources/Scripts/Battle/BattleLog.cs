@@ -117,6 +117,9 @@ namespace Assets.Resources.Scripts.Battle
             if (parts.Count == 0) return;
             bool skill = attacker != null && attacker == currentActor && currentSpecial;
             string tag = skill ? UiText.T("[Skill]", "[技能]") : UiText.T("[Attack]", "[普攻]");
+            // Tag carries the acting side's colour so ally and enemy lines read apart at a glance.
+            if (attacker != null)
+                tag = Color(attacker.isPlayerCard ? PlayerHex : EnemyHex, tag);
             var sb = new StringBuilder();
             sb.Append(Unit(attacker)).Append(' ').Append(tag).Append(" → ").Append(Unit(target)).Append(": ");
             sb.Append(string.Join(UiText.T(", ", "、"), parts));

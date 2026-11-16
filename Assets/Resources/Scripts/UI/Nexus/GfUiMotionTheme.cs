@@ -33,6 +33,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public float PanelEnterSeconds = UiMotionRules.PanelEnterSeconds;
         public float PanelEnterOffsetY = UiMotionRules.PanelEnterOffsetY;
 
+        [Header("Battle log drawer")]
+        public float BattleLogSlideSeconds = BattleLayoutRules.LogSlideSeconds;
+
         public bool IsValid()
         {
             return UiMotionRules.IsValid(
@@ -65,6 +68,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             DamagePopStartScale = UiMotionRules.DamagePopStartScale;
             PanelEnterSeconds = UiMotionRules.PanelEnterSeconds;
             PanelEnterOffsetY = UiMotionRules.PanelEnterOffsetY;
+            BattleLogSlideSeconds = BattleLayoutRules.LogSlideSeconds;
         }
     }
 }

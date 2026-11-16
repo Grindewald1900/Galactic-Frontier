@@ -15,6 +15,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             CaptureRest();
         }
 
+        /// <summary>Call after the card is moved to a new rest pose (battle board slot).</summary>
+        public void Recapture() => CaptureRest();
+
         void CaptureRest()
         {
             restLocalPos = transform.localPosition;

@@ -734,7 +734,7 @@ namespace Assets.Resources.Scripts.Battle
                         continue;
                     }
 
-                    card.Highlight(DefaultProperty.highlightCardScale);
+                    card.Highlight(BattleLayoutRules.ActiveCardScale);
 
                     if (card.IsMaxEnergy())
                     {
@@ -752,7 +752,7 @@ namespace Assets.Resources.Scripts.Battle
                     }
 
                     BattleLog.EndAction();
-                    card.Unhighlight(DefaultProperty.defaultCardScale);
+                    card.Unhighlight(BattleLayoutRules.RestCardScale);
                     CaptureLiveSession();
 
                     if (!HasAliveCards(playerCards) || !HasAliveCards(enemyCards))

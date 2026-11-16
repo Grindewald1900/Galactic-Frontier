@@ -8,6 +8,7 @@ using Assets.Resources.Scripts.Scene;
 using Assets.Resources.Scripts.Utils;
 using Assets.Resources.Scripts.World.Domain;
 using Assets.Scripts.Utils;
+using LitMotion;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,14 +25,20 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private TextMeshProUGUI modeLabel;
         private TextMeshProUGUI logLabel;
         private TextMeshProUGUI logHeader;
-        private TextMeshProUGUI tabLabel;
+        private TextMeshProUGUI logButtonLabel;
         private TextMeshProUGUI allyHpLabel;
         private TextMeshProUGUI enemyHpLabel;
         private TextMeshProUGUI intentLabel;
         private TextMeshProUGUI energyLabel;
         private Image allyHpFill;
         private Image enemyHpFill;
+        private RectTransform chromeRect;
         private RectTransform logPanel;
+        private RectTransform logContent;
+        private RectTransform battleBoard;
+        private MotionHandle logMotion;
+        private float logWidth;
+        private float lastChromeWidth = -1f;
         private ScrollRect logScroll;
         private bool logOpen;
         private bool logDirty;
@@ -40,12 +47,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private int unread;
         private int lastRound = -1;
 
-        private const float LogWidth = UiChromeRules.BattleLogWidth;
-        private const float TabWidth = 40f;
-        private const float TabHeight = 104f;
-        private const float OpenX = -8f;
-        private const float ClosedX = LogWidth;
-        private const float LogSlideSeconds = 0.18f;
+        private const string LogOpenPrefKey = "gf_battle_log_open";
+
+        public static BattleChrome Instance { get; private set; }
+
+        /// <summary>True while the log drawer is open (or opening).</summary>
+        public bool LogOpen => logOpen;
         private readonly System.Collections.Generic.List<BannerHud> bannerHuds =
             new System.Collections.Generic.List<BannerHud>();
 
@@ -67,8 +74,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private void Build()
         {
+            Instance = this;
             Canvas chrome = NexusUiFactory.CreateCanvas("Battle Chrome", 120, true);
             chrome.transform.SetParent(transform, false);
+            chromeRect = chrome.GetComponent<RectTransform>();
 
             ApplyRegionBattleBackdrop(chrome.transform);
 
@@ -177,7 +186,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             BuildTeamStrip(chrome.transform);
             BuildIntentStrip(chrome.transform);
-            BuildLogSidebar(chrome.transform);
+            BuildBattleLayout(chrome.transform, top.transform);
             string formationHint = QuestService.FormationBattleHint();
             if (!string.IsNullOrEmpty(formationHint))
                 BattleLog.Add($"<color=#E8A832>{formationHint}</color>");
@@ -509,21 +518,86 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
         }
 
-        /// <summary>
-        /// Right-edge log drawer. The tab stays on screen; the panel slides off the right edge when closed.
-        /// Starts open unless that would cover a living enemy card; the tab shows an unread count while closed.
-        /// </summary>
-        private void BuildLogSidebar(Transform chrome)
-        {
-            float top = NexusTheme.TopBarHeight + UiChromeRules.BattleIntentHeight + 8f;
-            // BattleScene's SpeedControlPanel occupies the bottom-right corner up to ~70px.
-            // Team strip sits above the status bar — keep the log clear of both.
-            float bottom = Mathf.Max(
-                NexusTheme.StatusBarHeight + UiChromeRules.BattleTeamStripHeight + 8f, 80f);
+        private static float LayoutTop => NexusTheme.TopBarHeight + UiChromeRules.BattleIntentHeight;
 
-            var panelObject = NexusUiFactory.CreatePanel(
+        private static float LayoutBottom => NexusTheme.StatusBarHeight + UiChromeRules.BattleTeamStripHeight;
+
+        /// <summary>
+        /// One parent for the board and the log: BattleBoard (cards, nameplates, VS) fills the width
+        /// the log drawer leaves free; the world-space card panels follow its card area.
+        /// </summary>
+        private void BuildBattleLayout(Transform chrome, Transform topBar)
+        {
+            var root = NexusUiFactory.CreatePanel(
                 chrome,
-                "Battle Log",
+                "Battle Layout",
+                new Color(0f, 0f, 0f, 0f),
+                Vector2.zero,
+                Vector2.one,
+                new Vector2(0f, LayoutBottom),
+                new Vector2(0f, -LayoutTop),
+                false);
+
+            battleBoard = NexusUiFactory.CreatePanel(
+                root.transform,
+                "BattleBoard",
+                new Color(0f, 0f, 0f, 0f),
+                Vector2.zero,
+                Vector2.one,
+                Vector2.zero,
+                Vector2.zero,
+                false).GetComponent<RectTransform>();
+
+            var cardArea = NexusUiFactory.CreatePanel(
+                battleBoard,
+                "CardArea",
+                new Color(0f, 0f, 0f, 0f),
+                Vector2.zero,
+                Vector2.one,
+                Vector2.zero,
+                new Vector2(0f, -BattleLayoutRules.NameplateBand),
+                false).GetComponent<RectTransform>();
+
+            BuildLogPanel(root.transform);
+
+            var logButton = NexusUiFactory.CreateButton(
+                topBar,
+                "Log Button",
+                "",
+                new Vector2(1350f, 8f),
+                new Vector2(110f, 32f),
+                ToggleLog,
+                NexusTheme.WithAlpha(NexusTheme.SurfaceRaised, 0.95f),
+                NexusTheme.Gold,
+                13f);
+            logButtonLabel = logButton.GetComponentInChildren<TextMeshProUGUI>();
+            logButtonLabel.richText = true;
+            logButtonLabel.overflowMode = TextOverflowModes.Overflow;
+
+            var layout = gameObject.GetComponent<BattleBoardLayout>();
+            if (layout == null)
+                layout = gameObject.AddComponent<BattleBoardLayout>();
+            layout.Bind(cardArea);
+
+            logOpen = PlayerPrefs.GetInt(LogOpenPrefKey, 0) == 1;
+            OnChromeResized();
+            ApplyLogWidth(logOpen ? BattleLayoutRules.LogOpenWidth(ChromeWidth) : 0f);
+
+            BattleLog.Appended += OnLogAppended;
+            BattleLog.Cleared += OnLogCleared;
+            logDirty = true;
+            scrollToEnd = true;
+            RefreshTab();
+        }
+
+        private float ChromeWidth => chromeRect != null && chromeRect.rect.width > 1f ? chromeRect.rect.width : 1920f;
+
+        /// <summary>Right-side drawer whose width animates 0 ↔ open; content is clipped, not squeezed.</summary>
+        private void BuildLogPanel(Transform root)
+        {
+            var panelObject = NexusUiFactory.CreatePanel(
+                root,
+                "LogPanel",
                 NexusTheme.WithAlpha(NexusTheme.Surface, 0.94f),
                 new Vector2(1f, 0f),
                 new Vector2(1f, 1f),
@@ -532,29 +606,51 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 true);
             logPanel = panelObject.GetComponent<RectTransform>();
             logPanel.pivot = new Vector2(1f, 0.5f);
-            logPanel.sizeDelta = new Vector2(LogWidth, -(top + bottom));
-            var outline = panelObject.AddComponent<Outline>();
-            outline.effectColor = NexusTheme.Border;
-            outline.effectDistance = new Vector2(1f, -1f);
+            logPanel.anchoredPosition = Vector2.zero;
+            logPanel.sizeDelta = new Vector2(0f, 0f);
+            panelObject.AddComponent<RectMask2D>();
+
+            var content = new GameObject("LogContent", typeof(RectTransform));
+            content.transform.SetParent(panelObject.transform, false);
+            logContent = content.GetComponent<RectTransform>();
+            logContent.anchorMin = new Vector2(0f, 0f);
+            logContent.anchorMax = new Vector2(0f, 1f);
+            logContent.pivot = new Vector2(0f, 0.5f);
+            logContent.anchoredPosition = Vector2.zero;
+            logContent.sizeDelta = new Vector2(BattleLayoutRules.LogMinWidth, 0f);
+
+            var edge = NexusUiFactory.CreatePanel(
+                content.transform,
+                "Edge",
+                NexusTheme.Border,
+                new Vector2(0f, 0f),
+                new Vector2(0f, 1f),
+                Vector2.zero,
+                new Vector2(1f, 0f),
+                false);
+            edge.transform.SetAsFirstSibling();
 
             logHeader = NexusUiFactory.CreateText(
-                panelObject.transform,
+                content.transform,
                 "Header",
                 UiText.BattleLogHeader,
-                new Vector2(14f, 10f),
-                new Vector2(LogWidth - 28f, 22f),
-                13f,
+                new Vector2(16f, 10f),
+                new Vector2(BattleLayoutRules.LogMinWidth - 32f, 22f),
+                14f,
                 NexusTheme.Gold,
                 TextAlignmentOptions.Left,
                 FontStyles.Bold);
+            var headerRect = logHeader.rectTransform;
+            headerRect.anchorMax = new Vector2(1f, 1f);
+            headerRect.sizeDelta = new Vector2(-32f, 22f);
 
             var viewport = new GameObject("LogScroll", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
-            viewport.transform.SetParent(panelObject.transform, false);
+            viewport.transform.SetParent(content.transform, false);
             var viewportRect = viewport.GetComponent<RectTransform>();
             viewportRect.anchorMin = Vector2.zero;
             viewportRect.anchorMax = Vector2.one;
-            viewportRect.offsetMin = new Vector2(12f, 10f);
-            viewportRect.offsetMax = new Vector2(-8f, -40f);
+            viewportRect.offsetMin = new Vector2(16f, 10f);
+            viewportRect.offsetMax = new Vector2(-10f, -42f);
             var viewportImage = viewport.GetComponent<Image>();
             viewportImage.color = new Color(0f, 0f, 0f, 0f);
             viewportImage.raycastTarget = true;
@@ -564,13 +660,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 "Body",
                 "",
                 Vector2.zero,
-                new Vector2(LogWidth - 24f, 0f),
-                13f,
+                new Vector2(BattleLayoutRules.LogMinWidth - 26f, 0f),
+                BattleLayoutRules.LogFontSize,
                 NexusTheme.Text);
             logLabel.richText = true;
             logLabel.textWrappingMode = TextWrappingModes.Normal;
             logLabel.overflowMode = TextOverflowModes.Overflow;
-            logLabel.lineSpacing = 6f;
+            logLabel.lineSpacing = BattleLayoutRules.LogLineSpacing;
+            logLabel.paragraphSpacing = 6f;
             var bodyRect = logLabel.rectTransform;
             bodyRect.anchorMin = new Vector2(0f, 1f);
             bodyRect.anchorMax = new Vector2(1f, 1f);
@@ -587,53 +684,62 @@ namespace Assets.Resources.Scripts.UI.Nexus
             logScroll.vertical = true;
             logScroll.movementType = ScrollRect.MovementType.Clamped;
             logScroll.scrollSensitivity = 28f;
-
-            var tab = NexusUiFactory.CreateButton(
-                panelObject.transform,
-                "Log Toggle",
-                "",
-                Vector2.zero,
-                new Vector2(TabWidth, TabHeight),
-                ToggleLog,
-                NexusTheme.WithAlpha(NexusTheme.Surface, 0.94f),
-                NexusTheme.Gold,
-                14f);
-            var tabRect = tab.GetComponent<RectTransform>();
-            tabRect.anchorMin = new Vector2(0f, 1f);
-            tabRect.anchorMax = new Vector2(0f, 1f);
-            tabRect.pivot = new Vector2(1f, 1f);
-            // Below the enemy banner so the tab never sits on the encounter name.
-            tabRect.anchoredPosition = new Vector2(0f, -124f);
-            tabLabel = tab.GetComponentInChildren<TextMeshProUGUI>();
-            tabLabel.textWrappingMode = TextWrappingModes.Normal;
-            tabLabel.overflowMode = TextOverflowModes.Overflow;
-            tabLabel.richText = true;
-
-            logOpen = !LogCoversEnemyCard(chrome.GetComponent<Canvas>());
-            logPanel.anchoredPosition = new Vector2(logOpen ? OpenX : ClosedX, (bottom - top) * 0.5f);
-            var logGroup = panelObject.GetComponent<CanvasGroup>();
-            if (logGroup == null)
-                logGroup = panelObject.AddComponent<CanvasGroup>();
-            GfUiMotion.PanelEnter(logPanel, logGroup);
-
-            BattleLog.Appended += OnLogAppended;
-            BattleLog.Cleared += OnLogCleared;
-            logDirty = true;
-            scrollToEnd = true;
-            RefreshTab();
         }
 
-        private void ToggleLog()
+        /// <summary>Opens or closes the log drawer. <paramref name="instant"/> skips the slide (debug captures).</summary>
+        public void SetLogOpen(bool open, bool instant = false)
         {
-            logOpen = !logOpen;
-            if (logOpen)
+            logOpen = open;
+            PlayerPrefs.SetInt(LogOpenPrefKey, open ? 1 : 0);
+            if (open)
             {
                 unread = 0;
                 scrollToEnd = true;
                 logDirty = true;
             }
 
+            float target = open ? BattleLayoutRules.LogOpenWidth(ChromeWidth) : 0f;
+            if (logMotion.IsActive())
+                logMotion.Cancel();
+            float seconds = GfUiMotion.Theme != null ? GfUiMotion.Theme.BattleLogSlideSeconds : BattleLayoutRules.LogSlideSeconds;
+            if (instant || seconds <= 0f || Mathf.Approximately(logWidth, target))
+            {
+                ApplyLogWidth(target);
+            }
+            else
+            {
+                logMotion = LMotion.Create(logWidth, target, seconds)
+                    .WithEase(Ease.OutCubic)
+                    .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                    .Bind(ApplyLogWidth);
+            }
+
             RefreshTab();
+        }
+
+        private void ApplyLogWidth(float width)
+        {
+            logWidth = Mathf.Max(0f, width);
+            if (logPanel != null)
+                logPanel.sizeDelta = new Vector2(logWidth, 0f);
+            if (battleBoard != null)
+                battleBoard.offsetMax = new Vector2(-logWidth, 0f);
+        }
+
+        /// <summary>Keeps the drawer at ~22% of the current screen when the Game view or window resizes.</summary>
+        private void OnChromeResized()
+        {
+            lastChromeWidth = chromeRect != null ? chromeRect.rect.width : 1920f;
+            float open = BattleLayoutRules.LogOpenWidth(ChromeWidth);
+            if (logContent != null)
+                logContent.sizeDelta = new Vector2(open, 0f);
+            if (logOpen && !logMotion.IsActive())
+                ApplyLogWidth(open);
+        }
+
+        private void ToggleLog()
+        {
+            SetLogOpen(!logOpen);
         }
 
         private void OnLogAppended(string line)
@@ -644,26 +750,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 unread++;
             logDirty = true;
             RefreshTab();
-        }
-
-        /// <summary>True when a living enemy card reaches under the open drawer (enemy back row at 16:9).</summary>
-        private bool LogCoversEnemyCard(Canvas canvas)
-        {
-            var camera = Camera.main;
-            if (camera == null) return false;
-            float scale = canvas != null && canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
-            float panelLeft = Screen.width - (LogWidth - OpenX) * scale;
-            var corners = new Vector3[4];
-            foreach (var card in FindObjectsByType<Card>(FindObjectsSortMode.None))
-            {
-                if (card == null || card.isPlayerCard || !card.IsAlive()) continue;
-                if (!(card.transform is RectTransform rect)) continue;
-                rect.GetWorldCorners(corners);
-                if (camera.WorldToScreenPoint(corners[2]).x > panelLeft)
-                    return true;
-            }
-
-            return false;
         }
 
         /// <summary>Follow new lines unless the player scrolled up to read older ones.</summary>
@@ -685,13 +771,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private void RefreshTab()
         {
-            if (tabLabel == null) return;
-            string arrow = logOpen ? ">" : "<";
-            string title = UiText.T("L\nO\nG", "日\n志");
-            string badge = !logOpen && unread > 0
-                ? $"\n<size=11><color=#E8A832>+{Mathf.Min(unread, 99)}</color></size>"
-                : "";
-            tabLabel.text = $"{title}\n{arrow}{badge}";
+            if (logButtonLabel != null)
+            {
+                string title = UiText.T("Log", "日志");
+                string state = logOpen ? " ›" : "";
+                string badge = !logOpen && unread > 0
+                    ? $" <color=#E8A832>+{Mathf.Min(unread, 99)}</color>"
+                    : "";
+                logButtonLabel.text = $"{title}{badge}{state}  <size=10><color=#64748B>L</color></size>";
+            }
+
             if (logHeader != null)
                 logHeader.text = $"{UiText.BattleLogHeader}  <size=11><color=#64748B>{BattleLog.Entries.Count}/{BattleLog.MaxEntries}</color></size>";
         }
@@ -706,17 +795,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             scrollToEnd = false;
             LayoutRebuilder.ForceRebuildLayoutImmediate(logLabel.rectTransform);
             logScroll.verticalNormalizedPosition = 0f;
-        }
-
-        private void AnimateLogPanel()
-        {
-            if (logPanel == null) return;
-            float target = logOpen ? OpenX : ClosedX;
-            var position = logPanel.anchoredPosition;
-            if (Mathf.Approximately(position.x, target)) return;
-            float speed = (ClosedX - OpenX) / LogSlideSeconds;
-            position.x = Mathf.MoveTowards(position.x, target, speed * Time.unscaledDeltaTime);
-            logPanel.anchoredPosition = position;
         }
 
         private static void ApplyRegionBattleBackdrop(Transform chromeRoot)
@@ -756,6 +834,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private void OnDestroy()
         {
+            if (Instance == this)
+                Instance = null;
+            if (logMotion.IsActive())
+                logMotion.Cancel();
             BattleLog.Appended -= OnLogAppended;
             BattleLog.Cleared -= OnLogCleared;
         }
@@ -775,9 +857,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
             for (int i = 0; i < bannerHuds.Count; i++)
                 PlaceBannerHud(bannerHuds[i]);
 
-            AnimateLogPanel();
+            if (chromeRect != null && !Mathf.Approximately(chromeRect.rect.width, lastChromeWidth))
+                OnChromeResized();
             if (logDirty && (logOpen || scrollToEnd))
                 RedrawLog();
+
+            if (Input.GetKeyDown(KeyCode.L))
+                ToggleLog();
 
             if (Input.GetKeyDown(KeyCode.Escape))
                 FleeBattle();

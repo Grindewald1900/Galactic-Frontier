@@ -172,8 +172,11 @@ namespace GalacticFrontier.DebugTools
         }
 
         public static GfDebugResult CaptureScreen(
-            string screenId, int width, int height, string encounterId = "", string regionId = "")
+            string screenId, int width, int height, string encounterId = "", string regionId = "", string battleLog = "")
         {
+            battleLog = (battleLog ?? "").Trim().ToLowerInvariant();
+            if (battleLog.Length > 0 && battleLog != "open" && battleLog != "closed")
+                return FailScreen(screenId, "battle-log must be open, closed, or empty.");
             if ((width > 0) != (height > 0))
                 return FailScreen(screenId, "Pass both width and height, or neither.");
             if (width < 0 || height < 0)
@@ -204,6 +207,17 @@ namespace GalacticFrontier.DebugTools
                     sizeNote = pumped;
             }
 
+            if (battleLog.Length > 0)
+            {
+                var chrome = Assets.Resources.Scripts.UI.Nexus.BattleChrome.Instance;
+                if (chrome == null)
+                    return FailScreen(CanonicalId(screenId), "battle-log needs the battle chrome (screen-id=battle).");
+                chrome.SetLogOpen(battleLog == "open", instant: true);
+                var relaid = Advance(4);
+                if (relaid != null)
+                    return FailScreen(CanonicalId(screenId), relaid);
+            }
+
             ClearTransientOverlays();
             var settle = Advance(4);
             if (settle != null)
@@ -220,6 +234,8 @@ namespace GalacticFrontier.DebugTools
             data["width"] = texW;
             data["height"] = texH;
             data["capture"] = "ScreenCapture.CaptureScreenshotAsTexture";
+            if (battleLog.Length > 0)
+                data["battleLog"] = battleLog;
             if (!string.IsNullOrEmpty(sizeNote))
                 data["gameViewSizeNote"] = sizeNote;
             return GfDebugResult.Ok("Captured " + data["screen_id"] + ".", data);
