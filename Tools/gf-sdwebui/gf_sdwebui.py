@@ -29,6 +29,7 @@ import requests
 from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 PROJECT_ROOT = HERE.parent.parent
 DEFAULT_CONFIG = HERE / "config.json"
 DEFAULT_CHARS = HERE / "characters.json"
@@ -631,6 +632,63 @@ def cmd_compare(cfg, chars, args):
     return 0
 
 
+def cmd_cutout(cfg, chars, args):
+    """Turnaround draft -> 500x600 transparent card portrait + preview on Tier*_Default (cardcut.py)."""
+    try:
+        import cardcut
+    except ImportError as e:
+        raise ToolError(f"cutout 依赖缺失（{e}）：.venv\\Scripts\\python -m pip install -r requirements-cutout.txt") from e
+    card = cfg.get("card", {})
+    out_root = Path(args.out or cfg["outputRoot"])
+    bg_dir = Path(card.get("backgroundDir", "Assets/Resources/Images/Cards/Background"))
+    bg_dir = bg_dir if bg_dir.is_absolute() else PROJECT_ROOT / bg_dir
+    tier = args.tier or card.get("defaultTier", "TierS")
+    height = args.height or card.get("figureHeight", 570)
+    top = card.get("topMargin", 8) if args.top is None else args.top
+    cx = card.get("centerX", 242)
+    model = args.model or card.get("rembgModel", "isnet-anime")
+    by_id = {c["id"]: c for c in chars}
+    jobs = []
+    for cid in args.ids:
+        ch = by_id.get(cid)
+        if ch is None:
+            raise ToolError(f"未知角色 id: {cid}")
+        s = job_settings(cfg, ch)
+        pose = HERE / s["controlnet"]["pose"] if s["controlnet"] and s["controlnet"].get("pose") else None
+        if args.sheet:
+            sheets = [Path(args.sheet)]
+        else:
+            pngs = sorted((out_root / cid).glob(f"{cid}_s*.png"))
+            if args.pick:
+                sel = []
+                for k in args.pick:
+                    m = [q for q in pngs if q.stem == k or q.stem.endswith("_" + k) or q.name == k]
+                    if not m and k.isdigit() and int(k) < len(pngs):
+                        m = [pngs[int(k)]]
+                    if not m:
+                        raise ToolError(f"{cid}: 找不到草稿 {k}（可用: {', '.join(q.stem for q in pngs)}）")
+                    sel += m
+                pngs = sel
+            sheets = pngs
+        if not sheets:
+            raise ToolError(f"{cid}: 没有草稿 PNG")
+        fig = args.figure if args.figure is not None else ch.get("cardFigure", card.get("figure", "auto"))
+        if fig == "auto":
+            # turnaround drafts: figure order is usually back, side, FRONT, side (+close-up), but the
+            # old Asra sheets have the front first -> score both candidates for a visible face
+            fig = card.get("frontCandidates", [2, 0]) if pose else card.get("mechFigure", 0)
+        baked = args.baked or (ch.get("group") == "enemy" and not args.no_baked)
+        for sp in sheets:
+            jobs.append((ch, sp, pose, fig, baked))
+    for ch, sp, pose, fig, baked in jobs:
+        out_dir = out_root / ch["id"] / "card"
+        check_output_root(out_dir)
+        cardcut.run(sp, out_dir, ch.get("portraitKey", ch["id"]), figure=fig, pose=pose, model=model,
+                    bg_dir=bg_dir, tier=tier, height=height, top=top, cx=cx,
+                    compare=Path(args.compare) if args.compare else None, baked=baked, log=log)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Galactic Frontier SD WebUI turnaround drafts")
     ap.add_argument("--config", default=str(DEFAULT_CONFIG))
@@ -681,12 +739,26 @@ def main(argv=None) -> int:
     p.add_argument("reference")
     p.add_argument("--out", help="输出上下对比 jpg")
 
+    p = sub.add_parser("cutout", help="草稿 -> 500x600 透明卡牌立绘 + Tier 背景预览（rembg 抠图）")
+    p.add_argument("ids", nargs="+")
+    p.add_argument("--pick", action="append", help="草稿：s<seed> / 文件名 / 序号（可重复；默认该角色全部草稿）")
+    p.add_argument("--sheet", help="直接指定一张三视图 PNG（如旧的手工原图）")
+    p.add_argument("--figure", type=int, help="取第几个人物（0 起；默认 auto=在 frontCandidates 中按脸部肤色挑正面）")
+    p.add_argument("--tier", help="预览用的 Tier 背景（默认 config.card.defaultTier）")
+    p.add_argument("--model", help="rembg 模型（默认 isnet-anime；可选 birefnet-general / u2net）")
+    p.add_argument("--height", type=int, help="人物高度 px（默认 570）")
+    p.add_argument("--top", type=int, help="顶部留白 px（默认 8）")
+    p.add_argument("--baked", action="store_true", help="同时输出烘焙在 Tier 背景上的不透明版（敌人默认开）")
+    p.add_argument("--no-baked", action="store_true")
+    p.add_argument("--compare", help="与手工立绘对比（如 Assets/.../Asra_01.png，只读）")
+    p.add_argument("--out", help="草稿根目录（默认 config.outputRoot）")
+
     args = ap.parse_args(argv)
     try:
         cfg = load_json(Path(args.config))
         chars = load_json(Path(args.characters))["characters"]
         return {"list": cmd_list, "check": cmd_check, "gen": cmd_gen, "sheet": cmd_sheet,
-                "compare": cmd_compare, "overview": cmd_overview}[args.cmd](cfg, chars, args)
+                "compare": cmd_compare, "overview": cmd_overview, "cutout": cmd_cutout}[args.cmd](cfg, chars, args)
     except ToolError as e:
         print(f"[error] {e}", file=sys.stderr)
         return 2

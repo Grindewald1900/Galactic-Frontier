@@ -1,0 +1,6 @@
+# Optional deps for `gf_sdwebui.py cutout` (card portrait automation). run.ps1 installs these on first cutout.
+# Pinned for the tool venv (Python 3.14). rembg: MIT. isnet-anime weights (SkyTNT anime-segmentation): Apache-2.0. onnxruntime: MIT.
+rembg[cpu]==2.0.69
+onnxruntime==1.32.0
+opencv-python-headless==4.14.0.94
+numpy==2.5.5

@@ -82,5 +82,17 @@
       "negativeExtra": "mecha,gundam,(humanoid:1.3),android,power armor,close-up,cropped,out of frame,portrait,upper body,1girl,1boy,"
     }
   },
+  "card": {
+    "note": "cutout 子命令：CardBase.prefab 运行时叠层（BaseColor=Tier*_Default 520x600，Character=<portraitKey>_01 500x600 透明）。数值取自手工 Asra_01/Sernia_01。",
+    "backgroundDir": "Assets/Resources/Images/Cards/Background",
+    "defaultTier": "TierS",
+    "figure": "auto",
+    "frontCandidates": [2, 0],
+    "mechFigure": 0,
+    "figureHeight": 570,
+    "topMargin": 8,
+    "centerX": 242,
+    "rembgModel": "isnet-anime"
+  },
   "maleNegative": "(1girl:1.3),(female:1.3),breasts,long eyelashes,feminine,makeup,lipstick,"
 }

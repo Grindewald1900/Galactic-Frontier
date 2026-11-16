@@ -92,3 +92,24 @@
 - **CharTurner (charturnbetalora)**：Civitai 授权允许出售生成图。
 - **animevae.pt**：泄露的 NovelAI VAE，法律上是灰色地带。只用于复刻旧图，正式资源请用默认的 vae-ft-mse。
 - 详见 `Tools/gf-sdwebui/README.md` 和 [third-party-licenses.md](third-party-licenses.md)。
+
+## 卡牌立绘自动化：`cutout`
+
+游戏是**运行时叠层**（`CardBase.prefab`）：`BaseColor` 显示 `Images/Cards/Background/<Tier>_Default`（520x600），`Character` 显示 `Images/Cards/Characters/<portraitKey>_01`（500x600 透明 PNG，拉伸到 120x144 的内框，preserveAspect 关）。所以只需要产出透明的 `<Key>_01.png`，不需要烘焙背景。敌人走 `cardEntity.portraitKey`，同一张图同时铺 BaseColor 和 Character（不透明整卡），所以敌人另出 `*_baked_<Tier>.png`。
+
+```powershell
+.\Tools\gf-sdwebui\run.ps1 cutout rynn kael              # 该角色全部草稿，自动挑正面、无正面的跳过
+.\Tools\gf-sdwebui\run.ps1 cutout kael --pick s3640598780 --tier TierA
+.\Tools\gf-sdwebui\run.ps1 cutout asra_repro --sheet "K:\Galactic Frontier\01-Asra\Asra (56).png" --figure 0 --compare Assets\Resources\Images\Cards\Characters\Asra_01.png
+```
+
+流程：姿势图列位置 + 白底空隙 → 人物列；`frontCandidates [2,0]` 中按脸部肤色分数挑正面（新草稿多为 背/侧/正/侧+特写，很多张根本没有正面全身 → 跳过并提示换图）；rembg `isnet-anime` 抠图；保留主连通域、去白边（按白底反解前景色）、内部 alpha 置 255；按手工立绘统计缩放到人物高 570、顶部 8、中心 x=242；输出到 `Drafts/<id>/card/`：
+
+- `<Key>_01_s<seed>.png` 500x600 透明立绘（安装时改名为 `<Key>_01.png`）
+- `<Key>_s<seed>_preview_<Tier>.png` 按 prefab 叠层的预览；`*_review.jpg` 裁切/抠图/三种 Tier 对照；`*_card.json` 参数记录
+
+依赖在 `requirements-cutout.txt`，首次运行 `cutout` 时 run.ps1 自动安装（rembg MIT，isnet-anime 权重 Apache-2.0，onnxruntime MIT），模型下载到 `%USERPROFILE%\.u2net`。不使用 4x-AnimeSharp（CC BY-NC-SA）；草稿本身人物约 600px 高，无需放大，如需放大用 RealESRGAN_x4plus_anime_6B（BSD-3）。
+
+校验：对旧手工 Asra (56) 原图，自动结果与手工 `Asra_01` 的 alpha IoU = 0.932。
+
+仍需手动：挑图 → 复制到 `Assets/Resources/Images/Cards/Characters/<Key>_01.png`，导入设置对齐 `Asra_01.png.meta`（Sprite、alphaIsTransparency、无 mipmap、Bilinear、max 2048）。

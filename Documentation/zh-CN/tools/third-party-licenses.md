@@ -19,6 +19,7 @@ Prefab：`Assets/Art/Placeholder/VFX/vfx_play_trail_hit.prefab`、`vfx_resource_
 | Pillow | AI 生成图像裁切与缩放 | HPND (MIT-CMU-style) | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
 | requests | ComfyUI 本地 HTTP API 客户端 | Apache-2.0 | `Tools/gf-comfy/.venv` 本地 `pip`（见 `Tools/gf-comfy/requirements.txt`） | tooling |
 | Pillow + requests | WebUI 三视图草稿客户端 | HPND / Apache-2.0 | `Tools/gf-sdwebui/.venv` 本地 `pip`（见 `Tools/gf-sdwebui/requirements.txt`） | tooling |
+| rembg + onnxruntime + opencv-python-headless + numpy | `gf-sdwebui cutout` 卡牌立绘抠图 | MIT / MIT / Apache-2.0 / BSD-3 | `Tools/gf-sdwebui/.venv` 本地 `pip`（见 `Tools/gf-sdwebui/requirements-cutout.txt`） | tooling |
 
 ### AI 模型权重（本地 Comfy Desktop，仅占位草稿）
 
@@ -40,3 +41,6 @@ Prefab：`Assets/Art/Placeholder/VFX/vfx_play_trail_hit.prefab`、`vfx_resource_
 | `control_v11p_sd15_openpose_fp16` | 姿势控制 | ControlNet 1.1（OpenRAIL） | 本地 `models\ControlNet` | tooling |
 | `vae-ft-mse-840000-ema-pruned` | 默认 VAE | MIT（Stability AI） | 本地 `models\VAE\sd1.5` | tooling |
 | `animevae.pt` | 仅 `asra_repro` 复刻旧图 | **泄露的 NovelAI VAE，法律灰色，勿用于发行资源** | 本地 `models\VAE\sd1.5` | tooling |
+| `isnet-anime.onnx`（SkyTNT anime-segmentation） | `cutout` 动漫人物抠图 | Apache-2.0 | rembg 自动下载到 `%USERPROFILE%\.u2net` | tooling |
+| `RealESRGAN_x4plus_anime_6B` | 如需放大立绘时使用 | BSD-3（Real-ESRGAN） | 本地 `models\ESRGAN` | tooling |
+| `4x-AnimeSharp` | **不使用**（禁止商用） | CC BY-NC-SA 4.0 | 本地 `models\ESRGAN` | — |

@@ -37,3 +37,12 @@ Output per character: `<id>_s<seed>.png` (A1111 infotext in PNG `parameters`),
 | vae-ft-mse-840000-ema-pruned | Stability AI, MIT. Default VAE. |
 | animevae.pt | Leaked NovelAI VAE — legally grey. Only used by `asra_repro` to reproduce old art; don't use for shipping assets. |
 | `poses/*.png` | Copied from the user's local WebUI pose collection (`H:\sdWebuiAki\人设-三视图\poses`, `K:\Galactic Frontier`). |
+
+## `cutout` — card portrait automation
+
+Turnaround draft → 500x600 transparent `<portraitKey>_01` portrait + preview composited the way `CardBase.prefab` layers it at runtime (Tier*_Default 520x600 base, character stretched into a 480x576 inner rect). Auto-picks the front figure (`frontCandidates`, face-skin score) and skips drafts without a front full-body view; rembg `isnet-anime` cutout, white-fringe decontamination, framing measured from the hand-made Asra_01/Sernia_01 (height 570, top 8, centre x 242). Output: `Drafts/<id>/card/`. Optional deps: `requirements-cutout.txt` (installed by run.ps1 on first `cutout`). Never writes to Assets/; installing stays manual.
+
+```powershell
+.\Tools\gf-sdwebui\run.ps1 cutout rynn kael
+.\Tools\gf-sdwebui\run.ps1 cutout kael --pick s3640598780 --tier TierA
+```
