@@ -10,7 +10,7 @@ if (-not (Test-Path -LiteralPath $py)) {
     & $py -m pip install --disable-pip-version-check -q -r (Join-Path $here "requirements.txt") 2>&1 | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 }
-if ($args.Count -gt 0 -and $args[0] -eq "cutout") {
+if ($args.Count -gt 0 -and $args[0] -in @("cutout", "fronts", "install")) {
     & $py -c "import rembg, cv2" 2>$null
     if ($LASTEXITCODE -ne 0) {
         & $py -m pip install --disable-pip-version-check -q -r (Join-Path $here "requirements-cutout.txt") 2>&1 | Out-Host

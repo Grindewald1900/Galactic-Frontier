@@ -93,23 +93,41 @@
 - **animevae.pt**：泄露的 NovelAI VAE，法律上是灰色地带。只用于复刻旧图，正式资源请用默认的 vae-ft-mse。
 - 详见 `Tools/gf-sdwebui/README.md` 和 [third-party-licenses.md](third-party-licenses.md)。
 
-## 卡牌立绘自动化：`cutout`
+## 卡牌立绘自动化：`fronts` / `cutout` / `picks` / `install`
 
-游戏是**运行时叠层**（`CardBase.prefab`）：`BaseColor` 显示 `Images/Cards/Background/<Tier>_Default`（520x600），`Character` 显示 `Images/Cards/Characters/<portraitKey>_01`（500x600 透明 PNG，拉伸到 120x144 的内框，preserveAspect 关）。所以只需要产出透明的 `<Key>_01.png`，不需要烘焙背景。敌人走 `cardEntity.portraitKey`，同一张图同时铺 BaseColor 和 Character（不透明整卡），所以敌人另出 `*_baked_<Tier>.png`。
+游戏是**运行时叠层**（`CardBase.prefab`）：`BaseColor` 显示 `Images/Cards/Background/<Tier>_Default`（520x600），`Character` 显示 `Images/Cards/Characters/<portraitKey>_01`（500x600 透明 PNG，拉伸到 120x144 的内框）。所以英雄只需要透明的 `<Key>_01.png`。敌人走 `cardEntity.portraitKey`，同一张图同时铺 BaseColor 和 Character，所以敌人安装的是烘焙在 Tier 背景上的不透明整卡 `<enemy_key>.png`。
+
+### 姿势模板（正面固定在第 1 格）
+
+`turnaround` 默认姿势改为 `poses/front_first.png`（= 绘世人设包里的 `backward_first.png`，名字有误导：第 1 格才是带完整脸部关键点的正面）：**正面、侧面、侧面、背面 + 特写**。旧的 `forward_first.png` 实际是 背、侧、正、侧，而且模型经常把第 3 格也画成背面 → 很多旧草稿没有正面全身。`config.card.frontSlots` 记录每个模板的正面格；`manifest.json` 记录每张草稿用的姿势，旧草稿无记录时按 `legacyPose`（forward_first）处理。`asra_repro` 固定用 forward_first 以保持复刻。
+
+### 正面判定
+
+用 WD14 动漫标签模型（`SmilingWolf/wd-v1-4-moat-tagger-v2`，Apache-2.0，ONNX，首次使用自动下载约 330 MB 到 `%USERPROFILE%\.u2net\`）给每个候选格打分：`looking_at_viewer − max(from_behind, from_side)`，≥ 0.20 视为可用正面（测试集正面 ≥ 0.42，背/侧 ≤ 0.13）。模型缺失时回退到肤色启发式（较弱）。
 
 ```powershell
-.\Tools\gf-sdwebui\run.ps1 cutout rynn kael              # 该角色全部草稿，自动挑正面、无正面的跳过
+.\Tools\gf-sdwebui\run.ps1 fronts --all                 # 只打分不抠图，列出没有可用正面的角色 -> Drafts\_fronts.json
+.\Tools\gf-sdwebui\run.ps1 cutout rynn kael              # 该角色全部草稿：自动取正面，无正面的跳过
 .\Tools\gf-sdwebui\run.ps1 cutout kael --pick s3640598780 --tier TierA
-.\Tools\gf-sdwebui\run.ps1 cutout asra_repro --sheet "K:\Galactic Frontier\01-Asra\Asra (56).png" --figure 0 --compare Assets\Resources\Images\Cards\Characters\Asra_01.png
+.\Tools\gf-sdwebui\run.ps1 cutout --all --new-only       # 只处理还没抠过的草稿
+.\Tools\gf-sdwebui\run.ps1 picks --all --out K:\...\pick # 每个角色分数最高的 2 张预览，分页 pick_01.jpg ...
 ```
 
-流程：姿势图列位置 + 白底空隙 → 人物列；`frontCandidates [2,0]` 中按脸部肤色分数挑正面（新草稿多为 背/侧/正/侧+特写，很多张根本没有正面全身 → 跳过并提示换图）；rembg `isnet-anime` 抠图；保留主连通域、去白边（按白底反解前景色）、内部 alpha 置 255；按手工立绘统计缩放到人物高 570、顶部 8、中心 x=242；输出到 `Drafts/<id>/card/`：
+`cutout` 流程：姿势列 + 白底空隙定位人物 → 正面判定 → rembg `isnet-anime` 抠图 → 保留主连通域、去白边、内部 alpha 置 255 → 人物高 570 / 顶部 8 / 中心 x=242 → **向内 1px 羽化**（`config.card.featherPx`，`--feather 0` 关闭；只柔化轮廓内侧，不外扩）→ `Drafts/<id>/card/`：`<Key>_01_s<seed>.png`、`<Key>_s<seed>_preview_<Tier>.png`、`_review.jpg`、`_card.json`（敌人另有 `_baked_<Tier>.png`）。
 
-- `<Key>_01_s<seed>.png` 500x600 透明立绘（安装时改名为 `<Key>_01.png`）
-- `<Key>_s<seed>_preview_<Tier>.png` 按 prefab 叠层的预览；`*_review.jpg` 裁切/抠图/三种 Tier 对照；`*_card.json` 参数记录
+### 安装进游戏
 
-依赖在 `requirements-cutout.txt`，首次运行 `cutout` 时 run.ps1 自动安装（rembg MIT，isnet-anime 权重 Apache-2.0，onnxruntime MIT），模型下载到 `%USERPROFILE%\.u2net`。不使用 4x-AnimeSharp（CC BY-NC-SA）；草稿本身人物约 600px 高，无需放大，如需放大用 RealESRGAN_x4plus_anime_6B（BSD-3）。
+```powershell
+.\Tools\gf-sdwebui\run.ps1 install rynn --pick s3928524731 --dry-run   # 先看计划
+.\Tools\gf-sdwebui\run.ps1 install rynn --pick s3928524731
+.\Tools\gf-sdwebui\run.ps1 install enemy_boss --pick s3143876920 --tier TierA
+```
 
-校验：对旧手工 Asra (56) 原图，自动结果与手工 `Asra_01` 的 alpha IoU = 0.932。
+- 英雄 → `Assets/Resources/Images/Cards/Characters/<portraitKey>_01.png`（透明 500x600）；敌人 → `<portraitKey>.png`（烘焙 520x600）。
+- 先写 `.meta` 再写 PNG：Sprite / Single / alphaIsTransparency / 无 mipmap / Bilinear / Clamp / PPU 100 / max 2048（敌人 1024，与 `PlaceholderIconImporter` 对 `enemy_*` 的强制设置一致）/ 不压缩。已有 `.meta` 时**保留 GUID**。
+- 覆盖前把旧 PNG + .meta 备份到 `Drafts\_install_backup\<时间>_<Key>\`；`config.card.protected`（Asra_01、Sernia_01、Magki_01、Ibalon_01、Ibalon、Luna、Luna2）默认拒绝覆盖，需 `--force`。
+- 编辑器开着时：`unity command editor invoke_menu --path Assets/Refresh` → `asset get_import_settings` 回读校验，不一致才 `set_import_settings` 强制；编辑器没开时 .meta 已写好，下次导入即生效（`--no-editor` 跳过）。
+- 追加来源记录到 `Assets/Art/CardPortraits/SOURCES.md`（草稿路径、seed、姿势、取第几格、抠图参数、checkpoint/VAE/LoRA/ControlNet、许可：**AWPainting 仅限个人商用**）。
+- `--target <dir>` / `--dest-name` / `--sources` 用于测试，`--recut` 用新参数重新抠图，`--figure N` 强制取某一格。
 
-仍需手动：挑图 → 复制到 `Assets/Resources/Images/Cards/Characters/<Key>_01.png`，导入设置对齐 `Asra_01.png.meta`（Sprite、alphaIsTransparency、无 mipmap、Bilinear、max 2048）。
+依赖：`requirements-cutout.txt`（rembg MIT、onnxruntime MIT、opencv-python-headless Apache-2.0、numpy BSD-3），首次 `cutout`/`fronts`/`install` 由 run.ps1 自动安装。不使用 4x-AnimeSharp（CC BY-NC-SA）；如需放大用 RealESRGAN_x4plus_anime_6B（BSD-3）。

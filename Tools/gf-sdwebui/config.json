@@ -51,7 +51,7 @@
         "guidanceStart": 0.0,
         "guidanceEnd": 1.0,
         "pixelPerfect": false,
-        "pose": "poses/forward_first.png"
+        "pose": "poses/front_first.png"
       },
       "negativeExtra": "mecha,giant robot,skull,background objects,scenery,gradient background,dark background,"
     },
@@ -86,9 +86,13 @@
     "note": "cutout 子命令：CardBase.prefab 运行时叠层（BaseColor=Tier*_Default 520x600，Character=<portraitKey>_01 500x600 透明）。数值取自手工 Asra_01/Sernia_01。",
     "backgroundDir": "Assets/Resources/Images/Cards/Background",
     "defaultTier": "TierS",
-    "figure": "auto",
-    "frontCandidates": [2, 0],
+    "legacyPose": "poses/forward_first.png",
+    "frontSlots": {"forward_first.png": [2, 0], "front_first.png": [0], "backward_first.png": [0]},
     "mechFigure": 0,
+    "featherPx": 1.0,
+    "charactersDir": "Assets/Resources/Images/Cards/Characters",
+    "sourcesFile": "Assets/Art/CardPortraits/SOURCES.md",
+    "protected": ["Asra_01", "Sernia_01", "Magki_01", "Ibalon_01", "Ibalon", "Luna", "Luna2"],
     "figureHeight": 570,
     "topMargin": 8,
     "centerX": 242,

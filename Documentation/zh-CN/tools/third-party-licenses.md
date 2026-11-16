@@ -42,5 +42,6 @@ Prefab：`Assets/Art/Placeholder/VFX/vfx_play_trail_hit.prefab`、`vfx_resource_
 | `vae-ft-mse-840000-ema-pruned` | 默认 VAE | MIT（Stability AI） | 本地 `models\VAE\sd1.5` | tooling |
 | `animevae.pt` | 仅 `asra_repro` 复刻旧图 | **泄露的 NovelAI VAE，法律灰色，勿用于发行资源** | 本地 `models\VAE\sd1.5` | tooling |
 | `isnet-anime.onnx`（SkyTNT anime-segmentation） | `cutout` 动漫人物抠图 | Apache-2.0 | rembg 自动下载到 `%USERPROFILE%\.u2net` | tooling |
+| `wd-v1-4-moat-tagger-v2`（SmilingWolf WD14 tagger ONNX） | `cutout`/`fronts` 正面/背面判定 | Apache-2.0 | 首次使用自动下载到 `%USERPROFILE%\.u2net` | tooling |
 | `RealESRGAN_x4plus_anime_6B` | 如需放大立绘时使用 | BSD-3（Real-ESRGAN） | 本地 `models\ESRGAN` | tooling |
 | `4x-AnimeSharp` | **不使用**（禁止商用） | CC BY-NC-SA 4.0 | 本地 `models\ESRGAN` | — |

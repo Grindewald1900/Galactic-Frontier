@@ -50,6 +50,8 @@ Play Mode: always `editor set_auto_tick` + `editor.playmode set_run_in_backgroun
 
 `Tools/gf-sdwebui/run.ps1 gen <id...> --seeds N` → `K:\Galactic Frontier\Drafts\<id>\` (needs WebUI `--api`; frees ComfyUI first; never writes Assets/). Data: `characters.json`; recipe: `config.json`; doc: `Documentation/zh-CN/tools/gf-sdwebui.md`.
 
+Card portraits: `run.ps1 fronts --all` (front-view check) → `cutout <id>` → `picks --all --out <prefix>` → `install <id> --pick s<seed> [--dry-run]` (only after the owner picks; writes Resources/Images/Cards/Characters + .meta + Assets/Art/CardPortraits/SOURCES.md, verifies import settings in the open editor).
+
 ## Visual regression (required after UI changes)
 
 After layout / theme / card chrome / menu changes, capture fixed 1600×900 shots and compare:

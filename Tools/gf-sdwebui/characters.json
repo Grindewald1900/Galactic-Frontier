@@ -2,7 +2,7 @@
   "_comment": "gf-sdwebui 角色数据。字段：id(输出目录名) group(hero/enemy/repro) profile(config.json profiles) subject(替换 1girl) tags(Danbooru 标签) seeds(固定种子列表，可选) seedCount(可选) lora/extra/overrides/prompt(整段覆盖，用于复刻)。已有手绘立绘的 Asra/Magki/Sernia/Ibalon 不在列表里（asra_repro 只用来校验复刻）。",
   "characters": [
     {
-      "id": "asra_repro",
+      "id": "asra_repro", "pose": "poses/forward_first.png",
       "group": "repro",
       "portraitKey": "Asra",
       "profile": "turnaround",

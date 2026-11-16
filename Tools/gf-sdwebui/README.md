@@ -38,11 +38,11 @@ Output per character: `<id>_s<seed>.png` (A1111 infotext in PNG `parameters`),
 | animevae.pt | Leaked NovelAI VAE — legally grey. Only used by `asra_repro` to reproduce old art; don't use for shipping assets. |
 | `poses/*.png` | Copied from the user's local WebUI pose collection (`H:\sdWebuiAki\人设-三视图\poses`, `K:\Galactic Frontier`). |
 
-## `cutout` — card portrait automation
+## Card portraits: `fronts` / `cutout` / `picks` / `install`
 
-Turnaround draft → 500x600 transparent `<portraitKey>_01` portrait + preview composited the way `CardBase.prefab` layers it at runtime (Tier*_Default 520x600 base, character stretched into a 480x576 inner rect). Auto-picks the front figure (`frontCandidates`, face-skin score) and skips drafts without a front full-body view; rembg `isnet-anime` cutout, white-fringe decontamination, framing measured from the hand-made Asra_01/Sernia_01 (height 570, top 8, centre x 242). Output: `Drafts/<id>/card/`. Optional deps: `requirements-cutout.txt` (installed by run.ps1 on first `cutout`). Never writes to Assets/; installing stays manual.
-
-```powershell
-.\Tools\gf-sdwebui\run.ps1 cutout rynn kael
-.\Tools\gf-sdwebui\run.ps1 cutout kael --pick s3640598780 --tier TierA
-```
+- `turnaround` now uses `poses/front_first.png` (front, side, side, back + close-up; front in slot 0). Old drafts keep the pose recorded in their manifest (`legacyPose` = forward_first: back, side, front, side).
+- Front detection: WD14 tagger ONNX (`SmilingWolf/wd-v1-4-moat-tagger-v2`, Apache-2.0, auto-downloaded to `~/.u2net`), score = looking_at_viewer − max(from_behind, from_side) ≥ 0.20.
+- `fronts [--all]`: score only, lists characters without a usable front (`Drafts/_fronts.json`).
+- `cutout`: rembg isnet-anime, defringe, fit 570/8/242, 1 px inward alpha feather (`card.featherPx`, `--feather 0`), outputs in `Drafts/<id>/card/`.
+- `picks --all --out <prefix>`: paged pick sheets (best 2 per character).
+- `install <id> --pick s<seed> [--dry-run] [--force] [--target dir]`: heroes → `Resources/Images/Cards/Characters/<Key>_01.png` (transparent), enemies → `<enemy_key>.png` (baked on Tier bg). Writes the .meta first (Sprite Single, alpha transparency, no mips, bilinear, clamp, PPU 100, max 2048 / 1024 for enemies, uncompressed; existing GUID kept), backs up overwritten files to `Drafts/_install_backup/`, refuses `card.protected` hand-made portraits without `--force`, verifies importer settings in the open editor (Assets/Refresh → get_import_settings, set only on mismatch), appends `Assets/Art/CardPortraits/SOURCES.md`.
