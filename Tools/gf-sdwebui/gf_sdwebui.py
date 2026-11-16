@@ -210,6 +210,18 @@ def build_prompt(profile: dict, ch: dict) -> str:
     return "\n".join(ln for ln in lines if ln.strip())
 
 
+def build_negative(cfg: dict, profile: dict, ch: dict) -> str:
+    """Global negative + profile negativeExtra + maleNegative (subject has 1boy) + entry negativeExtra."""
+    if ch.get("negativePrompt"):
+        return ch["negativePrompt"]
+    neg = cfg["negativePrompt"] + profile.get("negativeExtra", "")
+    subject = ch.get("subject", profile.get("defaultSubject", ""))
+    if "1boy" in subject:
+        neg += cfg.get("maleNegative", "")
+    neg += ch.get("negativeExtra", "")
+    return neg
+
+
 def job_settings(cfg: dict, ch: dict) -> dict:
     profile = cfg["profiles"].get(ch.get("profile", "turnaround"))
     if profile is None:
@@ -223,7 +235,7 @@ def job_settings(cfg: dict, ch: dict) -> dict:
     s = {
         "profile": ch.get("profile", "turnaround"),
         "prompt": build_prompt(profile, ch),
-        "negative": ch.get("negativePrompt", cfg["negativePrompt"] + profile.get("negativeExtra", "")),
+        "negative": build_negative(cfg, profile, ch),
         "sampler": ov.get("sampler", profile["sampler"]),
         "scheduler": ov.get("scheduler", profile["scheduler"]),
         "steps": int(ov.get("steps", profile["steps"])),

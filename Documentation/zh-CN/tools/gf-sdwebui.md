@@ -65,14 +65,15 @@
 - `turnaround`：人形角色和人形敌人，使用 CharTurner 和 OpenPose。
 - `turnaround` 额外负面词（`negativeExtra`）：`mecha,giant robot,skull,background objects,scenery,gradient background,dark background`，压掉背景杂物和顶部深色渐变带。
 - `mech`：机械、无人机类敌人，`(no humans:1.3),robot,drone,machine,(full body:1.2),multiple views,from side,from front`，负面词 `mecha,gundam,(humanoid:1.3),android,power armor,close-up,cropped,...`；不挂 CharTurner、不用 OpenPose。旧版带 `mecha` 会出高达式特写裁切。
-- 男性角色 `subject` 用 `1boy,male focus`（老兵/舰长再加 `mature male`）；只写 `1boy` 时 AWPainting 容易画成少女。
+- 男性角色 `subject` 用 `1boy,male focus`（老兵/舰长再加 `mature male`），并自动追加 config 的 `maleNegative`（`(1girl:1.3),(female:1.3),breasts,long eyelashes,feminine,makeup,lipstick`）；标签里再给脸部/体型特征（stubble/beard/square jaw/muscular/short hair/bald）。只写 `1boy` 时 AWPainting 容易画成少女，长发也会把男性拉向女性化。
+- 每个条目可写 `negativeExtra`（追加负面词，例如守卫机 `(humanoid:1.5),bipedal,arms,human head`）；机甲条目在 `tags` 里写各自配色（如 `olive drab and rust orange color scheme`）。
 
 ## characters.json
 
 ```json
 { "id": "cole", "group": "hero", "portraitKey": "Cole", "profile": "turnaround",
   "subject": "1boy", "tags": "adult,short black hair,...", "seeds": [123], "seedCount": 4,
-  "extra": "追加标签", "lora": {"name": "charturnbetalora", "weight": 0.3},
+  "extra": "追加标签", "negativeExtra": "追加负面词", "lora": {"name": "charturnbetalora", "weight": 0.3},
   "pose": "poses/PoseTemplate1.png",
   "overrides": {"steps": 30, "width": 704, "vae": "animevae.pt", "hiresUpscaler": "Latent"},
   "prompt": "整段覆盖（复刻用）" }

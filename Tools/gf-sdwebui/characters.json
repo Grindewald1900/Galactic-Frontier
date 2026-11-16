@@ -73,7 +73,7 @@
       "faction": "边境卫队",
       "profile": "turnaround",
       "subject": "1boy,male focus,mature male",
-      "tags": "adult,short brown hair,stubble,scar,heavy armor,large shield,war hammer,veteran,calm,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
+      "tags": "mature male,middle-aged,short brown hair,stubble,scar on face,square jaw,muscular,heavy armor,large shield,war hammer,veteran,calm,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
     },
     {
       "id": "groth",
@@ -106,7 +106,7 @@
       "faction": "裂隙商盟",
       "profile": "turnaround",
       "subject": "1boy,male focus",
-      "tags": "adult,long grey hair,ponytail,blue eyes,trench coat,weather instruments,snowflakes,sly smile,rift syndicate,black coat,gold trim,belt pouches,"
+      "tags": "adult,mature male,grey hair,slicked back hair,stubble,square jaw,thin face,blue eyes,trench coat,weather instruments,snowflakes,sly smile,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
       "id": "dax",
@@ -183,7 +183,7 @@
       "faction": "边境卫队",
       "profile": "turnaround",
       "subject": "1boy,male focus",
-      "tags": "adult,short blue hair,spear,light armor,lancer,determined,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
+      "tags": "adult male,short blue hair,square jaw,thick eyebrows,muscular,spear,light armor,lancer,determined,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,"
     },
     {
       "id": "wren",
@@ -260,7 +260,7 @@
       "faction": "裂隙商盟",
       "profile": "turnaround",
       "subject": "1boy,male focus",
-      "tags": "adult,long white hair,pale skin,sailor coat,frost magic,icicles,rift syndicate,black coat,gold trim,belt pouches,"
+      "tags": "adult male,white hair,short hair,sharp jaw,stubble,tall,pale skin,sailor coat,frost magic,icicles,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
       "id": "nira",
@@ -348,7 +348,7 @@
       "faction": "裂隙商盟",
       "profile": "turnaround",
       "subject": "1boy,male focus,mature male",
-      "tags": "muscular male,bald,heavy armor,tower shield,chess piece emblem,bodyguard,rift syndicate,black coat,gold trim,belt pouches,"
+      "tags": "mature male,bald,beard,muscular male,thick neck,square jaw,heavy armor,tower shield,chess piece emblem,bodyguard,rift syndicate,black coat,gold trim,belt pouches,"
     },
     {
       "id": "faye",
@@ -392,7 +392,7 @@
       "faction": "边境卫队",
       "profile": "turnaround",
       "subject": "1boy,male focus",
-      "tags": "adult,short blonde hair,power armor,shield,peacekeeper,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,",
+      "tags": "adult male,short blonde hair,crew cut,square jaw,muscular,thick neck,power armor,shield,peacekeeper,frontier guard,military uniform,dark blue jacket,shoulder patch,combat boots,",
       "note": "Batch3 无中文名/背景设定，中文名与标签为暂拟"
     },
     {
@@ -456,7 +456,7 @@
       "nameZh": "敌方舰长",
       "profile": "turnaround",
       "subject": "1boy,male focus,mature male",
-      "tags": "pirate captain,greatcoat,eyepatch,cybernetic arm,saber,commanding,"
+      "tags": "middle-aged,beard,scar on face,square jaw,pirate captain,greatcoat,eyepatch,cybernetic arm,saber,commanding,"
     },
     {
       "id": "enemy_outer_raider",
@@ -474,7 +474,7 @@
       "nameZh": "矿区暴徒",
       "profile": "turnaround",
       "subject": "1boy,male focus",
-      "tags": "miner,hard hat,pickaxe,dusty overalls,thug,"
+      "tags": "muscular male,stubble,square jaw,short hair,miner,hard hat,pickaxe,dusty overalls,thug,"
     },
     {
       "id": "enemy_convoy_hunter",
@@ -492,7 +492,7 @@
       "nameZh": "劫船者",
       "profile": "turnaround",
       "subject": "1boy,male focus",
-      "tags": "boarding party,space suit,breaching axe,"
+      "tags": "muscular male,stubble,square jaw,short hair,boarding party,space suit,breaching axe,"
     },
     {
       "id": "enemy_rift_raider",
@@ -537,7 +537,8 @@
       "nameZh": "护卫无人机",
       "profile": "mech",
       "subject": "no humans",
-      "tags": "guard drone,shield generator,armored robot,quadruped,"
+      "tags": "hovering shield drone,quadruped drone,shield generator,armored chassis,olive drab and rust orange color scheme,outer rim pirates,",
+      "negativeExtra": "(humanoid:1.5),bipedal,arms,human head,"
     },
     {
       "id": "enemy_support",
@@ -546,7 +547,7 @@
       "nameZh": "支援无人机",
       "profile": "mech",
       "subject": "no humans",
-      "tags": "support drone,floating robot,repair arms,medical cross,"
+      "tags": "support drone,floating robot,repair arms,medical cross,white and teal color scheme,"
     },
     {
       "id": "enemy_mining_guard",
@@ -555,7 +556,7 @@
       "nameZh": "矿区机甲",
       "profile": "mech",
       "subject": "no humans",
-      "tags": "mining mech,drill arm,heavy robot,hazard stripes,"
+      "tags": "mining mech,drill arm,heavy robot,yellow and black hazard stripes,industrial color scheme,"
     },
     {
       "id": "enemy_abyss_guard",
@@ -564,7 +565,7 @@
       "nameZh": "深渊守卫",
       "profile": "mech",
       "subject": "no humans",
-      "tags": "biomechanical,organic armor,monster,glowing core,"
+      "tags": "biomechanical,organic armor,monster,glowing core,deep purple and bioluminescent cyan color scheme,"
     },
     {
       "id": "enemy_anchor_guard",
@@ -573,7 +574,8 @@
       "nameZh": "锚点哨戒机",
       "profile": "mech",
       "subject": "no humans",
-      "tags": "sentry robot,turret,antenna,white armor,"
+      "tags": "sentry turret robot,tripod legs,antenna array,white and navy blue color scheme,frontier station,",
+      "negativeExtra": "(humanoid:1.5),bipedal,arms,human head,"
     },
     {
       "id": "enemy_mid_static",
@@ -582,7 +584,7 @@
       "nameZh": "静电干扰体",
       "profile": "mech",
       "subject": "no humans",
-      "tags": "floating machine,electric sparks,static,orb,"
+      "tags": "floating machine,orb,electric sparks,static,silver and electric blue color scheme,"
     },
     {
       "id": "enemy_mid_signal",
@@ -591,7 +593,7 @@
       "nameZh": "信号鬼影",
       "profile": "mech",
       "subject": "no humans",
-      "tags": "drone swarm,antennas,signal waves,glitch,"
+      "tags": "drone swarm,antennas,signal waves,glitch,dark grey and magenta color scheme,"
     }
   ]
 }
