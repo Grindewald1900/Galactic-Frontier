@@ -55,6 +55,16 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
+        public void Fade_HoldsThenFades()
+        {
+            Assert.AreEqual(1f, DamageNumberRules.FadeAlpha(0f));
+            Assert.AreEqual(1f, DamageNumberRules.FadeAlpha(0.5f));
+            Assert.AreEqual(0.5f, DamageNumberRules.FadeAlpha(0.75f), 1e-4f);
+            Assert.AreEqual(0f, DamageNumberRules.FadeAlpha(1f));
+            Assert.Greater(DamageNumberRules.RiseUnits, 0f);
+        }
+
+        [Test]
         public void IndexFromName_ParsesDamageInfoSuffix()
         {
             Assert.AreEqual(0, DamageNumberRules.IndexFromName("DamageInfo1"));

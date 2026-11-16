@@ -26,6 +26,15 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public const float CriticalScale = 1.3f;
         public const float TopGap = 14f;
         public const float RowStep = 16f;
+        public const float RiseUnits = 30f;
+
+        /// <summary>Alpha over a pop's life (0..1): solid for the first half, then a linear fade.</summary>
+        public static float FadeAlpha(float progress)
+        {
+            if (progress <= 0.5f) return 1f;
+            if (progress >= 1f) return 0f;
+            return 1f - (progress - 0.5f) * 2f;
+        }
 
         private static readonly float[] StaggerX = { 0f, -30f, 30f, -15f, 15f, 0f };
         private static readonly int[] StaggerRow = { 0, 1, 1, 2, 2, 3 };

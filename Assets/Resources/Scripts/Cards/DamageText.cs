@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using LitMotion;
 using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.UI.Nexus;
 
@@ -7,8 +8,8 @@ namespace Assets.Resources.Scripts.Cards
 {
     /// <summary>
     /// One pooled damage number on a card. Pops start above the card top (staggered per DamageInfo index),
-    /// rise and fade via <see cref="GfUiMotion.DamagePop"/>; white with a dark outline, crit yellow, heal green.
-    /// Positions are card-local so the number follows the card when the battle board moves or scales.
+    /// rise and fade from the card's rest slot; white with a dark outline, crit yellow, heal green.
+    /// Timings come from <see cref="GfUiMotionTheme"/> (DamagePopSeconds / DamagePopStartScale).
     /// </summary>
     public class DamageText : MonoBehaviour
     {
@@ -20,6 +21,8 @@ namespace Assets.Resources.Scripts.Cards
         private float criticalScaleMultiplier = 3f;
         private int index;
         private bool styled;
+        private MotionHandle motion;
+        private bool completing;
 
         void Start()
         {
@@ -37,6 +40,7 @@ namespace Assets.Resources.Scripts.Cards
             gameObject.SetActive(true);
             if (originalScale.sqrMagnitude < 0.0001f)
                 originalScale = Vector3.one;
+            index = DamageNumberRules.IndexFromName(name);
             transform.localPosition = RestLocalPosition();
             transform.localScale = originalScale;
             transform.SetAsLastSibling();
@@ -73,16 +77,60 @@ namespace Assets.Resources.Scripts.Cards
             }
         }
 
+        /// <summary>
+        /// Rise + fade measured from the card's rest slot each frame, so the number stays over its card
+        /// when the card flies to attack or the board re-lays out (log drawer, window resize).
+        /// </summary>
         private void PlayDamageAnimation()
         {
-            var popScale = originalScale * Mathf.Max(1f, criticalScaleMultiplier);
-            transform.localScale = popScale;
-            // Anchor to the card's rest pose: a hit landing mid attack-flight still pops over the card's slot.
+            if (motion.IsActive())
+                motion.Cancel();
+            var theme = GfUiMotion.Theme;
+            float seconds = theme != null && theme.DamagePopSeconds > 0f ? theme.DamagePopSeconds : 0.8f;
+            float startScale = (theme != null ? theme.DamagePopStartScale : 1.2f) * Mathf.Max(1f, criticalScaleMultiplier);
             var card = GetComponentInParent<Card>();
-            var restWorld = card != null
-                ? card.RestWorldPoint(transform.localPosition)
-                : transform.position;
-            GfUiMotion.DamagePop(transform, textMesh, restWorld, originalScale);
+            Vector3 rest = transform.localPosition;
+            var color = textMesh.color;
+            color.a = 1f;
+            textMesh.color = color;
+            Place(card, rest, 0f, startScale);
+
+            motion = LMotion.Create(0f, 1f, seconds)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .WithOnComplete(() =>
+                {
+                    if (this == null)
+                        return;
+                    completing = true;
+                    gameObject.SetActive(false);
+                    completing = false;
+                })
+                .Bind(progress =>
+                {
+                    if (this == null || textMesh == null)
+                        return;
+                    Place(card, rest, progress, startScale);
+                    var c = textMesh.color;
+                    c.a = DamageNumberRules.FadeAlpha(progress);
+                    textMesh.color = c;
+                });
+        }
+
+        private void Place(Card card, Vector3 rest, float progress, float startScale)
+        {
+            float eased = 1f - (1f - progress) * (1f - progress);
+            var local = rest + Vector3.up * (DamageNumberRules.RiseUnits * eased);
+            if (card != null)
+                transform.position = card.RestWorldPoint(local);
+            else
+                transform.localPosition = local;
+            transform.localScale = originalScale * Mathf.Lerp(startScale, 1f, eased);
+        }
+
+        void OnDisable()
+        {
+            if (!completing && motion.IsActive())
+                motion.Cancel();
         }
     }
 }
