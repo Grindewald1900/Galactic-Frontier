@@ -249,36 +249,28 @@ namespace Assets.Resources.Scripts.Cards
             {
                 DamageText dt = damageTexts[nextIndex];
                 nextIndex = (nextIndex + 1) % damageTexts.Length;
-                string text = "";
-                Color textColor = Color.white;
-                if (d.damageType == DamageType.MISS)
+                bool heal = d.damageType == DamageType.CURE;
+                var kind = Economy.Domain.DamageNumberRules.Classify(
+                    d.damageType == DamageType.MISS, heal, d.criticalMultiplier);
+                string text = Economy.Domain.DamageNumberRules.Label(kind, d.damageAmount);
+                if (!ColorUtility.TryParseHtmlString(Economy.Domain.DamageNumberRules.Hex(kind), out var textColor))
+                    textColor = Color.white;
+                if (d.damageType == DamageType.DAMAGE)
                 {
-                    text = "MISS";
-                    textColor = ColorUtil.missDamagelColor;
-                }
-                else if (d.damageType == DamageType.DAMAGE)
-                {
-                    text = $"-{Mathf.RoundToInt(d.damageAmount)}";
-                    textColor = d.criticalMultiplier > 1
-                        ? GfUiFeedback.Entry(Economy.Domain.UiFeedbackRules.Kind.CriticalHit).Color
-                        : ColorUtil.plainDamagelColor;
                     cardBattleInfoEntity.injury += d.damageAmount;
                     player.cardBattleInfoEntity.damage += d.damageAmount;
                 }
                 else if (d.damageType == DamageType.SPECIAL_DAMAGE)
                 {
-                    text = $"-{Mathf.RoundToInt(d.damageAmount)}";
-                    textColor = d.criticalMultiplier > 1
-                        ? GfUiFeedback.Entry(Economy.Domain.UiFeedbackRules.Kind.CriticalHit).Color
-                        : ColorUtil.plainDamagelColor;
                     cardBattleInfoEntity.injury += d.damageAmount;
                 }
 
-                float popScale = d.criticalMultiplier > 1f
-                    ? GfUiFeedback.Entry(Economy.Domain.UiFeedbackRules.Kind.CriticalHit).PeakScale
-                    : 1f;
+                float popScale = Economy.Domain.DamageNumberRules.PopScale(kind);
                 dt.SetDamageText(text, textColor, popScale);
-                currentHealth -= d.damageAmount;
+                if (heal)
+                    currentHealth = Mathf.Min(cardEntity.Health, currentHealth + Mathf.Abs(d.damageAmount));
+                else
+                    currentHealth -= d.damageAmount;
                 if (healthBar != null)
                     healthBar.fillAmount = Mathf.Clamp01(currentHealth / Mathf.Max(1f, cardEntity.Health));
                 BattleCardReadability.RefreshHp(this);
