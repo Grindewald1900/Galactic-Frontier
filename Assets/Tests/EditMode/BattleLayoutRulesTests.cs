@@ -111,5 +111,46 @@ namespace GalacticFrontier.Tests.EditMode
                 Assert.LessOrEqual(2f * l.PitchY + cardH, 874f - 2f * BattleLayoutRules.EdgeMargin + 1e-3f, $"{w}");
             }
         }
+
+        [Test]
+        public void TopBarRow_PacksRightToLeftWithoutOverlap()
+        {
+            var widths = new[] { 150f, 110f, 120f, 64f, 150f };
+            var offsets = BattleLayoutRules.RightToLeftOffsets(widths);
+            Assert.AreEqual(BattleLayoutRules.TopBarMargin, offsets[0]);
+            for (int i = 1; i < widths.Length; i++)
+                Assert.AreEqual(offsets[i - 1] + widths[i - 1] + BattleLayoutRules.TopBarGap, offsets[i], 1e-4f);
+            float total = BattleLayoutRules.RowWidth(widths);
+            Assert.AreEqual(offsets[4] + widths[4], total, 1e-4f);
+            // Right group stays clear of a centred 220px round label at 1920 wide.
+            Assert.Less(total, 1920f * 0.5f - 110f);
+        }
+
+        [Test]
+        public void SpeedToggle_IsOneTwo()
+        {
+            Assert.AreEqual(2f, BattleLayoutRules.NextSpeed(1f));
+            Assert.AreEqual(1f, BattleLayoutRules.NextSpeed(2f));
+            Assert.AreEqual(1f, BattleLayoutRules.NextSpeed(0.2f));
+            Assert.AreEqual("1X", BattleLayoutRules.SpeedLabel(1f));
+            Assert.AreEqual("2X", BattleLayoutRules.SpeedLabel(2f));
+        }
+
+        [Test]
+        public void Vignette_DarkEdges_ClearCentre_Symmetric()
+        {
+            Assert.AreEqual(BattleLayoutRules.VignetteEdgeAlpha, BattleLayoutRules.VignetteAlpha(0f), 1e-4f);
+            Assert.AreEqual(0f, BattleLayoutRules.VignetteAlpha(0.5f), 1e-4f);
+            Assert.AreEqual(BattleLayoutRules.VignetteAlpha(0.1f), BattleLayoutRules.VignetteAlpha(0.9f), 1e-4f);
+            Assert.Greater(BattleLayoutRules.VignetteAlpha(0.05f), BattleLayoutRules.VignetteAlpha(0.2f));
+        }
+
+        [Test]
+        public void Veil_PeaksInTheMiddle_FadesToTheRim()
+        {
+            Assert.AreEqual(BattleLayoutRules.AstronautVeilAlpha, BattleLayoutRules.VeilAlpha(0.5f, 0.5f), 1e-4f);
+            Assert.AreEqual(0f, BattleLayoutRules.VeilAlpha(0f, 0.5f), 1e-4f);
+            Assert.AreEqual(0f, BattleLayoutRules.VeilAlpha(1f, 1f), 1e-4f);
+        }
     }
 }

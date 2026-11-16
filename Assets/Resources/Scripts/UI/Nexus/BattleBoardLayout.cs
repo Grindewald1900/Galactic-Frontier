@@ -3,6 +3,7 @@ using Assets.Resources.Scripts.Battle;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Economy.Domain;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Assets.Resources.Scripts.UI.Nexus
 {
@@ -25,7 +26,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private RectTransform cardArea;
         private RectTransform worldCanvasRect;
         private RectTransform board;
-        private RectTransform infoPanel;
+        private static Texture2D vignetteTexture;
+        private static Texture2D veilTexture;
         private Vector2 lastCenter = new Vector2(float.NaN, float.NaN);
         private Vector2 lastSize = new Vector2(float.NaN, float.NaN);
 
@@ -58,17 +60,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             board.localScale = Vector3.one;
             board.localRotation = Quaternion.identity;
 
-            var info = GameObject.Find("CharacterInfoPanel");
-            if (info != null)
-            {
-                infoPanel = info.transform as RectTransform;
-                infoPanel.SetParent(board, false);
-                infoPanel.anchorMin = new Vector2(0f, 1f);
-                infoPanel.anchorMax = new Vector2(1f, 1f);
-                infoPanel.pivot = new Vector2(0.5f, 0f);
-                infoPanel.anchoredPosition = new Vector2(0f, -40f);
-                infoPanel.sizeDelta = new Vector2(0f, infoPanel.sizeDelta.y);
-            }
+            // Nameplates, VS, and the speed toggle live on the overlay chrome now.
+            HideWorldObject("CharacterInfoPanel");
+            HideWorldObject("SpeedControlPanel");
 
             AdoptSide(allyPanel, true);
             AdoptSide(enemyPanel, false);
@@ -85,6 +79,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
             rect.anchoredPosition = Vector2.zero;
             rect.sizeDelta = Vector2.zero;
             rect.localScale = Vector3.one;
+            // The stacked translucent slabs behind each side go; one side vignette replaces them.
+            var slab = panel.GetComponent<Image>();
+            if (slab != null)
+                slab.enabled = false;
 
             var cards = new List<Card>();
             foreach (Transform child in rect)
@@ -122,6 +120,123 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 if (s.Ally == ally)
                     s.Rect.SetAsLastSibling();
             }
+        }
+
+        private void HideWorldObject(string name)
+        {
+            var target = worldCanvasRect != null ? worldCanvasRect.Find(name) : null;
+            if (target != null)
+                target.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Quiet battle backdrop on the world canvas, behind the cards: soft-blurred art, a faint region
+        /// tint (no glow), a veil over the centre figure, a ~60% dim, and one side vignette.
+        /// </summary>
+        public void ApplyBackdrop(Sprite regionSprite)
+        {
+            var background = worldCanvasRect != null ? worldCanvasRect.Find("Background") as RectTransform : null;
+            if (background == null || background.Find("Battle Backdrop") != null)
+                return;
+
+            var art = background.GetComponent<Image>();
+            if (art != null)
+                GfUiEffect.ApplySoftBlur(art);
+
+            var rootObject = new GameObject("Battle Backdrop", typeof(RectTransform));
+            var root = rootObject.GetComponent<RectTransform>();
+            root.SetParent(background, false);
+            root.anchorMin = Vector2.zero;
+            root.anchorMax = Vector2.one;
+            root.offsetMin = Vector2.zero;
+            root.offsetMax = Vector2.zero;
+            if (regionSprite != null)
+            {
+                Layer(root, "RegionTint", regionSprite,
+                    new Color(0.72f, 0.78f, 0.9f, BattleLayoutRules.RegionTintAlpha));
+            }
+
+            if (art != null && art.sprite != null && IsShipBackdrop(art.sprite))
+            {
+                var veil = Layer(root, "FigureVeil", VeilTexture(), Color.black);
+                veil.anchorMin = new Vector2(0.32f, -0.12f);
+                veil.anchorMax = new Vector2(0.68f, 0.42f);
+            }
+
+            Layer(root, "Dim", null, new Color(0f, 0f, 0f, BattleLayoutRules.BackdropDim));
+            Layer(root, "SideVignette", VignetteTexture(), Color.black);
+        }
+
+        /// <summary>Background2 (ship + astronaut) is the default battle art; only it gets the figure veil.</summary>
+        private static bool IsShipBackdrop(Sprite sprite)
+        {
+            string name = sprite.texture != null ? sprite.texture.name : sprite.name;
+            return name.StartsWith("Background2") || sprite.name.StartsWith("Background2");
+        }
+
+        private static RectTransform Layer(Transform parent, string name, Object art, Color color)
+        {
+            Graphic graphic;
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            if (art is Texture2D texture)
+            {
+                var raw = go.AddComponent<RawImage>();
+                raw.texture = texture;
+                graphic = raw;
+            }
+            else
+            {
+                var image = go.AddComponent<Image>();
+                image.sprite = art as Sprite;
+                image.type = Image.Type.Simple;
+                image.preserveAspect = false;
+                graphic = image;
+            }
+
+            graphic.color = color;
+            graphic.raycastTarget = false;
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            return rt;
+        }
+
+        private static Texture2D VignetteTexture()
+        {
+            if (vignetteTexture != null)
+                return vignetteTexture;
+            const int w = 256;
+            vignetteTexture = new Texture2D(w, 1, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                name = "BattleSideVignette"
+            };
+            for (int x = 0; x < w; x++)
+                vignetteTexture.SetPixel(x, 0, new Color(1f, 1f, 1f, BattleLayoutRules.VignetteAlpha(x / (w - 1f))));
+            vignetteTexture.Apply(false, true);
+            return vignetteTexture;
+        }
+
+        private static Texture2D VeilTexture()
+        {
+            if (veilTexture != null)
+                return veilTexture;
+            const int n = 64;
+            veilTexture = new Texture2D(n, n, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                name = "BattleFigureVeil"
+            };
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+                veilTexture.SetPixel(x, y, new Color(1f, 1f, 1f, BattleLayoutRules.VeilAlpha(x / (n - 1f), y / (n - 1f))));
+            veilTexture.Apply(false, true);
+            return veilTexture;
         }
 
         private void LateUpdate()

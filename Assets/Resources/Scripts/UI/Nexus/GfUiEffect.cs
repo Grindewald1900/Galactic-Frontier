@@ -63,6 +63,18 @@ namespace Assets.Resources.Scripts.UI.Nexus
             fx.edgeMode = EdgeMode.None;
         }
 
+        /// <summary>Soft full-strength blur for large opaque backdrops (not used under masks).</summary>
+        public static void ApplySoftBlur(Graphic graphic, float intensity = 1f)
+        {
+            var fx = Ensure(graphic);
+            if (fx == null)
+                return;
+            fx.samplingFilter = SamplingFilter.BlurMedium;
+            fx.samplingIntensity = Mathf.Clamp01(intensity);
+            fx.samplingWidth = 2f;
+            fx.colorGlow = false;
+        }
+
         public static void ApplyGrayscale(Graphic graphic, bool on)
         {
             var fx = Ensure(graphic);

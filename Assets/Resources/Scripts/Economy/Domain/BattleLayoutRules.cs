@@ -16,6 +16,31 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public const float StatusBarHeight = 22f;
         public const float NameplateBand = 96f;
 
+        // Top bar / bottom bar / nameplates
+        public const float RoundFontSize = 22f;
+        public const float TopButtonHeight = 34f;
+        public const float TopBarGap = 10f;
+        public const float TopBarMargin = 16f;
+        public const float TeamBarHeight = 12f;
+        public const float TeamBarWidth = 300f;
+        public const float TeamNumberFontSize = 14f;
+        public const float HintFontSize = 12f;
+        public const float NameplateAvatar = 48f;
+        public const float NameplateWidth = 380f;
+        public const float NameFontSize = 18f;
+        public const float IntentFontSize = 12f;
+
+        // Backdrop
+        public const float BackdropDim = 0.6f;
+        public const float RegionTintAlpha = 0.18f;
+        public const float VignetteEdgeAlpha = 0.78f;
+        public const float VignetteReach = 0.32f;
+        public const float AstronautVeilAlpha = 0.9f;
+
+        // Speed toggle
+        public const float NormalSpeed = 1f;
+        public const float FastSpeed = 2f;
+
         // Log drawer
         public const float LogOpenFraction = 0.225f;
         public const float LogMinWidth = 340f;
@@ -131,6 +156,71 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 return -1;
             int slot = n - 1;
             return slot >= 0 && slot < SlotsPerSide ? slot : -1;
+        }
+
+        /// <summary>
+        /// Right-anchored offsets for a row of top-bar items listed right to left
+        /// (e.g. Return, Flee, Log, Speed, Mode). Element i's right edge sits at -result[i].
+        /// </summary>
+        public static float[] RightToLeftOffsets(float[] widths, float gap = TopBarGap, float margin = TopBarMargin)
+        {
+            if (widths == null)
+                return new float[0];
+            var offsets = new float[widths.Length];
+            float x = margin;
+            for (int i = 0; i < widths.Length; i++)
+            {
+                offsets[i] = x;
+                x += Math.Max(0f, widths[i]) + gap;
+            }
+
+            return offsets;
+        }
+
+        /// <summary>Total width a right-to-left row needs, margin included.</summary>
+        public static float RowWidth(float[] widths, float gap = TopBarGap, float margin = TopBarMargin)
+        {
+            if (widths == null || widths.Length == 0)
+                return margin;
+            float sum = margin;
+            for (int i = 0; i < widths.Length; i++)
+                sum += Math.Max(0f, widths[i]);
+            return sum + gap * (widths.Length - 1);
+        }
+
+        /// <summary>The top-bar speed button only toggles 1X ↔ 2X; any other speed returns to 1X.</summary>
+        public static float NextSpeed(float current)
+        {
+            return Math.Abs(current - NormalSpeed) < 0.01f ? FastSpeed : NormalSpeed;
+        }
+
+        public static string SpeedLabel(float speed)
+        {
+            return Math.Abs(speed - FastSpeed) < 0.01f ? "2X" : Math.Abs(speed - NormalSpeed) < 0.01f ? "1X" : speed.ToString("0.#") + "X";
+        }
+
+        /// <summary>
+        /// Side vignette alpha for a horizontal position u in [0,1]: darkest at the screen edges,
+        /// clear across the middle (smoothstep falloff over <see cref="VignetteReach"/>).
+        /// </summary>
+        public static float VignetteAlpha(float u)
+        {
+            u = Clamp(u, 0f, 1f);
+            float edge = Math.Min(u, 1f - u);
+            float t = Clamp(edge / VignetteReach, 0f, 1f);
+            float smooth = t * t * (3f - 2f * t);
+            return VignetteEdgeAlpha * (1f - smooth);
+        }
+
+        /// <summary>Radial veil alpha (0 at the rim, <see cref="AstronautVeilAlpha"/> at the centre) for a unit-square point.</summary>
+        public static float VeilAlpha(float u, float v)
+        {
+            float dx = (u - 0.5f) * 2f;
+            float dy = (v - 0.5f) * 2f;
+            float r = (float)Math.Sqrt(dx * dx + dy * dy);
+            float t = Clamp(1f - r, 0f, 1f);
+            float smooth = t * t * (3f - 2f * t);
+            return AstronautVeilAlpha * Clamp(smooth * 1.9f, 0f, 1f);
         }
 
         private static float Clamp(float v, float min, float max) => v < min ? min : v > max ? max : v;

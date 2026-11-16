@@ -26,6 +26,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private TextMeshProUGUI logLabel;
         private TextMeshProUGUI logHeader;
         private TextMeshProUGUI logButtonLabel;
+        private TextMeshProUGUI speedLabel;
         private TextMeshProUGUI allyHpLabel;
         private TextMeshProUGUI enemyHpLabel;
         private TextMeshProUGUI intentLabel;
@@ -53,15 +54,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         /// <summary>True while the log drawer is open (or opening).</summary>
         public bool LogOpen => logOpen;
-        private readonly System.Collections.Generic.List<BannerHud> bannerHuds =
-            new System.Collections.Generic.List<BannerHud>();
-
-        private struct BannerHud
-        {
-            public RectTransform Portrait;
-            public RectTransform Name;
-            public RectTransform Level;
-        }
 
         private IEnumerator Start()
         {
@@ -79,59 +71,106 @@ namespace Assets.Resources.Scripts.UI.Nexus
             chrome.transform.SetParent(transform, false);
             chromeRect = chrome.GetComponent<RectTransform>();
 
-            ApplyRegionBattleBackdrop(chrome.transform);
+            BuildTopBar(chrome.transform);
+            BuildStatusBar(chrome.transform);
+            BuildTeamStrip(chrome.transform);
+            BuildBattleLayout(chrome.transform);
+            BuildNameplates(battleBoard);
 
-            NexusUiFactory.CreatePanel(
-                chrome.transform,
+            string formationHint = QuestService.FormationBattleHint();
+            if (!string.IsNullOrEmpty(formationHint))
+                BattleLog.Add($"<color=#E8A832>{formationHint}</color>");
+
+            StyleBattleInfoIfPresent();
+            StyleCardBars();
+            RefreshSpeedLabel();
+        }
+
+        /// <summary>
+        /// One continuous dark strip: breadcrumb + stage on the left, the round centred,
+        /// and mode · 1X/2X · log · flee · return packed from the right edge.
+        /// </summary>
+        private void BuildTopBar(Transform chrome)
+        {
+            float h = BattleLayoutRules.TopBarHeight;
+            var top = NexusUiFactory.CreatePanel(
+                chrome,
                 "Top Bar",
-                NexusTheme.Surface,
+                NexusTheme.WithAlpha(NexusTheme.Background, 0.95f),
                 new Vector2(0f, 1f),
                 new Vector2(1f, 1f),
-                new Vector2(0f, -NexusTheme.TopBarHeight),
+                new Vector2(0f, -h),
                 Vector2.zero,
                 true);
-
             NexusUiFactory.CreatePanel(
-                chrome.transform,
-                "Status Bar",
-                NexusTheme.Surface,
-                new Vector2(0f, 0f),
-                new Vector2(1f, 0f),
-                Vector2.zero,
-                new Vector2(0f, NexusTheme.StatusBarHeight),
-                true);
+                top.transform, "Rule", NexusTheme.Border,
+                Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 1f), false);
 
-            GameObject top = chrome.transform.Find("Top Bar").gameObject;
-            int region = PlayerPrefs.GetInt("nexus_last_region", 2);
             NexusUiFactory.CreateText(
                 top.transform,
                 "Brand",
                 UiText.BattleBreadcrumb,
-                new Vector2(18f, 8f),
-                new Vector2(420f, 20f),
-                11f,
+                new Vector2(18f, 9f),
+                new Vector2(560f, 18f),
+                NexusTheme.FontCaption,
                 NexusTheme.Gold,
                 TextAlignmentOptions.Left,
                 FontStyles.Bold);
-            NexusUiFactory.CreateText(
+            var stage = NexusUiFactory.CreateText(
                 top.transform,
                 "Region",
-                UiText.SectorName(Mathf.Clamp(region, 0, 4)),
-                new Vector2(18f, 26f),
-                new Vector2(420f, 18f),
-                12f,
-                NexusTheme.MutedText);
+                StageTitle(),
+                new Vector2(18f, 27f),
+                new Vector2(560f, 22f),
+                NexusTheme.FontBody,
+                NexusTheme.Text);
+            stage.overflowMode = TextOverflowModes.Overflow;
 
             roundLabel = NexusUiFactory.CreateText(
                 top.transform,
                 "Round",
                 UiText.Turn(0),
-                new Vector2(860f, 8f),
-                new Vector2(200f, 32f),
-                22f,
+                Vector2.zero,
+                new Vector2(240f, 34f),
+                BattleLayoutRules.RoundFontSize,
                 NexusTheme.Gold,
                 TextAlignmentOptions.Center,
                 FontStyles.Bold);
+            var roundRect = roundLabel.rectTransform;
+            roundRect.anchorMin = roundRect.anchorMax = roundRect.pivot = new Vector2(0.5f, 0.5f);
+            roundRect.anchoredPosition = Vector2.zero;
+
+            // Right to left: Return, Flee, Log, Speed, Mode.
+            float bh = BattleLayoutRules.TopButtonHeight;
+            float[] widths = { 150f, 104f, 120f, 64f, 150f };
+            float[] right = BattleLayoutRules.RightToLeftOffsets(widths);
+
+            var back = NexusUiFactory.CreateRoleButton(
+                top.transform, "Pause Return", UiText.ReturnToBridge,
+                Vector2.zero, new Vector2(widths[0], bh), ReturnToBridge, NexusButtonRole.Primary, 13f);
+            PlaceRight(back.transform as RectTransform, right[0]);
+
+            var flee = NexusUiFactory.CreateRoleButton(
+                top.transform, "Flee", UiText.BattleFlee,
+                Vector2.zero, new Vector2(widths[1], bh), FleeBattle, NexusButtonRole.Danger, 13f);
+            PlaceRight(flee.transform as RectTransform, right[1]);
+
+            var logButton = NexusUiFactory.CreateButton(
+                top.transform, "Log Button", "",
+                Vector2.zero, new Vector2(widths[2], bh), ToggleLog,
+                NexusTheme.SurfaceRaised, NexusTheme.Gold, 13f);
+            PlaceRight(logButton.transform as RectTransform, right[2]);
+            logButtonLabel = logButton.GetComponentInChildren<TextMeshProUGUI>();
+            logButtonLabel.richText = true;
+            logButtonLabel.overflowMode = TextOverflowModes.Overflow;
+
+            var speed = NexusUiFactory.CreateButton(
+                top.transform, "Speed Toggle", "1X",
+                Vector2.zero, new Vector2(widths[3], bh), ToggleSpeed,
+                NexusTheme.SurfaceRaised, NexusTheme.Cyan, 15f);
+            PlaceRight(speed.transform as RectTransform, right[3]);
+            speedLabel = speed.GetComponentInChildren<TextMeshProUGUI>();
+            speedLabel.overflowMode = TextOverflowModes.Overflow;
 
             modeLabel = NexusUiFactory.CreateText(
                 top.transform,
@@ -139,150 +178,145 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 BattleController.PendingSpectateAutoCombat
                     ? UiText.BattleSpectateAuto
                     : UiText.AutoBattle,
-                new Vector2(1100f, 14f),
-                new Vector2(200f, 22f),
-                12f,
+                Vector2.zero,
+                new Vector2(widths[4], bh),
+                NexusTheme.FontBodySmall,
                 NexusTheme.Cyan,
-                TextAlignmentOptions.Left,
+                TextAlignmentOptions.Right,
                 FontStyles.Bold);
+            PlaceRight(modeLabel.rectTransform, right[4]);
+        }
 
-            NexusUiFactory.CreateIcon(
-                top.transform,
-                "BattleIcon",
-                NexusCardVisual.UiIcon("Battle"),
-                new Vector2(1310f, 8f),
-                new Vector2(32f, 32f),
-                NexusTheme.Gold);
+        private static void PlaceRight(RectTransform rect, float right)
+        {
+            if (rect == null) return;
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.anchoredPosition = new Vector2(-right, 0f);
+        }
 
-            NexusUiFactory.CreateRoleButton(
-                top.transform,
-                "Flee",
-                UiText.BattleFlee,
-                new Vector2(1470f, 8f),
-                new Vector2(200f, 32f),
-                FleeBattle,
-                NexusButtonRole.Danger,
-                13f);
+        private static void PlaceTopRight(RectTransform rect, float right, float top)
+        {
+            if (rect == null) return;
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-right, -top);
+        }
 
-            NexusUiFactory.CreateRoleButton(
-                top.transform,
-                "Pause Return",
-                UiText.ReturnToBridge,
-                new Vector2(1680f, 8f),
-                new Vector2(200f, 32f),
-                ReturnToBridge,
-                NexusButtonRole.Primary,
-                13f);
+        private static string StageTitle()
+        {
+            int region = Mathf.Clamp(PlayerPrefs.GetInt("nexus_last_region", 2), 0, 4);
+            string sector = UiText.SectorName(region);
+            var encounter = EncounterCatalog.Get(BattleController.PendingEncounterId);
+            if (encounter == null)
+                return sector;
+            string stage = UiText.T(
+                string.IsNullOrEmpty(encounter.displayName) ? "" : encounter.displayName,
+                string.IsNullOrEmpty(encounter.displayNameZh) ? encounter.displayName : encounter.displayNameZh);
+            return string.IsNullOrEmpty(stage) ? sector : $"{sector}  <color=#64748B>·</color>  {stage}";
+        }
 
-            GameObject status = chrome.transform.Find("Status Bar").gameObject;
+        private void ToggleSpeed()
+        {
+            var controller = SpeedController.Instance;
+            float current = controller != null ? controller.CurrentSpeed : Time.timeScale;
+            float next = BattleLayoutRules.NextSpeed(current);
+            if (controller != null)
+                controller.SetSpeed(next);
+            else
+                Time.timeScale = next;
+            RefreshSpeedLabel();
+        }
+
+        private void RefreshSpeedLabel()
+        {
+            if (speedLabel == null) return;
+            float speed = SpeedController.Instance != null ? SpeedController.Instance.CurrentSpeed : Time.timeScale;
+            speedLabel.text = BattleLayoutRules.SpeedLabel(speed);
+            speedLabel.color = speed > 1.5f ? NexusTheme.Gold : NexusTheme.Cyan;
+        }
+
+        private void BuildStatusBar(Transform chrome)
+        {
+            var status = NexusUiFactory.CreatePanel(
+                chrome,
+                "Status Bar",
+                NexusTheme.WithAlpha(NexusTheme.Background, 0.95f),
+                new Vector2(0f, 0f),
+                new Vector2(1f, 0f),
+                Vector2.zero,
+                new Vector2(0f, BattleLayoutRules.StatusBarHeight),
+                true);
             NexusUiFactory.CreateText(
                 status.transform,
                 "Hints",
                 UiText.BattleStatusHint,
                 new Vector2(16f, 2f),
-                new Vector2(1400f, 18f),
-                10f,
-                NexusTheme.DimText);
-
-            BuildTeamStrip(chrome.transform);
-            BuildIntentStrip(chrome.transform);
-            BuildBattleLayout(chrome.transform, top.transform);
-            string formationHint = QuestService.FormationBattleHint();
-            if (!string.IsNullOrEmpty(formationHint))
-                BattleLog.Add($"<color=#E8A832>{formationHint}</color>");
-
-            StyleBattleInfoIfPresent();
-            FillSideBanners(chrome.transform);
-            StyleCardBars();
+                new Vector2(1600f, 18f),
+                BattleLayoutRules.HintFontSize,
+                NexusTheme.MutedText);
         }
 
+        /// <summary>Team HP: ally bar from the left, enemy bar mirrored from the right; 12px bars, 14px numbers.</summary>
         private void BuildTeamStrip(Transform chrome)
         {
-            float h = UiChromeRules.BattleTeamStripHeight;
+            float h = BattleLayoutRules.TeamStripHeight;
+            float bottom = BattleLayoutRules.StatusBarHeight;
+            float barH = BattleLayoutRules.TeamBarHeight;
+            float barW = BattleLayoutRules.TeamBarWidth;
+            float barTop = (h - barH) * 0.5f;
             var strip = NexusUiFactory.CreatePanel(
                 chrome,
                 "Team Strip",
-                NexusTheme.WithAlpha(NexusTheme.Surface, 0.88f),
+                NexusTheme.WithAlpha(NexusTheme.Background, 0.95f),
                 new Vector2(0f, 0f),
                 new Vector2(1f, 0f),
-                new Vector2(0f, NexusTheme.StatusBarHeight),
-                new Vector2(0f, NexusTheme.StatusBarHeight + h),
+                new Vector2(0f, bottom),
+                new Vector2(0f, bottom + h),
                 false);
+            NexusUiFactory.CreatePanel(
+                strip.transform, "Rule", NexusTheme.Border,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -1f), Vector2.zero, false);
 
             NexusUiFactory.CreateText(
                 strip.transform, "AllyCaption", UiText.BattleTeamAlly,
-                new Vector2(16f, 6f), new Vector2(80f, 24f), NexusTheme.FontCaption, NexusTheme.Cyan);
-
-            var allyTrack = NexusUiFactory.CreateBox(
-                strip.transform, "AllyTrack",
-                new Vector2(90f, 10f), new Vector2(280f, 16f),
-                NexusTheme.WithAlpha(NexusTheme.Border, 0.55f));
-            allyHpFill = NexusUiFactory.CreateBox(
-                allyTrack.transform, "Fill",
-                Vector2.zero, new Vector2(280f, 16f),
-                NexusTheme.Green).GetComponent<Image>();
-            allyHpFill.type = Image.Type.Filled;
-            allyHpFill.fillMethod = Image.FillMethod.Horizontal;
-            allyHpFill.fillAmount = 1f;
-            var allyFillRt = allyHpFill.rectTransform;
-            allyFillRt.anchorMin = Vector2.zero;
-            allyFillRt.anchorMax = Vector2.one;
-            allyFillRt.offsetMin = Vector2.zero;
-            allyFillRt.offsetMax = Vector2.zero;
-
+                new Vector2(16f, 0f), new Vector2(64f, h), NexusTheme.FontBodySmall, NexusTheme.Cyan,
+                TextAlignmentOptions.Left, FontStyles.Bold);
+            allyHpFill = CreateTeamBar(strip.transform, "AllyTrack", new Vector2(84f, barTop), new Vector2(barW, barH), NexusTheme.Green, false);
             allyHpLabel = NexusUiFactory.CreateText(
                 strip.transform, "AllyHp", "100%",
-                new Vector2(380f, 6f), new Vector2(120f, 24f), NexusTheme.FontCaption, NexusTheme.Text);
+                new Vector2(84f + barW + 10f, 0f), new Vector2(90f, h),
+                BattleLayoutRules.TeamNumberFontSize, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
 
-            energyLabel = NexusUiFactory.CreateText(
-                strip.transform, "EnergyReady", UiText.BattleEnergyReady(0),
-                new Vector2(520f, 6f), new Vector2(220f, 24f), NexusTheme.FontCaption, NexusTheme.Gold);
-
-            NexusUiFactory.CreateText(
+            var enemyCaption = NexusUiFactory.CreateText(
                 strip.transform, "EnemyCaption", UiText.BattleTeamEnemy,
-                new Vector2(1100f, 6f), new Vector2(80f, 24f), NexusTheme.FontCaption, NexusTheme.Red);
-
-            var enemyTrack = NexusUiFactory.CreateBox(
-                strip.transform, "EnemyTrack",
-                new Vector2(1180f, 10f), new Vector2(280f, 16f),
-                NexusTheme.WithAlpha(NexusTheme.Border, 0.55f));
-            enemyHpFill = NexusUiFactory.CreateBox(
-                enemyTrack.transform, "Fill",
-                Vector2.zero, new Vector2(280f, 16f),
-                NexusTheme.Red).GetComponent<Image>();
-            enemyHpFill.type = Image.Type.Filled;
-            enemyHpFill.fillMethod = Image.FillMethod.Horizontal;
-            enemyHpFill.fillAmount = 1f;
-            var enemyFillRt = enemyHpFill.rectTransform;
-            enemyFillRt.anchorMin = Vector2.zero;
-            enemyFillRt.anchorMax = Vector2.one;
-            enemyFillRt.offsetMin = Vector2.zero;
-            enemyFillRt.offsetMax = Vector2.zero;
-
+                Vector2.zero, new Vector2(64f, h), NexusTheme.FontBodySmall, NexusTheme.Red,
+                TextAlignmentOptions.Right, FontStyles.Bold);
+            PlaceTopRight(enemyCaption.rectTransform, 16f, 0f);
+            enemyHpFill = CreateTeamBar(strip.transform, "EnemyTrack", Vector2.zero, new Vector2(barW, barH), NexusTheme.Red, true);
+            PlaceTopRight(enemyHpFill.transform.parent as RectTransform, 84f, barTop);
             enemyHpLabel = NexusUiFactory.CreateText(
                 strip.transform, "EnemyHp", "100%",
-                new Vector2(1470f, 6f), new Vector2(120f, 24f), NexusTheme.FontCaption, NexusTheme.Text);
+                Vector2.zero, new Vector2(90f, h),
+                BattleLayoutRules.TeamNumberFontSize, NexusTheme.Text, TextAlignmentOptions.Right, FontStyles.Bold);
+            PlaceTopRight(enemyHpLabel.rectTransform, 84f + barW + 10f, 0f);
         }
 
-        private void BuildIntentStrip(Transform chrome)
+        private static Image CreateTeamBar(Transform parent, string name, Vector2 position, Vector2 size, Color color, bool fromRight)
         {
-            float top = NexusTheme.TopBarHeight;
-            float h = UiChromeRules.BattleIntentHeight;
-            var strip = NexusUiFactory.CreatePanel(
-                chrome,
-                "Intent Strip",
-                NexusTheme.WithAlpha(NexusTheme.SurfaceRaised, 0.82f),
-                new Vector2(0f, 1f),
-                new Vector2(1f, 1f),
-                new Vector2(0f, -(top + h)),
-                new Vector2(0f, -top),
-                false);
-
-            intentLabel = NexusUiFactory.CreateText(
-                strip.transform, "Intent",
-                UiText.BattleIntentIdle,
-                new Vector2(18f, 4f), new Vector2(1200f, 22f),
-                NexusTheme.FontBodySmall, NexusTheme.Gold);
+            var track = NexusUiFactory.CreateBox(
+                parent, name, position, size, NexusTheme.WithAlpha(NexusTheme.Border, 0.6f));
+            var fill = NexusUiFactory.CreateBox(track.transform, "Fill", Vector2.zero, size, color).GetComponent<Image>();
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = fromRight ? 1 : 0;
+            fill.fillAmount = 1f;
+            var rt = fill.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            return fill;
         }
 
         private void StyleCardBars()
@@ -348,11 +382,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
         }
 
         /// <summary>
-        /// Replaces the scene's leftover "Lv 120" and "+" portrait slots with the live commander and encounter.
-        /// Banner art is a temporary placeholder the player can swap later.
+        /// Symmetric nameplates over each half of the board (48px avatar, name, level, intent line),
+        /// VS on top at the board centre, and a faint centre line. They follow the board when the log opens.
         /// </summary>
-        private void FillSideBanners(Transform chrome)
+        private void BuildNameplates(RectTransform board)
         {
+            if (board == null)
+                return;
+
             var player = DataUtil.Instance != null ? DataUtil.Instance.GetCurrentPlayer() : null;
             string playerName = player != null && !string.IsNullOrEmpty(player.playerName) ? player.playerName : "Player";
             int playerLevel = player != null ? Mathf.Max(1, player.level) : 1;
@@ -373,100 +410,89 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 }
             }
 
-            ApplySideBanner(chrome, GameObject.Find("PlayerInfoPanel"), playerName, playerLevel, "PlayerBannerPlaceholder");
-            ApplySideBanner(chrome, GameObject.Find("EnermyInfoPanel"), enemyName, enemyLevel, "EnemyBannerPlaceholder");
+            float band = BattleLayoutRules.NameplateBand;
+            NexusUiFactory.CreatePanel(
+                board, "CenterLine", NexusTheme.WithAlpha(NexusTheme.Border, 0.45f),
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 1f),
+                new Vector2(-0.5f, 16f), new Vector2(0.5f, -(band + 6f)), false);
+
+            var plates = NexusUiFactory.CreatePanel(
+                board, "Nameplates", new Color(0f, 0f, 0f, 0f),
+                new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0f, -band), Vector2.zero, false);
+
+            energyLabel = BuildPlate(plates.transform, true, playerName, playerLevel, "PlayerBannerPlaceholder");
+            energyLabel.text = UiText.BattleEnergyReady(0);
+            intentLabel = BuildPlate(plates.transform, false, enemyName, enemyLevel, "EnemyBannerPlaceholder");
+            intentLabel.text = UiText.BattleIntentIdle;
+
+            var vs = NexusUiFactory.CreateText(
+                plates.transform, "VS", "VS",
+                Vector2.zero, new Vector2(120f, 48f),
+                38f, NexusTheme.Red, TextAlignmentOptions.Center, FontStyles.Bold | FontStyles.Italic);
+            var vsRect = vs.rectTransform;
+            vsRect.anchorMin = vsRect.anchorMax = vsRect.pivot = new Vector2(0.5f, 1f);
+            vsRect.anchoredPosition = new Vector2(0f, -14f);
+            vs.outlineWidth = 0.18f;
+            vs.outlineColor = new Color32(0, 0, 0, 200);
+            vs.transform.SetAsLastSibling();
+            plates.transform.SetAsLastSibling();
         }
 
-        private void ApplySideBanner(Transform chrome, GameObject panel, string title, int level, string portraitName)
+        /// <summary>One side's plate; returns its intent line.</summary>
+        private static TextMeshProUGUI BuildPlate(Transform parent, bool ally, string title, int level, string portraitName)
         {
-            if (panel == null)
-                return;
+            float w = BattleLayoutRules.NameplateWidth;
+            float avatar = BattleLayoutRules.NameplateAvatar;
+            var plateObject = new GameObject(ally ? "AllyNameplate" : "EnemyNameplate", typeof(RectTransform));
+            plateObject.transform.SetParent(parent, false);
+            var plate = plateObject.GetComponent<RectTransform>();
+            plate.anchorMin = plate.anchorMax = new Vector2(ally ? 0.25f : 0.75f, 1f);
+            plate.pivot = new Vector2(0.5f, 1f);
+            plate.sizeDelta = new Vector2(w, BattleLayoutRules.NameplateBand - 12f);
+            plate.anchoredPosition = new Vector2(0f, -8f);
 
-            var background = panel.GetComponent<Image>();
-            if (background != null)
-                background.color = new Color(0.05f, 0.07f, 0.14f, 0.92f);
+            var align = ally ? TextAlignmentOptions.Left : TextAlignmentOptions.Right;
+            Color side = ally ? NexusTheme.Cyan : NexusTheme.Red;
+            float Mirror(float x, float width) => ally ? x : w - x - width;
 
-            // Pack from the panel's left. The enemy panel's right edge sits under the battle log.
-            var portraitRect = panel.transform.Find("PortraitItem") as RectTransform;
-            if (portraitRect != null)
+            var frame = NexusUiFactory.CreateBox(
+                plate, "Avatar", new Vector2(Mirror(0f, avatar + 4f), 0f), new Vector2(avatar + 4f, avatar + 4f),
+                NexusTheme.SurfaceRaised, NexusTheme.WithAlpha(side, 0.8f));
+            var portrait = UnityEngine.Resources.Load<Sprite>(ImageUtil.UIImagePath + portraitName);
+            if (portrait != null)
             {
-                portraitRect.anchorMin = new Vector2(0f, 0.5f);
-                portraitRect.anchorMax = new Vector2(0f, 0.5f);
-                portraitRect.pivot = new Vector2(0.5f, 0.5f);
-                portraitRect.sizeDelta = new Vector2(72f, 72f);
-                portraitRect.anchoredPosition = new Vector2(52f, 6f);
+                var imageObject = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
+                imageObject.transform.SetParent(frame.transform, false);
+                var imageRect = imageObject.GetComponent<RectTransform>();
+                imageRect.anchorMin = imageRect.anchorMax = imageRect.pivot = new Vector2(0.5f, 0.5f);
+                imageRect.sizeDelta = new Vector2(avatar, avatar);
+                var image = imageObject.GetComponent<Image>();
+                image.sprite = portrait;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
             }
 
-            HideLegacyLabel(panel.transform.Find("ID"));
-            HideLegacyLabel(panel.transform.Find("Level"));
-            // The info panels live on a world-space canvas. TMP there drops CJK glyphs and
-            // sits under the overlay top bar. Draw the labels on the overlay chrome instead.
+            float textX = avatar + 16f;
+            float textW = w - textX;
             var name = NexusUiFactory.CreateText(
-                chrome,
-                "BannerName",
-                title ?? "",
-                new Vector2(0f, 0f),
-                new Vector2(220f, 28f),
-                20f,
-                Color.white,
-                TextAlignmentOptions.Left,
-                FontStyles.Bold);
+                plate, "Name", title ?? "",
+                new Vector2(Mirror(textX, textW), 2f), new Vector2(textW, 26f),
+                BattleLayoutRules.NameFontSize, Color.white, align, FontStyles.Bold);
             // Ellipsis drops CJK on the first mesh build, before the dynamic fallback atlas has the glyphs.
             name.overflowMode = TextOverflowModes.Overflow;
             name.ForceMeshUpdate();
-            var levelLabel = NexusUiFactory.CreateText(
-                chrome,
-                "BannerLevel",
-                "Lv." + level,
-                new Vector2(0f, 0f),
-                new Vector2(160f, 22f),
-                16f,
-                NexusTheme.Gold);
-            bannerHuds.Add(new BannerHud
-            {
-                Portrait = portraitRect,
-                Name = name.rectTransform,
-                Level = levelLabel.rectTransform
-            });
-            PlaceBannerHud(bannerHuds[bannerHuds.Count - 1]);
+            NexusUiFactory.CreateText(
+                plate, "Level", "Lv." + level,
+                new Vector2(Mirror(textX, textW), 30f), new Vector2(textW, 18f),
+                13f, NexusTheme.Gold, align);
 
-            var portrait = UnityEngine.Resources.Load<Sprite>(ImageUtil.UIImagePath + portraitName);
-            if (portrait == null)
-                return;
-
-            foreach (var image in panel.GetComponentsInChildren<Image>(true))
-            {
-                if (image.sprite == null || !image.sprite.name.StartsWith("default_portrait"))
-                    continue;
-                image.sprite = portrait;
-                image.preserveAspect = true;
-                image.color = Color.white;
-            }
-        }
-
-        private static void HideLegacyLabel(Transform target)
-        {
-            if (target != null)
-                target.gameObject.SetActive(false);
-        }
-
-        private static void PlaceBannerHud(BannerHud hud)
-        {
-            if (hud.Portrait == null || hud.Name == null)
-                return;
-
-            var camera = Camera.main;
-            if (camera == null)
-                return;
-
-            var corners = new Vector3[4];
-            hud.Portrait.GetWorldCorners(corners);
-            Vector3 topRight = camera.WorldToScreenPoint(corners[2]);
-            float x = topRight.x + 12f;
-            float y = Screen.height - topRight.y;
-            hud.Name.anchoredPosition = new Vector2(x, -y);
-            if (hud.Level != null)
-                hud.Level.anchoredPosition = new Vector2(x, -(y + 26f));
+            var intent = NexusUiFactory.CreateText(
+                plate, "Intent", "",
+                new Vector2(0f, avatar + 10f), new Vector2(w, 18f),
+                BattleLayoutRules.IntentFontSize, ally ? NexusTheme.DimText : NexusTheme.Gold, align);
+            intent.overflowMode = TextOverflowModes.Overflow;
+            return intent;
         }
 
         private static void StyleBattleInfoIfPresent()
@@ -514,19 +540,20 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 }
 
                 RefreshTeamHud();
+                RefreshSpeedLabel();
                 yield return new WaitForSeconds(0.25f);
             }
         }
 
-        private static float LayoutTop => NexusTheme.TopBarHeight + UiChromeRules.BattleIntentHeight;
+        private static float LayoutTop => BattleLayoutRules.TopBarHeight;
 
-        private static float LayoutBottom => NexusTheme.StatusBarHeight + UiChromeRules.BattleTeamStripHeight;
+        private static float LayoutBottom => BattleLayoutRules.StatusBarHeight + BattleLayoutRules.TeamStripHeight;
 
         /// <summary>
         /// One parent for the board and the log: BattleBoard (cards, nameplates, VS) fills the width
         /// the log drawer leaves free; the world-space card panels follow its card area.
         /// </summary>
-        private void BuildBattleLayout(Transform chrome, Transform topBar)
+        private void BuildBattleLayout(Transform chrome)
         {
             var root = NexusUiFactory.CreatePanel(
                 chrome,
@@ -560,24 +587,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             BuildLogPanel(root.transform);
 
-            var logButton = NexusUiFactory.CreateButton(
-                topBar,
-                "Log Button",
-                "",
-                new Vector2(1350f, 8f),
-                new Vector2(110f, 32f),
-                ToggleLog,
-                NexusTheme.WithAlpha(NexusTheme.SurfaceRaised, 0.95f),
-                NexusTheme.Gold,
-                13f);
-            logButtonLabel = logButton.GetComponentInChildren<TextMeshProUGUI>();
-            logButtonLabel.richText = true;
-            logButtonLabel.overflowMode = TextOverflowModes.Overflow;
-
             var layout = gameObject.GetComponent<BattleBoardLayout>();
             if (layout == null)
                 layout = gameObject.AddComponent<BattleBoardLayout>();
             layout.Bind(cardArea);
+            layout.ApplyBackdrop(ResolveRegionSprite());
 
             logOpen = PlayerPrefs.GetInt(LogOpenPrefKey, 0) == 1;
             OnChromeResized();
@@ -797,10 +811,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             logScroll.verticalNormalizedPosition = 0f;
         }
 
-        private static void ApplyRegionBattleBackdrop(Transform chromeRoot)
+        /// <summary>Region art for the faint backdrop tint (anchor, convoy, rift…); starfield fallback.</summary>
+        private static Sprite ResolveRegionSprite()
         {
-            if (chromeRoot == null)
-                return;
             var encounterId = BattleController.PendingEncounterId;
             if (string.IsNullOrEmpty(encounterId))
                 encounterId = LiveBattleSession.EncounterId;
@@ -813,23 +826,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var sprite = UnityEngine.Resources.Load<Sprite>(RegionBackgroundRules.ResourceFolder + key);
             if (sprite == null)
                 sprite = UnityEngine.Resources.Load<Sprite>(UiChromeRules.StarfieldResourcePath);
-            if (sprite == null)
-                return;
-
-            var go = new GameObject("RegionBackdrop", typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(chromeRoot, false);
-            go.transform.SetAsFirstSibling();
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
-            var img = go.GetComponent<Image>();
-            img.sprite = sprite;
-            img.color = new Color(1f, 1f, 1f, 0.72f);
-            img.raycastTarget = false;
-            img.type = Image.Type.Simple;
-            img.preserveAspect = false;
+            return sprite;
         }
 
         private void OnDestroy()
@@ -854,9 +851,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private void Update()
         {
-            for (int i = 0; i < bannerHuds.Count; i++)
-                PlaceBannerHud(bannerHuds[i]);
-
             if (chromeRect != null && !Mathf.Approximately(chromeRect.rect.width, lastChromeWidth))
                 OnChromeResized();
             if (logDirty && (logOpen || scrollToEnd))
