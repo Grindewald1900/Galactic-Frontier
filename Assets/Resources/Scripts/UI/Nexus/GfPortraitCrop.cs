@@ -13,6 +13,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
     {
         public static Graphic CreateBust(Transform parent, string name, Sprite sprite, Vector2 position, Vector2 size)
         {
+            // Dedicated head-and-shoulders sprite (gf-sdwebui install -> Resources/Images/Cards/Busts/<same name>)
+            // wins; the uvRect crop below stays the fallback (hand-made art, enemies without a bust).
+            Sprite bust = DedicatedBust(sprite);
+            if (bust != null)
+                return NexusUiFactory.CreateIcon(parent, name, bust, position, size, Color.white);
+
             if (!TryBustUv(sprite, out Rect uv))
                 return NexusUiFactory.CreateIcon(parent, name, sprite, position, size, Color.white);
 
@@ -31,6 +37,15 @@ namespace Assets.Resources.Scripts.UI.Nexus
             raw.color = Color.white;
             raw.raycastTarget = false;
             return raw;
+        }
+
+        /// <summary>256x256 bust sprite named like the portrait (e.g. Busts/Cole_01), or null.</summary>
+        public static Sprite DedicatedBust(Sprite portrait)
+        {
+            if (portrait == null || string.IsNullOrEmpty(portrait.name))
+                return null;
+            return UnityEngine.Resources.Load<Sprite>(
+                Assets.Resources.Scripts.Economy.Domain.EnemyCardArtRules.BustFolder + portrait.name);
         }
 
         public static bool TryBustUv(Sprite sprite, out Rect uv)

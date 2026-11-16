@@ -382,23 +382,7 @@ namespace Assets.Resources.Scripts.Cards
         {
             if (cardEntity != null && !string.IsNullOrEmpty(cardEntity.portraitKey))
             {
-                Sprite placeholder = ImageUtil.GetSpriteByName(
-                    ImageUtil.characterImagePath, cardEntity.portraitKey);
-                if (characterImage != null)
-                {
-                    characterImage.sprite = placeholder;
-                    characterImage.color = Color.white;
-                }
-
-                if (baseColorImage != null)
-                {
-                    baseColorImage.sprite = placeholder;
-                    baseColorImage.color = Color.white;
-                }
-
-                if (logoImage != null)
-                    logoImage.enabled = false;
-                ApplyUiEffects();
+                SetEnemyImage(cardEntity);
                 return;
             }
 
@@ -413,6 +397,56 @@ namespace Assets.Resources.Scripts.Cards
             characterImage.sprite = characterSprite;
             baseColorImage.sprite = baseColorSprite;
             logoImage.sprite = logoSprite;
+            ApplyUiEffects();
+        }
+
+        /// <summary>
+        /// Enemy art, player-card scheme: Tier*_Default (enemy tier) under a transparent
+        /// <c>&lt;portraitKey&gt;_01</c>; enemies with only the old opaque plate keep it on both layers.
+        /// </summary>
+        void SetEnemyImage(CardEntity enemy)
+        {
+            Sprite transparent = UnityEngine.Resources.Load<Sprite>(
+                ImageUtil.characterImagePath + Economy.Domain.EnemyCardArtRules.TransparentKey(enemy.portraitKey));
+            Sprite baked = transparent == null
+                ? UnityEngine.Resources.Load<Sprite>(ImageUtil.characterImagePath + enemy.portraitKey)
+                : null;
+            var layering = Economy.Domain.EnemyCardArtRules.Choose(transparent != null, baked != null);
+            string tier = enemy.CharacterTier.ToString();
+
+            Sprite character;
+            Sprite baseColor;
+            if (Economy.Domain.EnemyCardArtRules.ShowsTierBackground(layering))
+            {
+                character = transparent;
+                baseColor = ImageUtil.GetSpriteByName(
+                    ImageUtil.cardBkImagePath, Economy.Domain.EnemyCardArtRules.TierBackgroundKey(tier));
+            }
+            else
+            {
+                character = baked != null ? baked : ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, enemy.portraitKey);
+                baseColor = character;
+            }
+
+            if (characterImage != null)
+            {
+                characterImage.sprite = character;
+                characterImage.color = Color.white;
+            }
+
+            if (baseColorImage != null)
+            {
+                baseColorImage.sprite = baseColor;
+                baseColorImage.color = Color.white;
+            }
+
+            if (logoImage != null)
+            {
+                bool badge = Economy.Domain.EnemyCardArtRules.ShowsBadge(layering);
+                logoImage.enabled = badge;
+                if (badge)
+                    logoImage.sprite = ImageUtil.GetSpriteByName(ImageUtil.badgeImagePath, tier);
+            }
             ApplyUiEffects();
         }
 
