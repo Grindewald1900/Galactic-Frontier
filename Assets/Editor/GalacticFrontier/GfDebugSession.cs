@@ -221,11 +221,40 @@ namespace GalacticFrontier.DebugTools
 
             if (encounterId == ChapterQuestService.PrologueEncounterId)
             {
-                ChapterQuestService.StartPrologueBattle();
+                // The starter fleet needs MainScene's card managers. Chained from another battle, leave it
+                // cleanly (Bridge) and wait for MainScene before starting the prologue.
+                bool returnedToMain = false;
+                if (CardListManager.Instance == null || CardDataManager.Instance == null)
+                {
+                    if (SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.BattleScene))
+                    {
+                        BattleSceneExit.ReturnToBridge();
+                        returnedToMain = true;
+                        var back = Pump(SceneChangeSteps, () =>
+                            SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.MainScene)
+                            && CardListManager.Instance != null && CardDataManager.Instance != null
+                            && !LoadingCoverVisible());
+                        if (back != null)
+                            return GfDebugResult.Fail(
+                                "Prologue needs MainScene card managers; returning from BattleScene failed: " + back);
+                        Advance(30);
+                    }
+                }
+
+                if (!ChapterQuestService.TryStartPrologueBattle(out var reason))
+                    return GfDebugResult.Fail(reason, new Dictionary<string, object>
+                    {
+                        ["encounterId"] = encounterId,
+                        ["started"] = false,
+                        ["returnedToMainScene"] = returnedToMain,
+                        ["scene"] = SceneManager.GetActiveScene().name
+                    });
                 return GfDebugResult.Ok("Started the prologue battle.", new Dictionary<string, object>
                 {
                     ["encounterId"] = encounterId,
                     ["regionId"] = ChapterQuestService.PrologueRegionId,
+                    ["started"] = true,
+                    ["returnedToMainScene"] = returnedToMain,
                     ["scene"] = nameof(SceneLoader.SceneName.BattleScene)
                 });
             }

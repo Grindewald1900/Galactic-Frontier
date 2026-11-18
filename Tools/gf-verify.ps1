@@ -145,6 +145,18 @@ function Get-ResultPath($result) {
     return $null
 }
 
+# Human-readable reason from a failed gf command (JSON message, else the first raw line).
+function Get-GfJumpFailure($result) {
+    if (-not $result) { return "no response" }
+    $j = $result.Json
+    if ($j -and $j.PSObject.Properties.Name -contains "message" -and $j.message) { return [string]$j.message }
+    if ($result.Raw) {
+        $line = ([string]$result.Raw -split "`r?`n" | Where-Object { $_ -match '\S' } | Select-Object -First 1)
+        if ($line) { return $line.Trim() }
+    }
+    return "exit $($result.ExitCode)"
+}
+
 function Resolve-QuestId([string] $raw) {
     $key = $raw.Trim()
     if ($QuestAlias.ContainsKey($key.ToUpperInvariant())) {
@@ -363,17 +375,22 @@ try {
                 $step.regionId = $region
                 $step.jumpExit = $jb.ExitCode
                 if ($jb.ExitCode -ne 0) {
+                    # Never capture after a failed jump: the screen still shows the previous battle.
                     $summary.ok = $false
-                    Write-Warning "jump_battle failed for $enc"
+                    $step.skipped = "jump_battle failed: " + (Get-GfJumpFailure $jb)
+                    Write-Warning "jump_battle failed for $enc - capture skipped ($($step.skipped))"
+                    break   # leaves the switch only; the step is recorded below
                 }
                 Wait-FramesGrown -Seconds 20 | Out-Null
                 $logStates = @($BattleLogStates | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
                 if ($logStates.Count -eq 0) { $logStates = @("") }
                 $step.paths = @()
                 foreach ($logState in $logStates) {
+                    # --encounter-id makes capture_screen refuse a battle on screen that is not $enc.
                     $capArgs = @(
                         "gf", "capture_screen", "--",
                         "--screen-id", "battle",
+                        "--encounter-id", $enc,
                         "--width", "$Width",
                         "--height", "$Height"
                     )

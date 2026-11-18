@@ -159,14 +159,21 @@ namespace Assets.Resources.Scripts.ChapterQuest
             return false;
         }
 
-        public static bool PrepareStarterFleet()
+        public static bool PrepareStarterFleet() => PrepareStarterFleet(out _);
+
+        /// <summary>Same as <see cref="PrepareStarterFleet()"/>, with the reason when it fails.</summary>
+        public static bool PrepareStarterFleet(out string reason)
         {
+            reason = null;
             GameSaveService.PushImmediate();
             try
             {
                 EnsureStarterCards();
                 if (DataUtil.Instance == null || CardListManager.Instance == null)
+                {
+                    reason = "card managers not ready (CardListManager lives in MainScene)";
                     return false;
+                }
 
                 DeckService.EnsureLoaded(DataUtil.Instance, CardListManager.Instance.cardEntities);
                 AssignStarterLineup();
@@ -175,7 +182,10 @@ namespace Assets.Resources.Scripts.ChapterQuest
                 var deck = DeckService.GetActiveCombatDeck();
                 int members = deck?.MemberCount ?? 0;
                 if (members < 1)
+                {
+                    reason = "combat deck has no members";
                     Debug.LogError("[CHAPTER] PrepareStarterFleet: combat deck has no members.");
+                }
                 else
                     Debug.Log($"[CHAPTER] Starter fleet ready ({members} members).");
                 return members >= 1;
@@ -186,12 +196,16 @@ namespace Assets.Resources.Scripts.ChapterQuest
             }
         }
 
-        public static void StartPrologueBattle()
+        public static void StartPrologueBattle() => TryStartPrologueBattle(out _);
+
+        /// <summary>Starts the prologue battle; false (with the reason) when the starter fleet is not ready.</summary>
+        public static bool TryStartPrologueBattle(out string reason)
         {
-            if (!PrepareStarterFleet())
+            if (!PrepareStarterFleet(out reason))
             {
-                Debug.LogError("[CHAPTER] Cannot start prologue battle without a starter fleet.");
-                return;
+                reason = "Cannot start prologue battle without a starter fleet: " + (reason ?? "unknown");
+                Debug.LogError("[CHAPTER] " + reason);
+                return false;
             }
 
             BattleController.PendingBattleTargetId = PrologueRegionId;
@@ -208,6 +222,7 @@ namespace Assets.Resources.Scripts.ChapterQuest
             BackgroundBattleHost.Ensure().ReleasePresentation();
 
             LoadingOverlay.LoadScene(nameof(SceneLoader.SceneName.BattleScene));
+            return true;
         }
 
         public static void EnsureStarterCards()

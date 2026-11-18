@@ -334,9 +334,14 @@ namespace GalacticFrontier.DebugTools
 
         static string OpenBattle()
         {
-            // Already fighting: capture in place — do not force prologue re-entry.
-            if (MarkerVisible("Battle Chrome") && !LoadingCoverVisible()
-                && SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.BattleScene))
+            // Already fighting: capture in place — do not force prologue re-entry. With an explicit
+            // --encounter-id the battle on screen must be that encounter; otherwise jump (and fail if the jump
+            // fails) instead of saving the previous battle under the wrong name.
+            var requested = (PendingBattleEncounterId ?? "").Trim();
+            var current = CurrentBattleEncounterId();
+            bool inBattle = MarkerVisible("Battle Chrome") && !LoadingCoverVisible()
+                && SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.BattleScene);
+            if (inBattle && (requested.Length == 0 || requested == current))
             {
                 SettlePage();
                 return MarkerVisible("Battle Chrome") ? null : "Battle Chrome disappeared.";
@@ -353,13 +358,24 @@ namespace GalacticFrontier.DebugTools
             var waited = Pump(SceneChangeSteps, () =>
                 MarkerVisible("Battle Chrome")
                 && SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.BattleScene)
-                && !LoadingCoverVisible());
+                && !LoadingCoverVisible()
+                && CurrentBattleEncounterId() == encounter);
             if (waited != null)
-                return "Battle scene did not show Battle Chrome. " + waited;
+                return "Battle scene for " + encounter + " did not show Battle Chrome (on screen: '"
+                       + CurrentBattleEncounterId() + "'). " + waited;
             SettlePage();
             if (!MarkerVisible("Battle Chrome"))
                 return "Battle Chrome was not visible after the loading cover cleared.";
             return null;
+        }
+
+        /// <summary>Encounter id of the battle currently loaded (pending launch or live session).</summary>
+        static string CurrentBattleEncounterId()
+        {
+            var id = BattleController.PendingEncounterId;
+            if (string.IsNullOrEmpty(id))
+                id = LiveBattleSession.EncounterId;
+            return id ?? "";
         }
 
         static string OpenBattleReport()
