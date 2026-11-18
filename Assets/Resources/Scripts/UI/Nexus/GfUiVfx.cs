@@ -46,6 +46,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var color = GfUiFeedback.Entry(kind).Color;
             color.a *= CardReadabilityRules.HitBurstAlpha;
             TintParticles(go, color);
+            // Parented to the card slot already; local simulation keeps emitted particles on it too.
+            GfVfxFollow.Attach(go, parent);
             return go;
         }
 

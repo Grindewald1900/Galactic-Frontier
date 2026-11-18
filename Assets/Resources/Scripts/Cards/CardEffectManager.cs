@@ -46,6 +46,9 @@ namespace Assets.Resources.Scripts.Cards
             GameObject effect = Instantiate(prefab, position, Quaternion.identity);
             effect.transform.localScale = Vector3.one * CardReadabilityRules.WorldHitEffectScale;
             Soften(effect, card);
+            // Lingering rings follow the card's slot when the log drawer slides or the board resizes.
+            Assets.Resources.Scripts.UI.Nexus.GfVfxFollow.Attach(
+                effect, card.transform.parent != null ? card.transform.parent : card.transform);
             Destroy(effect, 1.5f);
         }
 
