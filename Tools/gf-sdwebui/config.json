@@ -107,6 +107,44 @@
         "enabled": false
       },
       "negativeExtra": "(multiple views:1.4),reference sheet,turnaround,character sheet,(mecha:1.3),gundam,(close-up:1.5),(cropped:1.5),(out of frame:1.5),portrait,upper body,text,logo,signature,dark background,grey background,(scenery:1.2)"
+    },
+    "bg": {
+      "description": "战斗背景（每星区一张）：同模型同画风的横幅太空场景，16:9 768x432 → hires x2 = 1536x864 → bg install 用 R-ESRGAN 4x+ 放大到 1920x1080。不挂 LoRA / ControlNet；主体压到两侧和远景，中间卡牌区留暗、留空",
+      "promptLines": [
+        "masterpiece,best quality,(no humans:1.3),scenery,(floating in outer space:1.2),zero gravity,science fiction,deep space,nebula,starry sky,",
+        "{tags}",
+        "(empty center:1.2),negative space,(dark:1.1),dim lighting,muted colors,low contrast,game cg,faux_traditional_media,"
+      ],
+      "defaultSubject": "no humans",
+      "lora": null,
+      "sampler": "DPM++ 2M",
+      "scheduler": "Karras",
+      "steps": 25,
+      "cfgScale": 7,
+      "width": 768,
+      "height": 432,
+      "hires": {
+        "enabled": true,
+        "scale": 2,
+        "upscaler": "R-ESRGAN 4x+",
+        "denoise": 0.5,
+        "secondPassSteps": 0
+      },
+      "controlnet": {
+        "enabled": true,
+        "model": "control_v11f1p_sd15_depth_fp16",
+        "module": "none",
+        "weight": 0.55,
+        "resizeMode": "Crop and Resize",
+        "controlMode": "Balanced",
+        "processorRes": 512,
+        "guidanceStart": 0.0,
+        "guidanceEnd": 0.6,
+        "pixelPerfect": false,
+        "pose": "poses/bg_depth_edges.png",
+        "poseNote": "构图深度图（bggen.make_depth_guide 自动生成）：中间黑=远处空旷，两侧/底角亮=近景主体"
+      },
+      "negativeExtra": "(1girl:1.5),(1boy:1.5),(person:1.5),human,character,face,astronaut,spacesuit,(text:1.4),letters,logo,watermark,signature,ui,hud,frame,border,anchor,emblem,symbol,(planet in center:1.2),(bright center:1.3),overexposed,lens flare,(high contrast:1.2),cockpit,interior,window frame,ground,landscape,horizon,road,path,gate,door,torii,(silhouette:1.2),standing,walking,campfire,(planet in the middle:1.3),(planet horizon:1.2),light beam,light pillar,explosion,(centered composition:1.3),symmetry,comet,shooting star,meteor,light streak,"
     }
   },
   "card": {
@@ -128,5 +166,82 @@
     "centerX": 242,
     "rembgModel": "isnet-anime"
   },
-  "maleNegative": "(1girl:1.3),(female:1.3),breasts,long eyelashes,feminine,makeup,lipstick,"
+  "maleNegative": "(1girl:1.3),(female:1.3),breasts,long eyelashes,feminine,makeup,lipstick,",
+  "battleBackground": {
+    "note": "bg 子命令（bggen.py）：战斗背景 gen → 自动打分选图 + 联系表 → install。运行时会叠模糊和 60% 压暗，卡牌放在 band 区域。",
+    "profile": "bg",
+    "mode": "img2img",
+    "modeNote": "img2img（默认）：按星区配色画构图草图（中间暗、两侧主体）→ img2img + 深度 ControlNet → R-ESRGAN x2 → img2img 二次细化（等同 hires fix）。txt2img：只靠提示词 + 深度图，构图不稳。",
+    "img2img": {
+      "denoise": 0.8,
+      "secondPassSteps": 25
+    },
+    "outputRoot": "K:\\Galactic Frontier\\Drafts\\_battle_bg",
+    "seedsPerSector": 6,
+    "finalSize": [
+      1920,
+      1080
+    ],
+    "upscaler": "R-ESRGAN 4x+",
+    "installDir": "Assets/Resources/Images/Backgrounds/Battle",
+    "sourcesFile": "Assets/Art/Backgrounds/SOURCES.md",
+    "maxTextureSize": 2048,
+    "protected": [
+      "Assets/Resources/Images/Background/Background2.png"
+    ],
+    "preview": {
+      "blur": 6,
+      "darken": 0.6
+    },
+    "scoring": {
+      "band": [
+        0.12,
+        0.2,
+        0.88,
+        0.85
+      ],
+      "bandLuma": [
+        0.14,
+        0.38
+      ],
+      "frameLuma": [
+        0.12,
+        0.42
+      ],
+      "hotspotLuma": 0.62
+    },
+    "sectors": {
+      "outer": {
+        "nameZh": "外缘带",
+        "palette": {"dark": [16, 22, 34], "mid": [70, 88, 112], "accent": [170, 200, 230]},
+        "tags": "asteroid belt,floating asteroids and (scrap metal debris:1.1) at the left and right edges,broken satellite wreckage,distant small space station,cold blue and grey palette,thin dust haze,starfield in the middle"
+      },
+      "mining": {
+        "nameZh": "矿脉支线",
+        "palette": {"dark": [24, 16, 12], "mid": [96, 62, 38], "accent": [255, 150, 60]},
+        "tags": "mining asteroid field,floating asteroids with glowing orange ore veins at the left and right edges,mining drills and scaffolding on asteroids,heat haze,orange and amber glow,distant refinery station"
+      },
+      "convoy": {
+        "nameZh": "护航航道",
+        "palette": {"dark": [12, 26, 26], "mid": [38, 94, 84], "accent": [140, 235, 190]},
+        "tags": "space lane,cargo freighters in a convoy at the left and right edges,small navigation beacon lights,(green spore nebula haze:1.1),teal and green palette"
+      },
+      "rift": {
+        "nameZh": "量子裂隙",
+        "palette": {"dark": [20, 12, 34], "mid": [82, 50, 126], "accent": [110, 225, 240]},
+        "tags": "quantum rift,glowing violet crack in space in the far background,distorted space,purple and cyan nebula fog,floating crystal shards at the sides,mist"
+      },
+      "abyss": {
+        "nameZh": "深渊边界",
+        "palette": {"dark": [22, 10, 13], "mid": [96, 28, 32], "accent": [235, 80, 60]},
+        "tags": "floating derelict battleship wrecks at the left and right edges,starship graveyard in space,broken hull fragments drifting,deep crimson nebula,dark red and black palette,void,ominous"
+      },
+      "anchor": {
+        "nameZh": "边境锚点",
+        "palette": {"dark": [20, 16, 20], "mid": [88, 68, 50], "accent": [255, 190, 95]},
+        "tags": "colossal frontier fortress space station at the right edge,megastructure fragments at the left edge,red and gold warning lights,distant fleet silhouettes,imposing",
+        "negativeExtra": "(anchor:1.4),ship anchor,"
+      }
+    }
+  }
 }

@@ -11,6 +11,8 @@ K:\\Galactic Frontier\\Drafts), never into Assets/. Installing a draft is manual
   python gf_sdwebui.py gen --group enemy --seeds 4
   python gf_sdwebui.py sheet cole
   python gf_sdwebui.py compare Drafts/asra_repro/asra_repro_s1462563513.png "K:/Galactic Frontier/01-Asra/Asra (56).png"
+  python gf_sdwebui.py bg gen [outer mining ...] --restore-checkpoint   # battle backgrounds (bggen.py)
+  python gf_sdwebui.py bg install
 """
 from __future__ import annotations
 
@@ -1168,11 +1170,20 @@ def main(argv=None) -> int:
     p.add_argument("--all", action="store_true")
     p.add_argument("--json")
 
+    import bggen  # battle backgrounds: `bg list|gen|pick|install`
+    bggen.add_parser(sub)
+
     args = ap.parse_args(argv)
     try:
         cfg = load_json(Path(args.config))
         if getattr(args, "pose", None):
             POSE_OVERRIDE["pose"] = args.pose
+        if args.cmd == "bg":
+            try:
+                return bggen.run(cfg, args)
+            except bggen.g.ToolError as e:  # bggen imports this file as a module (separate class)
+                print(f"[error] {e}", file=sys.stderr)
+                return 2
         chars = load_json(Path(args.characters))["characters"]
         return {"list": cmd_list, "check": cmd_check, "gen": cmd_gen, "sheet": cmd_sheet,
                 "compare": cmd_compare, "overview": cmd_overview, "cutout": cmd_cutout,

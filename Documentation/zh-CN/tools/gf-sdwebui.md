@@ -179,3 +179,45 @@
 - `--target <dir>` / `--dest-name` / `--sources` 用于测试，`--recut` 用新参数重新抠图，`--figure N` 强制取某一格，`--framing standard|legacy`。
 
 依赖：`requirements-cutout.txt`（rembg MIT、onnxruntime MIT、opencv-python-headless Apache-2.0、numpy BSD-3），首次 `cutout`/`fronts`/`install` 由 run.ps1 自动安装。不使用 4x-AnimeSharp（CC BY-NC-SA）；如需放大用 RealESRGAN_x4plus_anime_6B（BSD-3）。
+
+
+## 战斗背景：`bg list|gen|pick|install`（`bggen.py`）
+
+每个星区一张 1920x1080 战斗背景（`outer` 外缘带、`mining` 矿脉支线、`convoy` 护航航道、`rift` 量子裂隙、`abyss` 深渊边界、`anchor` 边境锚点），和卡牌立绘用同一个 checkpoint（AWPainting）、同一套画风。配置在 `config.json` 的 `profiles.bg` 和 `battleBackground`：每个星区的提示词和配色、每区张数、打分区域、安装目录、来源记录文件。
+
+```powershell
+.\Tools\gf-sdwebui\run.ps1 bg list
+.\Tools\gf-sdwebui\run.ps1 bg gen --restore-checkpoint                # 全部星区，每区 6 张，跑完自动打分选图；结束后切回原 checkpoint/VAE
+.\Tools\gf-sdwebui\run.ps1 bg gen rift abyss --seeds 4 --seed-offset 6 # 重抽：取后面 4 个派生种子，旧草稿保留
+.\Tools\gf-sdwebui\run.ps1 bg pick                                     # 重新打分，重建联系表和 _picks_overview.jpg
+.\Tools\gf-sdwebui\run.ps1 bg install                                  # 安装自动选中的图
+.\Tools\gf-sdwebui\run.ps1 bg install outer --pick outer=s4142144245   # 指定某张草稿
+```
+
+### 生成流程（`battleBackground.mode`）
+
+- `img2img`（默认）：
+  1. 按星区配色画一张构图草图：卡牌区是平静的中暗星云，只在左右两侧和底角放有亮边的岩块/结构，再撒星点。
+  2. img2img 768x432（重绘幅度 0.8），同时挂深度 ControlNet（`poses/bg_depth_edges.png`，由 `make_depth_guide` 自动生成：中间黑=远处空旷，两侧亮=近景）。
+  3. R-ESRGAN 4x+ 放大到 1536x864，再做一次 img2img 细化（重绘幅度 0.5，相当于 hires fix）。
+- `txt2img`：只用提示词 + hires fix + 深度图。主体容易跑到画面中间，构图不稳，只作备选。
+- 提示词统一带 `no humans`、`floating in outer space`；负面词压掉人物、文字、logo、船锚/徽记、画面正中的行星和光柱、彗星光带。
+
+### 输出与自动选图
+
+- 草稿：`K:\Galactic Frontier\Drafts\_battle_bg\<星区>\bg_<星区>_s<seed>.png`。同目录还有 `_init_*.png`（构图草图）、`manifest.json`、`_scores.json` 和 `contact_sheet.jpg`。联系表上排是原图（虚线框是卡牌区），下排是运行时预览（模糊 + 60% 压暗），绿框是自动选中的图。草稿不会写进 `Assets/`。
+- 打分（越高越好）扣分项：
+  - 卡牌区（x 12–88%、y 20–85%）相对整图的边缘细节越多扣得越多；
+  - 卡牌区亮度不在 0.14–0.38、整图亮度不在 0.12–0.42；
+  - 卡牌区里有高亮点；
+  - WD14 识别出人物、文字或徽记。
+- `_picks_overview.jpg`：6 个星区的选中图并排，左原图右运行时预览。
+
+### 安装进游戏
+
+- 用 WebUI 附加功能的 R-ESRGAN 4x+ 放大到 1920x1080（WebUI 不在时或 `--upscaler Lanczos` 用 Lanczos）。禁止 4x-AnimeSharp（CC BY-NC-SA）。
+- 写到 `Assets/Resources/Images/Backgrounds/Battle/bg_battle_<星区>.png`。先写 `.meta`：Sprite (2D and UI) / Single / 无 mipmap / max 2048 / 不透明 / 普通质量压缩；已有 `.meta` 时保留 GUID。新建的文件夹也会补上文件夹 `.meta`。
+- 覆盖前备份到 `Drafts\_battle_bg\_install_backup\`。拒绝写 `Images/Placeholder/*` 和 `battleBackground.protected`（Background2）。
+- 来源记录追加到 `Assets/Art/Backgrounds/SOURCES.md`：草稿路径、seed、模型/VAE/采样参数、提示词、许可。
+- 编辑器开着时会刷新并回读导入设置；没开时 `.meta` 已写好，下次打开就按它导入。
+- 读取这些背景的运行时代码（战斗背景配置表）由 UI 侧负责；本工具只出图和装图。
