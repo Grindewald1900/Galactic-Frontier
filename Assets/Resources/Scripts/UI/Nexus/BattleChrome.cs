@@ -813,11 +813,15 @@ namespace Assets.Resources.Scripts.UI.Nexus
             logScroll.scrollSensitivity = 28f;
         }
 
-        /// <summary>Opens or closes the log drawer. <paramref name="instant"/> skips the slide (debug captures).</summary>
-        public void SetLogOpen(bool open, bool instant = false)
+        /// <summary>
+        /// Opens or closes the log drawer. <paramref name="instant"/> skips the slide (debug captures);
+        /// <paramref name="remember"/> false leaves the player's saved open/closed choice untouched.
+        /// </summary>
+        public void SetLogOpen(bool open, bool instant = false, bool remember = true)
         {
             logOpen = open;
-            PlayerPrefs.SetInt(LogOpenPrefKey, open ? 1 : 0);
+            if (remember)
+                PlayerPrefs.SetInt(LogOpenPrefKey, open ? 1 : 0);
             if (open)
             {
                 unread = 0;

@@ -212,7 +212,7 @@ namespace GalacticFrontier.DebugTools
                 var chrome = Assets.Resources.Scripts.UI.Nexus.BattleChrome.Instance;
                 if (chrome == null)
                     return FailScreen(CanonicalId(screenId), "battle-log needs the battle chrome (screen-id=battle).");
-                chrome.SetLogOpen(battleLog == "open", instant: true);
+                chrome.SetLogOpen(battleLog == "open", instant: true, remember: false);
                 var relaid = Advance(4);
                 if (relaid != null)
                     return FailScreen(CanonicalId(screenId), relaid);
