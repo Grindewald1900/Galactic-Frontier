@@ -412,14 +412,14 @@ namespace Assets.Resources.Scripts.Cards
             Debug.Log("Tier Image: " + cardEntity.CharacterTier.ToString());
             Sprite characterSprite = ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, cardEntity.characterName.ToString() + "_01");
             Sprite baseColorSprite = ImageUtil.GetSpriteByName(ImageUtil.cardBkImagePath, cardEntity.CharacterTier.ToString() + "_Default");
-            Sprite logoSprite = ImageUtil.GetSpriteByName(ImageUtil.badgeImagePath, cardEntity.CharacterTier.ToString());
             // Hand-made Tier*_Default backgrounds are the card base; no AI card-art override.
 
             if (logoImage != null)
                 logoImage.enabled = true;
             characterImage.sprite = characterSprite;
             baseColorImage.sprite = baseColorSprite;
-            logoImage.sprite = logoSprite;
+            // TierS / TierSS have no coin art: draw one instead of the blank default sprite.
+            GfTierBadge.Apply(logoImage, cardEntity.CharacterTier.ToString(), ImageUtil.badgeImagePath);
             ApplyUiEffects();
         }
 
@@ -468,7 +468,7 @@ namespace Assets.Resources.Scripts.Cards
                 bool badge = Economy.Domain.EnemyCardArtRules.ShowsBadge(layering);
                 logoImage.enabled = badge;
                 if (badge)
-                    logoImage.sprite = ImageUtil.GetSpriteByName(ImageUtil.badgeImagePath, tier);
+                    GfTierBadge.Apply(logoImage, tier, ImageUtil.badgeImagePath);
             }
             ApplyUiEffects();
         }
