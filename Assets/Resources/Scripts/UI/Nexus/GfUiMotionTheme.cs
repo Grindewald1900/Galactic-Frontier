@@ -28,6 +28,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public float DamagePopSeconds = UiMotionRules.DamagePopSeconds;
         public float DamagePopRisePixels = UiMotionRules.DamagePopRisePixels;
         public float DamagePopStartScale = UiMotionRules.DamagePopStartScale;
+        [Tooltip("Start delay between pops that land on the same card in the same moment.")]
+        public float DamagePopStaggerSeconds = UiMotionRules.DamagePopStaggerSeconds;
 
         [Header("Panel")]
         public float PanelEnterSeconds = UiMotionRules.PanelEnterSeconds;
@@ -66,6 +68,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             DamagePopSeconds = UiMotionRules.DamagePopSeconds;
             DamagePopRisePixels = UiMotionRules.DamagePopRisePixels;
             DamagePopStartScale = UiMotionRules.DamagePopStartScale;
+            DamagePopStaggerSeconds = UiMotionRules.DamagePopStaggerSeconds;
             PanelEnterSeconds = UiMotionRules.PanelEnterSeconds;
             PanelEnterOffsetY = UiMotionRules.PanelEnterOffsetY;
             BattleLogSlideSeconds = BattleLayoutRules.LogSlideSeconds;

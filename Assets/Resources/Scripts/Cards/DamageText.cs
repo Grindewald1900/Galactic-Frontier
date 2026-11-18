@@ -23,6 +23,11 @@ namespace Assets.Resources.Scripts.Cards
         private bool styled;
         private MotionHandle motion;
         private bool completing;
+        // Feed stacking: rows this pop was pushed up by newer pops on the same card, eased toward the target.
+        private int stackLevel;
+        private float stackOffset;
+        private float lastElapsed;
+        private float pushSeconds = UiMotionRules.DamagePopStaggerSeconds;
 
         void Start()
         {
@@ -35,12 +40,23 @@ namespace Assets.Resources.Scripts.Cards
             gameObject.SetActive(false);
         }
 
-        public void SetDamageText(string damageText, Color textColor, float scale = 1f)
+        /// <summary>True while a number is showing (or waiting out its start delay) in this slot.</summary>
+        public bool IsShowing => gameObject.activeSelf;
+
+        /// <summary>A newer pop started on this card: move up one row (eased over the theme stagger time).</summary>
+        public void PushUp() => stackLevel++;
+
+        /// <param name="slot">Pop slot picked by the card (<see cref="DamageNumberRules.PickSlot"/>); -1 = from the object name.</param>
+        /// <param name="startDelay">Seconds to wait hidden before rising (<see cref="DamageNumberRules.StartDelay"/>).</param>
+        public void SetDamageText(string damageText, Color textColor, float scale = 1f, int slot = -1, float startDelay = 0f)
         {
             gameObject.SetActive(true);
             if (originalScale.sqrMagnitude < 0.0001f)
                 originalScale = Vector3.one;
-            index = DamageNumberRules.IndexFromName(name);
+            index = slot >= 0 ? slot : DamageNumberRules.IndexFromName(name);
+            stackLevel = 0;
+            stackOffset = 0f;
+            lastElapsed = 0f;
             transform.localPosition = RestLocalPosition();
             transform.localScale = originalScale;
             transform.SetAsLastSibling();
@@ -51,7 +67,7 @@ namespace Assets.Resources.Scripts.Cards
                 ApplyStyle();
                 textMesh.color = textColor;
                 textMesh.text = damageText;
-                PlayDamageAnimation();
+                PlayDamageAnimation(Mathf.Max(0f, startDelay));
             }
         }
 
@@ -81,21 +97,26 @@ namespace Assets.Resources.Scripts.Cards
         /// Rise + fade measured from the card's rest slot each frame, so the number stays over its card
         /// when the card flies to attack or the board re-lays out (log drawer, window resize).
         /// </summary>
-        private void PlayDamageAnimation()
+        private void PlayDamageAnimation(float startDelay)
         {
             if (motion.IsActive())
                 motion.Cancel();
             var theme = GfUiMotion.Theme;
             float seconds = theme != null && theme.DamagePopSeconds > 0f ? theme.DamagePopSeconds : 0.8f;
             float startScale = (theme != null ? theme.DamagePopStartScale : 1.2f) * Mathf.Max(1f, criticalScaleMultiplier);
+            pushSeconds = theme != null && theme.DamagePopStaggerSeconds > 0f
+                ? theme.DamagePopStaggerSeconds
+                : UiMotionRules.DamagePopStaggerSeconds;
             var card = GetComponentInParent<Card>();
             Vector3 rest = transform.localPosition;
             var color = textMesh.color;
-            color.a = 1f;
+            color.a = startDelay > 0f ? 0f : 1f;
             textMesh.color = color;
             Place(card, rest, 0f, startScale);
 
-            motion = LMotion.Create(0f, 1f, seconds)
+            // One motion over delay + life: hidden (but still anchored to the slot) during the delay.
+            float total = startDelay + seconds;
+            motion = LMotion.Create(0f, total, total)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
                 .WithOnComplete(() =>
                 {
@@ -105,21 +126,26 @@ namespace Assets.Resources.Scripts.Cards
                     gameObject.SetActive(false);
                     completing = false;
                 })
-                .Bind(progress =>
+                .Bind(elapsed =>
                 {
                     if (this == null || textMesh == null)
                         return;
+                    float dt = Mathf.Max(0f, elapsed - lastElapsed);
+                    lastElapsed = elapsed;
+                    stackOffset = Mathf.MoveTowards(stackOffset, DamageNumberRules.StackOffsetY(stackLevel),
+                        DamageNumberRules.RowStep * dt / Mathf.Max(0.01f, pushSeconds));
+                    bool visible = DamageNumberRules.PopPhase(elapsed, startDelay, seconds, out float progress);
                     Place(card, rest, progress, startScale);
                     var c = textMesh.color;
-                    c.a = DamageNumberRules.FadeAlpha(progress);
+                    c.a = visible ? DamageNumberRules.FadeAlpha(progress) : 0f;
                     textMesh.color = c;
                 }).AddTo(gameObject);
         }
 
         private void Place(Card card, Vector3 rest, float progress, float startScale)
         {
-            float eased = 1f - (1f - progress) * (1f - progress);
-            var local = rest + Vector3.up * (DamageNumberRules.RiseUnits * eased);
+            float eased = DamageNumberRules.Ease(progress);
+            var local = rest + Vector3.up * (stackOffset + DamageNumberRules.RiseUnits * eased);
             if (card != null)
                 transform.position = card.RestWorldPoint(local);
             else

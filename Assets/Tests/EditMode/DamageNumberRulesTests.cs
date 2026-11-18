@@ -65,6 +65,67 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
+        public void ClassifyHit_BlockedHitIsBlock_MissWins_NeverMinusZero()
+        {
+            Assert.AreEqual(DamageNumberRules.Kind.Block, DamageNumberRules.ClassifyHit(false, true, false, 1f));
+            Assert.AreEqual(DamageNumberRules.Kind.Block, DamageNumberRules.ClassifyHit(false, true, false, 2f));
+            Assert.AreEqual(DamageNumberRules.Kind.Miss, DamageNumberRules.ClassifyHit(true, true, false, 1f));
+            Assert.AreEqual(DamageNumberRules.Kind.Heal, DamageNumberRules.ClassifyHit(false, true, true, 1f));
+            Assert.AreEqual(DamageNumberRules.Kind.Normal, DamageNumberRules.ClassifyHit(false, false, false, 1f));
+            Assert.AreEqual("BLOCK", DamageNumberRules.Label(DamageNumberRules.ClassifyHit(false, true, false, 1f), 0f));
+            Assert.AreEqual(DamageNumberRules.BlockHex, DamageNumberRules.Hex(DamageNumberRules.Kind.Block));
+            Assert.AreEqual("格挡", DamageNumberRules.BlockLogZh);
+            Assert.AreEqual("blocked", DamageNumberRules.BlockLogEn);
+        }
+
+        [Test]
+        public void FeedStack_OlderPopStaysAFullTextHeightAboveNewer()
+        {
+            Assert.GreaterOrEqual(DamageNumberRules.RowStep, DamageNumberRules.PopTextHeight);
+            // An older pop (pushed up one row) has always risen at least as far as the newer one.
+            for (float pNew = 0f; pNew <= 1f; pNew += 0.1f)
+                for (float pOld = pNew; pOld <= 1f; pOld += 0.1f)
+                {
+                    float gap = DamageNumberRules.PopHeight(1, pOld) - DamageNumberRules.PopHeight(0, pNew);
+                    Assert.GreaterOrEqual(gap, DamageNumberRules.PopTextHeight, $"old {pOld:0.0} new {pNew:0.0}");
+                }
+            Assert.AreEqual(0f, DamageNumberRules.StackOffsetY(-1));
+            Assert.AreEqual(2f * DamageNumberRules.RowStep, DamageNumberRules.StackOffsetY(2));
+        }
+
+        [Test]
+        public void PickSlot_LowestFree_ElseOldest()
+        {
+            Assert.AreEqual(0, DamageNumberRules.PickSlot(new[] { false, false, false }, new float[3]));
+            Assert.AreEqual(1, DamageNumberRules.PickSlot(new[] { true, false, false }, new float[3]));
+            Assert.AreEqual(2, DamageNumberRules.PickSlot(new[] { true, true, false }, new float[3]));
+            Assert.AreEqual(1, DamageNumberRules.PickSlot(new[] { true, true, true }, new[] { 5f, 2f, 3f }));
+            Assert.AreEqual(0, DamageNumberRules.PickSlot(null, null));
+        }
+
+        [Test]
+        public void SameMomentPops_StartAThemeStaggerApart()
+        {
+            float stagger = UiMotionRules.DamagePopStaggerSeconds;
+            Assert.Greater(stagger, 0f);
+            Assert.AreEqual(0f, DamageNumberRules.StartDelay(0, stagger));
+            Assert.AreEqual(stagger, DamageNumberRules.StartDelay(1, stagger), 1e-5f);
+            Assert.AreEqual(2f * stagger, DamageNumberRules.StartDelay(2, stagger), 1e-5f);
+            Assert.AreEqual(0f, DamageNumberRules.StartDelay(-3, stagger));
+        }
+
+        [Test]
+        public void PopPhase_HiddenDuringDelay_ThenRises()
+        {
+            Assert.IsFalse(DamageNumberRules.PopPhase(0.05f, 0.1f, 0.5f, out float p0));
+            Assert.AreEqual(0f, p0);
+            Assert.IsTrue(DamageNumberRules.PopPhase(0.35f, 0.1f, 0.5f, out float p1));
+            Assert.AreEqual(0.5f, p1, 1e-5f);
+            Assert.IsTrue(DamageNumberRules.PopPhase(2f, 0.1f, 0.5f, out float p2));
+            Assert.AreEqual(1f, p2);
+        }
+
+        [Test]
         public void IndexFromName_ParsesDamageInfoSuffix()
         {
             Assert.AreEqual(0, DamageNumberRules.IndexFromName("DamageInfo1"));

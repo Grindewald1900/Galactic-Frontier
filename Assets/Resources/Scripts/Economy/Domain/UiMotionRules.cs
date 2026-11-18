@@ -23,6 +23,8 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public const float DamagePopSeconds = 0.55f;
         public const float DamagePopRisePixels = 36f;
         public const float DamagePopStartScale = 1.15f;
+        /// <summary>Extra start delay per pop when several land on one card in the same moment.</summary>
+        public const float DamagePopStaggerSeconds = 0.12f;
 
         public const float PanelEnterSeconds = 0.22f;
         public const float PanelEnterOffsetY = 24f;

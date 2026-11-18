@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Assets.Resources.Scripts.Battle.Domain;
 using Assets.Resources.Scripts.Cards;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Props;
 using Assets.Resources.Scripts.UI.Nexus;
@@ -27,6 +28,8 @@ namespace Assets.Resources.Scripts.Battle
         private const string CritHex = "#FBBF24";
         private const string StatusHex = "#A78BFA";
         private const string VictoryHex = "#34D399";
+        // Same slate as the BLOCK pop, one step from MISS's muted grey.
+        private const string BlockHex = DamageNumberRules.BlockHex;
 
         private static readonly List<string> entries = new List<string>();
         private static Card currentActor;
@@ -104,6 +107,13 @@ namespace Assets.Resources.Scripts.Battle
                 if (d.missed)
                 {
                     parts.Add(Color(MutedHex, UiText.T("miss", "未命中")));
+                    continue;
+                }
+                var kind = DamageNumberRules.ClassifyHit(false, d.blocked && d.damageType == DamageType.DAMAGE,
+                    d.damageType == DamageType.CURE, d.criticalMultiplier);
+                if (kind == DamageNumberRules.Kind.Block)
+                {
+                    parts.Add(Color(BlockHex, UiText.T(DamageNumberRules.BlockLogEn, DamageNumberRules.BlockLogZh)));
                     continue;
                 }
 

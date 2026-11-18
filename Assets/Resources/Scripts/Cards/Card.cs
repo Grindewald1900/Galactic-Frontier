@@ -60,7 +60,10 @@ namespace Assets.Resources.Scripts.Cards
         public float animationDuration = 0.2f;
         private Vector3 startPos;
         private Vector3 originalScale;
-        private int nextIndex = 0;
+        // Damage pops alive on this card: slot start times (unscaled) and same-moment stagger rank.
+        private float[] popStartedAt;
+        private float lastPopAt = -10f;
+        private int popSameMomentRank;
         private bool isHighlighted = false;
         private bool deathLogged;
 
@@ -237,6 +240,40 @@ namespace Assets.Resources.Scripts.Cards
                 GfUiFeedback.FlashGraphic(baseColorImage, Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb);
         }
 
+        /// <summary>
+        /// Free pop slot on this card (lowest not showing, else oldest) and its start delay; live pops are pushed
+        /// up a row, so numbers from overlapping hits (two attackers, multi-hit skills, a cosmetic MISS) never
+        /// draw on top of each other.
+        /// </summary>
+        private int NextPopSlot(out float delay)
+        {
+            int n = damageTexts.Length;
+            if (popStartedAt == null || popStartedAt.Length != n)
+                popStartedAt = new float[n];
+            var busy = new bool[n];
+            for (int i = 0; i < n; i++)
+                busy[i] = damageTexts[i] != null && damageTexts[i].IsShowing;
+            int slot = Economy.Domain.DamageNumberRules.PickSlot(busy, popStartedAt);
+            if (damageTexts[slot] == null)
+                slot = 0;
+            // Feed stack: every number still showing on this card moves up a row for the new one.
+            for (int i = 0; i < n; i++)
+                if (busy[i] && i != slot)
+                    damageTexts[i].PushUp();
+
+            float now = Time.unscaledTime;
+            popSameMomentRank = now - lastPopAt < Economy.Domain.DamageNumberRules.SameMomentSeconds
+                ? popSameMomentRank + 1
+                : 0;
+            lastPopAt = now;
+            popStartedAt[slot] = now;
+
+            var theme = GfUiMotion.Theme;
+            float stagger = theme != null ? theme.DamagePopStaggerSeconds : Economy.Domain.UiMotionRules.DamagePopStaggerSeconds;
+            delay = Economy.Domain.DamageNumberRules.StartDelay(popSameMomentRank, stagger);
+            return slot;
+        }
+
         private IEnumerator ApplyDamage(Card player, List<DamageEntity> damage)
         {
             Debug.Log("ApplyDamage: " + damage.Count);
@@ -252,13 +289,11 @@ namespace Assets.Resources.Scripts.Cards
                 bool blocked = d.blocked && d.damageType == DamageType.DAMAGE;
                 if (d.damageAmount == 0f && !blocked && d.damageType != DamageType.MISS && d.damageType != DamageType.CURE)
                     continue;
-                DamageText dt = damageTexts[nextIndex];
-                nextIndex = (nextIndex + 1) % damageTexts.Length;
+                int slot = NextPopSlot(out float popDelay);
+                DamageText dt = damageTexts[slot];
                 bool heal = d.damageType == DamageType.CURE;
-                var kind = blocked
-                    ? Economy.Domain.DamageNumberRules.Kind.Block
-                    : Economy.Domain.DamageNumberRules.Classify(
-                        d.damageType == DamageType.MISS, heal, d.criticalMultiplier);
+                var kind = Economy.Domain.DamageNumberRules.ClassifyHit(
+                    d.damageType == DamageType.MISS, blocked, heal, d.criticalMultiplier);
                 string text = Economy.Domain.DamageNumberRules.Label(kind, d.damageAmount);
                 if (!ColorUtility.TryParseHtmlString(Economy.Domain.DamageNumberRules.Hex(kind), out var textColor))
                     textColor = Color.white;
@@ -273,7 +308,7 @@ namespace Assets.Resources.Scripts.Cards
                 }
 
                 float popScale = Economy.Domain.DamageNumberRules.PopScale(kind);
-                dt.SetDamageText(text, textColor, popScale);
+                dt.SetDamageText(text, textColor, popScale, slot, popDelay);
                 if (heal)
                     currentHealth = Mathf.Min(cardEntity.Health, currentHealth + Mathf.Abs(d.damageAmount));
                 else
@@ -283,7 +318,6 @@ namespace Assets.Resources.Scripts.Cards
                 BattleCardReadability.RefreshHp(this);
                 yield return new WaitForSeconds(attackTime);
             }
-            nextIndex = 0;
             if (currentHealth <= 0f && BossPhaseDirector.TryAdvance(this))
                 yield break;
 
