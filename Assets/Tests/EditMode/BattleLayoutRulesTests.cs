@@ -137,6 +137,21 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
+        public void SpeedPill_TwoSegments_ExactlyOneSelected()
+        {
+            CollectionAssert.AreEqual(new[] { 1f, 2f }, BattleLayoutRules.SpeedSegments);
+            foreach (var speed in new[] { 1f, 2f, 0.2f })
+            {
+                int selected = 0;
+                foreach (var seg in BattleLayoutRules.SpeedSegments)
+                    if (BattleLayoutRules.IsSpeedSelected(speed, seg)) selected++;
+                Assert.AreEqual(1, selected, "speed " + speed);
+            }
+            Assert.IsTrue(BattleLayoutRules.IsSpeedSelected(2f, 2f));
+            Assert.IsTrue(BattleLayoutRules.IsSpeedSelected(0.2f, 1f));
+        }
+
+        [Test]
         public void Vignette_DarkEdges_ClearCentre_Symmetric()
         {
             Assert.AreEqual(BattleLayoutRules.VignetteEdgeAlpha, BattleLayoutRules.VignetteAlpha(0f), 1e-4f);

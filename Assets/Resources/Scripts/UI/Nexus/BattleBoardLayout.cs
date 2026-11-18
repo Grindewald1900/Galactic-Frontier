@@ -63,7 +63,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             // Nameplates, VS, and the speed toggle live on the overlay chrome now.
             HideWorldObject("CharacterInfoPanel");
-            HideWorldObject("SpeedControlPanel");
+            RetireLegacySpeedBadge();
 
             AdoptSide(allyPanel, true);
             AdoptSide(enemyPanel, false);
@@ -121,6 +121,25 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 if (s.Ally == ally)
                     s.Rect.SetAsLastSibling();
             }
+        }
+
+        /// <summary>
+        /// The scene's old SPEED badge (sprite button, 1x/2x/0.2x cycle) is replaced by the top-bar 1X/2X pill:
+        /// hide it and drop its sprite references so none of that art draws in battle (assets stay in the project).
+        /// </summary>
+        private void RetireLegacySpeedBadge()
+        {
+            var target = worldCanvasRect != null ? worldCanvasRect.Find("SpeedControlPanel") : null;
+            if (target == null)
+                return;
+            foreach (var image in target.GetComponentsInChildren<Image>(true))
+            {
+                image.sprite = null;
+                image.enabled = false;
+            }
+            foreach (var button in target.GetComponentsInChildren<Button>(true))
+                button.interactable = false;
+            target.gameObject.SetActive(false);
         }
 
         private void HideWorldObject(string name)

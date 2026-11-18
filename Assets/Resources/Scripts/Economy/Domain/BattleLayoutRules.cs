@@ -195,6 +195,18 @@ namespace Assets.Resources.Scripts.Economy.Domain
             return Math.Abs(current - NormalSpeed) < 0.01f ? FastSpeed : NormalSpeed;
         }
 
+        /// <summary>The two segments of the top-bar speed pill, left to right.</summary>
+        public static readonly float[] SpeedSegments = { NormalSpeed, FastSpeed };
+
+        public const float SpeedPillSegmentWidth = 46f;
+
+        /// <summary>Pill segment that reads as selected for the live speed; anything but 2X lights 1X.</summary>
+        public static bool IsSpeedSelected(float speed, float segment)
+        {
+            bool fast = Math.Abs(speed - FastSpeed) < 0.01f;
+            return Math.Abs(segment - FastSpeed) < 0.01f ? fast : !fast;
+        }
+
         public static string SpeedLabel(float speed)
         {
             return Math.Abs(speed - FastSpeed) < 0.01f ? "2X" : Math.Abs(speed - NormalSpeed) < 0.01f ? "1X" : speed.ToString("0.#") + "X";

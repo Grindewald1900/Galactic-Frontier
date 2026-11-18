@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Assets.Resources.Scripts.Battle;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Economy.Domain;
@@ -26,7 +27,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private TextMeshProUGUI logLabel;
         private TextMeshProUGUI logHeader;
         private TextMeshProUGUI logButtonLabel;
-        private TextMeshProUGUI speedLabel;
+        private readonly List<SpeedSegment> speedSegments = new List<SpeedSegment>();
+        private RectTransform speedChip;
+        private Image speedChipImage;
+        private Image speedChipUnderline;
+        private MotionHandle speedChipMotion;
+        private float shownSpeed = -1f;
         private TextMeshProUGUI allyHpLabel;
         private TextMeshProUGUI enemyHpLabel;
         private TextMeshProUGUI intentLabel;
@@ -49,6 +55,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private int lastRound = -1;
 
         private const string LogOpenPrefKey = "gf_battle_log_open";
+
+        private sealed class SpeedSegment
+        {
+            public float Speed;
+            public RectTransform Rect;
+            public TextMeshProUGUI Label;
+        }
 
         public static BattleChrome Instance { get; private set; }
 
@@ -142,7 +155,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             // Right to left: Return, Flee, Log, Speed, Mode.
             float bh = BattleLayoutRules.TopButtonHeight;
-            float[] widths = { 150f, 104f, 120f, 64f, 150f };
+            float[] widths = { 150f, 104f, 120f, SpeedPillWidth, 150f };
             float[] right = BattleLayoutRules.RightToLeftOffsets(widths);
 
             var back = NexusUiFactory.CreateRoleButton(
@@ -164,13 +177,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             logButtonLabel.richText = true;
             logButtonLabel.overflowMode = TextOverflowModes.Overflow;
 
-            var speed = NexusUiFactory.CreateButton(
-                top.transform, "Speed Toggle", "1X",
-                Vector2.zero, new Vector2(widths[3], bh), ToggleSpeed,
-                NexusTheme.SurfaceRaised, NexusTheme.Cyan, 15f);
-            PlaceRight(speed.transform as RectTransform, right[3]);
-            speedLabel = speed.GetComponentInChildren<TextMeshProUGUI>();
-            speedLabel.overflowMode = TextOverflowModes.Overflow;
+            BuildSpeedPill(top.transform, right[3], bh);
 
             modeLabel = NexusUiFactory.CreateText(
                 top.transform,
@@ -216,24 +223,130 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return string.IsNullOrEmpty(stage) ? sector : $"{sector}  <color=#64748B>·</color>  {stage}";
         }
 
+        private static float SpeedPillWidth =>
+            BattleLayoutRules.SpeedPillSegmentWidth * BattleLayoutRules.SpeedSegments.Length + 4f;
+
+        /// <summary>
+        /// Two-segment 1X | 2X pill in the top-bar style: dark track, one sliding chip on the live speed
+        /// (cyan for 1X, gold for 2X), hover tint + press scale on each segment. Pure uGUI, no sprites.
+        /// </summary>
+        private void BuildSpeedPill(Transform parent, float right, float height)
+        {
+            float segW = BattleLayoutRules.SpeedPillSegmentWidth;
+            var pill = NexusUiFactory.CreateBox(
+                parent, "Speed Pill", Vector2.zero, new Vector2(SpeedPillWidth, height),
+                NexusTheme.Background, NexusTheme.Border);
+            var pillRect = pill.transform as RectTransform;
+            PlaceRight(pillRect, right);
+
+            // uGUI Outline copies the whole quad, so a translucent chip gets an accent underline instead.
+            var chip = NexusUiFactory.CreateBox(
+                pill.transform, "Selected", new Vector2(2f, 2f), new Vector2(segW, height - 4f),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.18f));
+            speedChip = chip.transform as RectTransform;
+            speedChipImage = chip.GetComponent<Image>();
+            var underline = NexusUiFactory.CreateBox(
+                chip.transform, "Underline", new Vector2(6f, height - 7f), new Vector2(segW - 12f, 2f), NexusTheme.Cyan);
+            speedChipUnderline = underline.GetComponent<Image>();
+
+            float hoverSeconds = GfUiMotion.Theme != null ? GfUiMotion.Theme.HoverLiftSeconds : 0.12f;
+            var speeds = BattleLayoutRules.SpeedSegments;
+            for (int i = 0; i < speeds.Length; i++)
+            {
+                float value = speeds[i];
+                var seg = NexusUiFactory.CreateBox(
+                    pill.transform, "Speed " + BattleLayoutRules.SpeedLabel(value),
+                    new Vector2(2f + i * segW, 2f), new Vector2(segW, height - 4f), Color.white);
+                var image = seg.GetComponent<Image>();
+                image.raycastTarget = true;
+                var button = seg.AddComponent<Button>();
+                button.targetGraphic = image;
+                var colors = button.colors;
+                colors.normalColor = new Color(1f, 1f, 1f, 0f);
+                colors.highlightedColor = NexusTheme.WithAlpha(NexusTheme.Text, 0.08f);
+                colors.selectedColor = new Color(1f, 1f, 1f, 0f);
+                colors.pressedColor = NexusTheme.WithAlpha(NexusTheme.Cyan, 0.22f);
+                colors.colorMultiplier = 1f;
+                colors.fadeDuration = hoverSeconds;
+                button.colors = colors;
+                button.navigation = new Navigation { mode = Navigation.Mode.None };
+                button.onClick.AddListener(() => SetBattleSpeed(value));
+                seg.AddComponent<NexusUiMotion>().Press = true;
+
+                var label = NexusUiFactory.CreateText(
+                    seg.transform, "Label", BattleLayoutRules.SpeedLabel(value),
+                    Vector2.zero, new Vector2(segW, height - 4f), 15f, NexusTheme.DimText,
+                    TextAlignmentOptions.Center, FontStyles.Bold);
+                var lr = label.rectTransform;
+                lr.anchorMin = Vector2.zero;
+                lr.anchorMax = Vector2.one;
+                lr.offsetMin = lr.offsetMax = Vector2.zero;
+                label.raycastTarget = false;
+                label.overflowMode = TextOverflowModes.Overflow;
+                speedSegments.Add(new SpeedSegment { Speed = value, Rect = seg.transform as RectTransform, Label = label });
+            }
+            chip.transform.SetSiblingIndex(0);
+        }
+
+        private static float LiveSpeed =>
+            SpeedController.Instance != null ? SpeedController.Instance.CurrentSpeed : Time.timeScale;
+
         private void ToggleSpeed()
         {
+            SetBattleSpeed(BattleLayoutRules.NextSpeed(LiveSpeed));
+        }
+
+        private void SetBattleSpeed(float speed)
+        {
             var controller = SpeedController.Instance;
-            float current = controller != null ? controller.CurrentSpeed : Time.timeScale;
-            float next = BattleLayoutRules.NextSpeed(current);
             if (controller != null)
-                controller.SetSpeed(next);
+                controller.SetSpeed(speed);
             else
-                Time.timeScale = next;
+                Time.timeScale = speed;
             RefreshSpeedLabel();
         }
 
         private void RefreshSpeedLabel()
         {
-            if (speedLabel == null) return;
-            float speed = SpeedController.Instance != null ? SpeedController.Instance.CurrentSpeed : Time.timeScale;
-            speedLabel.text = BattleLayoutRules.SpeedLabel(speed);
-            speedLabel.color = speed > 1.5f ? NexusTheme.Gold : NexusTheme.Cyan;
+            if (speedSegments.Count == 0) return;
+            float speed = LiveSpeed;
+            bool changed = !Mathf.Approximately(speed, shownSpeed);
+            bool animate = shownSpeed >= 0f && changed;
+            shownSpeed = speed;
+            bool fast = BattleLayoutRules.IsSpeedSelected(speed, BattleLayoutRules.FastSpeed);
+            Color accent = fast ? NexusTheme.Gold : NexusTheme.Cyan;
+
+            float targetX = 2f;
+            foreach (var seg in speedSegments)
+            {
+                bool on = BattleLayoutRules.IsSpeedSelected(speed, seg.Speed);
+                seg.Label.color = on ? accent : NexusTheme.DimText;
+                if (on && seg.Rect != null)
+                    targetX = seg.Rect.anchoredPosition.x;
+            }
+
+            if (speedChipImage != null)
+                speedChipImage.color = NexusTheme.WithAlpha(accent, 0.18f);
+            if (speedChipUnderline != null)
+                speedChipUnderline.color = accent;
+
+            if (speedChip == null || !changed && !animate) return;
+            if (speedChipMotion.IsActive())
+                speedChipMotion.Cancel();
+            var from = speedChip.anchoredPosition;
+            var to = new Vector2(targetX, from.y);
+            float seconds = GfUiMotion.Theme != null ? GfUiMotion.Theme.HoverLiftSeconds : 0.12f;
+            if (!animate || seconds <= 0f)
+            {
+                speedChip.anchoredPosition = to;
+                return;
+            }
+            var chip = speedChip;
+            speedChipMotion = LMotion.Create(from.x, to.x, seconds)
+                .WithEase(Ease.OutCubic)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .Bind(x => { if (chip != null) chip.anchoredPosition = new Vector2(x, to.y); })
+                .AddTo(gameObject);
         }
 
         private void BuildStatusBar(Transform chrome)
@@ -817,6 +930,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 Instance = null;
             if (logMotion.IsActive())
                 logMotion.Cancel();
+            if (speedChipMotion.IsActive())
+                speedChipMotion.Cancel();
             BattleLog.Appended -= OnLogAppended;
             BattleLog.Cleared -= OnLogCleared;
         }
@@ -840,6 +955,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             if (Input.GetKeyDown(KeyCode.L))
                 ToggleLog();
+
+            if (Input.GetKeyDown(KeyCode.S))
+                ToggleSpeed();
 
             if (Input.GetKeyDown(KeyCode.Escape))
                 FleeBattle();
