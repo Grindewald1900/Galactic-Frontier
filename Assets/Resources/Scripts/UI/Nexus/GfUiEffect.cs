@@ -75,6 +75,24 @@ namespace Assets.Resources.Scripts.UI.Nexus
             fx.colorGlow = false;
         }
 
+        /// <summary>Settings → 战斗画面 blur step on the battle backdrop (Medium = <see cref="ApplySoftBlur"/>).</summary>
+        public static void ApplyBattleBlur(Graphic graphic, BattleBlurLevel level)
+        {
+            var fx = Ensure(graphic);
+            if (fx == null)
+                return;
+            switch (BattleVisualSettingsRules.Filter(level))
+            {
+                case BattleBlurFilter.None: fx.samplingFilter = SamplingFilter.None; break;
+                case BattleBlurFilter.Fast: fx.samplingFilter = SamplingFilter.BlurFast; break;
+                case BattleBlurFilter.Detail: fx.samplingFilter = SamplingFilter.BlurDetail; break;
+                default: fx.samplingFilter = SamplingFilter.BlurMedium; break;
+            }
+            fx.samplingIntensity = BattleVisualSettingsRules.BlurIntensity(level);
+            fx.samplingWidth = BattleVisualSettingsRules.BlurWidth(level);
+            fx.colorGlow = false;
+        }
+
         public static void ApplyGrayscale(Graphic graphic, bool on)
         {
             var fx = Ensure(graphic);

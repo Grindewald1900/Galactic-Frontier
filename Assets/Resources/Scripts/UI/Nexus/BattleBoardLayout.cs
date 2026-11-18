@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Assets.Resources.Scripts.Battle;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Economy.Domain;
+using Assets.Resources.Scripts.World.Domain;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -129,19 +130,35 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 target.gameObject.SetActive(false);
         }
 
+        private Image backdropArt;
+        private Image dimLayer;
+        private RectTransform figureVeil;
+        private BattleBackdropChoice backdrop;
+        private bool listening;
+
+        /// <summary>The choice applied by <see cref="ApplyBackdrop"/> (null before).</summary>
+        public BattleBackdropChoice Backdrop => backdrop;
+
         /// <summary>
-        /// Quiet battle backdrop on the world canvas, behind the cards: soft-blurred art, a faint region
-        /// tint (no glow), a veil over the centre figure, a ~60% dim, and one side vignette.
+        /// Battle backdrop on the world canvas, behind the cards: per-region art from
+        /// <see cref="BattleBackdropCatalog"/> (Background2 fallback), the player's blur, an optional ambient
+        /// tint, the faint region overlay (boss fights only), the astronaut veil (Background2 only), the
+        /// player's dim (or the catalog override), and one side vignette.
         /// </summary>
-        public void ApplyBackdrop(Sprite regionSprite)
+        public void ApplyBackdrop(BattleBackdropChoice choice)
         {
             var background = worldCanvasRect != null ? worldCanvasRect.Find("Background") as RectTransform : null;
             if (background == null || background.Find("Battle Backdrop") != null)
                 return;
 
-            var art = background.GetComponent<Image>();
-            if (art != null)
-                GfUiEffect.ApplySoftBlur(art);
+            backdrop = choice;
+            backdropArt = background.GetComponent<Image>();
+            if (backdropArt != null && choice?.Art != null)
+            {
+                backdropArt.sprite = choice.Art;
+                backdropArt.color = Color.white;
+                backdropArt.preserveAspect = false;
+            }
 
             var rootObject = new GameObject("Battle Backdrop", typeof(RectTransform));
             var root = rootObject.GetComponent<RectTransform>();
@@ -150,21 +167,59 @@ namespace Assets.Resources.Scripts.UI.Nexus
             root.anchorMax = Vector2.one;
             root.offsetMin = Vector2.zero;
             root.offsetMax = Vector2.zero;
-            if (regionSprite != null)
+
+            if (choice != null && choice.Rule.HasTint)
             {
-                Layer(root, "RegionTint", regionSprite,
+                Layer(root, "AmbientTint", null,
+                    new Color(choice.Rule.TintR, choice.Rule.TintG, choice.Rule.TintB, choice.Rule.TintA));
+            }
+
+            // Boss fights only: the faint region icon art (anchor, convoy…) behind the cards.
+            if (choice != null && choice.IsBoss && choice.BossOverlay != null)
+            {
+                Layer(root, "RegionTint", choice.BossOverlay,
                     new Color(0.72f, 0.78f, 0.9f, BattleLayoutRules.RegionTintAlpha));
             }
 
-            if (art != null && art.sprite != null && IsShipBackdrop(art.sprite))
+            bool shipArt = choice != null
+                ? choice.Rule.UseFigureVeil
+                : backdropArt != null && backdropArt.sprite != null && IsShipBackdrop(backdropArt.sprite);
+            if (shipArt && backdropArt != null && backdropArt.sprite != null && IsShipBackdrop(backdropArt.sprite))
             {
-                var veil = Layer(root, "FigureVeil", VeilTexture(), Color.black);
-                veil.anchorMin = new Vector2(0.32f, -0.12f);
-                veil.anchorMax = new Vector2(0.68f, 0.42f);
+                figureVeil = Layer(root, "FigureVeil", VeilTexture(), Color.black);
+                figureVeil.anchorMin = new Vector2(0.32f, -0.12f);
+                figureVeil.anchorMax = new Vector2(0.68f, 0.42f);
             }
 
-            Layer(root, "Dim", null, new Color(0f, 0f, 0f, BattleLayoutRules.BackdropDim));
+            dimLayer = Layer(root, "Dim", null, Color.black).GetComponent<Image>();
             Layer(root, "SideVignette", VignetteTexture(), Color.black);
+
+            ApplyVisualSettings();
+            if (!listening)
+            {
+                BattleVisualSettings.Changed += ApplyVisualSettings;
+                listening = true;
+            }
+        }
+
+        /// <summary>Blur + dim from Settings → 战斗画面; runs at start and whenever the settings change.</summary>
+        public void ApplyVisualSettings()
+        {
+            if (backdropArt != null)
+                GfUiEffect.ApplyBattleBlur(backdropArt, BattleVisualSettings.Blur);
+            if (dimLayer != null)
+            {
+                float dim = BattleVisualSettingsRules.EffectiveDim(
+                    backdrop != null ? backdrop.Rule.DimOverride : null, BattleVisualSettings.DimPercent);
+                dimLayer.color = new Color(0f, 0f, 0f, dim);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (listening)
+                BattleVisualSettings.Changed -= ApplyVisualSettings;
+            listening = false;
         }
 
         /// <summary>Background2 (ship + astronaut) is the default battle art; only it gets the figure veil.</summary>

@@ -591,7 +591,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (layout == null)
                 layout = gameObject.AddComponent<BattleBoardLayout>();
             layout.Bind(cardArea);
-            layout.ApplyBackdrop(ResolveRegionSprite());
+            layout.ApplyBackdrop(BattleBackdrop.ResolveCurrent());
 
             logOpen = PlayerPrefs.GetInt(LogOpenPrefKey, 0) == 1;
             OnChromeResized();
@@ -809,24 +809,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             scrollToEnd = false;
             LayoutRebuilder.ForceRebuildLayoutImmediate(logLabel.rectTransform);
             logScroll.verticalNormalizedPosition = 0f;
-        }
-
-        /// <summary>Region art for the faint backdrop tint (anchor, convoy, rift…); starfield fallback.</summary>
-        private static Sprite ResolveRegionSprite()
-        {
-            var encounterId = BattleController.PendingEncounterId;
-            if (string.IsNullOrEmpty(encounterId))
-                encounterId = LiveBattleSession.EncounterId;
-            var regionId = BattleController.PendingBattleTargetId;
-            if (string.IsNullOrEmpty(regionId))
-                regionId = LiveBattleSession.RegionId;
-            var key = !string.IsNullOrEmpty(encounterId)
-                ? RegionBackgroundRules.KeyForEncounter(encounterId)
-                : RegionBackgroundRules.KeyForRegion(regionId);
-            var sprite = UnityEngine.Resources.Load<Sprite>(RegionBackgroundRules.ResourceFolder + key);
-            if (sprite == null)
-                sprite = UnityEngine.Resources.Load<Sprite>(UiChromeRules.StarfieldResourcePath);
-            return sprite;
         }
 
         private void OnDestroy()

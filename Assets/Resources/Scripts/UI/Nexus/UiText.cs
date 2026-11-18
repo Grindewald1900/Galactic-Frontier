@@ -147,6 +147,17 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string ProfileFrameUnlockedNotify(string name) => F("ui.frame.unlocked_notify", name);
         public static string GameSaved => G("ui.settings.game_saved");
         public static string AutosaveLabel => G("ui.settings.autosave");
+        public static string BattleVisualSection => G("ui.settings.battle_visual");
+        public static string BattleVisualHint => G("ui.settings.battle_visual_hint");
+        public static string BattleVisualPreview => G("ui.settings.battle_visual_preview");
+        public static string BattleBlurLabel => G("ui.settings.battle_blur");
+        public static string BattleBlurOff => G("ui.settings.battle_blur_off");
+        public static string BattleBlurLight => G("ui.settings.battle_blur_light");
+        public static string BattleBlurMedium => G("ui.settings.battle_blur_medium");
+        public static string BattleBlurStrong => G("ui.settings.battle_blur_strong");
+        public static string BattleDimLabel => G("ui.settings.battle_dim");
+        public static string BattleVisualReset => G("ui.settings.battle_visual_reset");
+        public static string BattleVisualDefaults(string blur, int dimPercent) => F("ui.settings.battle_visual_defaults", blur, dimPercent);
         public static string AutosaveHint => G("ui.settings.autosave_hint");
         public static string AutosaveManual => G("ui.settings.autosave_manual");
         public static string Autosave1m => G("ui.settings.autosave_1m");

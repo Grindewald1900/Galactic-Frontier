@@ -31,7 +31,8 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public const float IntentFontSize = 12f;
 
         // Backdrop
-        public const float BackdropDim = 0.6f;
+        /// <summary>Default dim (Settings → 战斗画面 overrides it; see BattleVisualSettingsRules).</summary>
+        public const float BackdropDim = BattleVisualSettingsRules.DefaultDimPercent / 100f;
         public const float RegionTintAlpha = 0.18f;
         public const float VignetteEdgeAlpha = 0.78f;
         public const float VignetteReach = 0.32f;

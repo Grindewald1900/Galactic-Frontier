@@ -1866,6 +1866,61 @@
       "zh": "立即存档"
     },
     {
+      "id": "ui.settings.battle_visual",
+      "en": "Battle view",
+      "zh": "战斗画面"
+    },
+    {
+      "id": "ui.settings.battle_visual_hint",
+      "en": "The backdrop behind the cards. Changes apply right away, also mid-battle.",
+      "zh": "卡牌后方的战斗背景。修改立即生效，战斗中也会实时更新。"
+    },
+    {
+      "id": "ui.settings.battle_visual_preview",
+      "en": "Preview · Outer Belt",
+      "zh": "预览 · 外缘带"
+    },
+    {
+      "id": "ui.settings.battle_blur",
+      "en": "Background blur",
+      "zh": "背景模糊"
+    },
+    {
+      "id": "ui.settings.battle_blur_off",
+      "en": "Off",
+      "zh": "关"
+    },
+    {
+      "id": "ui.settings.battle_blur_light",
+      "en": "Light",
+      "zh": "轻"
+    },
+    {
+      "id": "ui.settings.battle_blur_medium",
+      "en": "Medium",
+      "zh": "中"
+    },
+    {
+      "id": "ui.settings.battle_blur_strong",
+      "en": "Strong",
+      "zh": "强"
+    },
+    {
+      "id": "ui.settings.battle_dim",
+      "en": "Background dim",
+      "zh": "背景压暗"
+    },
+    {
+      "id": "ui.settings.battle_visual_reset",
+      "en": "Reset to default",
+      "zh": "恢复默认"
+    },
+    {
+      "id": "ui.settings.battle_visual_defaults",
+      "en": "Default: blur {0}, dim {1}%",
+      "zh": "默认：模糊 {0}，压暗 {1}%"
+    },
+    {
       "id": "ui.settings.autosave",
       "en": "Autosave interval",
       "zh": "自动存档间隔"

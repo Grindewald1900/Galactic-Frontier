@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d58b03bf229c054d8200ca5a6650fca, type: 3}
+  m_Name: BattleBackdropCatalog
+  m_EditorClassIdentifier: 
+  defaultResourcePath: Images/Background/Background2
+  regions:
+  - key: outer
+    resourcePath: Images/Backgrounds/Battle/bg_battle_outer
+    bossResourcePath: 
+    ambientTint: {r: 0, g: 0, b: 0, a: 0}
+    overrideDim: 0
+    dim: 0.4
+  - key: mining
+    resourcePath: Images/Backgrounds/Battle/bg_battle_mining
+    bossResourcePath: 
+    ambientTint: {r: 0, g: 0, b: 0, a: 0}
+    overrideDim: 0
+    dim: 0.4
+  - key: convoy
+    resourcePath: Images/Backgrounds/Battle/bg_battle_convoy
+    bossResourcePath: 
+    ambientTint: {r: 0, g: 0, b: 0, a: 0}
+    overrideDim: 0
+    dim: 0.4
+  - key: rift
+    resourcePath: Images/Backgrounds/Battle/bg_battle_rift
+    bossResourcePath: 
+    ambientTint: {r: 0, g: 0, b: 0, a: 0}
+    overrideDim: 0
+    dim: 0.4
+  - key: abyss
+    resourcePath: Images/Backgrounds/Battle/bg_battle_abyss
+    bossResourcePath: 
+    ambientTint: {r: 0, g: 0, b: 0, a: 0}
+    overrideDim: 0
+    dim: 0.4
+  - key: anchor
+    resourcePath: Images/Backgrounds/Battle/bg_battle_anchor
+    bossResourcePath: 
+    ambientTint: {r: 0, g: 0, b: 0, a: 0}
+    overrideDim: 0
+    dim: 0.4
+  encounterOverrides: []
