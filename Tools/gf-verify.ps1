@@ -17,6 +17,8 @@
   -FailOnDiff          With -VisualDiff: any FAIL / size mismatch / nothing compared flips ok=false (exit 1).
   -BattleLogStates closed,open  Capture each battle with the log drawer in each state; "open" shots get a -log_open suffix.
                        Empty (default) leaves the drawer as the game opened it.
+  -AllowConsoleErrors  Console errors/exceptions logged during Play Mode are listed in the summary and, by
+                       default, flip ok=false (exit 1). Pass this to only report them.
 #>
 [CmdletBinding()]
 param(
@@ -35,7 +37,8 @@ param(
     [string[]] $BattleLogStates = @(),
     [int] $Width = 1600,
     [int] $Height = 900,
-    [int] $TimeoutSec = 180
+    [int] $TimeoutSec = 180,
+    [switch] $AllowConsoleErrors
 )
 
 Set-StrictMode -Version Latest
@@ -51,6 +54,8 @@ if (-not $UnityCli) {
 if (-not (Test-Path -LiteralPath $UnityCli)) {
     throw "unity CLI not found: $UnityCli"
 }
+
+. (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "gf-console-errors.ps1")
 
 $env:UNITY_PROJECT_PATH = $ProjectPath
 $shotRoot = Join-Path $ProjectPath "Screenshots\$Label"
@@ -76,6 +81,8 @@ $summary = [ordered]@{
     playmode = $null
     scenes = @()
     consoleErrors = @()
+    consoleErrorCount = 0
+    consoleCheck = $null
     shots = @()
     ok = $true
 }
@@ -275,6 +282,8 @@ if (-not $SkipTests) {
 }
 
 # --- playmode ---
+# Console cursor before Play Mode: only errors logged from here on are counted (not stale ones).
+$consoleStart = Get-GfConsoleCursor (Invoke-Cmd -Command @("console", "get", "--", "--tail", "1")).Json
 Write-Host "Enter Play Mode..."
 Invoke-Cmd -Command @("editor", "set_auto_tick") | Out-Null
 Invoke-Cmd -Command @("editor.playmode", "set_run_in_background") | Out-Null
@@ -410,22 +419,39 @@ try {
         $summary.scenes += $step
     }
 
-    # console errors
-    $ce = Invoke-Cmd -Command @("console", "get", "--", "--level", "error", "--count", "50")
-    $errs = @()
-    if ($ce.Json) {
-        $items = $null
-        if ($ce.Json.data.items) { $items = $ce.Json.data.items }
-        elseif ($ce.Json.data.entries) { $items = $ce.Json.data.entries }
-        elseif ($ce.Json.items) { $items = $ce.Json.items }
-        if ($items) {
-            foreach ($e in $items) {
-                $msg = $e.message; if (-not $msg) { $msg = $e.text }
-                if ($msg) { $errs += [string]$msg }
-            }
+    # console errors since $consoleStart (all scenes). The old call passed --count (not a console get
+    # parameter), got usage text instead of JSON and silently reported 0; see Tools/gf-console-errors.ps1.
+    $ceArgs = @("console", "get", "--", "--level", "error", "--tail", "2000")
+    if ($null -ne $consoleStart.cursor -and $consoleStart.session) {
+        $ceArgs += @("--since", "$($consoleStart.cursor)", "--since-session", $consoleStart.session)
+    }
+    $ce = Invoke-Cmd -Command $ceArgs
+    if (-not $ce.Json) {
+        $first = ($ce.Raw -split "`n")[0]
+        $summary.consoleCheck = "failed: console get returned no JSON (exit $($ce.ExitCode)): $first"
+        $summary.ok = $false
+        Write-Warning $summary.consoleCheck
+    } else {
+        $errSummary = Get-GfConsoleErrorSummary (Get-GfConsoleEntries $ce.Json)
+        $end = Get-GfConsoleCursor $ce.Json
+        $summary.consoleErrors = @($errSummary.lines)
+        $summary.consoleErrorCount = $errSummary.total
+        $note = "since seq $($consoleStart.cursor)"
+        if ((Get-GfProp $ce.Json "reset") -eq $true) { $note = "cursor reset (editor reloaded); last 2000 entries" }
+        if ((Get-GfProp $ce.Json "dropped") -eq $true) { $note += "; older entries were dropped from the capture buffer" }
+        if ($null -ne $consoleStart.groundTruthErrors -and $null -ne $end.groundTruthErrors -and
+            $end.groundTruthErrors -ge $consoleStart.groundTruthErrors) {
+            $gtDelta = $end.groundTruthErrors - $consoleStart.groundTruthErrors
+            $note += "; editor error counter +$gtDelta"
+            if ($gtDelta -gt $summary.consoleErrorCount) { $summary.consoleErrorCount = $gtDelta }
+        }
+        $summary.consoleCheck = $note
+        if ($summary.consoleErrorCount -gt 0) {
+            Write-Warning "Console errors during Play Mode: $($summary.consoleErrorCount) ($note)"
+            foreach ($l in @($errSummary.lines | Select-Object -First 8)) { Write-Warning "  $l" }
+            if (-not $AllowConsoleErrors) { $summary.ok = $false }
         }
     }
-    $summary.consoleErrors = $errs
 }
 finally {
     if (-not $KeepPlaying) {
@@ -502,7 +528,7 @@ $outJson = Join-Path $shotRoot "gf-verify-summary.json"
 ($summary | ConvertTo-Json -Depth 8) | Set-Content -LiteralPath $outJson -Encoding UTF8
 Write-Host ""
 Write-Host "=== Summary ==="
-Write-Host "ok=$($summary.ok)  shots=$($summary.shots.Count)  consoleErrors=$($summary.consoleErrors.Count)"
+Write-Host "ok=$($summary.ok)  shots=$($summary.shots.Count)  consoleErrors=$($summary.consoleErrorCount) ($($summary.consoleErrors.Count) distinct)"
 Write-Host "Wrote $outJson"
 foreach ($s in $summary.shots) { Write-Host "  $s" }
 if (-not $summary.ok) { exit 1 }

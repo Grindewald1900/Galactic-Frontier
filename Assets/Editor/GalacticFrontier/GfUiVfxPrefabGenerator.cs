@@ -105,13 +105,26 @@ namespace GalacticFrontier.EditorTools
             return ps;
         }
 
+        /// <summary>
+        /// Unity requires velocity-over-lifetime X/Y/Z to share one curve mode; a TwoConstants X/Y with the
+        /// default Constant Z logs "Particle Velocity curves must all be in the same mode" every Simulate.
+        /// Z is a zero curve in the same mode as X (Canvas particles move in the XY plane only).
+        /// </summary>
+        static void SetVelocity(ParticleSystem.VelocityOverLifetimeModule vel, ParticleSystem.MinMaxCurve x, ParticleSystem.MinMaxCurve y)
+        {
+            vel.x = x;
+            vel.y = y;
+            vel.z = x.mode == ParticleSystemCurveMode.TwoConstants
+                ? new ParticleSystem.MinMaxCurve(0f, 0f)
+                : new ParticleSystem.MinMaxCurve(0f);
+        }
+
         static void ConfigureTrail(ParticleSystem ps)
         {
             var vel = ps.velocityOverLifetime;
             vel.enabled = true;
             vel.space = ParticleSystemSimulationSpace.Local;
-            vel.x = new ParticleSystem.MinMaxCurve(40f);
-            vel.y = new ParticleSystem.MinMaxCurve(10f);
+            SetVelocity(vel, new ParticleSystem.MinMaxCurve(40f), new ParticleSystem.MinMaxCurve(10f));
             var size = ps.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.2f));
@@ -122,8 +135,7 @@ namespace GalacticFrontier.EditorTools
             var vel = ps.velocityOverLifetime;
             vel.enabled = true;
             vel.space = ParticleSystemSimulationSpace.Local;
-            vel.x = new ParticleSystem.MinMaxCurve(-50f, 50f);
-            vel.y = new ParticleSystem.MinMaxCurve(-50f, 50f);
+            SetVelocity(vel, new ParticleSystem.MinMaxCurve(-50f, 50f), new ParticleSystem.MinMaxCurve(-50f, 50f));
             var size = ps.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
@@ -133,8 +145,7 @@ namespace GalacticFrontier.EditorTools
         {
             var vel = ps.velocityOverLifetime;
             vel.enabled = true;
-            vel.y = new ParticleSystem.MinMaxCurve(30f, 80f);
-            vel.x = new ParticleSystem.MinMaxCurve(-20f, 20f);
+            SetVelocity(vel, new ParticleSystem.MinMaxCurve(-20f, 20f), new ParticleSystem.MinMaxCurve(30f, 80f));
             var size = ps.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.3f));
