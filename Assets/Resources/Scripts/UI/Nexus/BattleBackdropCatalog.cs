@@ -65,9 +65,19 @@ namespace Assets.Resources.Scripts.UI.Nexus
             defaultResourcePath = BattleBackdropRules.DefaultResourcePath;
             regions = new List<Entry>();
             foreach (var e in BattleBackdropRules.DefaultRegionEntries())
-                regions.Add(new Entry { key = e.Key, resourcePath = e.ResourcePath, bossResourcePath = "" });
+                regions.Add(FromRule(e));
             encounterOverrides ??= new List<Entry>();
         }
+
+        /// <summary>A catalog row for a shipped default rule (keeps its dim override, if any).</summary>
+        public static Entry FromRule(BattleBackdropEntry e) => new Entry
+        {
+            key = e.Key,
+            resourcePath = e.ResourcePath,
+            bossResourcePath = e.BossResourcePath ?? "",
+            overrideDim = e.DimOverride.HasValue,
+            dim = e.DimOverride ?? 0.4f
+        };
 
         public List<BattleBackdropEntry> RegionRules() => Convert(regions);
 

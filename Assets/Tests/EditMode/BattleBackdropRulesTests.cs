@@ -19,7 +19,10 @@ namespace GalacticFrontier.Tests.EditMode
             foreach (var r in regions)
             {
                 Assert.AreEqual("Images/Backgrounds/Battle/bg_battle_" + r.Key, r.ResourcePath);
-                Assert.IsNull(r.DimOverride, "Overrides stay unset until Yi tunes them.");
+                if (r.Key == "anchor")
+                    Assert.AreEqual(0.30f, r.DimOverride.Value, 1e-5f, "Anchor ships at 30% dim.");
+                else
+                    Assert.IsNull(r.DimOverride, "Other regions follow the player's dim.");
                 Assert.AreEqual(0f, r.TintA);
             }
         }
@@ -44,6 +47,17 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.AreEqual("Images/Backgrounds/Battle/bg_battle_outer", r.ResourcePath);
             Assert.IsFalse(r.UseFigureVeil);
             Assert.IsNull(r.DimOverride);
+        }
+
+        [TestCase(40)]
+        [TestCase(80)]
+        public void Resolve_Anchor_UsesShippedDim_OverPlayerSetting(int playerPercent)
+        {
+            var r = BattleBackdropRules.Resolve(Regions(), null, "enc_mid_static", "", false, p => true);
+            Assert.AreEqual("anchor", r.RegionKey);
+            Assert.AreEqual(0.30f, global::Assets.Resources.Scripts.Economy.Domain.BattleVisualSettingsRules.EffectiveDim(r.DimOverride, playerPercent), 1e-5f);
+            var outer = BattleBackdropRules.Resolve(Regions(), null, "enc_outer_main", "", false, p => true);
+            Assert.AreEqual(playerPercent / 100f, global::Assets.Resources.Scripts.Economy.Domain.BattleVisualSettingsRules.EffectiveDim(outer.DimOverride, playerPercent), 1e-5f);
         }
 
         [Test]

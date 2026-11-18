@@ -48,6 +48,6 @@ MonoBehaviour:
     resourcePath: Images/Backgrounds/Battle/bg_battle_anchor
     bossResourcePath: 
     ambientTint: {r: 0, g: 0, b: 0, a: 0}
-    overrideDim: 0
-    dim: 0.4
+    overrideDim: 1
+    dim: 0.3
   encounterOverrides: []

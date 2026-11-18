@@ -81,12 +81,25 @@ namespace Assets.Resources.Scripts.World.Domain
             return encounter.isBoss || EnemyTierRules.InferStageType(encounter) == BattleStageType.Boss;
         }
 
-        /// <summary>The catalog rows every build ships with (art paths only; no tint, no dim override).</summary>
+        /// <summary>Anchor art is the darkest of the six; at the player dim it goes near-black, so it ships lighter.</summary>
+        public const float AnchorDimOverride = 0.30f;
+
+        /// <summary>Shipped dim override per region (anchor 30%); null = follow the player's Settings dim.</summary>
+        public static float? DefaultDimOverride(string regionKey) =>
+            regionKey == "anchor" ? AnchorDimOverride : (float?)null;
+
+        /// <summary>The catalog rows every build ships with (art paths, no tint; dim override only on anchor).</summary>
         public static List<BattleBackdropEntry> DefaultRegionEntries()
         {
             var list = new List<BattleBackdropEntry>(RegionKeys.Length);
             foreach (var key in RegionKeys)
-                list.Add(new BattleBackdropEntry { Key = key, ResourcePath = RegionResourcePath(key), BossResourcePath = "" });
+                list.Add(new BattleBackdropEntry
+                {
+                    Key = key,
+                    ResourcePath = RegionResourcePath(key),
+                    BossResourcePath = "",
+                    DimOverride = DefaultDimOverride(key)
+                });
             return list;
         }
 

@@ -41,7 +41,7 @@ namespace GalacticFrontier.EditorTools
                 {
                     if (catalog.regions.Exists(r => r != null && r.key == e.Key))
                         continue;
-                    catalog.regions.Add(new BattleBackdropCatalog.Entry { key = e.Key, resourcePath = e.ResourcePath });
+                    catalog.regions.Add(BattleBackdropCatalog.FromRule(e));
                 }
                 if (string.IsNullOrEmpty(catalog.defaultResourcePath))
                     catalog.defaultResourcePath = BattleBackdropRules.DefaultResourcePath;
