@@ -247,11 +247,18 @@ namespace Assets.Resources.Scripts.Cards
             }
             foreach (var d in damage)
             {
+                if (d == null)
+                    continue;
+                bool blocked = d.blocked && d.damageType == DamageType.DAMAGE;
+                if (d.damageAmount == 0f && !blocked && d.damageType != DamageType.MISS && d.damageType != DamageType.CURE)
+                    continue;
                 DamageText dt = damageTexts[nextIndex];
                 nextIndex = (nextIndex + 1) % damageTexts.Length;
                 bool heal = d.damageType == DamageType.CURE;
-                var kind = Economy.Domain.DamageNumberRules.Classify(
-                    d.damageType == DamageType.MISS, heal, d.criticalMultiplier);
+                var kind = blocked
+                    ? Economy.Domain.DamageNumberRules.Kind.Block
+                    : Economy.Domain.DamageNumberRules.Classify(
+                        d.damageType == DamageType.MISS, heal, d.criticalMultiplier);
                 string text = Economy.Domain.DamageNumberRules.Label(kind, d.damageAmount);
                 if (!ColorUtility.TryParseHtmlString(Economy.Domain.DamageNumberRules.Hex(kind), out var textColor))
                     textColor = Color.white;

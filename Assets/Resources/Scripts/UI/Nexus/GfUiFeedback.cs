@@ -49,9 +49,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     LMotion.Create(peak, restScale, e.DurationSeconds * 0.45f)
                         .WithEase(Ease.OutQuad)
                         .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                        .BindToLocalScale(target);
+                        .BindToLocalScale(target).AddTo(target.gameObject);
                 })
-                .BindToLocalScale(target);
+                .BindToLocalScale(target).AddTo(target.gameObject);
         }
 
         public static MotionHandle Shake(Transform target, UiFeedbackRules.Kind kind, Vector3 restLocalPos)
@@ -71,7 +71,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     if (target != null)
                         target.localPosition = restLocalPos;
                 })
-                .BindToLocalPosition(target);
+                .BindToLocalPosition(target).AddTo(target.gameObject);
         }
 
         public static void FlashGraphic(Graphic graphic, UiFeedbackRules.Kind kind)
@@ -90,7 +90,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 {
                     if (graphic == null) return;
                     graphic.color = Color.Lerp(flash, start, t);
-                });
+                }).AddTo(graphic.gameObject);
         }
 
         public static MotionHandle ListItemEnter(RectTransform item, int index, CanvasGroup group = null)
@@ -109,7 +109,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 .WithDelay(delay)
                 .WithEase(Ease.OutCubic)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToAnchoredPosition(item);
+                .BindToAnchoredPosition(item).AddTo(item.gameObject);
 
             if (group != null)
             {
@@ -117,7 +117,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     .WithDelay(delay)
                     .WithEase(Ease.OutQuad)
                     .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                    .BindToAlpha(group);
+                    .BindToAlpha(group).AddTo(group.gameObject);
             }
 
             return default;
@@ -144,9 +144,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                             if (icon != null)
                                 Object.Destroy(icon.gameObject);
                         })
-                        .BindToAnchoredPosition(icon);
+                        .BindToAnchoredPosition(icon).AddTo(icon.gameObject);
                 })
-                .BindToAnchoredPosition(icon);
+                .BindToAnchoredPosition(icon).AddTo(icon.gameObject);
             return default;
         }
 
@@ -160,7 +160,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return LMotion.Create(from, to, Theme.JumpFadeSeconds)
                 .WithEase(Ease.InOutQuad)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToAlpha(group);
+                .BindToAlpha(group).AddTo(group.gameObject);
         }
 
         public static MotionHandle BranchPulse(Transform target, Vector3 restScale)
@@ -172,7 +172,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 .WithEase(Ease.InOutSine)
                 .WithLoops(-1, LoopType.Yoyo)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScale(target);
+                .BindToLocalScale(target).AddTo(target.gameObject);
         }
 
         public static MotionHandle NodeUnlock(Transform target, Vector3 restScale)
@@ -183,7 +183,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return LMotion.Create(target.localScale, restScale, Theme.NodeUnlockSeconds)
                 .WithEase(Ease.OutBack)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScale(target);
+                .BindToLocalScale(target).AddTo(target.gameObject);
         }
     }
 }

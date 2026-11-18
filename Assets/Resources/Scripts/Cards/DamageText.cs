@@ -113,7 +113,7 @@ namespace Assets.Resources.Scripts.Cards
                     var c = textMesh.color;
                     c.a = DamageNumberRules.FadeAlpha(progress);
                     textMesh.color = c;
-                });
+                }).AddTo(gameObject);
         }
 
         private void Place(Card card, Vector3 rest, float progress, float startScale)

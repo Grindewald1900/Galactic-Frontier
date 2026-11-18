@@ -398,7 +398,11 @@ namespace Assets.Resources.Scripts.Battle
                 attackMultiplier: mult,
                 rng: battleRng);
 
-            return new DamageEntity(roll.Damage, DamageType.DAMAGE, roll.CriticalMultiplier) { missed = !roll.Hit };
+            return new DamageEntity(roll.Damage, DamageType.DAMAGE, roll.CriticalMultiplier)
+            {
+                missed = !roll.Hit,
+                blocked = roll.Hit && roll.Damage <= 0f
+            };
         }
 
         /// <summary>

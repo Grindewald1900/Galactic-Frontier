@@ -31,7 +31,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             appearHandle = LMotion.Create(transform.localScale, baseScale, GfUiFeedback.Theme.ListItemEnterSeconds)
                 .WithEase(Ease.OutBack)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScale(transform);
+                .BindToLocalScale(transform).AddTo(gameObject);
         }
 
         void OnDisable()
@@ -51,7 +51,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             pressHandle = LMotion.Create(transform.localScale, baseScale * scale, sec)
                 .WithEase(Ease.OutQuad)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScale(transform);
+                .BindToLocalScale(transform).AddTo(gameObject);
         }
 
         public void OnPointerUp(PointerEventData eventData)
@@ -62,7 +62,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             pressHandle = LMotion.Create(transform.localScale, baseScale, GfUiFeedback.Theme.ButtonHoverSeconds)
                 .WithEase(Ease.OutQuad)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScale(transform);
+                .BindToLocalScale(transform).AddTo(gameObject);
         }
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -74,7 +74,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             hoverHandle = LMotion.Create(transform.localScale, baseScale * scale, GfUiFeedback.Theme.ButtonHoverSeconds)
                 .WithEase(Ease.OutQuad)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScale(transform);
+                .BindToLocalScale(transform).AddTo(gameObject);
         }
 
         public void OnPointerExit(PointerEventData eventData)
@@ -85,7 +85,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             hoverHandle = LMotion.Create(transform.localScale, baseScale, GfUiFeedback.Theme.ButtonHoverSeconds)
                 .WithEase(Ease.OutQuad)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScale(transform);
+                .BindToLocalScale(transform).AddTo(gameObject);
         }
 
         void CancelPress()

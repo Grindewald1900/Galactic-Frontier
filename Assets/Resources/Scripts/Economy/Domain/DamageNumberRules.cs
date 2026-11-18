@@ -14,13 +14,15 @@ namespace Assets.Resources.Scripts.Economy.Domain
             Normal,
             Critical,
             Heal,
-            Miss
+            Miss,
+            Block
         }
 
         public const string NormalHex = "#FFFFFF";
         public const string CriticalHex = "#FFD43B";
         public const string HealHex = "#4ADE80";
         public const string MissHex = "#A3B1C6";
+        public const string BlockHex = "#8496AD";
         public const string OutlineHex = "#05070F";
         public const float OutlineWidth = 0.3f;
         public const float CriticalScale = 1.3f;
@@ -53,6 +55,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 case Kind.Critical: return CriticalHex;
                 case Kind.Heal: return HealHex;
                 case Kind.Miss: return MissHex;
+                case Kind.Block: return BlockHex;
                 default: return NormalHex;
             }
         }
@@ -63,6 +66,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
             switch (kind)
             {
                 case Kind.Miss: return "MISS";
+                case Kind.Block: return "BLOCK";
                 case Kind.Heal: return "+" + n;
                 default: return "-" + n;
             }

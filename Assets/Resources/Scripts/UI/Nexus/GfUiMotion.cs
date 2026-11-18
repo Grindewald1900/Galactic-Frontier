@@ -45,11 +45,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
             LMotion.Create(target.localPosition, endPos, t.HoverLiftSeconds)
                 .WithEase(Ease.OutQuad)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalPosition(target);
+                .BindToLocalPosition(target).AddTo(target.gameObject);
             return LMotion.Create(target.localScale, endScale, t.HoverLiftSeconds)
                 .WithEase(Ease.OutQuad)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScale(target);
+                .BindToLocalScale(target).AddTo(target.gameObject);
         }
 
         public static MotionHandle PlayFlight(Transform target, Vector3 fromLocal, Vector3 toLocal)
@@ -68,9 +68,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     LMotion.Create(mid, toLocal, t.PlayFlightSeconds * 0.55f)
                         .WithEase(Ease.InQuad)
                         .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                        .BindToLocalPosition(target);
+                        .BindToLocalPosition(target).AddTo(target.gameObject);
                 })
-                .BindToLocalPosition(target);
+                .BindToLocalPosition(target).AddTo(target.gameObject);
             return default;
         }
 
@@ -89,7 +89,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     if (target != null)
                         target.localPosition = restLocalPos;
                 })
-                .BindToLocalPosition(target);
+                .BindToLocalPosition(target).AddTo(target.gameObject);
         }
 
         public static MotionHandle HitPulse(Transform target, Vector3 restLocalScale)
@@ -107,9 +107,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     LMotion.Create(peak, restLocalScale, 0.1f)
                         .WithEase(Ease.OutQuad)
                         .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                        .BindToLocalScale(target);
+                        .BindToLocalScale(target).AddTo(target.gameObject);
                 })
-                .BindToLocalScale(target);
+                .BindToLocalScale(target).AddTo(target.gameObject);
         }
 
         public static void DamagePop(Transform target, TextMeshProUGUI label, Vector3 restWorldPos, Vector3 restLocalScale)
@@ -127,12 +127,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
             LMotion.Create(restWorldPos, endPos, t.DamagePopSeconds)
                 .WithEase(Ease.OutQuad)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToPosition(target);
+                .BindToPosition(target).AddTo(target.gameObject);
 
             LMotion.Create(target.localScale, restLocalScale, t.DamagePopSeconds)
                 .WithEase(Ease.OutQuad)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScale(target);
+                .BindToLocalScale(target).AddTo(target.gameObject);
 
             LMotion.Create(1f, 0f, t.DamagePopSeconds * 0.5f)
                 .WithDelay(t.DamagePopSeconds * 0.5f)
@@ -149,7 +149,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     var c = label.color;
                     c.a = alpha;
                     label.color = c;
-                });
+                }).AddTo(target.gameObject);
         }
 
         public static MotionHandle PanelEnter(RectTransform panel, CanvasGroup group = null)
@@ -166,14 +166,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
             LMotion.Create(start, end, t.PanelEnterSeconds)
                 .WithEase(Ease.OutCubic)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToAnchoredPosition(panel);
+                .BindToAnchoredPosition(panel).AddTo(panel.gameObject);
 
             if (group != null)
             {
                 return LMotion.Create(0f, 1f, t.PanelEnterSeconds)
                     .WithEase(Ease.OutQuad)
                     .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                    .BindToAlpha(group);
+                    .BindToAlpha(group).AddTo(group.gameObject);
             }
 
             return default;

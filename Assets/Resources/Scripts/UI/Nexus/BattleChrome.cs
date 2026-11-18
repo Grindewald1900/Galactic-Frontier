@@ -725,7 +725,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 logMotion = LMotion.Create(logWidth, target, seconds)
                     .WithEase(Ease.OutCubic)
                     .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                    .Bind(ApplyLogWidth);
+                    .Bind(ApplyLogWidth).AddTo(gameObject);
             }
 
             RefreshTab();
