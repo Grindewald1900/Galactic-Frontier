@@ -395,7 +395,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 strip.transform, "AllyCaption", UiText.BattleTeamAlly,
                 new Vector2(16f, 0f), new Vector2(64f, h), NexusTheme.FontBodySmall, NexusTheme.Cyan,
                 TextAlignmentOptions.Left, FontStyles.Bold);
-            allyHpFill = CreateTeamBar(strip.transform, "AllyTrack", new Vector2(84f, barTop), new Vector2(barW, barH), NexusTheme.Green, false);
+            bool bossFight = GfBattleHpBar.IsCurrentBossEncounter();
+            allyHpFill = CreateTeamBar(strip.transform, "AllyTrack", new Vector2(84f, barTop), new Vector2(barW, barH),
+                TeamBarColor(false, bossFight), false);
             allyHpLabel = NexusUiFactory.CreateText(
                 strip.transform, "AllyHp", "100%",
                 new Vector2(84f + barW + 10f, 0f), new Vector2(90f, h),
@@ -406,7 +408,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 Vector2.zero, new Vector2(64f, h), NexusTheme.FontBodySmall, NexusTheme.Red,
                 TextAlignmentOptions.Right, FontStyles.Bold);
             PlaceTopRight(enemyCaption.rectTransform, 16f, 0f);
-            enemyHpFill = CreateTeamBar(strip.transform, "EnemyTrack", Vector2.zero, new Vector2(barW, barH), NexusTheme.Red, true);
+            enemyHpFill = CreateTeamBar(strip.transform, "EnemyTrack", Vector2.zero, new Vector2(barW, barH),
+                TeamBarColor(true, bossFight), true);
             PlaceTopRight(enemyHpFill.transform.parent as RectTransform, 84f, barTop);
             enemyHpLabel = NexusUiFactory.CreateText(
                 strip.transform, "EnemyHp", "100%",
@@ -432,14 +435,22 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return fill;
         }
 
+        /// <summary>Side-total bar colour: shared HP green; the enemy total is boss crimson in boss fights.</summary>
+        private static Color TeamBarColor(bool enemySide, bool bossFight) =>
+            ColorUtility.TryParseHtmlString(
+                Assets.Resources.Scripts.World.Domain.BattleHpBarRules.TeamBarHex(enemySide, bossFight), out var c)
+                ? c
+                : NexusTheme.Green;
+
         private void StyleCardBars()
         {
             barsStyled = true;
             foreach (var card in Object.FindObjectsByType<Card>(FindObjectsSortMode.None))
             {
                 if (card == null) continue;
+                // One HP colour for allies and normal enemies; the boss card keeps its boss bar.
                 if (card.healthBar != null)
-                    card.healthBar.color = card.isPlayerCard ? NexusTheme.Green : NexusTheme.Red;
+                    card.healthBar.color = GfBattleHpBar.FillColor(card);
                 if (card.energyBar != null)
                     card.energyBar.color = NexusTheme.Cyan;
             }

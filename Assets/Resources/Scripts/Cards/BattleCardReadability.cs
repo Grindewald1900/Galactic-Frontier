@@ -7,7 +7,8 @@ namespace Assets.Resources.Scripts.Cards
 {
     /// <summary>
     /// Battle-only presentation for <see cref="Card"/>: light outlined name, thicker HP/energy bars
-    /// drawn on a nested canvas above hit VFX, and a "current/max" HP number on the health bar.
+    /// drawn on a nested canvas above hit VFX, a "current/max" HP number on the health bar, and the
+    /// shared / boss HP bar look (<see cref="UI.Nexus.GfBattleHpBar"/>).
     /// Runtime-only; CardBase.prefab is untouched so collection screens keep their layout.
     /// </summary>
     public static class BattleCardReadability
@@ -30,6 +31,8 @@ namespace Assets.Resources.Scripts.Cards
             LiftAboveVfx(hp, card);
             LiftAboveVfx(energy, card);
             EnsureHpLabel(hp);
+            // Shared HP green (allies + normal enemies) or the boss bar (BattleHpBarRules).
+            UI.Nexus.GfBattleHpBar.Apply(card);
             RefreshHp(card);
         }
 

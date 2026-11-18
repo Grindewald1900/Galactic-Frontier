@@ -22,6 +22,9 @@ namespace Assets.Resources.Scripts.Economy.Domain
 
         // Bars render on a nested canvas this many orders above the card canvas (above hit VFX).
         public const int BarSortingOffset = 2;
+        // The battle result / settlement panel sorts this many orders above the card canvas, so the nested
+        // HP/energy bar canvases (+BarSortingOffset) never draw over it. Stays below Battle Chrome (120).
+        public const int ResultPanelSortingOffset = 10;
 
         // Bars (centre y measured from the card top, like the prefab's anchoredPosition).
         public const float BarWidth = 112f;

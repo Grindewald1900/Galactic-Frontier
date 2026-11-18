@@ -19,6 +19,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 return;
 
             EnsureMarker(reportPanel.transform);
+            EnsureAboveBattleBars(reportPanel);
             StylePanel(reportPanel);
             StyleTitle(reportPanel, outcome);
             StyleSummaryBox(reportPanel);
@@ -47,6 +48,28 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 GfUiFeedback.PulseScale(title, kind, rest);
             }
             GfUiVfx.PlayFeedbackBurst(reportPanel.transform, Vector3.zero, kind);
+        }
+
+        /// <summary>
+        /// Card HP/energy bars sit on nested override-sorting canvases (root + BarSortingOffset, ab74d37), which
+        /// draw over anything on the root canvas — including this panel. Give the panel its own canvas above
+        /// them (root + ResultPanelSortingOffset) with a raycaster so its buttons stay clickable.
+        /// </summary>
+        static void EnsureAboveBattleBars(GameObject reportPanel)
+        {
+            var parent = reportPanel.transform.parent;
+            var parentCanvas = parent != null ? parent.GetComponentInParent<Canvas>() : null;
+            var root = parentCanvas != null ? parentCanvas.rootCanvas : null;
+            // Explicit Unity null check: `??` does not see a destroyed/missing component as null.
+            var canvas = reportPanel.GetComponent<Canvas>();
+            if (canvas == null)
+                canvas = reportPanel.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingLayerID = root != null ? root.sortingLayerID : 0;
+            canvas.sortingOrder = (root != null ? root.sortingOrder : 0)
+                                  + Economy.Domain.CardReadabilityRules.ResultPanelSortingOffset;
+            if (reportPanel.GetComponent<GraphicRaycaster>() == null)
+                reportPanel.AddComponent<GraphicRaycaster>();
         }
 
         static void EnsureMarker(Transform root)
