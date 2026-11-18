@@ -205,6 +205,25 @@ namespace GalacticFrontier.DebugTools
             return GfDebugResult.Ok("Quest is the current target.", payload);
         }
 
+        /// <summary>
+        /// Screenshot / verify determinism: fixed starter tiers, per-encounter battle seed, combat held after
+        /// the Round 1 banner. Off by default and reset on Play Mode start; normal play never turns it on.
+        /// </summary>
+        public static GfDebugResult SetCaptureDeterminism(string enabled)
+        {
+            var v = (enabled ?? "").Trim().ToLowerInvariant();
+            bool on = v == "" || v == "true" || v == "1" || v == "on";
+            if (!on && v != "false" && v != "0" && v != "off")
+                return GfDebugResult.Fail("enabled must be true or false.");
+            CaptureDeterminism.Active = on;
+            return GfDebugResult.Ok("Capture determinism " + (on ? "on" : "off") + ".", new Dictionary<string, object>
+            {
+                ["active"] = on,
+                ["starterTierSeed"] = CaptureDeterminismRules.StarterTierSeed,
+                ["note"] = "Applies to starters granted and battles launched after this call. Create the sandbox player afterwards."
+            });
+        }
+
         public static GfDebugResult JumpToBattle(string encounterId, string regionId)
         {
             var error = RequirePlayer(out var data);
@@ -670,7 +689,8 @@ namespace GalacticFrontier.DebugTools
             var character = CharacterSkillController.GetCharacter(name);
             if (character == null || CardDataManager.Instance == null || CardListManager.Instance == null)
                 return;
-            var entity = CardDataManager.Instance.GetGachaCardEntity(character);
+            var entity = CardDataManager.Instance.GetGachaCardEntity(
+                character, false, CaptureDeterminism.StarterTierRng(name.ToString()));
             if (entity == null)
                 return;
             CardListManager.Instance.AddCardEntity(entity);

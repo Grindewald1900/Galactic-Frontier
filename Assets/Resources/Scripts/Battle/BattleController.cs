@@ -631,6 +631,10 @@ namespace Assets.Resources.Scripts.Battle
             }
             else
                 BattleSeed = DateTime.UtcNow.Ticks;
+            // Screenshot/verify mode only: per-encounter constant seed (normal play keeps the seed above).
+            if (battleSeedOverride == 0)
+                BattleSeed = CaptureDeterminismRules.ResolveBattleSeed(
+                    CaptureDeterminism.Active, PendingEncounterId, BattleSeed);
 
             battleRng = new BattleRng(BattleSeed);
             Debug.Log($"[BATTLE] Seed={BattleSeed}");
@@ -705,6 +709,9 @@ namespace Assets.Resources.Scripts.Battle
                     BattleInfo.Instance.PlayBattleInfoAnimation($"Round {currentRound}");
                     yield return new WaitUntil(() => !BattleInfo.Instance.isBattleInfoActive);
                 }
+                // Screenshot/verify mode only: hold before the first action so every capture shows the same frame.
+                if (CaptureDeterminismRules.HoldBeforeFirstAction(CaptureDeterminism.Active, currentRound))
+                    yield return new WaitWhile(() => CaptureDeterminism.Active);
 
                 var allCards = playerCards.Concat(enemyCards)
                     .Where(card => card != null && card.IsAlive())

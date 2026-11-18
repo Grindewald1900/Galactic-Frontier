@@ -17,6 +17,9 @@
   -FailOnDiff          With -VisualDiff: any FAIL / size mismatch / nothing compared flips ok=false (exit 1).
   -BattleLogStates closed,open  Capture each battle with the log drawer in each state; "open" shots get a -log_open suffix.
                        Empty (default) leaves the drawer as the game opened it.
+  -NoDeterminism  By default the run turns on gf capture_determinism before the sandbox player is created
+                  (fixed starter tiers, per-encounter battle seed, combat held after the Round 1 banner) so
+                  baselines compare like for like. Pass this to capture live, randomised combat instead.
   -AllowConsoleErrors  Console errors/exceptions logged during Play Mode are listed in the summary and, by
                        default, flip ok=false (exit 1). Pass this to only report them.
 #>
@@ -38,7 +41,8 @@ param(
     [int] $Width = 1600,
     [int] $Height = 900,
     [int] $TimeoutSec = 180,
-    [switch] $AllowConsoleErrors
+    [switch] $AllowConsoleErrors,
+    [switch] $NoDeterminism
 )
 
 Set-StrictMode -Version Latest
@@ -312,6 +316,17 @@ $summary.playmode = @{
 }
 
 try {
+    if (-not $NoDeterminism) {
+        # Must precede new_player: starter tiers are rolled when the sandbox fleet is granted.
+        $det = Invoke-Cmd -Command @("gf", "capture_determinism", "--", "--enabled", "true")
+        $summary.captureDeterminism = ($det.ExitCode -eq 0)
+        if ($det.ExitCode -ne 0) {
+            $summary.ok = $false
+            Write-Warning "gf capture_determinism failed: $(Get-GfJumpFailure $det)"
+        }
+    } else {
+        $summary.captureDeterminism = $false
+    }
     Write-Host "Sandbox new player..."
     $np = Invoke-Cmd -Command @("gf", "new_player") -Timeout 120
     $summary.scenes += @{ step = "new_player"; exitCode = $np.ExitCode; raw = $np.Raw }

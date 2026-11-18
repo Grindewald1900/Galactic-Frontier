@@ -337,7 +337,9 @@ namespace Assets.Resources.Scripts.ChapterQuest
                 Debug.LogError("[CHAPTER] Missing character template: " + name);
                 return;
             }
-            var entity = CardDataManager.Instance.GetGachaCardEntity(character);
+            // Capture mode only: fixed per-character tier roll (null rng = normal random roll).
+            var entity = CardDataManager.Instance.GetGachaCardEntity(
+                character, false, CaptureDeterminism.StarterTierRng(name.ToString()));
             if (entity == null)
             {
                 Debug.LogError("[CHAPTER] Failed to create starter card: " + name);

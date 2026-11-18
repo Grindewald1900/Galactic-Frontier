@@ -38,6 +38,13 @@ namespace GalacticFrontier.DebugTools
             [CliArg("region-id", "Region id. Optional when the encounter belongs to one campaign.")] string regionId = "") =>
             Write(cmd, () => GfDebugSession.JumpToBattle(encounterId, regionId));
 
+        [CliGroupCommand(Group, "Screenshot/verify determinism: fixed starter tiers, per-encounter battle seed, combat held after Round 1 banner. Off on Play Mode start.",
+            Effect = CommandEffect.Idempotent, Tags = new[] { "debug", "battle", "capture" })]
+        internal static ExitCode CaptureDeterminism(
+            CommandContext cmd,
+            [CliArg("enabled", "true (default) or false.")] string enabled = "true") =>
+            Write(cmd, () => GfDebugSession.SetCaptureDeterminism(enabled));
+
         [CliGroupCommand(Group, "Write one combat-deck slot through DeckService. Empty card-id clears the slot.",
             Effect = CommandEffect.Idempotent, Tags = new[] { "debug", "deck" })]
         internal static ExitCode SetDeckSlot(
