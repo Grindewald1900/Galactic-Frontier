@@ -412,6 +412,7 @@ namespace GalacticFrontier.DebugTools
             BattleReportManager.Instance.RefreshChart(ChartType.pInjuryChart, cards);
             BattleReportManager.Instance.RefreshChart(ChartType.pHealChart, cards);
             BattleReportManager.Instance.ShowSummary(summary ?? "");
+            BattleReportManager.Instance.ShowBreakdown(cards);
             BattleReportSkin.Apply(battle.reportPanel, battle.LastOutcome);
 
             var waited = Pump(SameSceneSteps, () =>

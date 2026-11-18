@@ -69,6 +69,12 @@ namespace Assets.Resources.Scripts.Cards
         private bool isHighlighted = false;
         private bool deathLogged;
 
+        /// <summary>
+        /// Placed in the current battle (set by BattleController.SetCard, cleared by HideCards). Stays true
+        /// after the card dies and hides, so the result breakdown still lists fallen allies.
+        /// </summary>
+        [System.NonSerialized] public bool InBattleRoster;
+
         public GameObject currentEffect;
         void Awake()
         {

@@ -29,6 +29,11 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public const float PanelEnterSeconds = 0.22f;
         public const float PanelEnterOffsetY = 24f;
 
+        /// <summary>Battle result breakdown: bar fill, per-row stagger and tab chip slide.</summary>
+        public const float ResultBarFillSeconds = 0.35f;
+        public const float ResultBarStaggerSeconds = 0.05f;
+        public const float ResultTabSlideSeconds = 0.16f;
+
         public static bool IsValid(
             float hoverLiftPixels,
             float hoverLiftSeconds,

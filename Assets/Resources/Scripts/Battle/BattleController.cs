@@ -424,6 +424,7 @@ namespace Assets.Resources.Scripts.Battle
             if (target == null || index < 0 || index >= target.Count || target[index] == null || cardEntity == null) return;
             var card = target[index];
             card.gameObject.SetActive(true);
+            card.InBattleRoster = true;
             card.isPlayerCard = isPlayer;
             card.position = index + 1;
             card.InitCard(cardEntity);
@@ -435,7 +436,10 @@ namespace Assets.Resources.Scripts.Battle
             foreach (var card in cards)
             {
                 if (card != null && card.gameObject != null)
+                {
+                    card.InBattleRoster = false;
                     card.gameObject.SetActive(false);
+                }
             }
         }
 
@@ -874,6 +878,7 @@ namespace Assets.Resources.Scripts.Battle
                 BattleReportManager.Instance.RefreshChart(ChartType.pInjuryChart, playerCards);
                 BattleReportManager.Instance.RefreshChart(ChartType.pHealChart, playerCards);
                 BattleReportManager.Instance.ShowSummary(BuildReportSummary());
+                BattleReportManager.Instance.ShowBreakdown(playerCards);
             }
 
             BattleReportSkin.Apply(reportPanel, LastOutcome);

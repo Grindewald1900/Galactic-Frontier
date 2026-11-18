@@ -2366,6 +2366,36 @@
       "zh": "返回"
     },
     {
+      "id": "ui.battle.report.tab_damage",
+      "en": "Damage",
+      "zh": "伤害"
+    },
+    {
+      "id": "ui.battle.report.tab_injury",
+      "en": "Taken",
+      "zh": "承伤"
+    },
+    {
+      "id": "ui.battle.report.tab_heal",
+      "en": "Healing",
+      "zh": "治疗"
+    },
+    {
+      "id": "ui.battle.report.empty",
+      "en": "No data this battle",
+      "zh": "本场暂无数据"
+    },
+    {
+      "id": "ui.battle.report.share",
+      "en": "{0}",
+      "zh": "占 {0}"
+    },
+    {
+      "id": "ui.battle.report.fallen",
+      "en": "Fallen",
+      "zh": "阵亡"
+    },
+    {
       "id": "ui.battle.team_ally",
       "en": "Allies",
       "zh": "我方"

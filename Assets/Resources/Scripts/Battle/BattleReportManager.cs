@@ -6,6 +6,7 @@ using Assets.Resources.Scripts.CharacterPanel;
 using Assets.Resources.Scripts.UI.Nexus;
 using System.Collections.Generic;
 using System.Linq;
+using Assets.Resources.Scripts.Economy.Domain;
 
 namespace Assets.Resources.Scripts.Battle
 {
@@ -84,20 +85,61 @@ namespace Assets.Resources.Scripts.Battle
                 BattleInfo.Instance.Hide();
         }
 
-        public void RefreshChart(ChartType type, List<Card> playerCards)
+        static List<Card> PlacedCards(List<Card> playerCards)
         {
-            if (playerCards == null || barCharts == null || (int)type >= barCharts.Count)
-                return;
-
             var placed = new List<Card>();
+            if (playerCards == null)
+                return placed;
             foreach (var card in playerCards)
             {
-                if (card == null || card.gameObject == null || !card.gameObject.activeInHierarchy)
+                if (card == null || card.gameObject == null)
+                    continue;
+                // Fallen allies hide their card but stay on the roster for the report.
+                if (!card.gameObject.activeInHierarchy && !card.InBattleRoster)
                     continue;
                 if (card.cardEntity == null || card.cardEntity.characterName == CharacterName.Default)
                     continue;
                 placed.Add(card);
             }
+            return placed;
+        }
+
+        /// <summary>
+        /// Dark per-character breakdown (portrait, name, palette bar, value) with code-drawn stat tabs.
+        /// Replaces the white XCharts panels and art tab buttons on screen (they stay in the scene, hidden).
+        /// </summary>
+        public GfBattleReportView ShowBreakdown(List<Card> playerCards)
+        {
+            var details = transform.Find("Player/Details") as RectTransform;
+            if (details == null)
+                return null;
+            var allies = new List<GfBattleReportView.Ally>();
+            foreach (var card in PlacedCards(playerCards))
+            {
+                var info = card.cardBattleInfoEntity;
+                allies.Add(new GfBattleReportView.Ally
+                {
+                    Entry = new ReportEntry
+                    {
+                        Id = card.cardEntity.characterName.ToString(),
+                        Name = card.cardEntity.cardName,
+                        Damage = info != null ? info.damage : 0f,
+                        Injury = info != null ? info.injury : 0f,
+                        Heal = info != null ? info.healing : 0f
+                    },
+                    Portrait = card.characterImage != null ? card.characterImage.sprite : null,
+                    Fallen = !card.gameObject.activeInHierarchy || card.currentHealth <= 0f
+                });
+            }
+            return GfBattleReportView.Show(details, allies);
+        }
+
+        public void RefreshChart(ChartType type, List<Card> playerCards)
+        {
+            if (playerCards == null || barCharts == null || (int)type >= barCharts.Count)
+                return;
+
+            var placed = PlacedCards(playerCards);
 
             List<float> values = new();
             List<string> cardNames = new();

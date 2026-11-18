@@ -35,6 +35,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public float PanelEnterSeconds = UiMotionRules.PanelEnterSeconds;
         public float PanelEnterOffsetY = UiMotionRules.PanelEnterOffsetY;
 
+        [Header("Battle result breakdown")]
+        public float ResultBarFillSeconds = UiMotionRules.ResultBarFillSeconds;
+        public float ResultBarStaggerSeconds = UiMotionRules.ResultBarStaggerSeconds;
+        public float ResultTabSlideSeconds = UiMotionRules.ResultTabSlideSeconds;
+
         [Header("Battle log drawer")]
         public float BattleLogSlideSeconds = BattleLayoutRules.LogSlideSeconds;
 
@@ -72,6 +77,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             PanelEnterSeconds = UiMotionRules.PanelEnterSeconds;
             PanelEnterOffsetY = UiMotionRules.PanelEnterOffsetY;
             BattleLogSlideSeconds = BattleLayoutRules.LogSlideSeconds;
+            ResultBarFillSeconds = UiMotionRules.ResultBarFillSeconds;
+            ResultBarStaggerSeconds = UiMotionRules.ResultBarStaggerSeconds;
+            ResultTabSlideSeconds = UiMotionRules.ResultTabSlideSeconds;
         }
     }
 }

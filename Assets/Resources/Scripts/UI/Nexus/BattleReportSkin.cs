@@ -84,9 +84,34 @@ namespace Assets.Resources.Scripts.UI.Nexus
         {
             var img = reportPanel.GetComponent<Image>();
             if (img != null)
-                img.color = NexusTheme.WithAlpha(NexusTheme.Surface, 0.96f);
+            {
+                // The legacy panel sprite tints the surface brown; draw a flat dark sci-fi surface instead.
+                img.sprite = null;
+                img.type = Image.Type.Simple;
+                // Opaque: the gold Outline quads sit behind the panel and leak through any alpha (brown in linear space).
+                img.color = NexusTheme.Surface;
+            }
 
-            var outline = reportPanel.GetComponent<Outline>() ?? reportPanel.AddComponent<Outline>();
+            // Only the ally column is used (enemy charts were never shown): centre it in the panel.
+            var player = reportPanel.transform.Find("Player") as RectTransform;
+            if (player != null)
+            {
+                var y = player.anchoredPosition.y;
+                player.anchorMin = player.anchorMax = new Vector2(0.5f, player.anchorMin.y);
+                player.anchoredPosition = new Vector2(0f, y);
+                var playerImage = player.GetComponent<Image>();
+                if (playerImage != null)
+                {
+                    playerImage.sprite = null;
+                    playerImage.type = Image.Type.Simple;
+                    playerImage.color = NexusTheme.WithAlpha(NexusTheme.Background, 0.6f);
+                }
+            }
+
+            // Explicit Unity null check: `??` does not see a missing component as null.
+            var outline = reportPanel.GetComponent<Outline>();
+            if (outline == null)
+                outline = reportPanel.AddComponent<Outline>();
             outline.effectColor = NexusTheme.Gold;
             outline.effectDistance = new Vector2(2f, -2f);
             outline.useGraphicAlpha = false;
