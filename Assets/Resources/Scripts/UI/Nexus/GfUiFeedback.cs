@@ -74,6 +74,37 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 .BindToLocalPosition(target).AddTo(target.gameObject);
         }
 
+        /// <summary>
+        /// Shake whose centre is re-read every frame (e.g. a card's rest pose that the board layout may move
+        /// mid-shake); ends exactly on the current rest pose.
+        /// </summary>
+        public static MotionHandle ShakeAroundRest(Transform target, UiFeedbackRules.Kind kind, System.Func<Vector3> rest)
+        {
+            if (target == null || rest == null)
+                return default;
+            var e = Entry(kind);
+            if (e.ShakeStrength <= 0.01f)
+                return default;
+            var strength = new Vector3(e.ShakeStrength, e.ShakeStrength * 0.35f, 0f);
+            return LMotion.Shake.Create(Vector3.zero, strength, e.DurationSeconds * 0.5f)
+                .WithFrequency(18)
+                .WithDampingRatio(1f)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .WithOnComplete(() =>
+                {
+                    if (target != null)
+                        target.localPosition = rest();
+                })
+                .Bind(offset =>
+                {
+                    if (target == null) return;
+                    var r = rest();
+                    CardRestPoseRules.ShakeFrame(r.x, r.y, offset.x, offset.y, out float x, out float y);
+                    target.localPosition = new Vector3(x, y, r.z);
+                })
+                .AddTo(target.gameObject);
+        }
+
         public static void FlashGraphic(Graphic graphic, UiFeedbackRules.Kind kind)
         {
             if (graphic == null)

@@ -68,12 +68,8 @@ namespace Assets.Resources.Scripts.Battle
                 BattleInfo.Instance.PlayBattleInfoAnimation(next.displayNameEn);
 
             // Boss phase change = warning flash (feel-pass vocabulary).
-            var restScale = card.transform.localScale;
-            GfUiFeedback.PulseScale(card.transform, UiFeedbackRules.Kind.BossWarning, restScale);
-            GfUiFeedback.Shake(card.transform, UiFeedbackRules.Kind.BossWarning, card.transform.localPosition);
-            if (card.baseColorImage != null)
-                GfUiFeedback.FlashGraphic(card.baseColorImage, UiFeedbackRules.Kind.BossWarning);
-            GfUiVfx.PlayFeedbackBurst(card.transform.parent, card.transform.localPosition,
+            card.PlayBossWarning();
+            GfUiVfx.PlayFeedbackBurst(card.transform.parent, card.RestLocalPosition,
                 UiFeedbackRules.Kind.BossWarning);
 
             return true;

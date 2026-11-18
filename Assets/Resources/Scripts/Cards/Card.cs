@@ -59,6 +59,8 @@ namespace Assets.Resources.Scripts.Cards
         public float cardScale = 1.0f;
         public float animationDuration = 0.2f;
         private Vector3 startPos;
+        // True once startPos holds a real rest pose (Start or board re-parent); (0,0) = slot centre is valid.
+        private bool restCaptured;
         private Vector3 originalScale;
         // Damage pops alive on this card: slot start times (unscaled) and same-moment stagger rank.
         private float[] popStartedAt;
@@ -76,7 +78,11 @@ namespace Assets.Resources.Scripts.Cards
         void Start()
         {
             if (cardEntity == null) return;
-            startPos = transform.localPosition;
+            if (!restCaptured)
+            {
+                startPos = transform.localPosition;
+                restCaptured = true;
+            }
             originalScale = transform.localScale;
             energyBar.fillAmount = 0f;
             currentEffect.SetActive(true);
@@ -195,9 +201,7 @@ namespace Assets.Resources.Scripts.Cards
             if (!gameObject.activeInHierarchy)
                 return;
             var baseScale = originalScale.sqrMagnitude > 0.001f ? originalScale : transform.localScale;
-            var restPos = startPos.sqrMagnitude > 0.001f || startPos != Vector3.zero
-                ? startPos
-                : transform.localPosition;
+            var restPos = RestLocalPosition;
             transform.localScale = baseScale;
             GfUiMotion.HitShake(transform, restPos);
             GfUiMotion.HitPulse(transform, baseScale);
@@ -211,9 +215,7 @@ namespace Assets.Resources.Scripts.Cards
             if (!gameObject.activeInHierarchy)
                 return;
             var baseScale = originalScale.sqrMagnitude > 0.001f ? originalScale : transform.localScale;
-            var restPos = startPos.sqrMagnitude > 0.001f || startPos != Vector3.zero
-                ? startPos
-                : transform.localPosition;
+            var restPos = RestLocalPosition;
             transform.localScale = baseScale;
             GfUiFeedback.Shake(transform, Economy.Domain.UiFeedbackRules.Kind.CriticalHit, restPos);
             GfUiFeedback.PulseScale(transform, Economy.Domain.UiFeedbackRules.Kind.CriticalHit, baseScale);
@@ -229,9 +231,7 @@ namespace Assets.Resources.Scripts.Cards
             if (!gameObject.activeInHierarchy)
                 return;
             var baseScale = originalScale.sqrMagnitude > 0.001f ? originalScale : transform.localScale;
-            var restPos = startPos.sqrMagnitude > 0.001f || startPos != Vector3.zero
-                ? startPos
-                : transform.localPosition;
+            var restPos = RestLocalPosition;
             GfUiFeedback.Shake(transform, Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb, restPos);
             GfUiFeedback.PulseScale(transform, Economy.Domain.UiFeedbackRules.Kind.ShieldAbsorb, baseScale);
             GfUiVfx.PlayCardHitBurst(transform.parent, HitVfxLocalPosition(),
@@ -412,10 +412,41 @@ namespace Assets.Resources.Scripts.Cards
         public void ResetRestPose()
         {
             startPos = transform.localPosition;
+            restCaptured = true;
             originalScale = transform.localScale.sqrMagnitude > 0.001f ? transform.localScale : Vector3.one;
             var hover = GetComponent<GfCardHoverLift>();
             if (hover != null)
                 hover.Recapture();
+        }
+
+        /// <summary>Local rest position (slot centre after layout); see <see cref="Economy.Domain.CardRestPoseRules"/>.</summary>
+        public Vector3 RestLocalPosition
+        {
+            get
+            {
+                var live = transform.localPosition;
+                Economy.Domain.CardRestPoseRules.RestPosition(restCaptured, startPos.x, startPos.y, live.x, live.y,
+                    out float x, out float y);
+                return new Vector3(x, y, restCaptured ? startPos.z : live.z);
+            }
+        }
+
+        /// <summary>Local rest scale (falls back to the live scale before capture).</summary>
+        public Vector3 RestLocalScale => originalScale.sqrMagnitude > 0.001f ? originalScale : transform.localScale;
+
+        /// <summary>
+        /// Boss entrance / phase warning: scale pulse, shake and flash around the live rest pose, so a
+        /// warning that starts before (or during) the board re-parent still ends at the slot centre.
+        /// </summary>
+        public void PlayBossWarning()
+        {
+            if (!gameObject.activeInHierarchy)
+                return;
+            GfUiFeedback.PulseScale(transform, Economy.Domain.UiFeedbackRules.Kind.BossWarning, RestLocalScale);
+            GfUiFeedback.ShakeAroundRest(transform, Economy.Domain.UiFeedbackRules.Kind.BossWarning,
+                () => RestLocalPosition);
+            if (baseColorImage != null)
+                GfUiFeedback.FlashGraphic(baseColorImage, Economy.Domain.UiFeedbackRules.Kind.BossWarning);
         }
 
         /// <summary>

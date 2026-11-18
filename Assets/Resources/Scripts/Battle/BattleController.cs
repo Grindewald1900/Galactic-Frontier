@@ -496,16 +496,13 @@ namespace Assets.Resources.Scripts.Battle
             {
                 var card = enemyCards[i];
                 if (card == null || !card.gameObject.activeInHierarchy) continue;
-                var rest = card.transform.localScale;
-                GfUiFeedback.PulseScale(card.transform, UiFeedbackRules.Kind.BossWarning, rest);
-                GfUiFeedback.Shake(card.transform, UiFeedbackRules.Kind.BossWarning, card.transform.localPosition);
-                if (card.baseColorImage != null)
-                    GfUiFeedback.FlashGraphic(card.baseColorImage, UiFeedbackRules.Kind.BossWarning);
+                // Shake around the card's post-layout rest pose (slot centre), never a pre-layout snapshot.
+                card.PlayBossWarning();
             }
             if (enemyCards.Count > 0 && enemyCards[0] != null)
             {
                 GfUiVfx.PlayFeedbackBurst(enemyCards[0].transform.parent,
-                    enemyCards[0].transform.localPosition, UiFeedbackRules.Kind.BossWarning);
+                    enemyCards[0].RestLocalPosition, UiFeedbackRules.Kind.BossWarning);
             }
         }
 
