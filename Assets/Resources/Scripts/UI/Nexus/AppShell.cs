@@ -10,6 +10,7 @@ using Assets.Resources.Scripts.Utils;
 using Assets.Resources.Scripts.Utils.DebugTools;
 using Assets.Resources.Scripts.World;
 using Assets.Resources.Scripts.ChapterQuest;
+using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Dialogue;
 using Assets.Resources.Scripts.Cosmetics;
 using Assets.Resources.Scripts.Onboarding;
@@ -100,6 +101,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             FeatureUnlockService.UnlocksChanged += OnUnlocksChanged;
             AvatarFrameService.UnlocksChanged += OnUnlocksChanged;
             ProgressionService.ProgressChanged += OnProgressChanged;
+            QuestService.TrackingChanged += OnTrackingChanged;
             ProductionService.WarehouseChanged += OnWarehouseChanged;
             BackgroundBattleHost.FinishedTick += OnBackgroundBattleFinished;
             if (DebugModeController.Instance != null)
@@ -175,12 +177,19 @@ namespace Assets.Resources.Scripts.UI.Nexus
             FeatureUnlockService.UnlocksChanged -= OnUnlocksChanged;
             AvatarFrameService.UnlocksChanged -= OnUnlocksChanged;
             ProgressionService.ProgressChanged -= OnProgressChanged;
+            QuestService.TrackingChanged -= OnTrackingChanged;
             ProductionService.WarehouseChanged -= OnWarehouseChanged;
             BackgroundBattleHost.FinishedTick -= OnBackgroundBattleFinished;
             if (DebugModeController.Instance != null)
                 DebugModeController.Instance.Changed -= OnDebugModeChanged;
             if (Instance == this)
                 Instance = null;
+        }
+
+        private void OnTrackingChanged()
+        {
+            if (exploreScreen != null && exploreScreen.Root.activeInHierarchy)
+                exploreScreen.Rebuild();
         }
 
         private void OnDebugModeChanged(bool enabled)

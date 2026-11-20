@@ -19,6 +19,7 @@ namespace Assets.Resources.Scripts.Quest
     /// <summary>Unified MVP quest façade (doc 25). Owns quests.json and mirrors onboarding/chapter saves.</summary>
     public static class QuestService
     {
+        public static event System.Action TrackingChanged;
         public const int MaxActiveLoops = QuestPacingRules.MaxActiveLoops;
         public static QuestState State { get; private set; }
         public static bool IsLoaded => State != null;
@@ -166,26 +167,53 @@ namespace Assets.Resources.Scripts.Quest
         {
             EnsureLoaded();
             Evaluate(persist: false);
+            return GetTrackedViews();
+        }
+
+        public static List<QuestView> GetTrackedViews()
+        {
+            EnsureLoaded();
+            bool changed = PruneTracked();
+            if (changed) Save();
             var list = new List<QuestView>();
-            // P1: one primary story goal. Linked OB steps render as checkboxes under Story in the UI.
-            AddIfCurrent(list, QuestType.Story);
-            var ship = GetActiveWithoutEvaluate(QuestType.Ship);
-            if (ship != null)
-                list.Add(ship);
-            else
-                AddIfCurrent(list, QuestType.Expedition);
-            var story = FirstActionable(QuestType.Story);
-            bool absorbOb = story?.Def != null && !State.onboardingComplete;
-            if (!absorbOb && !State.onboardingComplete)
-                AddIfCurrent(list, QuestType.Onboarding);
-            foreach (var id in State.activeLoopIds ?? new List<string>())
+            foreach (var id in State?.trackedIds ?? new List<string>())
             {
                 var def = QuestCatalog.Get(id);
-                if (def != null)
-                    list.Add(BuildView(def));
+                if (def != null) list.Add(BuildView(def));
             }
-
             return list;
+        }
+
+        public static bool IsTracked(string questId) => State?.trackedIds?.Contains(questId) == true;
+
+        public static QuestCommandResult TryTrack(string questId) => SetTracked(questId, true);
+        public static QuestCommandResult TryUntrack(string questId) => SetTracked(questId, false);
+        public static QuestCommandResult TryToggleTracked(string questId) => SetTracked(questId, !IsTracked(questId));
+
+        private static QuestCommandResult SetTracked(string questId, bool track)
+        {
+            EnsureLoaded();
+            Evaluate(persist: false);
+            var def = QuestCatalog.Get(questId);
+            if (def == null) return QuestCommandResult.Fail("Unknown quest.");
+            var result = track
+                ? QuestTrackingRules.TryTrack(State, def, BuildView(def).Status)
+                : QuestTrackingRules.TryUntrack(State, questId);
+            if (result.Success)
+            {
+                Save();
+                TrackingChanged?.Invoke();
+            }
+            return result;
+        }
+
+        private static bool PruneTracked()
+        {
+            return QuestTrackingRules.PruneTracked(State, id =>
+            {
+                var def = QuestCatalog.Get(id);
+                return def != null && QuestTrackingRules.IsTrackable(def, BuildView(def).Status);
+            });
         }
 
         /// <summary>Onboarding step folded under the current story row (checkbox), if any.</summary>
@@ -268,6 +296,7 @@ namespace Assets.Resources.Scripts.Quest
 
             RefreshActivePointers();
             RefreshActiveLoops();
+            bool trackingChanged = PruneTracked();
             if (playDialogues)
             {
                 PlayDialogue(def.dialogueIdOnClaim);
@@ -278,6 +307,7 @@ namespace Assets.Resources.Scripts.Quest
             }
 
             Save();
+            if (trackingChanged) TrackingChanged?.Invoke();
             if (def.type == QuestType.Onboarding)
             {
                 FeatureUnlockService.Evaluate();
@@ -982,6 +1012,7 @@ namespace Assets.Resources.Scripts.Quest
             state.completedIds ??= new List<string>();
             state.completedGuideIds ??= new List<string>();
             state.playedDialogueIds ??= new List<string>();
+            state.trackedIds ??= new List<string>();
             state.loops ??= new List<QuestLoopProgress>();
             state.activeLoopIds ??= new List<string>();
             state.flags ??= new QuestFlags();

@@ -9,6 +9,7 @@ using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Progression;
 using Assets.Resources.Scripts.Progression.Domain;
 using Assets.Resources.Scripts.Quest;
+using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.Scene;
 using Assets.Resources.Scripts.UI.Nexus.Tutorial;
 using Assets.Resources.Scripts.Utils;
@@ -296,12 +297,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private void BuildSectorMap(Transform map)
         {
             DrawInnerLanes(map);
+            var trackedBodyIds = QuestTrackingRules.ResolveMapBodyIds(
+                QuestService.GetTrackedViews().ConvertAll(view => view.Def));
 
             foreach (var body in SectorMapCatalog.Bodies)
             {
                 if (body == null || !GridService.IsBodyOnMap(body.bodyId))
                     continue;
-                BuildBodyMarker(map, body);
+                BuildBodyMarker(map, body, trackedBodyIds.Contains(body.bodyId));
             }
 
             // Points of interest hang off restored lanes. They never affect grid scoring.
@@ -309,7 +312,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             {
                 if (poi == null || !GridService.IsBodyOnMap(poi.bodyId))
                     continue;
-                BuildBodyMarker(map, poi);
+                BuildBodyMarker(map, poi, trackedBodyIds.Contains(poi.bodyId));
             }
         }
 
@@ -412,7 +415,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 NexusTheme.SurfaceRaised, NexusTheme.Text, 16f);
         }
 
-        private void BuildBodyMarker(Transform map, StellarBodyDef body)
+        private void BuildBodyMarker(Transform map, StellarBodyDef body, bool tracked = false)
         {
             var local = SectorToLocal(body.x, body.y);
             bool selected = body.bodyId == selectedBodyId;
@@ -456,6 +459,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 () => SelectBody(body.bodyId),
                 fill,
                 border, 1f);
+
+            // Badge sits on the node top-right so it is not confused with the name or the stage bar.
+            if (tracked)
+                NexusUiFactory.CreateText(
+                    marker.transform, "TrackMark", "◎",
+                    new Vector2(size - 12f, size - 2f), new Vector2(18f, 18f),
+                    14f, NexusTheme.Gold, TextAlignmentOptions.Center, FontStyles.Bold);
 
             var outline = marker.GetComponent<Outline>();
             if (outline != null)

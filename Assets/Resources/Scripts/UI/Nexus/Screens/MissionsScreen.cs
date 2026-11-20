@@ -109,32 +109,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 DrawChapterStrip();
 
             var visible = VisibleInTab(selectedTab);
-            int claimable = 0;
-            foreach (var view in visible)
-            {
-                if (view != null && view.CanClaim)
-                    claimable++;
-            }
-
-            var claimAll = NexusUiFactory.CreateButton(
-                root, "ClaimTab", UiText.MissionsClaimTab,
-                new Vector2(1180f, 84f), new Vector2(280f, 36f),
-                ClaimCurrentTab,
-                claimable > 0
-                    ? NexusTheme.WithAlpha(NexusTheme.Green, 0.22f)
-                    : NexusTheme.WithAlpha(NexusTheme.Surface, 0.65f),
-                claimable > 0 ? NexusTheme.Green : NexusTheme.DimText,
-                13f);
-            claimAll.interactable = claimable > 0;
-
-            NexusUiFactory.CreateText(
-                root, "ClaimHint",
-                claimable > 0
-                    ? UiText.MissionsClaimTabCount(claimable)
-                    : UiText.MissionsClaimTabEmpty,
-                new Vector2(1180f, 122f), new Vector2(320f, 20f), 11f,
-                claimable > 0 ? NexusTheme.Green : NexusTheme.DimText,
-                TextAlignmentOptions.Right);
 
             // Fixed chrome ends ~150; clear footer / F-key strip so the last row is fully visible.
             float listTop = showChapters ? 162f : 156f;
@@ -252,37 +226,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return content.transform;
         }
 
-        private void ClaimCurrentTab()
-        {
-            var ids = new List<string>();
-            foreach (var view in VisibleInTab(selectedTab))
-            {
-                if (view?.Def != null && view.CanClaim)
-                    ids.Add(view.Def.questId);
-            }
-
-            if (ids.Count == 0)
-            {
-                statusMessage = UiText.MissionsClaimTabEmpty;
-                Rebuild();
-                return;
-            }
-
-            int before = CurrencyService.Credits;
-            int claimed = 0;
-            foreach (var id in ids)
-            {
-                var result = QuestService.TryClaim(id);
-                if (result.Success)
-                    claimed++;
-            }
-
-            int delta = CurrencyService.Credits - before;
-            statusMessage = claimed > 0
-                ? UiText.MissionsClaimTabResult(claimed, delta)
-                : UiText.MissionsClaimTabEmpty;
-            Rebuild();
-        }
 
         /// <summary>
         /// Story quests span chapters 1–6 (QuestDef.chapterGroup). Resolve which chapter page
@@ -409,6 +352,21 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 new Vector2(56f, y + 36f), new Vector2(940f, 28f), NexusTheme.FontBodySmall, NexusTheme.MutedText);
 
             bool claimed = view.Status == QuestStatus.Claimed;
+            if (!claimed && (view.Status == QuestStatus.Active || view.Status == QuestStatus.Ready))
+            {
+                bool tracked = QuestService.IsTracked(def.questId);
+                NexusUiFactory.CreateRoleButton(
+                    listParent, "Track " + def.questId,
+                    tracked ? UiText.QuestUntrack : UiText.QuestTrack,
+                    new Vector2(892f, y + 20f), new Vector2(140f, NexusTheme.ButtonHeight),
+                    () =>
+                    {
+                        var r = QuestService.TryToggleTracked(def.questId);
+                        if (!r.Success) statusMessage = r.Message == QuestTrackingRules.TrackFullMessage ? UiText.QuestTrackFull : r.Message;
+                        Rebuild();
+                    }, tracked ? NexusButtonRole.Secondary : NexusButtonRole.Confirm,
+                    NexusTheme.FontButtonSmall);
+            }
             if (!claimed && (view.Status == QuestStatus.Active || view.Status == QuestStatus.Ready)
                 && !string.IsNullOrEmpty(def.targetScreen))
             {

@@ -65,7 +65,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (views.Count == 0)
             {
                 NexusUiFactory.CreateText(
-                    content, "Empty", UiText.QuestTrackerEmpty,
+                    content, "Empty", UiText.QuestTrackerExplore,
                     new Vector2(12f, y), new Vector2(320f, 48f), 11f, NexusTheme.MutedText);
                 y += 56f;
             }
@@ -77,9 +77,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     if (view?.Def == null) continue;
                     if (lastType != view.Def.type)
                     {
-                        string head = view.Def.type == QuestType.Story
-                            ? UiText.QuestPrimaryGoal
-                            : LayerTitle(view.Def.type);
+                        string head = LayerTitle(view.Def.type);
                         NexusUiFactory.CreateText(
                             content, "Head_" + view.Def.type, head,
                             new Vector2(12f, y), new Vector2(320f, 18f), 11f, LayerColor(view.Def.type),
@@ -109,7 +107,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 && !string.IsNullOrEmpty(view.Def.targetScreen);
             bool hasTeach = view.Def.type == QuestType.Story
                 && (!string.IsNullOrEmpty(view.Def.teachingIntentEn) || !string.IsNullOrEmpty(view.Def.teachingIntentZh));
-            float height = claimable || showGo || view.Def.type == QuestType.Loop ? 88f : 64f;
+            float height = claimable || showGo || active || view.Def.type == QuestType.Loop ? 88f : 64f;
             if (hasTeach) height += 18f;
 
             Color row = ready
@@ -178,6 +176,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
                             navigate?.Invoke(target);
                     },
                     NexusTheme.WithAlpha(NexusTheme.Cyan, 0.14f), NexusTheme.Cyan, 11f);
+            }
+            if (active)
+            {
+                NexusUiFactory.CreateButton(
+                    content, "QU_" + view.Def.questId, UiText.QuestUntrack,
+                    new Vector2(150f, btnY), new Vector2(120f, 28f),
+                    () => { QuestService.TryUntrack(view.Def.questId); Rebuild(); },
+                    NexusTheme.WithAlpha(NexusTheme.Surface, 0.8f), NexusTheme.DimText, 11f);
             }
 
             y += height + 8f;

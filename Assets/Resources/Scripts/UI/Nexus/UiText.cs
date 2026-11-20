@@ -784,6 +784,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string QuestStepDone => G("ui.quest.step_done");
         public static string QuestStepLocked => G("ui.quest.step_locked");
         public static string QuestClaim => G("ui.quest.claim");
+        public static string QuestTrack => G("ui.quest.track");
+        public static string QuestUntrack => G("ui.quest.untrack");
+        public static string QuestTrackFull => G("ui.quest.track_full");
+        public static string QuestTrackerExplore => G("ui.quest.tracker_explore");
         public static string QuestGo => G("ui.quest.go");
         public static string QuestToggle => G("ui.quest.toggle");
         public static string QuestChapterTitle => G("ui.quest.chapter_title");

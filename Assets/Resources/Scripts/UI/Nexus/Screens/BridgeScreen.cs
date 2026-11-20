@@ -165,7 +165,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var visible = CommanderGoalService.ListBoard(boardType, boardStatus);
             EnsureBoardSelection(visible, headline.QuestId);
             QuestView selected = FindBoardQuest(visible, selectedQuestId);
-            int claimable = CountClaimable(visible);
 
             GameObject panel = NexusUiFactory.CreateBox(
                 root, "Commander Goal",
@@ -238,12 +237,21 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 canClaim ? NexusButtonRole.Confirm : NexusButtonRole.Disabled, 12f);
             claim.interactable = canClaim;
 
-            var claimAll = NexusUiFactory.CreateRoleButton(
-                panel.transform, "BoardClaimAll", UiText.MissionsClaimTab,
-                new Vector2(372f, 262f), new Vector2(196f, 30f),
-                () => ClaimVisible(visible),
-                claimable > 0 ? NexusButtonRole.Confirm : NexusButtonRole.Disabled, 12f);
-            claimAll.interactable = claimable > 0;
+            bool canTrack = selected != null && (selected.Status == QuestStatus.Active || selected.Status == QuestStatus.Ready);
+            var track = NexusUiFactory.CreateRoleButton(
+                panel.transform, "BoardTrack",
+                selected != null && QuestService.IsTracked(selected.Def.questId) ? UiText.QuestUntrack : UiText.QuestTrack,
+                new Vector2(248f, 262f), new Vector2(120f, 30f),
+                () =>
+                {
+                    if (selected?.Def == null) return;
+                    var result = QuestService.TryToggleTracked(selected.Def.questId);
+                    if (!result.Success)
+                        NexusSnackbar.Show(result.Message == QuestTrackingRules.TrackFullMessage ? UiText.QuestTrackFull : result.Message);
+                    Rebuild();
+                }, canTrack ? NexusButtonRole.Secondary : NexusButtonRole.Disabled, 12f);
+            track.interactable = canTrack;
+
         }
 
         private struct BoardChip
@@ -465,18 +473,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return null;
         }
 
-        private static int CountClaimable(List<QuestView> visible)
-        {
-            int count = 0;
-            if (visible == null) return 0;
-            foreach (var view in visible)
-            {
-                if (view != null && view.CanClaim)
-                    count++;
-            }
-
-            return count;
-        }
 
         private void GoToQuest(QuestView view)
         {
@@ -504,36 +500,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var result = QuestService.TryClaim(view.Def.questId);
             if (!result.Success && !string.IsNullOrEmpty(result.Message))
                 NexusSnackbar.Show(result.Message);
-            Rebuild();
-        }
-
-        private void ClaimVisible(List<QuestView> visible)
-        {
-            var ids = new List<string>();
-            foreach (var view in visible)
-            {
-                if (view?.Def != null && view.CanClaim)
-                    ids.Add(view.Def.questId);
-            }
-
-            if (ids.Count == 0)
-            {
-                NexusSnackbar.Show(UiText.MissionsClaimTabEmpty);
-                return;
-            }
-
-            int before = CurrencyService.Credits;
-            int claimed = 0;
-            foreach (var id in ids)
-            {
-                if (QuestService.TryClaim(id).Success)
-                    claimed++;
-            }
-
-            int delta = CurrencyService.Credits - before;
-            NexusSnackbar.Show(claimed > 0
-                ? UiText.MissionsClaimTabResult(claimed, delta)
-                : UiText.MissionsClaimTabEmpty);
             Rebuild();
         }
 

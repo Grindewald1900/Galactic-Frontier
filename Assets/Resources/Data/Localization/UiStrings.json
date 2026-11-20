@@ -2831,6 +2831,26 @@
       "zh": "当前没有进行中的任务。继续修复航标并补给舰船。"
     },
     {
+      "id": "ui.quest.track",
+      "en": "Track",
+      "zh": "追踪"
+    },
+    {
+      "id": "ui.quest.untrack",
+      "en": "Untrack",
+      "zh": "取消追踪"
+    },
+    {
+      "id": "ui.quest.track_full",
+      "en": "Already tracking 3 quests. Untrack one first.",
+      "zh": "最多同时追踪 3 条任务，请先取消一条再追踪。"
+    },
+    {
+      "id": "ui.quest.tracker_explore",
+      "en": "Free exploration. Pin up to 3 contracts from the Missions board.",
+      "zh": "自由探索。可在任务面板自选最多 3 条追踪。"
+    },
+    {
       "id": "ui.quest.loop_progress",
       "en": "{0}/{1}",
       "zh": "{0}/{1}"

@@ -57,6 +57,7 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public List<string> playedDialogueIds = new List<string>();
         public List<QuestLoopProgress> loops = new List<QuestLoopProgress>();
         public List<string> activeLoopIds = new List<string>();
+        public List<string> trackedIds = new List<string>();
         public string activeOnboardingId = "ob_formation";
         public string activeStoryId = "ch1_prologue";
         public string routeChoice = "";
