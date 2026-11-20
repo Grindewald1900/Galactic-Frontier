@@ -55,9 +55,23 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static readonly Color Green = Hex("#34D399");
         public static readonly Color Purple = Hex("#A78BFA");
         public static readonly Color Red = Hex("#F87171");
+        /// <summary>NPC quest category accent (P1 §5.3 — pink/orange).</summary>
+        public static readonly Color Npc = Hex("#FB923C");
         public static readonly Color Text = Hex("#E2E8F0");
         public static readonly Color MutedText = Hex("#64748B");
         public static readonly Color DimText = Hex("#94A3B8");
+
+        /// <summary>Category colour bar for quest tracker / bridge entries (P1 §5.3).</summary>
+        public static Color QuestCategoryColor(Assets.Resources.Scripts.Quest.Domain.QuestCategory category) =>
+            category switch
+            {
+                Assets.Resources.Scripts.Quest.Domain.QuestCategory.Main => Gold,
+                Assets.Resources.Scripts.Quest.Domain.QuestCategory.Production => Cyan,
+                Assets.Resources.Scripts.Quest.Domain.QuestCategory.Gathering => Green,
+                Assets.Resources.Scripts.Quest.Domain.QuestCategory.Exploration => Purple,
+                Assets.Resources.Scripts.Quest.Domain.QuestCategory.Npc => Npc,
+                _ => MutedText
+            };
 
         // --- Typography (TMP point sizes) ---
         /// <summary>Global text scale (Settings → Text size). Font* constants are 1.0 design sizes; CreateText multiplies.</summary>

@@ -2896,6 +2896,96 @@
       "zh": "自由探索。可在任务面板自选最多 3 条追踪。"
     },
     {
+      "id": "ui.quest.tracker_hint",
+      "en": "Star up to 3 quests on the Missions page",
+      "zh": "在任务页点 ☆ 追踪最多 3 个任务"
+    },
+    {
+      "id": "ui.quest.accept",
+      "en": "Accept",
+      "zh": "接取"
+    },
+    {
+      "id": "ui.quest.launch",
+      "en": "Engage",
+      "zh": "出击"
+    },
+    {
+      "id": "ui.quest.start_prologue",
+      "en": "Start prologue",
+      "zh": "开始序章"
+    },
+    {
+      "id": "ui.quest.track_after_accept",
+      "en": "Accept first to track",
+      "zh": "接取后可追踪"
+    },
+    {
+      "id": "ui.quest.queued_hint",
+      "en": "{0} more contracts unlock after you finish or accept the ones above…",
+      "zh": "还有 {0} 项委托待解锁…"
+    },
+    {
+      "id": "ui.quest.claimed_section",
+      "en": "Completed ({0})",
+      "zh": "已完成 ({0})"
+    },
+    {
+      "id": "ui.quest.repeatable",
+      "en": "Repeatable · run {0}",
+      "zh": "可重复 · 第 {0} 次"
+    },
+    {
+      "id": "ui.quest.new_badge",
+      "en": "NEW",
+      "zh": "新"
+    },
+    {
+      "id": "ui.quest.turn_in_short",
+      "en": "Need {0} ×{1} (held {2})",
+      "zh": "需上交 {0} ×{1}（持有 {2}）"
+    },
+    {
+      "id": "ui.quest.pin_off_map",
+      "en": "Target not on map · probe adjacent nodes first",
+      "zh": "目标未上图 · 先探测相邻节点"
+    },
+    {
+      "id": "ui.quest.cat_main",
+      "en": "Main",
+      "zh": "主线"
+    },
+    {
+      "id": "ui.quest.cat_production",
+      "en": "Production",
+      "zh": "生产"
+    },
+    {
+      "id": "ui.quest.cat_gathering",
+      "en": "Gathering",
+      "zh": "采集"
+    },
+    {
+      "id": "ui.quest.cat_exploration",
+      "en": "Exploration",
+      "zh": "探索"
+    },
+    {
+      "id": "ui.quest.cat_npc",
+      "en": "NPC",
+      "zh": "NPC"
+    },
+    {
+      "id": "ui.bridge.quest_claimable",
+      "en": "Claimable {0}",
+      "zh": "可领 {0}"
+    },
+    {
+      "id": "ui.bridge.current_main",
+      "en": "Current main",
+      "zh": "当前主线"
+    },
+    {
       "id": "ui.quest.loop_progress",
       "en": "{0}/{1}",
       "zh": "{0}/{1}"

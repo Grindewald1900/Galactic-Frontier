@@ -1302,6 +1302,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 logMotion.Cancel();
             if (speedChipMotion.IsActive())
                 speedChipMotion.Cancel();
+            if (winFillMotion.IsActive())
+                winFillMotion.Cancel();
+            if (winFlashMotion.IsActive())
+                winFlashMotion.Cancel();
             UiFontScale.Changed -= ApplyWinBarLayout;
             UnbindWinRateTracker();
             BattleLog.Appended -= OnLogAppended;

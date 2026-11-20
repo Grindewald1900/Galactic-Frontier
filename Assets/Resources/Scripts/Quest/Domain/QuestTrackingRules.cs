@@ -62,11 +62,43 @@ namespace Assets.Resources.Scripts.Quest.Domain
             return SectorMapCatalog.FindByRegion(def.regionId)?.bodyId ?? "";
         }
 
+        /// <summary>
+        /// P1 v2 map pin: body/poi use id directly; region resolves via <see cref="SectorMapCatalog.FindByRegion"/>.
+        /// </summary>
+        public static string ResolveMapBodyId(QuestPin pin)
+        {
+            if (pin == null || string.IsNullOrEmpty(pin.kind) || string.IsNullOrEmpty(pin.id))
+                return "";
+            switch (pin.kind)
+            {
+                case "body":
+                case "poi":
+                    return pin.id;
+                case "region":
+                    return SectorMapCatalog.FindByRegion(pin.id)?.bodyId ?? "";
+                default:
+                    return "";
+            }
+        }
+
         public static List<string> ResolveMapBodyIds(IEnumerable<QuestDef> defs)
         {
             var result = new List<string>();
             if (defs == null) return result;
             foreach (var def in defs) { var id = ResolveMapBodyId(def); if (!string.IsNullOrEmpty(id) && !result.Contains(id)) result.Add(id); }
+            return result;
+        }
+
+        public static List<string> ResolveMapBodyIds(IEnumerable<QuestPin> pins)
+        {
+            var result = new List<string>();
+            if (pins == null) return result;
+            foreach (var pin in pins)
+            {
+                var id = ResolveMapBodyId(pin);
+                if (!string.IsNullOrEmpty(id) && !result.Contains(id))
+                    result.Add(id);
+            }
             return result;
         }
     }

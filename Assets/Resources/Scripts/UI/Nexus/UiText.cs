@@ -796,7 +796,26 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string QuestUntrack => G("ui.quest.untrack");
         public static string QuestTrackFull => G("ui.quest.track_full");
         public static string QuestTrackerExplore => G("ui.quest.tracker_explore");
+        public static string QuestTrackerHint => G("ui.quest.tracker_hint");
         public static string QuestGo => G("ui.quest.go");
+        public static string QuestAccept => G("ui.quest.accept");
+        public static string QuestLaunch => G("ui.quest.launch");
+        public static string QuestStartPrologue => G("ui.quest.start_prologue");
+        public static string QuestTrackAfterAccept => G("ui.quest.track_after_accept");
+        public static string QuestQueuedHint(int n) => F("ui.quest.queued_hint", n);
+        public static string QuestClaimedSection(int n) => F("ui.quest.claimed_section", n);
+        public static string QuestRepeatable(int k) => F("ui.quest.repeatable", k);
+        public static string QuestNewBadge => G("ui.quest.new_badge");
+        public static string QuestTurnInShort(string item, int need, int held) =>
+            F("ui.quest.turn_in_short", item, need, held);
+        public static string QuestPinOffMap => G("ui.quest.pin_off_map");
+        public static string QuestCategoryMain => G("ui.quest.cat_main");
+        public static string QuestCategoryProduction => G("ui.quest.cat_production");
+        public static string QuestCategoryGathering => G("ui.quest.cat_gathering");
+        public static string QuestCategoryExploration => G("ui.quest.cat_exploration");
+        public static string QuestCategoryNpc => G("ui.quest.cat_npc");
+        public static string BridgeQuestClaimable(int n) => F("ui.bridge.quest_claimable", n);
+        public static string BridgeCurrentMain => G("ui.bridge.current_main");
         public static string QuestToggle => G("ui.quest.toggle");
         public static string QuestChapterTitle => G("ui.quest.chapter_title");
         /// <summary>Story tab title for a chapter page (doc 25 §1.1–1.2: 1 launch … 6 signal).</summary>

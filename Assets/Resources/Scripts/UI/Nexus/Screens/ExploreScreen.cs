@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using Assets.Resources.Scripts.Battle;
 using Assets.Resources.Scripts.Cards;
@@ -297,14 +298,30 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private void BuildSectorMap(Transform map)
         {
             DrawInnerLanes(map);
-            var trackedBodyIds = QuestTrackingRules.ResolveMapBodyIds(
-                QuestService.GetTrackedViews().ConvertAll(view => view.Def));
+            // P1 U2: resolve tracked pins from IQuestBoard (body/poi/region → bodyId).
+            var trackedByBody = new Dictionary<string, List<QuestCardView>>();
+            var board = QuestBoardUi.Resolve();
+            board.RefreshAll();
+            foreach (var card in board.GetTracked() ?? System.Array.Empty<QuestCardView>())
+            {
+                if (card == null) continue;
+                string bodyId = QuestTrackingRules.ResolveMapBodyId(card.Pin);
+                if (string.IsNullOrEmpty(bodyId) || !GridService.IsBodyOnMap(bodyId))
+                    continue;
+                if (!trackedByBody.TryGetValue(bodyId, out var list))
+                {
+                    list = new List<QuestCardView>();
+                    trackedByBody[bodyId] = list;
+                }
+                list.Add(card);
+            }
 
             foreach (var body in SectorMapCatalog.Bodies)
             {
                 if (body == null || !GridService.IsBodyOnMap(body.bodyId))
                     continue;
-                BuildBodyMarker(map, body, trackedBodyIds.Contains(body.bodyId));
+                BuildBodyMarker(map, body, trackedByBody.ContainsKey(body.bodyId),
+                    trackedByBody.TryGetValue(body.bodyId, out var t) ? t : null);
             }
 
             // Points of interest hang off restored lanes. They never affect grid scoring.
@@ -312,7 +329,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             {
                 if (poi == null || !GridService.IsBodyOnMap(poi.bodyId))
                     continue;
-                BuildBodyMarker(map, poi, trackedBodyIds.Contains(poi.bodyId));
+                BuildBodyMarker(map, poi, trackedByBody.ContainsKey(poi.bodyId),
+                    trackedByBody.TryGetValue(poi.bodyId, out var t) ? t : null);
             }
         }
 
@@ -415,7 +433,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 NexusTheme.SurfaceRaised, NexusTheme.Text, 16f);
         }
 
-        private void BuildBodyMarker(Transform map, StellarBodyDef body, bool tracked = false)
+        private void BuildBodyMarker(
+            Transform map, StellarBodyDef body, bool tracked = false, List<QuestCardView> trackedCards = null)
         {
             var local = SectorToLocal(body.x, body.y);
             bool selected = body.bodyId == selectedBodyId;
@@ -452,11 +471,26 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 ? NexusTheme.WithAlpha(NexusTheme.Purple, selected ? 0.28f : 0.16f)
                 : NexusTheme.WithAlpha(border, selected ? 0.32f : 0.14f);
 
+            string bodyId = body.bodyId;
             var marker = NexusUiFactory.CreateButton(
                 map, "Body_" + body.bodyId, "",
                 new Vector2(local.x - size * 0.5f, local.y - size * 0.5f),
                 new Vector2(size, size),
-                () => SelectBody(body.bodyId),
+                () =>
+                {
+                    if (trackedCards != null && trackedCards.Count > 1)
+                    {
+                        var sb = new StringBuilder();
+                        foreach (var card in trackedCards)
+                        {
+                            if (card == null) continue;
+                            if (sb.Length > 0) sb.Append(" · ");
+                            sb.Append(card.Title);
+                        }
+                        NexusSnackbar.Show(sb.ToString());
+                    }
+                    SelectBody(bodyId);
+                },
                 fill,
                 border, 1f);
 
