@@ -111,6 +111,9 @@ namespace Assets.Resources.Scripts.Cards
             this.cardEntity = cardEntity;
             deathLogged = false;
             // A reused card view must not keep the previous unit's status effects.
+            // ClearAll also SyncStatusVfx (P0 #2 1cff50e) so feet VFX drop with the list.
+            if (debuffManager != null)
+                debuffManager.ClearAll();
             var statusVfx = GetComponent<CardStatusVfx>();
             if (statusVfx != null)
                 statusVfx.ClearAll();

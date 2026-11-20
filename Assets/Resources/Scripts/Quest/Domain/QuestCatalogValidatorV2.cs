@@ -136,18 +136,19 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 {
                     string encounterId = quest.action.encounterId ?? "";
                     string regionId = quest.action.regionId ?? "";
-                    if (HasSet(ids?.Encounters) && !ids.Encounters.Contains(encounterId))
+                    // D9 isolates R7 with BattleController.LaunchEncounter(..., suppressRegionProgression: true).
+                    // Rule 5 therefore requires a valid encounter/region and a parseable trigger/goal,
+                    // not region.beacon(action.regionId) in the trigger (M-13–M-16 are story-gated).
+                    if (string.IsNullOrEmpty(encounterId))
+                        report.Issues.Add(new QuestCatalogV2Issue(id, "launchEncounter requires a non-empty encounterId"));
+                    else if (HasSet(ids?.Encounters) && !ids.Encounters.Contains(encounterId))
                         report.Issues.Add(new QuestCatalogV2Issue(id, "Unknown encounter " + encounterId));
-                    try
-                    {
-                        var triggerAst = CondParser.Parse(quest.trigger ?? "");
-                        if (!CondValidator.ContainsRegionBeacon(triggerAst, regionId))
-                            report.Issues.Add(new QuestCatalogV2Issue(id, "launchEncounter trigger must contain region.beacon('" + regionId + "')"));
-                    }
-                    catch (Exception ex)
-                    {
-                        report.Issues.Add(new QuestCatalogV2Issue(id, "launchEncounter trigger: " + ex.Message));
-                    }
+                    if (string.IsNullOrEmpty(regionId))
+                        report.Issues.Add(new QuestCatalogV2Issue(id, "launchEncounter requires a non-empty regionId"));
+                    if (string.IsNullOrWhiteSpace(quest.trigger))
+                        report.Issues.Add(new QuestCatalogV2Issue(id, "launchEncounter requires a non-empty trigger"));
+                    if (string.IsNullOrWhiteSpace(quest.goal))
+                        report.Issues.Add(new QuestCatalogV2Issue(id, "launchEncounter requires a non-empty goal"));
                 }
             }
 

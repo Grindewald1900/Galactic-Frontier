@@ -8,7 +8,7 @@ namespace GalacticFrontier.Tests.EditMode
     public class QuestCatalogV2ValidatorTests
     {
         [Test]
-        public void RealCatalog_PassesRules_ExceptDocumentedM13ToM16LaunchEncounterGap()
+        public void RealCatalog_PassesAllSixRules()
         {
             var file = QuestCatalogTestUtil.LoadCatalog();
             var ids = QuestCatalogTestUtil.DefaultIds(file);
@@ -16,15 +16,8 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.AreEqual(75, file.quests.Count);
             Assert.AreEqual(1, file.schemaVersion);
             Assert.AreEqual("2026.11-p1", file.catalogVersion);
-            // Official Quests.p1.json leaves M-13..M-16 launchEncounter triggers as story
-            // quest.claimed(...) gates (§3.1 / §3.7). Rule 5 still flags the missing
-            // region.beacon(action.regionId) (R7). The catalog is copied verbatim.
-            var launchGaps = report.Issues.FindAll(i => i.Error && i.Message.Contains("region.beacon"));
-            Assert.AreEqual(4, launchGaps.Count, report.ToMarkdown());
-            foreach (var id in new[] { "m13_static_sweep", "m14_overcharge_pack", "m15_echo_scout", "m16_second_signal" })
-                Assert.IsTrue(launchGaps.Exists(i => i.QuestId == id), id);
-            Assert.AreEqual(4, report.ErrorCount, report.ToMarkdown());
-            Assert.IsFalse(report.Issues.Exists(i => i.Message.Contains("not covered") || i.Message.Contains("legacyId not in")));
+            Assert.AreEqual(0, report.ErrorCount, report.ToMarkdown());
+            Assert.IsFalse(report.Issues.Exists(i => i.Message.Contains("region.beacon")));
             Assert.AreEqual(63, QuestCatalogValidatorV2.CollectLegacyQuestIds().Count);
             Assert.IsFalse(QuestCatalogValidatorV2.CollectLegacyQuestIds().Contains("body_outer_haven"));
             foreach (var id in new[] { "g02_let_machines_work", "p02_hull_leak", "p06_line_online", "p07_line_tier", "p09_module_push", "p10_sortie_rations", "g16_rare_stockpile" })
@@ -89,14 +82,19 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
-        public void LaunchEncounterWithoutBeacon_IsError()
+        public void LaunchEncounter_MissingIds_IsError_MissingBeacon_IsOk()
         {
             var file = Clone();
             var q = file.quests.Find(x => x.action != null && x.action.type == "launchEncounter");
             Assert.IsNotNull(q);
             q.trigger = "true";
+            var ok = QuestCatalogValidatorV2.Validate(file);
+            Assert.IsFalse(ok.Issues.Exists(i => i.QuestId == q.id && i.Message.Contains("region.beacon")), ok.ToMarkdown());
+            q.action.encounterId = "";
+            q.action.regionId = "";
             var report = QuestCatalogValidatorV2.Validate(file);
-            Assert.IsTrue(report.Issues.Any(i => i.QuestId == q.id && i.Message.Contains("region.beacon")), report.ToMarkdown());
+            Assert.IsTrue(report.Issues.Any(i => i.QuestId == q.id && i.Message.Contains("encounterId")), report.ToMarkdown());
+            Assert.IsTrue(report.Issues.Any(i => i.QuestId == q.id && i.Message.Contains("regionId")), report.ToMarkdown());
         }
 
         [Test]

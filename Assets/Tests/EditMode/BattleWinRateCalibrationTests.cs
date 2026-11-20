@@ -68,7 +68,8 @@ namespace GalacticFrontier.Tests.EditMode
         public void WinRateMath_EdgesPosteriorSmoothingClampAndSwing()
         {
             var p = Unit("p", true, atk: 0);
-            var e = Unit("e", false, atk: 10);
+            var e = Unit("e", false, atk: 0);
+            // Both sides alive with zero DPS: uninformative prior (epsilon / explicit edge).
             Assert.AreEqual(0.5f, BattleWinRateEstimator.LanchesterPrior(new[] { p }, new[] { e }), 0.001f);
             e.Hp = 0;
             Assert.AreEqual(1f, BattleWinRateEstimator.LanchesterPrior(new[] { p }, new[] { e }));

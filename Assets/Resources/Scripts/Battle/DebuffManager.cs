@@ -84,6 +84,7 @@ namespace Assets.Resources.Scripts.Battle
 
         public void UpdateDebuffs()
         {
+            if (currentDebuffs == null) return;
             for (int i = currentDebuffs.Count - 1; i >= 0; i--)
             {
                 currentDebuffs[i].roundsRemaining--;
@@ -92,6 +93,15 @@ namespace Assets.Resources.Scripts.Battle
                     currentDebuffs.RemoveAt(i);
                 }
             }
+            UpdateDebuffUI();
+            SyncStatusVfx();
+        }
+
+        /// <summary>Drop every status on battle start or card-view reuse. Mirrors the list into CardStatusVfx.</summary>
+        public void ClearAll()
+        {
+            if (currentDebuffs != null)
+                currentDebuffs.Clear();
             UpdateDebuffUI();
             SyncStatusVfx();
         }

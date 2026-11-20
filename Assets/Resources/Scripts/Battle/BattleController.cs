@@ -684,6 +684,7 @@ namespace Assets.Resources.Scripts.Battle
 
             while (currentRound < MaxRound && GameStatusManager.Instance.IsBattle)
             {
+                bool startedNewRound = !resume;
                 if (!resume)
                     currentRound++;
                 else
@@ -718,6 +719,14 @@ namespace Assets.Resources.Scripts.Battle
                 // Screenshot/verify mode only: hold before the first action so every capture shows the same frame.
                 if (CaptureDeterminismRules.HoldBeforeFirstAction(CaptureDeterminism.Active, currentRound))
                     yield return new WaitWhile(() => CaptureDeterminism.Active);
+
+                // Tick statuses once per newly begun round so burn/stun expire naturally.
+                // UpdateDebuffs already SyncStatusVfx (1cff50e); skip the in-progress resumed round.
+                if (startedNewRound)
+                {
+                    TickRoundDebuffs(playerCards);
+                    TickRoundDebuffs(enemyCards);
+                }
 
                 var allCards = playerCards.Concat(enemyCards)
                     .Where(card => card != null && card.IsAlive())
@@ -818,6 +827,18 @@ namespace Assets.Resources.Scripts.Battle
             if (cards == null) return result;
             for (var i = 0; i < cards.Count; i++) { var f = BattleWinRateTracker.Snapshot(cards[i], i); if (f != null) result.Add(f); }
             return result;
+        }
+
+        /// <summary>Advance each card's DebuffManager by one round (expiry + CardStatusVfx sync).</summary>
+        private static void TickRoundDebuffs(List<Card> cards)
+        {
+            if (cards == null) return;
+            for (int i = 0; i < cards.Count; i++)
+            {
+                var card = cards[i];
+                if (card == null || card.debuffManager == null) continue;
+                card.debuffManager.UpdateDebuffs();
+            }
         }
 
         /// <summary>
