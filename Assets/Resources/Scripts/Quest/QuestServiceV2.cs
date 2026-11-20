@@ -136,6 +136,7 @@ namespace Assets.Resources.Scripts.Quest
         {
             if (!IsLoaded) return;
             if (!QuestEvents.HasPending && !persistDirty) return;
+            string before = JsonUtility.ToJson(State);
 
             var pending = QuestEvents.DrainPendingOrNullForFull();
             if (pending == null)
@@ -145,16 +146,19 @@ namespace Assets.Resources.Scripts.Quest
 
             if (persistDirty || !GameSaveService.ShouldDeferWrites)
                 Save();
-            Instance.Changed?.Invoke();
+            if (!string.Equals(before, JsonUtility.ToJson(State), StringComparison.Ordinal))
+                Instance.Changed?.Invoke();
         }
 
         public static void RefreshAllStatic()
         {
             EnsureLoaded();
             if (!IsLoaded) return;
+            string before = JsonUtility.ToJson(State);
             RefreshInternal(full: true, nowUtc: NowUtc());
             Save();
-            Instance.Changed?.Invoke();
+            if (!string.Equals(before, JsonUtility.ToJson(State), StringComparison.Ordinal))
+                Instance.Changed?.Invoke();
         }
 
         public static CondEvalContext CreateContext()

@@ -91,7 +91,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
 
             var board = QuestBoardUi.Resolve();
-            board.RefreshAll();
 
             if (PendingCategory.HasValue)
             {
@@ -116,7 +115,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
 
             RefreshChapters(board);
-            GfUiScreenMotion.PlayPanelEnter(root);
+            if (!root.gameObject.activeInHierarchy)
+                GfUiScreenMotion.PlayPanelEnter(root);
 
             NexusUiFactory.CreateText(
                 root, "Title", UiText.MissionsTitle,
@@ -545,8 +545,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     UiText.QuestLaunch,
                     () =>
                     {
-                        if (!QuestServiceV2.TryLaunchQuestEncounter(card.Id))
-                            NexusSnackbar.Show(UiText.SnackbarRegionUnavailable);
+                        QuestBoardUi.LaunchEncounter(card, navigate);
                     },
                     UiText.Back);
                 return;

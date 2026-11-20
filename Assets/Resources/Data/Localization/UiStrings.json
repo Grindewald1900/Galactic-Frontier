@@ -4604,6 +4604,16 @@
       "id": "quest.n12_syndicate_commission.summary",
       "en": "Faction affinity commission pool (FactionB); enabled when the P2 seven-faction system ships.",
       "zh": "阵营好感委托池（FactionB），P2 七阵营上线后启用。"
+    },
+    {
+      "id": "ui.quest_board.line_done",
+      "en": "DONE",
+      "zh": "完成"
+    },
+    {
+      "id": "ui.quest_board.line_todo",
+      "en": "TODO",
+      "zh": "待办"
     }
   ]
 }

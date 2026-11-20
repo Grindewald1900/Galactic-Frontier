@@ -1,8 +1,12 @@
-using System;
+﻿using System;
 using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.Unlock;
 using Assets.Resources.Scripts.Utils;
+using Assets.Resources.Scripts.Battle;
+using Assets.Resources.Scripts.Cards;
+using Assets.Resources.Scripts.Deck;
+using Assets.Resources.Scripts.Deck.Domain;
 using UnityEngine;
 
 namespace Assets.Resources.Scripts.UI.Nexus
@@ -28,10 +32,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static IQuestBoard Resolve()
         {
             if (DataUtil.Instance != null)
-                QuestService.EnsureLoaded(DataUtil.Instance);
-            var live = QuestService.Board;
+                QuestServiceV2.EnsureLoaded(DataUtil.Instance);
+            var live = QuestServiceV2.IsLoaded ? QuestServiceV2.Board : null;
             if (live != null)
                 return live;
+            Debug.LogWarning("[QUEST_UI] No live quest board is registered; using FakeQuestBoard fallback (editor/test preview only).");
             return fallback ??= new FakeQuestBoard();
         }
 
@@ -125,11 +130,34 @@ namespace Assets.Resources.Scripts.UI.Nexus
             {
                 if (line == null) continue;
                 if (line.IsBool)
-                    parts.Add((line.Done ? "✓ " : "○ ") + line.Label);
+                    parts.Add((line.Done ? UiText.QuestBoardLineDone : UiText.QuestBoardLineTodo) + " " + line.Label);
                 else
                     parts.Add($"{line.Label} {line.Current:0}/{line.Target:0}");
             }
             return parts.Count == 0 ? card.Summary : string.Join(" · ", parts);
+        }
+
+        public static void LaunchEncounter(QuestCardView card, Action<AppScreen> navigate)
+        {
+            if (card?.Action == null) return;
+            var deck = DeckService.GetActiveCombatDeck();
+            if (deck == null || deck.MemberCount < 1)
+            {
+                NexusSnackbar.Show(UiText.SnackbarEmptyDeck);
+                navigate?.Invoke(AppScreen.Formation);
+                return;
+            }
+            var start = DeckService.TryStart(deck.deckId, DeckActionType.MainCombat,
+                card.Action.regionId, CardListManager.Instance?.cardEntities);
+            if (!start.Success) { NexusSnackbar.Show(start); return; }
+            var shell = AppShell.Instance;
+            if (shell != null)
+            {
+                var group = shell.GetComponent<CanvasGroup>() ?? shell.gameObject.AddComponent<CanvasGroup>();
+                GfUiFeedback.JumpFade(group, fadeOut: true);
+            }
+            if (!QuestServiceV2.TryLaunchQuestEncounter(card.Id))
+                BattleController.LaunchEncounter(card.Action.regionId, card.Action.encounterId);
         }
 
         private sealed class QuestBoardBinder : MonoBehaviour
@@ -162,3 +190,4 @@ namespace Assets.Resources.Scripts.UI.Nexus
         }
     }
 }
+

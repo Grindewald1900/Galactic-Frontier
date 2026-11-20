@@ -73,7 +73,17 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 Vector2.zero);
             var screen = new ExploreScreen(panel.transform, openFormation, openShip, openMarket);
             screen.Rebuild();
+            QuestBoardUi.Bind(panel, screen.RefreshTrackedMarkers);
             return screen;
+        }
+
+        private void RefreshTrackedMarkers()
+        {
+            // Tracking changes only affect map pins.  The current map rig keeps the
+            // marker content in the map content transform, so rebuild that content
+            // without rebuilding the shell/dock panels.
+            if (mapRig != null)
+                RefreshMapContent();
         }
 
         public void OnMapLodChanged(bool universe)
@@ -301,7 +311,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             // P1 U2: resolve tracked pins from IQuestBoard (body/poi/region → bodyId).
             var trackedByBody = new Dictionary<string, List<QuestCardView>>();
             var board = QuestBoardUi.Resolve();
-            board.RefreshAll();
             foreach (var card in board.GetTracked() ?? System.Array.Empty<QuestCardView>())
             {
                 if (card == null) continue;

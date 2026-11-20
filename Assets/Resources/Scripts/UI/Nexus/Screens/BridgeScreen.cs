@@ -198,10 +198,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             float entryX = NexusTheme.SpaceMd;
             foreach (var cat in QuestBoardUi.Categories)
             {
-                if (!QuestBoardUi.IsCategoryTabVisible(board, cat))
-                    continue;
                 var view = board.GetCategory(cat);
                 var captured = cat;
+                bool locked = view == null || !view.Visible;
                 var color = NexusTheme.QuestCategoryColor(cat);
                 string label = QuestBoardUi.CategoryLabel(cat);
                 string claimable = view != null && view.Completable > 0
@@ -212,11 +211,15 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     new Vector2(entryX, entryY), new Vector2(108f, 36f),
                     () =>
                     {
+                        if (locked) return;
                         MissionsScreen.PendingCategory = captured;
                         if (navigate != null)
                             navigate(AppScreen.Missions);
                     },
                     NexusTheme.WithAlpha(color, 0.18f), color, 11f);
+                btn.interactable = !locked;
+                if (locked)
+                    btn.GetComponentInChildren<TextMeshProUGUI>().color = NexusTheme.DimText;
                 if (view != null && view.RedDot)
                     DrawBridgeRedDot(btn.transform);
                 entryX += 112f;

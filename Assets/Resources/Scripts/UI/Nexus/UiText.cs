@@ -1,4 +1,4 @@
-using Assets.Resources.Scripts.Deck.Domain;
+﻿using Assets.Resources.Scripts.Deck.Domain;
 using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.World.Domain;
 using Assets.Scripts.Utils;
@@ -800,6 +800,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string QuestGo => G("ui.quest.go");
         public static string QuestAccept => G("ui.quest.accept");
         public static string QuestLaunch => G("ui.quest.launch");
+        public static string QuestBoardLineDone => G("ui.quest_board.line_done");
+        public static string QuestBoardLineTodo => G("ui.quest_board.line_todo");
         public static string QuestStartPrologue => G("ui.quest.start_prologue");
         public static string QuestTrackAfterAccept => G("ui.quest.track_after_accept");
         public static string QuestQueuedHint(int n) => F("ui.quest.queued_hint", n);
@@ -994,3 +996,4 @@ namespace Assets.Resources.Scripts.UI.Nexus
         };
     }
 }
+
