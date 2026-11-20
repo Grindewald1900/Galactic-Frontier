@@ -43,6 +43,8 @@ namespace Assets.Resources.Scripts.Props
         public const string GACHA_DATA = "/gacha.json";
         public const string CHAPTER_QUEST_DATA = "/chapter_quests.json";
         public const string QUEST_DATA = "/quests.json";
+        public const string QUEST_DATA_V2 = "/quests_v2.json";
+        public const string QUEST_DATA_V1_BAK = "/quests.json.v1.bak";
         public const string EXPERT_DATA = "/expertData.json";
 
         // Paths

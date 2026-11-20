@@ -95,27 +95,42 @@ namespace Assets.Resources.Scripts.Unlock
         public static FeatureUnlockContext BuildContext()
         {
             var ctx = new FeatureUnlockContext();
-            OnboardingService.EnsureLoaded();
-            var ob = OnboardingService.State;
-            if (ob != null)
+            if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
             {
-                ctx.ChainCompleted = ob.chainCompleted;
-                if (ob.claimedStepIds != null)
-                    ctx.ClaimedStepIds.AddRange(ob.claimedStepIds);
-            }
-
-            // Story steps gate features too (CH-01 recruits right after the prologue), and a claimed
-            // story step counts as its mirrored onboarding step so the chapter never routes into a lock.
-            ChapterQuestService.EnsureLoaded();
-            var chapter = ChapterQuestService.State;
-            if (chapter?.claimedStepIds != null)
-            {
-                foreach (var id in chapter.claimedStepIds)
+                Assets.Resources.Scripts.Quest.QuestService.EnsureLoaded();
+                var v2 = Assets.Resources.Scripts.Quest.QuestServiceV2.State;
+                var catalog = Assets.Resources.Scripts.Quest.QuestServiceV2.Catalog;
+                if (v2 != null)
                 {
-                    ctx.ClaimedStepIds.Add(id);
-                    var linked = QuestCatalog.Get(id)?.linkedOnboardingStepId;
-                    if (!string.IsNullOrEmpty(linked))
-                        ctx.ClaimedStepIds.Add(linked);
+                    ctx.ChainCompleted = LegacyQuestBridge.IsOnboardingChainComplete(v2);
+                    foreach (var id in LegacyQuestBridge.FeatureUnlockClaimedIds(v2, catalog))
+                        ctx.ClaimedStepIds.Add(id);
+                }
+            }
+            else
+            {
+                OnboardingService.EnsureLoaded();
+                var ob = OnboardingService.State;
+                if (ob != null)
+                {
+                    ctx.ChainCompleted = ob.chainCompleted;
+                    if (ob.claimedStepIds != null)
+                        ctx.ClaimedStepIds.AddRange(ob.claimedStepIds);
+                }
+
+                // Story steps gate features too (CH-01 recruits right after the prologue), and a claimed
+                // story step counts as its mirrored onboarding step so the chapter never routes into a lock.
+                ChapterQuestService.EnsureLoaded();
+                var chapter = ChapterQuestService.State;
+                if (chapter?.claimedStepIds != null)
+                {
+                    foreach (var id in chapter.claimedStepIds)
+                    {
+                        ctx.ClaimedStepIds.Add(id);
+                        var linked = QuestCatalog.Get(id)?.linkedOnboardingStepId;
+                        if (!string.IsNullOrEmpty(linked))
+                            ctx.ClaimedStepIds.Add(linked);
+                    }
                 }
             }
 

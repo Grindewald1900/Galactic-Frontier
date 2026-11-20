@@ -784,6 +784,75 @@ namespace Assets.Resources.Scripts.Utils
             return SaveData(state, directory, DefaultProperty.QUEST_DATA);
         }
 
+        public bool SaveQuestStateV2(
+            Assets.Resources.Scripts.Quest.Domain.QuestStateV2 state, bool touchMeta = true)
+        {
+            EnsurePlayerBound();
+            if (state == null)
+                throw new ArgumentNullException(nameof(state));
+            var ok = SaveData(state, playerSavePath, DefaultProperty.QUEST_DATA_V2);
+            if (ok && touchMeta)
+                TouchMetaLastSaved();
+            return ok;
+        }
+
+        public Assets.Resources.Scripts.Quest.Domain.QuestStateV2 LoadQuestStateV2()
+        {
+            EnsurePlayerBound();
+            return ReadQuestStateV2FromDirectory(playerSavePath);
+        }
+
+        public Assets.Resources.Scripts.Quest.Domain.QuestStateV2 ReadQuestStateV2FromDirectory(string directory)
+        {
+            var path = CombinePath(directory, DefaultProperty.QUEST_DATA_V2);
+            if (!File.Exists(path))
+                return null;
+            try
+            {
+                var json = File.ReadAllText(path);
+                var decoded = DecryptBase64(json);
+                return JsonUtility.FromJson<Assets.Resources.Scripts.Quest.Domain.QuestStateV2>(decoded);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[SAVE] Failed to read quests_v2.json: " + ex.Message);
+                return null;
+            }
+        }
+
+        public bool WriteQuestStateV2ToDirectory(
+            string directory, Assets.Resources.Scripts.Quest.Domain.QuestStateV2 state)
+        {
+            if (state == null)
+                throw new ArgumentNullException(nameof(state));
+            return SaveData(state, directory, DefaultProperty.QUEST_DATA_V2);
+        }
+
+        /// <summary>One-shot copy of frozen quests.json → quests.json.v1.bak. Never overwrites an existing bak.</summary>
+        public bool BackupQuestStateV1Once()
+        {
+            EnsurePlayerBound();
+            return BackupQuestStateV1OnceInDirectory(playerSavePath);
+        }
+
+        public bool BackupQuestStateV1OnceInDirectory(string directory)
+        {
+            var src = CombinePath(directory, DefaultProperty.QUEST_DATA);
+            var bak = CombinePath(directory, DefaultProperty.QUEST_DATA_V1_BAK);
+            if (!File.Exists(src)) return false;
+            if (File.Exists(bak)) return true;
+            try
+            {
+                File.Copy(src, bak, overwrite: false);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[SAVE] Failed to write quests.json.v1.bak: " + ex.Message);
+                return false;
+            }
+        }
+
         public List<CardEntity> ReadCardListFromDirectory(string directory)
         {
             var path = CombinePath(directory, DefaultProperty.PLAYER_CARDS_DATA);

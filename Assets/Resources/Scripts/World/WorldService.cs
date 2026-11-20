@@ -140,6 +140,9 @@ namespace Assets.Resources.Scripts.World
                 Save();
                 SyncPlayerExploration();
                 Assets.Resources.Scripts.Unlock.FeatureUnlockService.Evaluate();
+                if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                    Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                        Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainWorld);
             }
 
             return result;

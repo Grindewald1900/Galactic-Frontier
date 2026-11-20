@@ -89,11 +89,21 @@ namespace Assets.Resources.Scripts.Battle
         /// <summary>Encounter id for enemy party load (P2.3).</summary>
         public static string PendingEncounterId { get; set; }
 
+        /// <summary>
+        /// When true, victory still notifies encounter/quest progress and combat wear,
+        /// but skips region-clear registration, region quest notifies, and region rewards (R7).
+        /// </summary>
+        public static bool PendingSuppressRegionProgression { get; set; }
+
+        /// <summary>Optional quest id for quest-launched mid-encounters (logging).</summary>
+        public static string PendingQuestId { get; set; }
+
         /// <summary>Shared battle entry used by Explore and debug tools.</summary>
-        public static void LaunchEncounter(string regionId, string encounterId)
+        public static void LaunchEncounter(string regionId, string encounterId, bool suppressRegionProgression = false)
         {
             PendingBattleTargetId = regionId;
             PendingEncounterId = encounterId;
+            PendingSuppressRegionProgression = suppressRegionProgression;
             PendingSpectateAutoCombat = false;
             PendingResumeLiveSession = false;
             PendingBattleSeed =
@@ -103,7 +113,8 @@ namespace Assets.Resources.Scripts.Battle
             var deck = DeckService.GetActiveCombatDeck();
             Debug.Log(
                 $"[BATTLE] Launch deck={deck?.deckId ?? ""} " +
-                $"slots=[{string.Join(",", DeckRules.BattleStations(deck))}]");
+                $"slots=[{string.Join(",", DeckRules.BattleStations(deck))}]" +
+                $" suppressRegion={suppressRegionProgression}");
             LoadingOverlay.LoadScene(nameof(SceneLoader.SceneName.BattleScene));
         }
 
@@ -976,17 +987,20 @@ namespace Assets.Resources.Scripts.Battle
             if (progressApplied)
                 return;
             lastGrant = null;
+            bool suppressRegion = PendingSuppressRegionProgression;
 
             if (PendingSpectateAutoCombat)
             {
                 progressApplied = true;
                 ApplyAutoCombatSpectateSettlement(LastOutcome == BattleOutcome.Victory);
+                ClearPendingSuppressFlags();
                 LiveBattleSession.Clear();
                 return;
             }
 
             if (LastOutcome != BattleOutcome.Victory)
             {
+                ClearPendingSuppressFlags();
                 LiveBattleSession.Clear();
                 return;
             }
@@ -999,6 +1013,7 @@ namespace Assets.Resources.Scripts.Battle
                 PendingIsChapterPrologue = false;
                 PendingBattleTargetId = null;
                 PendingEncounterId = null;
+                ClearPendingSuppressFlags();
                 LiveBattleSession.Clear();
                 return;
             }
@@ -1007,6 +1022,7 @@ namespace Assets.Resources.Scripts.Battle
             var encounterId = PendingEncounterId;
             if (string.IsNullOrEmpty(regionId))
             {
+                ClearPendingSuppressFlags();
                 LiveBattleSession.Clear();
                 return;
             }
@@ -1023,21 +1039,37 @@ namespace Assets.Resources.Scripts.Battle
                 encounterId = cfg?.mainEncounterId;
             }
 
-            var result = WorldService.RegisterBattleVictory(regionId, encounterId);
-            Debug.Log($"[WORLD] Victory registered region={regionId} enc={encounterId} ok={result.Success} first={result.WasFirstClear} {result.Message}");
-            if (result.Success)
+            if (suppressRegion)
             {
-                QuestService.NotifyRegionVictory(regionId);
+                // R7: quest mid-encounters — encounter notify + wear only; no region clear / region rewards.
                 QuestService.NotifyEncounterVictory(encounterId);
-                lastGrant = RewardService.GrantForRegionVictory(regionId, result);
-                if (regionId == WorldConstants.OuterBeltId)
-                    ChapterQuestService.NotifyOuterCleanupWon();
-                else if (regionId == WorldConstants.MiningSpurId)
-                    ChapterQuestService.NotifyMiningSpurWon();
+                Debug.Log($"[WORLD] Quest encounter victory enc={encounterId} (region progression suppressed)");
+            }
+            else
+            {
+                var result = WorldService.RegisterBattleVictory(regionId, encounterId);
+                Debug.Log($"[WORLD] Victory registered region={regionId} enc={encounterId} ok={result.Success} first={result.WasFirstClear} {result.Message}");
+                if (result.Success)
+                {
+                    QuestService.NotifyRegionVictory(regionId);
+                    QuestService.NotifyEncounterVictory(encounterId);
+                    lastGrant = RewardService.GrantForRegionVictory(regionId, result);
+                    if (regionId == WorldConstants.OuterBeltId)
+                        ChapterQuestService.NotifyOuterCleanupWon();
+                    else if (regionId == WorldConstants.MiningSpurId)
+                        ChapterQuestService.NotifyMiningSpurWon();
+                }
             }
             Assets.Resources.Scripts.Economy.DurabilityService.ApplyCombatWearToEquipped(
                 CardListManager.Instance?.cardEntities);
+            ClearPendingSuppressFlags();
             LiveBattleSession.Clear();
+        }
+
+        private static void ClearPendingSuppressFlags()
+        {
+            PendingSuppressRegionProgression = false;
+            PendingQuestId = null;
         }
 
         /// <summary>

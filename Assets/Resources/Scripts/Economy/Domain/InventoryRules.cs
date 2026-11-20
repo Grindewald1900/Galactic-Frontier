@@ -98,6 +98,55 @@ namespace Assets.Resources.Scripts.Economy.Domain
             return remaining == 0;
         }
 
+        /// <summary>
+        /// Consume matching stacks lowest-quality-first (among quality ≥ minQuality).
+        /// Does not change <see cref="TryConsume"/> last-to-first order.
+        /// </summary>
+        public static bool TryConsumeLowestQuality(IList<InventoryStack> items, string itemDefId, int quantity, int minQuality = 1)
+        {
+            if (items == null || quantity <= 0) return false;
+            if (CountOf(items, itemDefId, minQuality) < quantity) return false;
+
+            var indices = new List<int>();
+            for (var i = 0; i < items.Count; i++)
+            {
+                var it = items[i];
+                if (it == null) continue;
+                if (!string.Equals(it.itemDefId, itemDefId, StringComparison.Ordinal)) continue;
+                if (it.quality < minQuality) continue;
+                indices.Add(i);
+            }
+
+            indices.Sort((a, b) =>
+            {
+                int q = items[a].quality.CompareTo(items[b].quality);
+                if (q != 0) return q;
+                return b.CompareTo(a); // stable preference for later slots when quality ties
+            });
+
+            var remaining = quantity;
+            for (var n = 0; n < indices.Count && remaining > 0; n++)
+            {
+                var i = indices[n];
+                if (i < 0 || i >= items.Count) continue;
+                var it = items[i];
+                if (it == null) continue;
+                if (!string.Equals(it.itemDefId, itemDefId, StringComparison.Ordinal)) continue;
+                if (it.quality < minQuality) continue;
+                var take = Math.Min(remaining, it.quantity);
+                it.quantity -= take;
+                remaining -= take;
+            }
+
+            for (var i = items.Count - 1; i >= 0; i--)
+            {
+                if (items[i] == null || items[i].quantity <= 0)
+                    items.RemoveAt(i);
+            }
+
+            return remaining == 0;
+        }
+
         public static int MinInputQuality(IList<InventoryStack> items, IList<RecipeInput> inputs)
         {
             if (inputs == null || inputs.Count == 0) return EconomyConstants.DefaultQuality;

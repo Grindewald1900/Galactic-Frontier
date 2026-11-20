@@ -131,6 +131,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                         WorldService.EnsureLoaded(DataUtil.Instance);
                         ShipService.EnsureLoaded(DataUtil.Instance);
                         IdleSettlementService.EnsureLoaded(DataUtil.Instance);
+                        Assets.Resources.Scripts.Quest.QuestService.EnsureLoaded(DataUtil.Instance);
                         OnboardingService.EnsureLoaded(DataUtil.Instance);
                         ChapterQuestService.EnsureLoaded(DataUtil.Instance);
                         FeatureUnlockService.EnsureLoaded(DataUtil.Instance);
@@ -319,6 +320,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         {
             if (!mainReady)
                 return;
+
+            Assets.Resources.Scripts.Quest.QuestService.Tick();
 
             if (Input.GetKeyDown(KeyCode.F1)) Navigate(AppScreen.Bridge);
             else if (Input.GetKeyDown(KeyCode.F2)) Navigate(AppScreen.Battle);

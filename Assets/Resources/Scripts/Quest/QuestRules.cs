@@ -49,8 +49,8 @@ namespace Assets.Resources.Scripts.Quest
         /// <summary>
         /// Accepts the next quest once the prerequisite is done. Claiming its reward is separate.
         /// </summary>
-        public const int MidModuleLevelTarget = 10;
-        public const int RareStockMin = 5;
+        public const int MidModuleLevelTarget = QuestTuning.MidModuleLevelTarget;
+        public const int RareStockMin = QuestTuning.RareStockMin;
 
         /// <summary>True when any mid-game fork lane (Mining / Convoy / Rift) is finished.</summary>
         public static bool MidLaneBeaconOrExpeditionDone(QuestState state) =>
@@ -247,7 +247,7 @@ namespace Assets.Resources.Scripts.Quest
         }
 
         /// <summary>CH-09 supply prep: stock kits beyond the starter cache, or raise cargo capacity.</summary>
-        public const int ExpeditionPrepRepairKitMin = 3;
+        public const int ExpeditionPrepRepairKitMin = QuestTuning.ExpeditionPrepRepairKitMin;
 
         public static bool HasExpeditionSupplies() =>
             CountItem(EconomyConstants.RepairKitDefId) >= ExpeditionPrepRepairKitMin

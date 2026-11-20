@@ -131,10 +131,20 @@ namespace Assets.Resources.Scripts.World
             var result = ShipRules.TryUpgradeModule(State, moduleId);
             if (result != null && result.Success
                 && Assets.Resources.Scripts.Quest.QuestRules.ShipModuleLevelSum()
-                    >= Assets.Resources.Scripts.Quest.QuestRules.MidModuleLevelTarget)
+                    >= Assets.Resources.Scripts.Quest.Domain.QuestTuning.MidModuleLevelTarget)
+            {
                 Assets.Resources.Scripts.Quest.QuestService.NotifyMidModulesPushed();
+                if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                    Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                        Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainShip);
+            }
             if (result.Success)
+            {
+                if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                    Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                        Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainShip);
                 Save();
+            }
             return result;
         }
 

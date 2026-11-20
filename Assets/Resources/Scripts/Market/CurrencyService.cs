@@ -96,6 +96,9 @@ namespace Assets.Resources.Scripts.Market
             }
 
             Changed?.Invoke();
+            if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                    Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainCurrency);
         }
     }
 }

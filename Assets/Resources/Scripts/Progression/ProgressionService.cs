@@ -287,10 +287,21 @@ namespace Assets.Resources.Scripts.Progression
             var ship = ShipService.State != null ? Math.Max(1, ShipService.State.level) : 1;
             // Chapter clears track story Claim ids (not legacy chapterComplete, which waits for all Story).
             QuestService.EnsureLoaded();
-            var qs = QuestService.State;
-            var chapter1 = QuestRules.IsClaimed(qs, QuestIds.ChOpenTheLock);
-            var chapter2 = QuestRules.IsClaimed(qs, QuestIds.ChLineOnline);
-            var chapter3 = QuestRules.IsClaimed(qs, QuestIds.ChSecondSignal);
+            bool chapter1, chapter2, chapter3;
+            if (QuestService.UseV2)
+            {
+                var v2 = QuestServiceV2.State;
+                chapter1 = LegacyQuestBridge.IsLegacyClaimed(v2, QuestIds.ChOpenTheLock);
+                chapter2 = LegacyQuestBridge.IsLegacyClaimed(v2, QuestIds.ChLineOnline);
+                chapter3 = LegacyQuestBridge.IsLegacyClaimed(v2, QuestIds.ChSecondSignal);
+            }
+            else
+            {
+                var qs = QuestService.State;
+                chapter1 = QuestRules.IsClaimed(qs, QuestIds.ChOpenTheLock);
+                chapter2 = QuestRules.IsClaimed(qs, QuestIds.ChLineOnline);
+                chapter3 = QuestRules.IsClaimed(qs, QuestIds.ChSecondSignal);
+            }
             var dispatch = ShipService.GetModuleLevel("mod_command");
             var auto = ShipService.GetModuleLevel("mod_automation");
             var slots = DeckUnlockTable.ComputeUnlockedSlots(commander, ship, chapter1, chapter2, dispatch);

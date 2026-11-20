@@ -21,7 +21,13 @@ namespace Assets.Resources.Scripts.Economy
         /// <summary>Fired after the local warehouse list changes so open inventory UI can refresh live.</summary>
         public static event Action WarehouseChanged;
 
-        public static void NotifyWarehouseChanged() => WarehouseChanged?.Invoke();
+        public static void NotifyWarehouseChanged()
+        {
+            WarehouseChanged?.Invoke();
+            if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                    Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainInventory);
+        }
 
         public static EconomyCommandResult TryStartGather(string nodeId, IList<CardEntity> cards)
         {
@@ -628,6 +634,21 @@ namespace Assets.Resources.Scripts.Economy
                 ItemFactory.NormalizeLegacy(item);
             var stacks = ItemFactory.ToStacks(items);
             if (!InventoryRules.TryConsume(stacks, itemDefId, quantity, minQuality))
+                return false;
+            ReplaceLocalFromStacks(stacks);
+            return true;
+        }
+
+        /// <summary>Quest turn-in: consume lowest quality first. Leaves <see cref="TryConsumeLocal"/> unchanged.</summary>
+        public static bool TryConsumeLocalLowestQuality(string itemDefId, int quantity, int minQuality = 1)
+        {
+            if (string.IsNullOrEmpty(itemDefId) || quantity <= 0) return false;
+            var items = GetLocalItems();
+            if (items == null) return false;
+            foreach (var item in items)
+                ItemFactory.NormalizeLegacy(item);
+            var stacks = ItemFactory.ToStacks(items);
+            if (!InventoryRules.TryConsumeLowestQuality(stacks, itemDefId, quantity, minQuality))
                 return false;
             ReplaceLocalFromStacks(stacks);
             return true;

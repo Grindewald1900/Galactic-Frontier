@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Assets.Resources.Scripts.Cosmetics.Domain;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Onboarding;
+using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.Utils;
 
 namespace Assets.Resources.Scripts.Cosmetics
@@ -36,9 +37,21 @@ namespace Assets.Resources.Scripts.Cosmetics
             var p = Player;
             if (p == null) return newly;
 
-            OnboardingService.EnsureLoaded();
-            var claimed = OnboardingService.State?.claimedStepIds;
-            bool chainDone = OnboardingService.IsChainComplete;
+            System.Collections.Generic.List<string> claimed;
+            bool chainDone;
+            if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+            {
+                Assets.Resources.Scripts.Quest.QuestService.EnsureLoaded();
+                var v2 = Assets.Resources.Scripts.Quest.QuestServiceV2.State;
+                claimed = LegacyQuestBridge.ToOnboardingClaimed(v2);
+                chainDone = LegacyQuestBridge.IsOnboardingChainComplete(v2);
+            }
+            else
+            {
+                OnboardingService.EnsureLoaded();
+                claimed = OnboardingService.State?.claimedStepIds;
+                chainDone = OnboardingService.IsChainComplete;
+            }
             bool seed = !p.avatarFramesSeeded;
             bool dirty = false;
 

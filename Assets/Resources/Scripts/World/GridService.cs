@@ -203,6 +203,9 @@ namespace Assets.Resources.Scripts.World
             WorldService.Save();
             if (bodyId == "body_mining_spur")
                 Assets.Resources.Scripts.ChapterQuest.ChapterQuestService.NotifyMiningSignalScanned();
+            if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                    Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainGrid);
             GrantScanProgression();
             return WorldCommandResult.OkMessage("Signal locked. Node located — challenge when ready.");
         }
@@ -228,6 +231,9 @@ namespace Assets.Resources.Scripts.World
             UnlockAdjacentBodies(bodyId);
             RecalcExplore();
             WorldService.Save();
+            if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                    Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainGrid);
             GrantScanProgression();
             return WorldCommandResult.OkMessage(
                 check.FreeViaClear
@@ -251,6 +257,9 @@ namespace Assets.Resources.Scripts.World
             ApplyChartReveal(world);
             RecalcExplore();
             WorldService.Save();
+            if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                    Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainGrid);
             return WorldCommandResult.OkMessage("Chart burned in. More silhouettes revealed on the grid.");
         }
 
@@ -269,6 +278,9 @@ namespace Assets.Resources.Scripts.World
                 SetEdgeTier(edge.edgeId, GridEdgeTier.Provisional);
 
             RecalcExplore();
+            if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                    Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainGrid);
         }
 
         public static void OnRegionCleared(string regionId)
