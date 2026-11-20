@@ -430,7 +430,32 @@ namespace Assets.Resources.Scripts.Quest.Domain.Cond
         private static string LabelFor(CondNode node)
         {
             if (node == null) return "Progress";
-            if (node.Kind == CondKind.Call) return node.Text;
+            if (IsOr(node))
+            {
+                foreach (var branch in FlattenOr(node))
+                    return LabelFor(branch);
+            }
+            if (node.Kind == CondKind.Binary &&
+                (node.Text == "==" || node.Text == "!=" || node.Text == ">" || node.Text == "<" ||
+                 node.Text == ">=" || node.Text == "<=" || node.Text == "+" || node.Text == "-" ||
+                 node.Text == "*" || node.Text == "/"))
+                return LabelFor(node.Left);
+            if (node.Kind == CondKind.Unary)
+                return LabelFor(node.Left);
+            if (node.Kind == CondKind.Call)
+            {
+                if (node.Args == null || node.Args.Count == 0) return node.Text;
+                var args = new List<string>(node.Args.Count);
+                foreach (var arg in node.Args)
+                {
+                    if (arg == null) continue;
+                    if (arg.Kind == CondKind.Literal && arg.Type == CondType.String)
+                        args.Add("'" + (arg.Text ?? "") + "'");
+                    else
+                        args.Add(arg.Text ?? "");
+                }
+                return node.Text + "(" + string.Join(",", args) + ")";
+            }
             if (node.Kind == CondKind.Identifier) return node.Text;
             if (node.Kind == CondKind.Literal) return node.Text;
             return "Progress";

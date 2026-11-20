@@ -4616,24 +4616,104 @@
       "zh": "完成{0}（{1}/{2}）"
     },
     {
+      "id": "ui.quest_board.qc.craft",
+      "en": "Craft {0} ({1}/{2})",
+      "zh": "制造{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.qc.gather",
+      "en": "Gather {0} ({1}/{2})",
+      "zh": "采集{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.qc.gatherIn",
+      "en": "Gather in {0} ({1}/{2})",
+      "zh": "在{0}采集（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.qc.farm",
+      "en": "Farm {0} ({1}/{2})",
+      "zh": "清剿{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.qc.trades",
+      "en": "Complete a trade ({1}/{2})",
+      "zh": "完成交易（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.stat.craft",
+      "en": "Craft {0} ({1}/{2})",
+      "zh": "制造{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.stat.gather",
+      "en": "Gather {0} ({1}/{2})",
+      "zh": "采集{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.stat.farm",
+      "en": "Farm {0} ({1}/{2})",
+      "zh": "清剿{0}（{1}/{2}）"
+    },
+    {
       "id": "ui.quest_board.item",
       "en": "Hold {0} ({1}/{2})",
       "zh": "持有{0}（{1}/{2}）"
     },
     {
+      "id": "ui.quest_board.item.count",
+      "en": "Hold {0} ({1}/{2})",
+      "zh": "持有{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.item.equipped",
+      "en": "Equip {0} ({1}/{2})",
+      "zh": "装备{0}（{1}/{2}）"
+    },
+    {
       "id": "ui.quest_board.region",
-      "en": "Reach {0} ({1}/{2})",
-      "zh": "抵达{0}（{1}/{2}）"
+      "en": "Reach {0}",
+      "zh": "抵达{0}"
+    },
+    {
+      "id": "ui.quest_board.region.beacon",
+      "en": "Light the {0} relay",
+      "zh": "开启{0}信标"
+    },
+    {
+      "id": "ui.quest_board.region.stage",
+      "en": "Clear {0} stages ({1}/{2})",
+      "zh": "推进{0}关卡（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.region.stageCount",
+      "en": "Clear all stages in {0}",
+      "zh": "清空{0}全部关卡"
     },
     {
       "id": "ui.quest_board.deck",
-      "en": "Deck objective: {0}",
-      "zh": "编队目标：{0}"
+      "en": "Recruit {0}",
+      "zh": "招募{0}"
+    },
+    {
+      "id": "ui.quest_board.deck.hasCharacter",
+      "en": "Add {0} to the deck",
+      "zh": "将{0}编入编队"
+    },
+    {
+      "id": "ui.quest_board.deck.hasMember",
+      "en": "Recruit a crew member",
+      "zh": "招募一名船员"
+    },
+    {
+      "id": "ui.quest_board.card.owns",
+      "en": "Recruit {0}",
+      "zh": "招募{0}"
     },
     {
       "id": "ui.quest_board.quest",
-      "en": "Quest objective: {0}",
-      "zh": "任务目标：{0}"
+      "en": "Complete {0}",
+      "zh": "完成{0}"
     },
     {
       "id": "ui.quest_board.ship",
@@ -4641,14 +4721,44 @@
       "zh": "飞船目标：{0}（{1}/{2}）"
     },
     {
+      "id": "ui.quest_board.ship.module",
+      "en": "Upgrade {0} ({1}/{2})",
+      "zh": "升级{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.ship.moduleSum",
+      "en": "Raise ship modules ({1}/{2})",
+      "zh": "提升飞船模块（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.ship.meetsRegion",
+      "en": "Meet the power gate for {0}",
+      "zh": "满足{0}的战力门槛"
+    },
+    {
+      "id": "ui.quest_board.ship.level",
+      "en": "Raise ship level ({1}/{2})",
+      "zh": "提升飞船等级（{1}/{2}）"
+    },
+    {
       "id": "ui.quest_board.player",
-      "en": "Player objective: {0} ({1}/{2})",
-      "zh": "玩家目标：{0}（{1}/{2}）"
+      "en": "Raise commander level ({1}/{2})",
+      "zh": "提升指挥官等级（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.player.level",
+      "en": "Raise commander level ({1}/{2})",
+      "zh": "提升指挥官等级（{1}/{2}）"
     },
     {
       "id": "ui.quest_board.idle",
-      "en": "Idle objective: {0} ({1}/{2})",
-      "zh": "挂机目标：{0}（{1}/{2}）"
+      "en": "Clear idle loot ({1}/{2})",
+      "zh": "清理挂机收益（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.idle.pendingCount",
+      "en": "Clear pending idle loot",
+      "zh": "领取挂机待结算收益"
     },
     {
       "id": "ui.quest_board.feature",
@@ -4661,14 +4771,99 @@
       "zh": "建造{0}（{1}/{2}）"
     },
     {
+      "id": "ui.quest_board.line.anyBuilt",
+      "en": "Build a production line",
+      "zh": "建造一条生产线"
+    },
+    {
+      "id": "ui.quest_board.line.maxTier",
+      "en": "Raise a production line tier ({1}/{2})",
+      "zh": "提升生产线等级（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.line.builtCount",
+      "en": "Build production lines ({1}/{2})",
+      "zh": "建造生产线（{1}/{2}）"
+    },
+    {
       "id": "ui.quest_board.body",
-      "en": "Survey {0} ({1}/{2})",
-      "zh": "调查{0}（{1}/{2}）"
+      "en": "Survey {0}",
+      "zh": "调查{0}"
+    },
+    {
+      "id": "ui.quest_board.body.state",
+      "en": "Survey {0}",
+      "zh": "调查{0}"
+    },
+    {
+      "id": "ui.quest_board.bodies",
+      "en": "Locate stellar bodies ({1}/{2})",
+      "zh": "定位天体（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.bodies.atLeast",
+      "en": "Locate stellar bodies ({1}/{2})",
+      "zh": "定位天体（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.explore",
+      "en": "Explore the frontier ({1}/{2})",
+      "zh": "探索前沿（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.explore.progress",
+      "en": "Explore the frontier ({1}/{2})",
+      "zh": "探索前沿（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.lanes",
+      "en": "Stabilize lanes ({1}/{2})",
+      "zh": "稳定航道（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.lanes.stableCount",
+      "en": "Stabilize lanes ({1}/{2})",
+      "zh": "稳定航道（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.chart",
+      "en": "Own a navigation chart",
+      "zh": "拥有一张星图"
+    },
+    {
+      "id": "ui.quest_board.chart.owned",
+      "en": "Own a navigation chart",
+      "zh": "拥有一张星图"
+    },
+    {
+      "id": "ui.quest_board.poi",
+      "en": "Investigate {0}",
+      "zh": "调查{0}"
+    },
+    {
+      "id": "ui.quest_board.poi.investigated",
+      "en": "Investigate {0}",
+      "zh": "调查{0}"
+    },
+    {
+      "id": "ui.quest_board.countTrue",
+      "en": "Light sector relays ({1}/{2})",
+      "zh": "开启星区信标（{1}/{2}）"
     },
     {
       "id": "ui.quest_board.credits",
       "en": "Reach the credit target ({1}/{2})",
       "zh": "达到信用点目标（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.faction",
+      "en": "Raise faction affinity ({1}/{2})",
+      "zh": "提升阵营关系（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.faction.affinity",
+      "en": "Raise faction affinity ({1}/{2})",
+      "zh": "提升阵营关系（{1}/{2}）"
     },
     {
       "id": "ui.quest_board.flag.abyssEdgeWon", "en": "Secure the abyssal edge", "zh": "稳固深渊边缘"
@@ -4725,7 +4920,7 @@
       "id": "ui.quest_board.flag.rareStocked", "en": "Stock rare materials", "zh": "储备稀有材料"
     },
     {
-      "id": "ui.quest_board.flag.riftBeaconRestored", "en": "Restore a rift beacon", "zh": "修复裂隙信标"
+      "id": "ui.quest_board.flag.riftBeaconRestored", "en": "Restore a rift relay", "zh": "修复裂隙信标"
     },
     {
       "id": "ui.quest_board.flag.secondSignalHeard", "en": "Hear the second signal", "zh": "听到第二个信号"

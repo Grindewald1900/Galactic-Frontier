@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.Quest.Domain.Ui;
@@ -20,6 +21,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
     internal static class QuestBoardUi
     {
         private static FakeQuestBoard fallback;
+        private static bool displayWired;
+        private static Sprite lucideCheck;
+        private static Sprite lucideCircle;
         private static readonly QuestCategory[] TabOrder =
         {
             QuestCategory.Main,
@@ -30,6 +34,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
         };
 
         public static QuestCategory[] Categories => TabOrder;
+
+        private static void EnsureDisplayWired()
+        {
+            if (displayWired) return;
+            displayWired = true;
+            QuestProgressDisplay.Wire(LocalizationUtil.T, LocalizationUtil.Get);
+        }
 
         public static IQuestBoard Resolve()
         {
@@ -123,18 +134,94 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return UiText.QuestGo;
         }
 
+        public static string FormatProgressText(QuestProgressLine line)
+        {
+            EnsureDisplayWired();
+            return QuestProgressText.Format(
+                line,
+                LocalizationUtil.Get,
+                QuestProgressDisplay.ResolveForUi,
+                message => Debug.LogWarning(message));
+        }
+
         public static string ProgressLine(QuestCardView card)
         {
             if (card?.Progress == null || card.Progress.Count == 0)
                 return card?.Summary ?? "";
-            var parts = new System.Collections.Generic.List<string>(card.Progress.Count);
+            var parts = new List<string>(card.Progress.Count);
             foreach (var line in card.Progress)
             {
                 if (line == null) continue;
-                parts.Add("<sprite name=\"scroll-text\"> " + QuestProgressText.Format(line, LocalizationUtil.Get,
-                    message => Debug.LogWarning(message)));
+                parts.Add(FormatProgressText(line));
             }
             return parts.Count == 0 ? card.Summary : string.Join(" · ", parts);
+        }
+
+        /// <summary>Per-goal progress rows for uGUI icon+label layouts (Missions / Tracker).</summary>
+        public static void DrawProgressRows(
+            Transform parent,
+            QuestCardView card,
+            Vector2 start,
+            float labelWidth,
+            float fontSize,
+            Color textColor,
+            float rowStep = 18f)
+        {
+            if (parent == null) return;
+            EnsureDisplayWired();
+            if (card?.Progress == null || card.Progress.Count == 0)
+            {
+                string summary = card?.Summary ?? "";
+                if (!string.IsNullOrEmpty(summary))
+                {
+                    DrawProgressIcon(parent, "PI_summary", false, start);
+                    NexusUiFactory.CreateText(
+                        parent, "PL_summary", summary,
+                        new Vector2(start.x + 22f, start.y), new Vector2(labelWidth, rowStep),
+                        fontSize, textColor);
+                }
+                return;
+            }
+
+            float y = start.y;
+            int i = 0;
+            foreach (var line in card.Progress)
+            {
+                if (line == null) continue;
+                string text = FormatProgressText(line);
+                DrawProgressIcon(parent, "PI_" + card.Id + "_" + i, line.Done, new Vector2(start.x, y));
+                NexusUiFactory.CreateText(
+                    parent, "PL_" + card.Id + "_" + i, text,
+                    new Vector2(start.x + 22f, y), new Vector2(labelWidth, rowStep),
+                    fontSize, textColor);
+                y += rowStep;
+                i++;
+            }
+        }
+
+        private static void DrawProgressIcon(Transform parent, string name, bool done, Vector2 position)
+        {
+            var sprite = done ? LoadLucide("check") : LoadLucide("circle");
+            var color = done ? NexusTheme.Green : NexusTheme.DimText;
+            if (sprite != null)
+            {
+                NexusUiFactory.CreateIcon(parent, name, sprite, position, new Vector2(16f, 16f), color);
+                return;
+            }
+            NexusUiFactory.CreateText(
+                parent, name, done ? "✓" : "○",
+                position, new Vector2(16f, 16f), 12f, color);
+        }
+
+        private static Sprite LoadLucide(string name)
+        {
+            if (name == "check" && lucideCheck != null) return lucideCheck;
+            if (name == "circle" && lucideCircle != null) return lucideCircle;
+            var sprites = UnityEngine.Resources.LoadAll<Sprite>("UI/Icons/Lucide/" + name);
+            Sprite sprite = sprites != null && sprites.Length > 0 ? sprites[0] : null;
+            if (name == "check") lucideCheck = sprite;
+            if (name == "circle") lucideCircle = sprite;
+            return sprite;
         }
 
         public static void LaunchEncounter(QuestCardView card, Action<AppScreen> navigate)

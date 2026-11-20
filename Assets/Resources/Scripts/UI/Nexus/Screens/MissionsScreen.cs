@@ -370,7 +370,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
         {
             if (card == null) return;
             const float rowWidth = 1480f;
-            float height = 96f;
+            int progressCount = card.Lifecycle != QuestLifecycle.Available && card.Progress != null
+                ? card.Progress.Count : 0;
+            float height = progressCount > 1 ? Mathf.Max(96f, 72f + progressCount * 18f) : 96f;
             Color border = NexusTheme.BorderSoft;
             Color bg = NexusTheme.SurfaceRaised;
             switch (card.Lifecycle)
@@ -423,22 +425,29 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     TextAlignmentOptions.Right);
             }
 
-            string progress = card.Lifecycle == QuestLifecycle.Available
-                ? card.Summary
-                : QuestBoardUi.ProgressLine(card);
-            NexusUiFactory.CreateText(
-                listParent, "Sum_" + card.Id, progress,
-                new Vector2(16f, y + 36f), new Vector2(900f, 28f), NexusTheme.FontBodySmall, NexusTheme.MutedText);
+            if (card.Lifecycle == QuestLifecycle.Available)
+            {
+                NexusUiFactory.CreateText(
+                    listParent, "Sum_" + card.Id, card.Summary ?? "",
+                    new Vector2(16f, y + 36f), new Vector2(900f, 28f), NexusTheme.FontBodySmall, NexusTheme.MutedText);
+            }
+            else
+            {
+                QuestBoardUi.DrawProgressRows(
+                    listParent, card,
+                    new Vector2(16f, y + 36f), 900f,
+                    NexusTheme.FontBodySmall, NexusTheme.MutedText);
+            }
 
             if (!readOnly)
-                DrawCardActions(listParent, board, card, y);
+                DrawCardActions(listParent, board, card, y, height);
 
             y += height + 10f;
         }
 
-        private void DrawCardActions(Transform listParent, IQuestBoard board, QuestCardView card, float y)
+        private void DrawCardActions(Transform listParent, IQuestBoard board, QuestCardView card, float y, float height)
         {
-            float btnY = y + 52f;
+            float btnY = y + Mathf.Max(52f, height - 44f);
             float x = 920f;
 
             // Track (§5.2: greyed on Available with hint).

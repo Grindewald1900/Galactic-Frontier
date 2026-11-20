@@ -113,7 +113,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private void DrawRow(IQuestBoard board, QuestCardView card, ref float y)
         {
-            const float height = 92f;
+            int progressCount = card.Progress != null ? card.Progress.Count : 0;
+            float height = progressCount > 1 ? Mathf.Max(92f, 72f + progressCount * 16f) : 92f;
             var catColor = NexusTheme.QuestCategoryColor(card.Category);
             NexusUiFactory.CreateBox(
                 content, "Q_" + card.Id,
@@ -136,17 +137,20 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 new Vector2(20f, y + 8f), new Vector2(300f, 20f), 12f, NexusTheme.Text,
                 TextAlignmentOptions.Left, FontStyles.Bold);
 
-            string progress = QuestBoardUi.ProgressLine(card);
+            QuestBoardUi.DrawProgressRows(
+                content, card,
+                new Vector2(20f, y + 30f), 300f,
+                10f, NexusTheme.DimText, 16f);
+
             string bodyId = QuestTrackingRules.ResolveMapBodyId(card.Pin);
             bool onMap = !string.IsNullOrEmpty(bodyId) && GridService.IsBodyOnMap(bodyId);
             if (!onMap && card.Pin != null && !string.IsNullOrEmpty(card.Pin.kind))
-                progress = string.IsNullOrEmpty(progress)
-                    ? UiText.QuestPinOffMap
-                    : progress + "\n" + UiText.QuestPinOffMap;
-
-            NexusUiFactory.CreateText(
-                content, "QP_" + card.Id, progress,
-                new Vector2(20f, y + 30f), new Vector2(300f, 28f), 10f, NexusTheme.DimText);
+            {
+                float pinY = y + 30f + Mathf.Max(1, progressCount) * 16f;
+                NexusUiFactory.CreateText(
+                    content, "QP_pin_" + card.Id, UiText.QuestPinOffMap,
+                    new Vector2(20f, pinY), new Vector2(300f, 16f), 10f, NexusTheme.DimText);
+            }
 
             float btnY = y + height - 36f;
             string label = QuestBoardUi.PrimaryActionLabel(card);
