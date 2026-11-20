@@ -26,7 +26,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private TextMeshProUGUI modeLabel;
         private TextMeshProUGUI logLabel;
         private TextMeshProUGUI logHeader;
-        private TextMeshProUGUI logButtonLabel;
+        private RectTransform logHandle;
+        private RectTransform logHandleArrow;
+        private GameObject logHandleDot;
+        private CanvasGroup logHandleGroup;
         private readonly List<SpeedSegment> speedSegments = new List<SpeedSegment>();
         private RectTransform speedChip;
         private Image speedChipImage;
@@ -101,7 +104,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         /// <summary>
         /// One continuous dark strip: breadcrumb + stage on the left, the round centred,
-        /// and mode · 1X/2X · log · flee · return packed from the right edge.
+        /// and mode · 1X/2X · flee · return packed from the right edge (the log opens from its right-edge pull tab).
         /// </summary>
         private void BuildTopBar(Transform chrome)
         {
@@ -153,9 +156,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             roundRect.anchorMin = roundRect.anchorMax = roundRect.pivot = new Vector2(0.5f, 0.5f);
             roundRect.anchoredPosition = Vector2.zero;
 
-            // Right to left: Return, Flee, Log, Speed, Mode.
+            // Right to left: Return, Flee, Speed, Mode. The log opens from the right-edge pull tab.
             float bh = BattleLayoutRules.TopButtonHeight;
-            float[] widths = { 150f, 104f, 120f, SpeedPillWidth, 150f };
+            float[] widths = { 150f, 104f, SpeedPillWidth, 150f };
             float[] right = BattleLayoutRules.RightToLeftOffsets(widths);
 
             var back = NexusUiFactory.CreateRoleButton(
@@ -168,16 +171,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 Vector2.zero, new Vector2(widths[1], bh), FleeBattle, NexusButtonRole.Danger, 13f);
             PlaceRight(flee.transform as RectTransform, right[1]);
 
-            var logButton = NexusUiFactory.CreateButton(
-                top.transform, "Log Button", "",
-                Vector2.zero, new Vector2(widths[2], bh), ToggleLog,
-                NexusTheme.SurfaceRaised, NexusTheme.Gold, 13f);
-            PlaceRight(logButton.transform as RectTransform, right[2]);
-            logButtonLabel = logButton.GetComponentInChildren<TextMeshProUGUI>();
-            logButtonLabel.richText = true;
-            logButtonLabel.overflowMode = TextOverflowModes.Overflow;
-
-            BuildSpeedPill(top.transform, right[3], bh);
+            BuildSpeedPill(top.transform, right[2], bh);
 
             modeLabel = NexusUiFactory.CreateText(
                 top.transform,
@@ -186,12 +180,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     ? UiText.BattleSpectateAuto
                     : UiText.AutoBattle,
                 Vector2.zero,
-                new Vector2(widths[4], bh),
+                new Vector2(widths[3], bh),
                 NexusTheme.FontBodySmall,
                 NexusTheme.Cyan,
                 TextAlignmentOptions.Right,
                 FontStyles.Bold);
-            PlaceRight(modeLabel.rectTransform, right[4]);
+            PlaceRight(modeLabel.rectTransform, right[3]);
         }
 
         private static void PlaceRight(RectTransform rect, float right)
@@ -710,6 +704,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 false).GetComponent<RectTransform>();
 
             BuildLogPanel(root.transform);
+            BuildLogHandle(root.transform);
 
             var layout = gameObject.GetComponent<BattleBoardLayout>();
             if (layout == null)
@@ -726,6 +721,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             logDirty = true;
             scrollToEnd = true;
             RefreshTab();
+            PlayLogHandleHint();
         }
 
         private float ChromeWidth => chromeRect != null && chromeRect.rect.width > 1f ? chromeRect.rect.width : 1920f;
@@ -866,6 +862,139 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 logPanel.sizeDelta = new Vector2(logWidth, 0f);
             if (battleBoard != null)
                 battleBoard.offsetMax = new Vector2(-logWidth, 0f);
+            // The pull tab rides the drawer's left edge and its chevron turns with the same slide.
+            if (logHandle != null)
+                logHandle.anchoredPosition = new Vector2(-BattleLayoutRules.LogHandleOffset(logWidth), 0f);
+            if (logHandleArrow != null)
+                logHandleArrow.localEulerAngles = new Vector3(0f, 0f,
+                    BattleLayoutRules.LogHandleArrowDegrees(logWidth, BattleLayoutRules.LogOpenWidth(ChromeWidth)));
+        }
+
+        /// <summary>
+        /// ~36x120 vertical pull tab at the right-edge midline, attached to the drawer's left edge:
+        /// chevron (Lucide chevron-left, ‹ glyph fallback) that rotates 180° while the drawer slides,
+        /// vertical 「日志」 label and a red unread dot. Click toggles the drawer like the L key.
+        /// </summary>
+        private void BuildLogHandle(Transform root)
+        {
+            float w = BattleLayoutRules.LogHandleWidth, h = BattleLayoutRules.LogHandleHeight;
+            var handle = NexusUiFactory.CreateBox(root, "Log Handle", Vector2.zero, new Vector2(w, h),
+                NexusTheme.WithAlpha(NexusTheme.SurfaceRaised, 0.96f), NexusTheme.Border);
+            logHandle = handle.transform as RectTransform;
+            logHandle.anchorMin = logHandle.anchorMax = new Vector2(1f, 0.5f);
+            logHandle.pivot = new Vector2(1f, 0.5f);
+            logHandle.anchoredPosition = Vector2.zero;
+            logHandleGroup = handle.AddComponent<CanvasGroup>();
+
+            var image = handle.GetComponent<Image>();
+            image.raycastTarget = true;
+            var button = handle.AddComponent<Button>();
+            button.targetGraphic = image;
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.25f, 1.25f, 1.35f, 1f);
+            colors.pressedColor = new Color(0.85f, 0.85f, 0.9f, 1f);
+            colors.selectedColor = Color.white;
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = GfUiMotion.Theme != null ? GfUiMotion.Theme.HoverLiftSeconds : 0.12f;
+            button.colors = colors;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(ToggleLog);
+            handle.AddComponent<NexusUiMotion>().Press = true;
+
+            // Gold accent on the outer (left) edge, like the drawer's edge rule.
+            NexusUiFactory.CreateBox(handle.transform, "Accent", new Vector2(0f, 10f), new Vector2(2f, h - 20f),
+                NexusTheme.WithAlpha(NexusTheme.Gold, 0.85f));
+
+            var arrowHolder = new GameObject("Chevron", typeof(RectTransform));
+            arrowHolder.transform.SetParent(handle.transform, false);
+            logHandleArrow = arrowHolder.transform as RectTransform;
+            logHandleArrow.anchorMin = logHandleArrow.anchorMax = new Vector2(0.5f, 1f);
+            logHandleArrow.pivot = new Vector2(0.5f, 0.5f);
+            logHandleArrow.anchoredPosition = new Vector2(1f, -22f);
+            logHandleArrow.sizeDelta = new Vector2(20f, 20f);
+            var chevron = LoadLucide("chevron-left");
+            if (chevron != null)
+            {
+                var icon = arrowHolder.AddComponent<Image>();
+                icon.sprite = chevron;
+                icon.preserveAspect = true;
+                icon.color = NexusTheme.Gold;
+                icon.raycastTarget = false;
+            }
+            else
+            {
+                var glyph = NexusUiFactory.CreateText(arrowHolder.transform, "Glyph", "‹", Vector2.zero,
+                    new Vector2(20f, 20f), 22f, NexusTheme.Gold, TextAlignmentOptions.Center, FontStyles.Bold);
+                var gr = glyph.rectTransform;
+                gr.anchorMin = Vector2.zero; gr.anchorMax = Vector2.one; gr.offsetMin = gr.offsetMax = Vector2.zero;
+                glyph.overflowMode = TextOverflowModes.Overflow;
+            }
+
+            var label = NexusUiFactory.CreateText(handle.transform, "Label",
+                BattleLayoutRules.VerticalLabel(LocalizationUtil.Get(BattleLayoutRules.LogHandleLabelId)),
+                new Vector2(0f, 40f), new Vector2(w, h - 48f), 16f, NexusTheme.Text,
+                TextAlignmentOptions.Top, FontStyles.Bold);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.lineSpacing = 0f;
+
+            logHandleDot = NexusUiFactory.CreateBox(handle.transform, "Unread Dot", new Vector2(w - 13f, 5f),
+                new Vector2(9f, 9f), NexusTheme.Red);
+            var dotImage = logHandleDot.GetComponent<Image>();
+            dotImage.sprite = DotSprite();
+            logHandleDot.SetActive(false);
+            handle.transform.SetAsLastSibling();
+        }
+
+        private static Sprite LoadLucide(string name)
+        {
+            var sprites = UnityEngine.Resources.LoadAll<Sprite>("UI/Icons/Lucide/" + name);
+            return sprites != null && sprites.Length > 0 ? sprites[0] : null;
+        }
+
+        private static Sprite dotSprite;
+
+        /// <summary>Anti-aliased filled circle for the unread dot (procedural, no asset).</summary>
+        private static Sprite DotSprite()
+        {
+            if (dotSprite != null) return dotSprite;
+            const int size = 32;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "GfUnreadDot", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave
+            };
+            var px = new Color32[size * size];
+            float r = size * 0.5f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Mathf.Sqrt((x + 0.5f - r) * (x + 0.5f - r) + (y + 0.5f - r) * (y + 0.5f - r));
+                byte a = (byte)Mathf.RoundToInt(Mathf.Clamp01(r - d) * 255f);
+                px[y * size + x] = new Color32(255, 255, 255, a);
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            dotSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            dotSprite.hideFlags = HideFlags.DontSave;
+            return dotSprite;
+        }
+
+        /// <summary>First battle ever: the pull tab breathes twice so players find the log (skipped in captures).</summary>
+        private void PlayLogHandleHint()
+        {
+            if (logHandleGroup == null || Assets.Resources.Scripts.Utils.CaptureDeterminism.Active)
+                return;
+            if (PlayerPrefs.GetInt(BattleLayoutRules.LogHandleHintPrefKey, 0) == 1)
+                return;
+            PlayerPrefs.SetInt(BattleLayoutRules.LogHandleHintPrefKey, 1);
+            float seconds = (GfUiMotion.Theme != null ? GfUiMotion.Theme.PanelEnterSeconds : 0.22f) * 2f;
+            var group = logHandleGroup;
+            LMotion.Create(0f, BattleLayoutRules.LogHandleHintPulses * Mathf.PI * 2f, seconds * BattleLayoutRules.LogHandleHintPulses)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .WithOnComplete(() => { if (group != null) group.alpha = 1f; })
+                .Bind(t => { if (group != null) group.alpha = 0.55f + 0.45f * Mathf.Cos(t); })
+                .AddTo(gameObject);
         }
 
         /// <summary>Keeps the drawer at ~22% of the current screen when the Game view or window resizes.</summary>
@@ -913,14 +1042,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private void RefreshTab()
         {
-            if (logButtonLabel != null)
+            if (logHandleDot != null)
             {
-                string title = UiText.T("Log", "日志");
-                string state = logOpen ? " ›" : "";
-                string badge = !logOpen && unread > 0
-                    ? $" <color=#E8A832>+{Mathf.Min(unread, 99)}</color>"
-                    : "";
-                logButtonLabel.text = $"{title}{badge}{state}  <size=10><color=#64748B>L</color></size>";
+                bool dot = BattleLayoutRules.ShowUnreadDot(logOpen, unread);
+                if (logHandleDot.activeSelf != dot)
+                    logHandleDot.SetActive(dot);
             }
 
             if (logHeader != null)

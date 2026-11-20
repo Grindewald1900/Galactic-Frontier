@@ -2422,8 +2422,13 @@
     },
     {
       "id": "ui.battle.status_hint",
-      "en": "Auto combat · S toggles 1X/2X · L opens the log · Return to Bridge keeps fighting in background · Flee / Esc aborts · Report confirm returns to Explore",
-      "zh": "自动战斗 · S 切换倍速 · L 打开日志 · 返回舰桥后后台继续战斗 · 逃离 / Esc 终止战斗 · 战报确认后返回探索"
+      "en": "Auto combat · S toggles 1X/2X · L or the right-edge tab opens the log · Return to Bridge keeps fighting in background · Flee / Esc aborts · Report confirm returns to Explore",
+      "zh": "自动战斗 · S 切换倍速 · L / 右侧拉手 打开日志 · 返回舰桥后后台继续战斗 · 逃离 / Esc 终止战斗 · 战报确认后返回探索"
+    },
+    {
+      "id": "ui.battle.log_tab",
+      "en": "LOG",
+      "zh": "日志"
     },
     {
       "id": "ui.battle.log_header",

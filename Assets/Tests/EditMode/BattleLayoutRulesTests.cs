@@ -115,15 +115,47 @@ namespace GalacticFrontier.Tests.EditMode
         [Test]
         public void TopBarRow_PacksRightToLeftWithoutOverlap()
         {
-            var widths = new[] { 150f, 110f, 120f, 64f, 150f };
+            // Return, Flee, Speed pill, Mode (the Log button moved to the right-edge pull tab).
+            var widths = new[] { 150f, 110f, 64f, 150f };
             var offsets = BattleLayoutRules.RightToLeftOffsets(widths);
             Assert.AreEqual(BattleLayoutRules.TopBarMargin, offsets[0]);
             for (int i = 1; i < widths.Length; i++)
                 Assert.AreEqual(offsets[i - 1] + widths[i - 1] + BattleLayoutRules.TopBarGap, offsets[i], 1e-4f);
             float total = BattleLayoutRules.RowWidth(widths);
-            Assert.AreEqual(offsets[4] + widths[4], total, 1e-4f);
+            Assert.AreEqual(offsets[3] + widths[3], total, 1e-4f);
             // Right group stays clear of a centred 220px round label at 1920 wide.
             Assert.Less(total, 1920f * 0.5f - 110f);
+        }
+
+        [Test]
+        public void LogHandle_RidesTheDrawerEdge_AndChevronTurnsWithTheSlide()
+        {
+            Assert.AreEqual(36f, BattleLayoutRules.LogHandleWidth);
+            Assert.AreEqual(120f, BattleLayoutRules.LogHandleHeight);
+            float open = BattleLayoutRules.LogOpenWidth(1920f);
+            Assert.AreEqual(0f, BattleLayoutRules.LogHandleOffset(0f), "closed: flush with the screen edge");
+            Assert.AreEqual(open, BattleLayoutRules.LogHandleOffset(open), "open: on the drawer's left edge");
+            Assert.AreEqual(0f, BattleLayoutRules.LogHandleOffset(-5f));
+            Assert.AreEqual(0f, BattleLayoutRules.LogHandleArrowDegrees(0f, open), "closed shows ‹");
+            Assert.AreEqual(180f, BattleLayoutRules.LogHandleArrowDegrees(open, open), "open shows ›");
+            Assert.AreEqual(90f, BattleLayoutRules.LogHandleArrowDegrees(open * 0.5f, open), 1e-3f);
+            Assert.AreEqual(180f, BattleLayoutRules.LogHandleArrowDegrees(open * 2f, open));
+            Assert.AreEqual(0f, BattleLayoutRules.LogHandleArrowDegrees(10f, 0f));
+            Assert.AreEqual(0.25f, BattleLayoutRules.LogSlideSeconds, "handle moves with the same slide");
+            // Fits between the top bar and the status bar on a 4:3 (1440x1080 -> 1920x1440 ref) and 16:9 screen.
+            Assert.Less(BattleLayoutRules.LogHandleHeight, 1080f - BattleLayoutRules.TopBarHeight - BattleLayoutRules.StatusBarHeight);
+        }
+
+        [Test]
+        public void LogHandle_UnreadDotAndVerticalLabel()
+        {
+            Assert.IsTrue(BattleLayoutRules.ShowUnreadDot(false, 3));
+            Assert.IsFalse(BattleLayoutRules.ShowUnreadDot(true, 3), "open log has nothing unread");
+            Assert.IsFalse(BattleLayoutRules.ShowUnreadDot(false, 0));
+            Assert.AreEqual("日\n志", BattleLayoutRules.VerticalLabel("日志"));
+            Assert.AreEqual("L\nO\nG", BattleLayoutRules.VerticalLabel("LOG"));
+            Assert.AreEqual("", BattleLayoutRules.VerticalLabel(null));
+            Assert.AreEqual("ui.battle.log_tab", BattleLayoutRules.LogHandleLabelId);
         }
 
         [Test]

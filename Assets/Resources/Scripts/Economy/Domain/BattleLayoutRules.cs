@@ -75,6 +75,44 @@ namespace Assets.Resources.Scripts.Economy.Domain
         }
 
         /// <summary>Open drawer width for a chrome canvas width: ~22% of the screen, clamped.</summary>
+        // Log pull tab: a vertical handle on the drawer's left edge at the right-edge midline (replaces the
+        // top-bar Log button). Closed it hugs the screen edge; open it rides the drawer's left edge.
+        public const float LogHandleWidth = 36f;
+        public const float LogHandleHeight = 120f;
+        public const string LogHandleLabelId = "ui.battle.log_tab";
+        public const string LogHandleHintPrefKey = "gf_battle_log_tab_hinted";
+        public const int LogHandleHintPulses = 2;
+
+        /// <summary>Handle's right edge offset from the screen's right edge: the drawer's current width.</summary>
+        public static float LogHandleOffset(float logWidth) => Math.Max(0f, logWidth);
+
+        /// <summary>
+        /// Chevron rotation (degrees) tied to the drawer slide: 0 closed (‹, pull left to open),
+        /// 180 open (›, push right to close), interpolated while the drawer moves.
+        /// </summary>
+        public static float LogHandleArrowDegrees(float logWidth, float openWidth)
+        {
+            if (openWidth <= 0f) return 0f;
+            return 180f * Clamp(logWidth / openWidth, 0f, 1f);
+        }
+
+        /// <summary>Red unread dot (replaces the old "+N" badge): only while closed with unseen lines.</summary>
+        public static bool ShowUnreadDot(bool logOpen, int unread) => !logOpen && unread > 0;
+
+        /// <summary>Vertical label: one character / letter per line ("日\n志", "L\no\ng").</summary>
+        public static string VerticalLabel(string label)
+        {
+            if (string.IsNullOrEmpty(label)) return string.Empty;
+            var sb = new System.Text.StringBuilder(label.Length * 2);
+            for (int i = 0; i < label.Length; i++)
+            {
+                if (char.IsWhiteSpace(label[i])) continue;
+                if (sb.Length > 0) sb.Append('\n');
+                sb.Append(label[i]);
+            }
+            return sb.ToString();
+        }
+
         public static float LogOpenWidth(float canvasWidth)
         {
             return Clamp(canvasWidth * LogOpenFraction, LogMinWidth, LogMaxWidth);
