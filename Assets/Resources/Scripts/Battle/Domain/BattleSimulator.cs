@@ -30,6 +30,14 @@ namespace Assets.Resources.Scripts.Battle.Domain
 
         public sealed class Fighter
         {
+            public sealed class Phase
+            {
+                public float LeaveAtHpRatio;
+                public float MaxHp;
+                public float Attack;
+                public float Defense;
+                public float Speed;
+            }
             public string Id;
             public bool IsPlayer;
             public int Slot;
@@ -54,6 +62,8 @@ namespace Assets.Resources.Scripts.Battle.Domain
             public float ShieldHp;
             /// <summary>Optional role tag (Guard/Hunter/…) for enemy skill approximation.</summary>
             public string Role = "";
+            public int EnemyPhaseIndex;
+            public List<Phase> Phases;
         }
 
         public sealed class FightResult
@@ -162,6 +172,16 @@ namespace Assets.Resources.Scripts.Battle.Domain
         {
             var pSide = CloneSide(players, true);
             var eSide = CloneSide(enemies, false);
+            return RunCloned(pSide, eSide, seed, maxRounds);
+        }
+
+        public static FightResult RunFromState(IReadOnlyList<Fighter> players, IReadOnlyList<Fighter> enemies, long seed, int roundsLeft)
+        {
+            return RunCloned(CloneSide(players, true, true), CloneSide(enemies, false, true), seed, Math.Max(0, roundsLeft));
+        }
+
+        private static FightResult RunCloned(List<Fighter> pSide, List<Fighter> eSide, long seed, int maxRounds)
+        {
             var rng = new BattleRng(seed);
             var rounds = 0;
 
@@ -230,6 +250,7 @@ namespace Assets.Resources.Scripts.Battle.Domain
                         // Specials only: burn / stun for both sides (role-flavored for enemies).
                         if (special)
                             ApplySpecialOnHit(actor, target, rng);
+                        TryAdvancePhase(target);
                     }
 
                     if (!AnyAlive(pSide) || !AnyAlive(eSide))
@@ -309,6 +330,8 @@ namespace Assets.Resources.Scripts.Battle.Domain
         {
             TickBurnSide(players);
             TickBurnSide(enemies);
+            foreach (var f in players) TryAdvancePhase(f);
+            foreach (var f in enemies) TryAdvancePhase(f);
         }
 
         private static void TickBurnSide(List<Fighter> side)
@@ -368,6 +391,21 @@ namespace Assets.Resources.Scripts.Battle.Domain
             return report;
         }
 
+        public static BatchReport RunBatchFromState(IReadOnlyList<Fighter> players, IReadOnlyList<Fighter> enemies, int fights, long baseSeed = 42, int roundsLeft = DefaultMaxRounds, int startIndex = 0)
+        {
+            if (fights < 1) fights = 1;
+            if (fights > 2000) fights = 2000;
+            var report = new BatchReport { Fights = fights };
+            for (var i = 0; i < fights; i++)
+            {
+                var result = RunFromState(players, enemies, BattleRng.DeriveFightSeed(baseSeed, startIndex + i), roundsLeft);
+                report.Samples.Add(result);
+                if (result.Outcome == BattleOutcome.Victory) report.Wins++; else report.Losses++;
+            }
+            report.WinRate = report.Wins / (float)fights;
+            return report;
+        }
+
         private static FightResult Finish(
             BattleOutcome outcome, int rounds,
             List<Fighter> players, List<Fighter> enemies, long seed)
@@ -385,7 +423,7 @@ namespace Assets.Resources.Scripts.Battle.Domain
             };
         }
 
-        private static List<Fighter> CloneSide(IReadOnlyList<Fighter> src, bool isPlayer)
+        public static List<Fighter> CloneSide(IReadOnlyList<Fighter> src, bool isPlayer, bool preserveState = false)
         {
             var list = new List<Fighter>(src.Count);
             foreach (var f in src)
@@ -397,7 +435,7 @@ namespace Assets.Resources.Scripts.Battle.Domain
                     IsPlayer = isPlayer,
                     Slot = f.Slot,
                     MaxHp = f.MaxHp,
-                    Hp = f.MaxHp,
+                    Hp = preserveState ? f.Hp : f.MaxHp,
                     Attack = f.Attack,
                     Defense = f.Defense,
                     Speed = f.Speed,
@@ -406,12 +444,43 @@ namespace Assets.Resources.Scripts.Battle.Domain
                     Critical = f.Critical,
                     CriticalDamage = f.CriticalDamage,
                     DamageReduction = f.DamageReduction,
-                    Energy = 0f,
-                    Role = f.Role ?? ""
+                    Energy = preserveState ? f.Energy : 0f,
+                    BurnDamagePerRound = preserveState ? f.BurnDamagePerRound : 0f,
+                    BurnRoundsRemaining = preserveState ? f.BurnRoundsRemaining : 0,
+                    StunRoundsRemaining = preserveState ? f.StunRoundsRemaining : 0,
+                    ShieldHp = preserveState ? f.ShieldHp : 0f,
+                    Role = f.Role ?? "",
+                    EnemyPhaseIndex = f.EnemyPhaseIndex,
+                    Phases = ClonePhases(f.Phases)
                 });
             }
 
             return list;
+        }
+
+        private static List<Fighter.Phase> ClonePhases(List<Fighter.Phase> phases)
+        {
+            if (phases == null) return null;
+            var result = new List<Fighter.Phase>(phases.Count);
+            foreach (var p in phases) result.Add(new Fighter.Phase { LeaveAtHpRatio = p.LeaveAtHpRatio, MaxHp = p.MaxHp, Attack = p.Attack, Defense = p.Defense, Speed = p.Speed });
+            return result;
+        }
+
+        private static void TryAdvancePhase(Fighter fighter)
+        {
+            if (fighter == null || fighter.Phases == null || fighter.EnemyPhaseIndex < 0 || fighter.EnemyPhaseIndex >= fighter.Phases.Count - 1) return;
+            var current = fighter.Phases[fighter.EnemyPhaseIndex];
+            if (current == null || fighter.MaxHp <= 0f) return;
+            var ratio = current.LeaveAtHpRatio;
+            bool shouldLeave = ratio <= 0f ? fighter.Hp <= 0.01f : fighter.Hp / fighter.MaxHp <= ratio;
+            if (!shouldLeave) return;
+            var next = fighter.Phases[++fighter.EnemyPhaseIndex];
+            if (next == null) return;
+            fighter.MaxHp = next.MaxHp;
+            fighter.Hp = next.MaxHp;
+            fighter.Attack = next.Attack;
+            fighter.Defense = next.Defense;
+            fighter.Speed = next.Speed;
         }
 
         private static bool AnyAlive(List<Fighter> side)

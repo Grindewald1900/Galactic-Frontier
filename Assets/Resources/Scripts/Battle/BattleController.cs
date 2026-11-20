@@ -479,6 +479,7 @@ namespace Assets.Resources.Scripts.Battle
             BeginSeededBattle();
             EnsureMainCombatOccupation();
             CaptureLiveSession(starting: true);
+            BattleWinRateTracker.Ensure(gameObject).NotifyBattleStarted(WinRateSide(playerCards), WinRateSide(enemyCards), BattleSeed, 0);
             BackgroundBattleHost.Ensure().AttachPresentation();
             StartCoroutine(BattleRoutine());
         }
@@ -676,6 +677,7 @@ namespace Assets.Resources.Scripts.Battle
                 }
                 yield return new WaitForSeconds(0.5f);
                 LiveBattleSession.MarkFinished(LastOutcome);
+                BattleWinRateTracker.Ensure(gameObject).NotifyBattleEnded(LastOutcome, currentRound);
                 ShowBattleReport();
                 yield break;
             }
@@ -766,6 +768,7 @@ namespace Assets.Resources.Scripts.Battle
                     BattleLog.EndAction();
                     card.Unhighlight(BattleLayoutRules.RestCardScale);
                     CaptureLiveSession();
+                    BattleWinRateTracker.Ensure(gameObject).NotifyActionSettled(WinRateSide(playerCards), WinRateSide(enemyCards), BattleSeed, currentRound);
 
                     if (!HasAliveCards(playerCards) || !HasAliveCards(enemyCards))
                     {
@@ -805,7 +808,16 @@ namespace Assets.Resources.Scripts.Battle
 
             // Keep accrued XP on the session until settlement tops up / clears.
             LiveBattleSession.MarkFinished(LastOutcome);
+            BattleWinRateTracker.Ensure(gameObject).NotifyBattleEnded(LastOutcome, currentRound);
             ShowBattleReport();
+        }
+
+        private static List<BattleSimulator.Fighter> WinRateSide(List<Card> cards)
+        {
+            var result = new List<BattleSimulator.Fighter>();
+            if (cards == null) return result;
+            for (var i = 0; i < cards.Count; i++) { var f = BattleWinRateTracker.Snapshot(cards[i], i); if (f != null) result.Add(f); }
+            return result;
         }
 
         /// <summary>
