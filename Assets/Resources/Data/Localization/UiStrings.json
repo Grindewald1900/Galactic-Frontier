@@ -1861,6 +1861,21 @@
       "zh": "语言、自动存档间隔、礼品码，以及开发用 Debug 模式。"
     },
     {
+      "id": "ui.settings.font_scale",
+      "en": "Text size",
+      "zh": "文字大小"
+    },
+    {
+      "id": "ui.settings.font_scale_hint",
+      "en": "Applies immediately. Long labels shrink back to fit inside their frames.",
+      "zh": "立即生效。较长的文字会自动收缩，不会超出边框。"
+    },
+    {
+      "id": "ui.settings.font_scale_default",
+      "en": "(default)",
+      "zh": "（默认）"
+    },
+    {
       "id": "ui.settings.save_cards",
       "en": "Save Now",
       "zh": "立即存档"
@@ -2424,6 +2439,16 @@
       "id": "ui.battle.status_hint",
       "en": "Auto combat · S toggles 1X/2X · L or the right-edge tab opens the log · Return to Bridge keeps fighting in background · Flee / Esc aborts · Report confirm returns to Explore",
       "zh": "自动战斗 · S 切换倍速 · L / 右侧拉手 打开日志 · 返回舰桥后后台继续战斗 · 逃离 / Esc 终止战斗 · 战报确认后返回探索"
+    },
+    {
+      "id": "ui.battle.start_title",
+      "en": "BATTLE START",
+      "zh": "战斗开始"
+    },
+    {
+      "id": "ui.battle.start_subtitle",
+      "en": "ENGAGE",
+      "zh": "BATTLE START"
     },
     {
       "id": "ui.battle.log_tab",
@@ -3724,6 +3749,756 @@
       "id": "ui.explore.ship_gate_body",
       "en": "This node needs a stronger ship before you can challenge it:\n{0}\n\nUpgrade the matching modules in the ship bay, then try again.",
       "zh": "该节点需要更高的舰船属性才能挑战：\n{0}\n\n请先到舰船舱升级对应模块，再回来挑战。"
+    },
+    {
+      "id": "quest.m01_runaway_return.title",
+      "en": "Runaway Return",
+      "zh": "失控的返航"
+    },
+    {
+      "id": "quest.m01_runaway_return.summary",
+      "en": "Repel the sweeper drones, dock at Outer Haven, and confirm the first formation is in place.",
+      "zh": "击退清扫无人机、在外缘港停靠，并确认首支编队已就位。"
+    },
+    {
+      "id": "quest.m02_personnel_beacon.title",
+      "en": "Dead Personnel Beacon",
+      "zh": "失效的人员信标"
+    },
+    {
+      "id": "quest.m02_personnel_beacon.summary",
+      "en": "Use emergency recruit — the first pull is guaranteed Cole — to fill the back-row assassin slot.",
+      "zh": "使用紧急招募，首抽必得科尔，补齐后排刺客位。"
+    },
+    {
+      "id": "quest.m03_patchwork_fleet.title",
+      "en": "Patchwork Fleet",
+      "zh": "拼凑出的舰队"
+    },
+    {
+      "id": "quest.m03_patchwork_fleet.summary",
+      "en": "Fight a battle with Asra in the front row, then station Cole in the back row.",
+      "zh": "阿斯拉站前排打一场，再把科尔编到后排。"
+    },
+    {
+      "id": "quest.m04_outer_cleanup.title",
+      "en": "Outer Haven Cleanup Order",
+      "zh": "外缘港清理令"
+    },
+    {
+      "id": "quest.m04_outer_cleanup.summary",
+      "en": "Win the Outer Belt regional battle with the adjusted formation (manual challenge; idle does not count).",
+      "zh": "用调整后的编队赢下外缘带区域战（手动挑战，挂机不算）。"
+    },
+    {
+      "id": "quest.m05_scan_signal.title",
+      "en": "Periodic Signal in the Entropy Fog",
+      "zh": "熵雾中的周期信号"
+    },
+    {
+      "id": "quest.m05_scan_signal.summary",
+      "en": "Probe the mining-spur signal on the star map until it is at least Fogged.",
+      "zh": "在星图探测矿脉支线信号，至少达到雾锁。"
+    },
+    {
+      "id": "quest.m06_mining_spur.title",
+      "en": "Abandoned Mine",
+      "zh": "无人矿场"
+    },
+    {
+      "id": "quest.m06_mining_spur.summary",
+      "en": "Clear stage 1 of the mining spur and make use of Magki's armor-break advantage.",
+      "zh": "清剿矿脉支线第 1 阶段，发挥玛吉破甲优势。"
+    },
+    {
+      "id": "quest.m07_pick_a_spur.title",
+      "en": "Choose a Route",
+      "zh": "选择航线"
+    },
+    {
+      "id": "quest.m07_pick_a_spur.summary",
+      "en": "Restore a beacon on any one of Mining Spur, Convoy, or Rift (a real fork that later merges).",
+      "zh": "任选矿脉 / 护航 / 裂隙之一恢复航标（真分叉，之后汇合）。"
+    },
+    {
+      "id": "quest.m08_expedition_prep.title",
+      "en": "Prepare Supplies for the Expedition",
+      "zh": "为远征准备补给"
+    },
+    {
+      "id": "quest.m08_expedition_prep.summary",
+      "en": "Hold at least 3 repair kits or reach Cargo Lv.1, claim pending idle loot once, and trade once at the starport.",
+      "zh": "维修包≥3 或货舱 Lv.1，领取一次挂机待领，并在星港交易一次。"
+    },
+    {
+      "id": "quest.m09_open_the_lock.title",
+      "en": "You Opened a Lock",
+      "zh": "你打开了一道锁"
+    },
+    {
+      "id": "quest.m09_open_the_lock.summary",
+      "en": "Defeat the Frontier Anchor boss and restore its beacon.",
+      "zh": "击败边境锚点 Boss，恢复航标。"
+    },
+    {
+      "id": "quest.m10_second_spur.title",
+      "en": "Another Route",
+      "zh": "另一条航线"
+    },
+    {
+      "id": "quest.m10_second_spur.summary",
+      "en": "Besides the route you already chose, restore one more mid-sector beacon.",
+      "zh": "在已选航线之外，再恢复一条中段航标。"
+    },
+    {
+      "id": "quest.m11_abyss_edge.title",
+      "en": "Abyssal Edge",
+      "zh": "深渊边界"
+    },
+    {
+      "id": "quest.m11_abyss_edge.summary",
+      "en": "Clear stage 1 of Abyssal Edge and enter the converging lane.",
+      "zh": "清剿深渊边界第 1 阶段，进入汇合航道。"
+    },
+    {
+      "id": "quest.m12_pressure_beacon.title",
+      "en": "High-Pressure Beacon",
+      "zh": "高压航标"
+    },
+    {
+      "id": "quest.m12_pressure_beacon.summary",
+      "en": "Restore the abyss beacon and complete the mid-sector merge.",
+      "zh": "恢复深渊航标，完成中段汇合。"
+    },
+    {
+      "id": "quest.m13_static_sweep.title",
+      "en": "Static Sweep",
+      "zh": "静电清扫"
+    },
+    {
+      "id": "quest.m13_static_sweep.summary",
+      "en": "Clear the remaining static-field formation (enc_mid_static).",
+      "zh": "清剿残存的静电场编队（enc_mid_static）。"
+    },
+    {
+      "id": "quest.m14_overcharge_pack.title",
+      "en": "Overcharge Pack",
+      "zh": "过载编队"
+    },
+    {
+      "id": "quest.m14_overcharge_pack.summary",
+      "en": "Defeat the overcharged industrial remnant pack (enc_mid_overcharge).",
+      "zh": "击败工业残存航道的过载编队（enc_mid_overcharge）。"
+    },
+    {
+      "id": "quest.m15_echo_scout.title",
+      "en": "Echo Scout",
+      "zh": "回声侦察"
+    },
+    {
+      "id": "quest.m15_echo_scout.summary",
+      "en": "Clear the echo scout pack trailing the second-frontier pulse (enc_mid_echo).",
+      "zh": "清剿尾随第二前沿脉冲的回声侦察编队（enc_mid_echo）。"
+    },
+    {
+      "id": "quest.m16_second_signal.title",
+      "en": "Second Frontier Signal",
+      "zh": "第二前沿信号"
+    },
+    {
+      "id": "quest.m16_second_signal.summary",
+      "en": "Clear enc_mid_signal and hear the second-frontier intercept — narrative close.",
+      "zh": "通关 enc_mid_signal，听见第二前沿拦截——叙事收束。"
+    },
+    {
+      "id": "quest.p01_first_craft.title",
+      "en": "Complete a Craft",
+      "zh": "完成一次制造"
+    },
+    {
+      "id": "quest.p01_first_craft.summary",
+      "en": "Open Crafting and successfully start one recipe (scrap + parts into a repair kit).",
+      "zh": "打开制造并成功开始一次配方（废料+零件做出维修包）。"
+    },
+    {
+      "id": "quest.p02_hull_leak.title",
+      "en": "The Hull Is Still Leaking",
+      "zh": "舰体仍在漏气"
+    },
+    {
+      "id": "quest.p02_hull_leak.summary",
+      "en": "Craft 1 repair kit and keep it in the warehouse.",
+      "zh": "制造 1 个维修包并留在仓库。"
+    },
+    {
+      "id": "quest.p03_stock_repair_kits.title",
+      "en": "Stock Repair Kits",
+      "zh": "补齐维修包"
+    },
+    {
+      "id": "quest.p03_stock_repair_kits.summary",
+      "en": "Craft 1 more repair kit (material loop).",
+      "zh": "再制造 1 个维修包（材料循环）。"
+    },
+    {
+      "id": "quest.p04_stamp_alloy.title",
+      "en": "Stamp Alloy Plates",
+      "zh": "冲压合金板"
+    },
+    {
+      "id": "quest.p04_stamp_alloy.summary",
+      "en": "Stamp one alloy plate from iron ore and scrap (rcp_stamp_alloy).",
+      "zh": "用铁矿+废料冲压一块合金板（rcp_stamp_alloy）。"
+    },
+    {
+      "id": "quest.p05_salvage_parts.title",
+      "en": "Salvage Repair Parts",
+      "zh": "拆解维修零件"
+    },
+    {
+      "id": "quest.p05_salvage_parts.summary",
+      "en": "Break scrap down into repair parts (rcp_salvage_parts).",
+      "zh": "把废料拆成维修零件（rcp_salvage_parts）。"
+    },
+    {
+      "id": "quest.p06_line_online.title",
+      "en": "Harbor Production Line",
+      "zh": "港口产线"
+    },
+    {
+      "id": "quest.p06_line_online.summary",
+      "en": "Build any automated production line in the harbor workshop.",
+      "zh": "在港口工坊建造任意一条自动化产线。"
+    },
+    {
+      "id": "quest.p07_line_tier.title",
+      "en": "Line Tier Up",
+      "zh": "产线升阶"
+    },
+    {
+      "id": "quest.p07_line_tier.summary",
+      "en": "Upgrade any built production line to T2.",
+      "zh": "将任一已建产线升到 T2。"
+    },
+    {
+      "id": "quest.p08_three_lines.title",
+      "en": "Three Lines Ready",
+      "zh": "三线齐备"
+    },
+    {
+      "id": "quest.p08_three_lines.summary",
+      "en": "Build all three lines: metallurgy, reactor, and synthesis.",
+      "zh": "冶金、反应堆、合成三条产线全部建成。"
+    },
+    {
+      "id": "quest.p09_module_push.title",
+      "en": "Module Push",
+      "zh": "舰装加压"
+    },
+    {
+      "id": "quest.p09_module_push.summary",
+      "en": "Raise the total of all ship module levels to at least 10.",
+      "zh": "舰船模块等级合计提升到至少 10。"
+    },
+    {
+      "id": "quest.p10_sortie_rations.title",
+      "en": "Sortie Rations",
+      "zh": "出航口粮"
+    },
+    {
+      "id": "quest.p10_sortie_rations.summary",
+      "en": "Use one field ration from the warehouse to add sortie-prep ATK for the next battle.",
+      "zh": "从仓库使用一份军粮，为下一场战斗叠加出击准备 ATK。"
+    },
+    {
+      "id": "quest.p11_three_chains.title",
+      "en": "Start the Three Chains",
+      "zh": "三链起步"
+    },
+    {
+      "id": "quest.p11_three_chains.summary",
+      "en": "Craft one refined ingot, one charged core, and one synth mesh.",
+      "zh": "各做一次精炼锭、充能核心、合成网。"
+    },
+    {
+      "id": "quest.p12_precision_gear.title",
+      "en": "Precision Gear",
+      "zh": "精工装备"
+    },
+    {
+      "id": "quest.p12_precision_gear.summary",
+      "en": "Hand-craft a pulse rifle, a synth cloak, or a plasma blade.",
+      "zh": "手工打造一件脉冲步枪、合成斗篷或等离子刃。"
+    },
+    {
+      "id": "quest.g01_start_gathering.title",
+      "en": "Start Gathering",
+      "zh": "开始采集"
+    },
+    {
+      "id": "quest.g01_start_gathering.summary",
+      "en": "Start a gather action from the star map.",
+      "zh": "在星图开始一次采集行动。"
+    },
+    {
+      "id": "quest.g02_let_machines_work.title",
+      "en": "Let the Machines Work",
+      "zh": "让机器替我们工作"
+    },
+    {
+      "id": "quest.g02_let_machines_work.summary",
+      "en": "Complete at least one gather cycle on an unlocked gather node.",
+      "zh": "在已解锁采集的节点完成至少一个采集周期。"
+    },
+    {
+      "id": "quest.g03_outer_iron.title",
+      "en": "Outer Iron",
+      "zh": "外缘铁矿"
+    },
+    {
+      "id": "quest.g03_outer_iron.summary",
+      "en": "Complete 3 gather cycles at node_outer_iron.",
+      "zh": "在 node_outer_iron 完成 3 个采集周期。"
+    },
+    {
+      "id": "quest.g04_dual_gather_shift.title",
+      "en": "Dual Gather Shift",
+      "zh": "双采值班"
+    },
+    {
+      "id": "quest.g04_dual_gather_shift.summary",
+      "en": "Complete 3 cycles at either mining-spur gather node (node_spur_crystal / node_spur_fungal).",
+      "zh": "矿脉支线任一采集点（node_spur_crystal / node_spur_fungal）完成 3 个周期。"
+    },
+    {
+      "id": "quest.g05_fog_harvest.title",
+      "en": "Harvest in the Fog",
+      "zh": "雾中取能"
+    },
+    {
+      "id": "quest.g05_fog_harvest.summary",
+      "en": "Complete 3 gather cycles at node_rift_energy.",
+      "zh": "在 node_rift_energy 完成 3 个采集周期。"
+    },
+    {
+      "id": "quest.g06_high_pressure_scrap.title",
+      "en": "High-Pressure Scrap",
+      "zh": "高压废料"
+    },
+    {
+      "id": "quest.g06_high_pressure_scrap.summary",
+      "en": "Complete 3 gather cycles at node_abyss_scrap.",
+      "zh": "在 node_abyss_scrap 完成 3 个采集周期。"
+    },
+    {
+      "id": "quest.g07_biofiber_run.title",
+      "en": "Biofiber Run",
+      "zh": "生物纤维"
+    },
+    {
+      "id": "quest.g07_biofiber_run.summary",
+      "en": "Complete 3 gather cycles at node_convoy_bio.",
+      "zh": "在 node_convoy_bio 完成 3 个采集周期。"
+    },
+    {
+      "id": "quest.g08_sweep_debris.title",
+      "en": "Sweep Debris",
+      "zh": "清扫残骸"
+    },
+    {
+      "id": "quest.g08_sweep_debris.summary",
+      "en": "Win 3 idle clean-up fights in this region (online, offline, and spectator settlement all count).",
+      "zh": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。"
+    },
+    {
+      "id": "quest.g09_spur_sweep.title",
+      "en": "Spur Sweep",
+      "zh": "矿脉清扫"
+    },
+    {
+      "id": "quest.g09_spur_sweep.summary",
+      "en": "Win 3 idle clean-up fights in this region (online, offline, and spectator settlement all count).",
+      "zh": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。"
+    },
+    {
+      "id": "quest.g10_rift_echoes.title",
+      "en": "Rift Echoes",
+      "zh": "裂隙残响"
+    },
+    {
+      "id": "quest.g10_rift_echoes.summary",
+      "en": "Win 3 idle clean-up fights in this region (online, offline, and spectator settlement all count).",
+      "zh": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。"
+    },
+    {
+      "id": "quest.g11_abyssal_drift.title",
+      "en": "Abyssal Drift",
+      "zh": "深渊漂流"
+    },
+    {
+      "id": "quest.g11_abyssal_drift.summary",
+      "en": "Win 3 idle clean-up fights in this region (online, offline, and spectator settlement all count).",
+      "zh": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。"
+    },
+    {
+      "id": "quest.g12_convoy_sweep.title",
+      "en": "Convoy Sweep",
+      "zh": "护航清扫"
+    },
+    {
+      "id": "quest.g12_convoy_sweep.summary",
+      "en": "Win 3 idle clean-up fights in this region (online, offline, and spectator settlement all count).",
+      "zh": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。"
+    },
+    {
+      "id": "quest.g13_anchor_debris.title",
+      "en": "Anchor Debris Belt",
+      "zh": "锚点残骸带"
+    },
+    {
+      "id": "quest.g13_anchor_debris.summary",
+      "en": "Win 3 idle clean-up fights in this region (online, offline, and spectator settlement all count).",
+      "zh": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。"
+    },
+    {
+      "id": "quest.g14_spur_dual_sample.title",
+      "en": "Spur Dual Sample",
+      "zh": "矿刺双采"
+    },
+    {
+      "id": "quest.g14_spur_dual_sample.summary",
+      "en": "Complete 1 cycle each at the crystal-sand and fungal-mat nodes (requires a gather-class lead of Lv.5).",
+      "zh": "晶砂和菌毯两个采集点各完成 1 个周期（需采集职业 Lv5 带队）。"
+    },
+    {
+      "id": "quest.g15_drill_test.title",
+      "en": "Gather Drill Shakedown",
+      "zh": "采集钻试车"
+    },
+    {
+      "id": "quest.g15_drill_test.summary",
+      "en": "Equip a gather drill and complete 3 gather cycles.",
+      "zh": "装备采集钻后完成 3 个采集周期。"
+    },
+    {
+      "id": "quest.g16_rare_stockpile.title",
+      "en": "Rare Stockpile",
+      "zh": "稀有囤积"
+    },
+    {
+      "id": "quest.g16_rare_stockpile.summary",
+      "en": "Hold at least 5 nav shards in the warehouse.",
+      "zh": "仓库持有至少 5 个航网残片。"
+    },
+    {
+      "id": "quest.e01_outer_foothold.title",
+      "en": "Outer Foothold",
+      "zh": "外缘立足"
+    },
+    {
+      "id": "quest.e01_outer_foothold.summary",
+      "en": "Salvage gather rights and lane presence: reach stage 3 of this node to unlock gather and combat idle.",
+      "zh": "残骸中的采集权 + 航道驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。"
+    },
+    {
+      "id": "quest.e02_outer_beacon.title",
+      "en": "Repair the Outer Beacon",
+      "zh": "修复外缘航标"
+    },
+    {
+      "id": "quest.e02_outer_beacon.summary",
+      "en": "Repair the Outer Belt beacon: clear every stage and restore the beacon.",
+      "zh": "修复外缘航标：通关全部阶段并恢复航标。"
+    },
+    {
+      "id": "quest.e03_mining_foothold.title",
+      "en": "Mining Foothold",
+      "zh": "矿脉立足"
+    },
+    {
+      "id": "quest.e03_mining_foothold.summary",
+      "en": "Mine gather rights and spur presence: reach stage 3 of this node to unlock gather and combat idle.",
+      "zh": "矿口采集权 + 矿道驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。"
+    },
+    {
+      "id": "quest.e04_mining_beacon.title",
+      "en": "Repair the Mining Beacon",
+      "zh": "修复矿脉航标"
+    },
+    {
+      "id": "quest.e04_mining_beacon.summary",
+      "en": "Repair the mining-spur beacon: clear every stage and restore the beacon.",
+      "zh": "修复矿脉航标：通关全部阶段并恢复航标。"
+    },
+    {
+      "id": "quest.e05_rift_foothold.title",
+      "en": "Rift Foothold",
+      "zh": "裂隙立足"
+    },
+    {
+      "id": "quest.e05_rift_foothold.summary",
+      "en": "Fog gather rights and rift presence: reach stage 3 of this node to unlock gather and combat idle.",
+      "zh": "雾中采集权 + 裂隙驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。"
+    },
+    {
+      "id": "quest.e06_rift_beacon.title",
+      "en": "Repair the Rift Beacon",
+      "zh": "修复裂隙航标"
+    },
+    {
+      "id": "quest.e06_rift_beacon.summary",
+      "en": "Repair the rift beacon: clear every stage and restore the beacon.",
+      "zh": "修复裂隙航标：通关全部阶段并恢复航标。"
+    },
+    {
+      "id": "quest.e07_convoy_foothold.title",
+      "en": "Convoy Foothold",
+      "zh": "护航立足"
+    },
+    {
+      "id": "quest.e07_convoy_foothold.summary",
+      "en": "Lane gather rights and convoy presence: reach stage 3 of this node to unlock gather and combat idle.",
+      "zh": "航道采集权 + 护航驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。"
+    },
+    {
+      "id": "quest.e08_convoy_beacon.title",
+      "en": "Repair the Convoy Beacon",
+      "zh": "修复护航航标"
+    },
+    {
+      "id": "quest.e08_convoy_beacon.summary",
+      "en": "Repair the convoy beacon: clear every stage and restore the beacon.",
+      "zh": "修复护航航标：通关全部阶段并恢复航标。"
+    },
+    {
+      "id": "quest.e09_abyss_foothold.title",
+      "en": "Abyss Foothold",
+      "zh": "深渊立足"
+    },
+    {
+      "id": "quest.e09_abyss_foothold.summary",
+      "en": "Edge scrap rights and abyss presence: reach stage 3 of this node to unlock gather and combat idle.",
+      "zh": "边界废料权 + 深渊驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。"
+    },
+    {
+      "id": "quest.e10_abyss_beacon.title",
+      "en": "Repair the Abyss Beacon",
+      "zh": "修复深渊航标"
+    },
+    {
+      "id": "quest.e10_abyss_beacon.summary",
+      "en": "Repair the abyss beacon: clear every stage and restore the beacon.",
+      "zh": "修复深渊航标：通关全部阶段并恢复航标。"
+    },
+    {
+      "id": "quest.e11_anchor_foothold.title",
+      "en": "Anchor Foothold",
+      "zh": "锚点立足"
+    },
+    {
+      "id": "quest.e11_anchor_foothold.summary",
+      "en": "Anchor outskirts and anchorage: reach stage 3 of this node to unlock gather and combat idle.",
+      "zh": "锚点外围 + 锚点驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。"
+    },
+    {
+      "id": "quest.e12_anchor_beacon.title",
+      "en": "Restart the Frontier Anchor",
+      "zh": "重启边境锚点"
+    },
+    {
+      "id": "quest.e12_anchor_beacon.summary",
+      "en": "Restart the Frontier Anchor: clear every stage and restore the beacon.",
+      "zh": "重启边境锚点：通关全部阶段并恢复航标。"
+    },
+    {
+      "id": "quest.e13_lock_signals.title",
+      "en": "Lock the Signals",
+      "zh": "锁定信号"
+    },
+    {
+      "id": "quest.e13_lock_signals.summary",
+      "en": "Use probes to lock fogged signals one by one until 4 bodies reach Located.",
+      "zh": "用探测把雾锁信号逐一锁定，让 4 个天体进入「已定位」。"
+    },
+    {
+      "id": "quest.e14_chart_half.title",
+      "en": "Star Chart Survey I",
+      "zh": "航网测绘 I"
+    },
+    {
+      "id": "quest.e14_chart_half.summary",
+      "en": "Reach 50% sector exploration progress.",
+      "zh": "星域探索度达到 50%。"
+    },
+    {
+      "id": "quest.e15_tend_lanes.title",
+      "en": "Tend the Lanes",
+      "zh": "养航线"
+    },
+    {
+      "id": "quest.e15_tend_lanes.summary",
+      "en": "Bring 4 lanes to Stable.",
+      "zh": "让 4 条航道达到「稳定」。"
+    },
+    {
+      "id": "quest.e16_full_survey.title",
+      "en": "Full Survey",
+      "zh": "全域测绘"
+    },
+    {
+      "id": "quest.e16_full_survey.summary",
+      "en": "Reach 100% sector exploration progress.",
+      "zh": "星域探索度达到 100%。"
+    },
+    {
+      "id": "quest.e17_drill_flare.title",
+      "en": "Drill-Signal Investigation",
+      "zh": "钻机信号调查"
+    },
+    {
+      "id": "quest.e17_drill_flare.summary",
+      "en": "Investigate the drill-signal event.",
+      "zh": "调查钻机信号事件。"
+    },
+    {
+      "id": "quest.e18_anomaly_wormhole.title",
+      "en": "Signal Anomaly and Wormhole",
+      "zh": "信号异常与虫洞"
+    },
+    {
+      "id": "quest.e18_anomaly_wormhole.summary",
+      "en": "Investigate the signal anomaly and mark the unstable wormhole.",
+      "zh": "调查信号异常，标定不稳定虫洞。"
+    },
+    {
+      "id": "quest.e19_abyss_relic.title",
+      "en": "Abyssal Relic",
+      "zh": "深渊遗迹"
+    },
+    {
+      "id": "quest.e19_abyss_relic.summary",
+      "en": "Investigate the abyssal relic for a blueprint or story fragment.",
+      "zh": "调查深渊遗迹，获取蓝图或剧情碎片。"
+    },
+    {
+      "id": "quest.n01_starport_trade.title",
+      "en": "Buy or Sell at the Starport",
+      "zh": "星港购或售"
+    },
+    {
+      "id": "quest.n01_starport_trade.summary",
+      "en": "Complete one buy or sell at the starport NPC shop (shop_starport).",
+      "zh": "在星港 NPC 商店（shop_starport）完成一次购买或出售。"
+    },
+    {
+      "id": "quest.n02_starport_resupply.title",
+      "en": "Starport Resupply",
+      "zh": "星港补给"
+    },
+    {
+      "id": "quest.n02_starport_resupply.summary",
+      "en": "Complete one buy or sell at the starport.",
+      "zh": "在星港买卖一次。"
+    },
+    {
+      "id": "quest.n03_wanderer_chart.title",
+      "en": "The Wanderer's Chart",
+      "zh": "流浪商人的海图"
+    },
+    {
+      "id": "quest.n03_wanderer_chart.summary",
+      "en": "Buy the sector chart from the wandering merchant (60 credits).",
+      "zh": "在流浪商人处购入星域海图（60 信用点）。"
+    },
+    {
+      "id": "quest.n04_pin_the_range.title",
+      "en": "Mita's Commission: Pin the Range",
+      "zh": "弥塔工程委托 · 把航程钉住"
+    },
+    {
+      "id": "quest.n04_pin_the_range.summary",
+      "en": "Meet the ship gate for sec01_mining_spur (RegionConfig.shipGate).",
+      "zh": "满足 sec01_mining_spur 的舰船门槛（RegionConfig.shipGate）。"
+    },
+    {
+      "id": "quest.n05_hold_the_phase.title",
+      "en": "Mita's Commission: Hold the Phase",
+      "zh": "弥塔工程委托 · 抗住相位干扰"
+    },
+    {
+      "id": "quest.n05_hold_the_phase.summary",
+      "en": "Meet the ship gate for sec01_quantum_rift (RegionConfig.shipGate).",
+      "zh": "满足 sec01_quantum_rift 的舰船门槛（RegionConfig.shipGate）。"
+    },
+    {
+      "id": "quest.n06_brace_the_hull.title",
+      "en": "Mita's Commission: Brace the Hull",
+      "zh": "弥塔工程委托 · 加固船体"
+    },
+    {
+      "id": "quest.n06_brace_the_hull.summary",
+      "en": "Meet the ship gate for sec01_abyssal_edge (RegionConfig.shipGate).",
+      "zh": "满足 sec01_abyssal_edge 的舰船门槛（RegionConfig.shipGate）。"
+    },
+    {
+      "id": "quest.n07_full_spectrum.title",
+      "en": "Mita's Commission: Full-Spectrum Seaworthiness",
+      "zh": "弥塔工程委托 · 全谱适航"
+    },
+    {
+      "id": "quest.n07_full_spectrum.summary",
+      "en": "Meet the ship gate for sec01_frontier_boss (RegionConfig.shipGate).",
+      "zh": "满足 sec01_frontier_boss 的舰船门槛（RegionConfig.shipGate）。"
+    },
+    {
+      "id": "quest.n08_asra_weld_mesh.title",
+      "en": "Asra: Weld the Mesh",
+      "zh": "阿斯拉：焊接航网"
+    },
+    {
+      "id": "quest.n08_asra_weld_mesh.summary",
+      "en": "Asra needs alloy plates to reinforce the front-row shield braces — after accepting, stamp 4 new alloy plates and turn in 4.",
+      "zh": "阿斯拉需要合金板加固前排护盾支架——接取后新冲压 4 块合金板并交付 4 块。"
+    },
+    {
+      "id": "quest.n09_sernia_echo.title",
+      "en": "Sernia: Echoes",
+      "zh": "瑟妮娅：残响"
+    },
+    {
+      "id": "quest.n09_sernia_echo.summary",
+      "en": "Sernia wants to record rift echoes up close — bring her, stabilize the Quantum Rift, and raise the scanner array to level 2.",
+      "zh": "瑟妮娅想近距离记录裂隙残响——带她稳定量子裂隙并把扫描阵列升到 2 级。"
+    },
+    {
+      "id": "quest.n10_magki_armor.title",
+      "en": "Magki: Mutated Armor",
+      "zh": "玛吉：异变护甲"
+    },
+    {
+      "id": "quest.n10_magki_armor.summary",
+      "en": "Magki wants to try composite armor — hand-craft one eq_composite_armor.",
+      "zh": "玛吉想试穿复合装甲——手工打造一件 eq_composite_armor。"
+    },
+    {
+      "id": "quest.n11_guard_commission.title",
+      "en": "Frontier Guard Commission",
+      "zh": "边境卫队委托"
+    },
+    {
+      "id": "quest.n11_guard_commission.summary",
+      "en": "Faction affinity commission pool (FactionA); enabled when the P2 seven-faction system ships.",
+      "zh": "阵营好感委托池（FactionA），P2 七阵营上线后启用。"
+    },
+    {
+      "id": "quest.n12_syndicate_commission.title",
+      "en": "Rift Syndicate Commission",
+      "zh": "裂隙商盟委托"
+    },
+    {
+      "id": "quest.n12_syndicate_commission.summary",
+      "en": "Faction affinity commission pool (FactionB); enabled when the P2 seven-faction system ships.",
+      "zh": "阵营好感委托池（FactionB），P2 七阵营上线后启用。"
     }
   ]
 }
