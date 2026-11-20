@@ -1,9 +1,11 @@
 ﻿using System;
 using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Quest.Domain;
+using Assets.Resources.Scripts.Quest.Domain.Ui;
 using Assets.Resources.Scripts.Unlock;
 using Assets.Resources.Scripts.Utils;
 using Assets.Resources.Scripts.Battle;
+using Assets.Scripts.Utils;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Deck;
 using Assets.Resources.Scripts.Deck.Domain;
@@ -129,10 +131,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             foreach (var line in card.Progress)
             {
                 if (line == null) continue;
-                if (line.IsBool)
-                    parts.Add((line.Done ? UiText.QuestBoardLineDone : UiText.QuestBoardLineTodo) + " " + line.Label);
-                else
-                    parts.Add($"{line.Label} {line.Current:0}/{line.Target:0}");
+                parts.Add("<sprite name=\"scroll-text\"> " + QuestProgressText.Format(line, LocalizationUtil.Get,
+                    message => Debug.LogWarning(message)));
             }
             return parts.Count == 0 ? card.Summary : string.Join(" · ", parts);
         }

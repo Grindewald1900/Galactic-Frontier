@@ -4606,6 +4606,152 @@
       "zh": "阵营好感委托池（FactionB），P2 七阵营上线后启用。"
     },
     {
+      "id": "ui.quest_board.fallback",
+      "en": "Complete the objective",
+      "zh": "完成目标"
+    },
+    {
+      "id": "ui.quest_board.qc",
+      "en": "Complete {0} ({1}/{2})",
+      "zh": "完成{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.item",
+      "en": "Hold {0} ({1}/{2})",
+      "zh": "持有{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.region",
+      "en": "Reach {0} ({1}/{2})",
+      "zh": "抵达{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.deck",
+      "en": "Deck objective: {0}",
+      "zh": "编队目标：{0}"
+    },
+    {
+      "id": "ui.quest_board.quest",
+      "en": "Quest objective: {0}",
+      "zh": "任务目标：{0}"
+    },
+    {
+      "id": "ui.quest_board.ship",
+      "en": "Ship objective: {0} ({1}/{2})",
+      "zh": "飞船目标：{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.player",
+      "en": "Player objective: {0} ({1}/{2})",
+      "zh": "玩家目标：{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.idle",
+      "en": "Idle objective: {0} ({1}/{2})",
+      "zh": "挂机目标：{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.feature",
+      "en": "Unlock {0}",
+      "zh": "解锁{0}"
+    },
+    {
+      "id": "ui.quest_board.line",
+      "en": "Build {0} ({1}/{2})",
+      "zh": "建造{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.body",
+      "en": "Survey {0} ({1}/{2})",
+      "zh": "调查{0}（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.credits",
+      "en": "Reach the credit target ({1}/{2})",
+      "zh": "达到信用点目标（{1}/{2}）"
+    },
+    {
+      "id": "ui.quest_board.flag.abyssEdgeWon", "en": "Secure the abyssal edge", "zh": "稳固深渊边缘"
+    },
+    {
+      "id": "ui.quest_board.flag.chapterFormationReady", "en": "Prepare the chapter formation", "zh": "准备章节编队"
+    },
+    {
+      "id": "ui.quest_board.flag.coleFrontAdjusted", "en": "Adjust Cole's position", "zh": "调整科尔的位置"
+    },
+    {
+      "id": "ui.quest_board.flag.craftedOnce", "en": "Craft an item", "zh": "制作一件物品"
+    },
+    {
+      "id": "ui.quest_board.flag.emergencyRecruitDone", "en": "Complete the emergency recruitment", "zh": "完成紧急招募"
+    },
+    {
+      "id": "ui.quest_board.flag.firstBattleWon", "en": "Win the first battle", "zh": "赢得首场战斗"
+    },
+    {
+      "id": "ui.quest_board.flag.formationReady", "en": "Ready the formation", "zh": "准备编队"
+    },
+    {
+      "id": "ui.quest_board.flag.frontierBossWon", "en": "Defeat the frontier boss", "zh": "击败边境首领"
+    },
+    {
+      "id": "ui.quest_board.flag.gatherCycleSettled", "en": "Settle a gathering cycle", "zh": "完成采集循环"
+    },
+    {
+      "id": "ui.quest_board.flag.gatherStartedOrLooted", "en": "Start gathering or claim loot", "zh": "开始采集或领取战利品"
+    },
+    {
+      "id": "ui.quest_board.flag.heldRepairKit", "en": "Hold a repair kit", "zh": "持有维修包"
+    },
+    {
+      "id": "ui.quest_board.flag.miningSignalScanned", "en": "Scan the mining signal", "zh": "扫描采矿信号"
+    },
+    {
+      "id": "ui.quest_board.flag.miningSpurWon", "en": "Clear the mining spur", "zh": "清理采矿支线"
+    },
+    {
+      "id": "ui.quest_board.flag.outerCleanupWon", "en": "Clear the outer belt", "zh": "清理外缘带"
+    },
+    {
+      "id": "ui.quest_board.flag.pendingLootClaimed", "en": "Claim pending loot", "zh": "领取待领取战利品"
+    },
+    {
+      "id": "ui.quest_board.flag.productionLineBuilt", "en": "Build a production line", "zh": "建造生产线"
+    },
+    {
+      "id": "ui.quest_board.flag.prologueWon", "en": "Complete the prologue", "zh": "完成序章"
+    },
+    {
+      "id": "ui.quest_board.flag.rareStocked", "en": "Stock rare materials", "zh": "储备稀有材料"
+    },
+    {
+      "id": "ui.quest_board.flag.riftBeaconRestored", "en": "Restore a rift beacon", "zh": "修复裂隙信标"
+    },
+    {
+      "id": "ui.quest_board.flag.secondSignalHeard", "en": "Hear the second signal", "zh": "听到第二个信号"
+    },
+    {
+      "id": "ui.quest_board.flag.shopTradedOnce", "en": "Complete a shop trade", "zh": "完成一次商店交易"
+    },
+    {
+      "id": "ui.quest_board.flag.midEchoCleared", "en": "Clear the midgame echo", "zh": "清除中段回响"
+    },
+    {
+      "id": "ui.quest_board.flag.midLineTierUpgraded", "en": "Upgrade the production line", "zh": "升级生产线"
+    },
+    {
+      "id": "ui.quest_board.flag.midModulesPushed", "en": "Push the ship modules", "zh": "提升飞船模块"
+    },
+    {
+      "id": "ui.quest_board.flag.midOverchargeCleared", "en": "Clear the overcharge", "zh": "清除过载"
+    },
+    {
+      "id": "ui.quest_board.flag.midRationPrepped", "en": "Prepare rations", "zh": "准备口粮"
+    },
+    {
+      "id": "ui.quest_board.flag.midStaticCleared", "en": "Clear the static", "zh": "清除静电"
+    },
+    {
       "id": "ui.quest_board.line_done",
       "en": "DONE",
       "zh": "完成"
