@@ -6,12 +6,15 @@ using UnityEngine.TextCore.LowLevel;
 namespace Assets.Resources.Scripts.UI.Nexus
 {
     /// <summary>
-    /// Ensures LiberationSans (or the TMP default) can render Simplified Chinese via a
-    /// dynamic Noto Sans SC fallback. No prebaked CJK atlas is checked into the repo.
+    /// Ensures LiberationSans (or the TMP default) can render Simplified Chinese.
+    /// Fallback chain: static Noto Sans SC Medium atlas (bold → Noto Sans SC Bold atlas via the weight table),
+    /// baked from the UI charset subset by GfFontAtlasBaker, then the dynamic Noto Sans SC Regular for any
+    /// glyph outside the charset (player names, new strings).
     /// </summary>
     public static class CjkFontBootstrap
     {
         private const string NotoResourcesPath = "Fonts/NotoSansSC-Regular";
+        public const string StaticMediumPath = "Fonts/TMP/NotoSansSC-Medium SDF";
         private static bool applied;
         private static TMP_FontAsset cjkFallback;
 
@@ -30,21 +33,32 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (primary == null)
                 return;
 
+            TMP_FontAsset staticMedium = UnityEngine.Resources.Load<TMP_FontAsset>(StaticMediumPath);
             TMP_FontAsset fallback = GetOrCreateCjkFallback();
-            if (fallback == null)
+            if (fallback == null && staticMedium == null)
                 return;
 
             if (primary.fallbackFontAssetTable == null)
                 primary.fallbackFontAssetTable = new List<TMP_FontAsset>();
-
-            if (!primary.fallbackFontAssetTable.Contains(fallback))
-                primary.fallbackFontAssetTable.Add(fallback);
-
             if (TMP_Settings.fallbackFontAssets == null)
                 TMP_Settings.fallbackFontAssets = new List<TMP_FontAsset>();
 
-            if (!TMP_Settings.fallbackFontAssets.Contains(fallback))
-                TMP_Settings.fallbackFontAssets.Add(fallback);
+            // Static multi-weight atlas first so UI strings use Medium/Bold; dynamic Regular stays last.
+            if (staticMedium != null)
+            {
+                primary.fallbackFontAssetTable.Remove(staticMedium);
+                primary.fallbackFontAssetTable.Insert(0, staticMedium);
+                TMP_Settings.fallbackFontAssets.Remove(staticMedium);
+                TMP_Settings.fallbackFontAssets.Insert(0, staticMedium);
+            }
+
+            if (fallback != null)
+            {
+                if (!primary.fallbackFontAssetTable.Contains(fallback))
+                    primary.fallbackFontAssetTable.Add(fallback);
+                if (!TMP_Settings.fallbackFontAssets.Contains(fallback))
+                    TMP_Settings.fallbackFontAssets.Add(fallback);
+            }
 
             applied = true;
         }

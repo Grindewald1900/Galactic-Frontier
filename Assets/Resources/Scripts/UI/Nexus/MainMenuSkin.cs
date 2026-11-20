@@ -185,7 +185,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (tmp != null)
             {
                 tmp.text = label;
-                tmp.fontSize = NexusTheme.FontButton;
+                GfScaledText.Attach(tmp, NexusTheme.FontButton);
                 tmp.fontStyle = FontStyles.Bold;
                 tmp.alignment = TextAlignmentOptions.Center;
                 tmp.textWrappingMode = TextWrappingModes.NoWrap;

@@ -67,7 +67,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             bool isZh = LocalizationUtil.IsSimplifiedChinese;
             CreateLanguageButton(root.transform, UiText.LanguageEnglish, new Vector2(28f, 492f), !isZh,
                 () => LocalizationUtil.SetLanguage(SystemLanguage.English));
-            CreateLanguageButton(root.transform, UiText.LanguageChinese, new Vector2(320f, 492f), isZh,
+            // 150 wide: the old 280 pair ran under the developer section at x=360.
+            CreateLanguageButton(root.transform, UiText.LanguageChinese, new Vector2(186f, 492f), isZh,
                 () => LocalizationUtil.SetLanguage(SystemLanguage.ChineseSimplified));
 
             BuildAutosaveSection(root.transform);
@@ -112,6 +113,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             BuildGiftCodeSection(root.transform);
             BuildDebugToggleSection(root.transform);
             BuildBattleVisualSection(root.transform);
+            BuildFontScaleSection(root.transform);
 
             return root;
         }
@@ -715,13 +717,52 @@ namespace Assets.Resources.Scripts.UI.Nexus
             return slider;
         }
 
+        /// <summary>Text size: 100% / 125% / 140%, applied live to every factory label (UiFontScale).</summary>
+        private static void BuildFontScaleSection(Transform parent)
+        {
+            const float y = BattleY + 568f;
+            var section = NexusUiFactory.CreateBox(
+                parent, "Font Scale Section", new Vector2(BattleX - 16f, y), new Vector2(BattleW + 32f, 120f),
+                NexusTheme.Surface, NexusTheme.Border).transform;
+            NexusUiFactory.CreateText(
+                section, "Font Scale Label", UiText.SettingsFontScale,
+                new Vector2(16f, 8f), new Vector2(BattleW, 24f), 14f, NexusTheme.MutedText,
+                TextAlignmentOptions.Left, FontStyles.Bold);
+            NexusUiFactory.CreateText(
+                section, "Font Scale Hint", UiText.SettingsFontScaleHint,
+                new Vector2(16f, 34f), new Vector2(BattleW, 20f), 12f, NexusTheme.DimText);
+
+            float current = UiFontScale.Current;
+            var options = UiFontScaleRules.Options;
+            float chipW = 132f;
+            for (int i = 0; i < options.Length; i++)
+            {
+                float value = options[i];
+                bool on = Mathf.Approximately(value, current);
+                string label = UiFontScaleRules.Percent(value);
+                if (Mathf.Approximately(value, UiFontScaleRules.Default))
+                    label += " " + UiText.SettingsFontScaleDefault;
+                NexusUiFactory.CreateButton(
+                    section, "Font Scale " + UiFontScaleRules.Percent(value), label,
+                    new Vector2(16f + i * (chipW + 8f), 66f), new Vector2(chipW, 40f),
+                    () =>
+                    {
+                        UiFontScale.Set(value);
+                        AppShell.Instance?.RebuildSettingsIfActive();
+                    },
+                    on ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.22f) : NexusTheme.SurfaceRaised,
+                    on ? NexusTheme.Gold : NexusTheme.Text,
+                    13f);
+            }
+        }
+
         private static void CreateLanguageButton(Transform parent, string label, Vector2 position, bool active, UnityEngine.Events.UnityAction onClick)
         {
             Color bg = active
                 ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.18f)
                 : NexusTheme.SurfaceRaised;
             Color fg = active ? NexusTheme.Gold : NexusTheme.Text;
-            NexusUiFactory.CreateButton(parent, $"Lang {label}", label, position, new Vector2(280f, 44f), onClick, bg, fg, 14f);
+            NexusUiFactory.CreateButton(parent, $"Lang {label}", label, position, new Vector2(150f, 44f), onClick, bg, fg, 14f);
         }
 
         private static void BuildAutosaveSection(Transform parent)

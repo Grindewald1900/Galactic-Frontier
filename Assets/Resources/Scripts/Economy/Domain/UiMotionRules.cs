@@ -34,6 +34,12 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public const float ResultBarStaggerSeconds = 0.05f;
         public const float ResultTabSlideSeconds = 0.16f;
 
+        /// <summary>Battle-start banner: dash-in, landing flash, hold, exit (BattleBannerRules.Pose).</summary>
+        public const float BattleBannerDashSeconds = 0.26f;
+        public const float BattleBannerFlashSeconds = 0.1f;
+        public const float BattleBannerHoldSeconds = 0.75f;
+        public const float BattleBannerExitSeconds = 0.22f;
+
         public static bool IsValid(
             float hoverLiftPixels,
             float hoverLiftSeconds,

@@ -60,6 +60,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static readonly Color DimText = Hex("#94A3B8");
 
         // --- Typography (TMP point sizes) ---
+        /// <summary>Global text scale (Settings → Text size). Font* constants are 1.0 design sizes; CreateText multiplies.</summary>
+        public static float FontScale => UiFontScale.Current;
+
         public const float FontHero = 58f;
         public const float FontPageTitle = 22f;
         public const float FontSection = 15f;

@@ -123,7 +123,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (title == null)
                 return;
 
-            title.fontSize = NexusTheme.FontHero * 0.55f;
+            GfScaledText.Attach(title, NexusTheme.FontHero * 0.55f);
             title.fontStyle = FontStyles.Bold;
             title.color = outcome switch
             {
@@ -148,7 +148,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var summary = sub.Find("SummaryText")?.GetComponent<TextMeshProUGUI>();
             if (summary != null)
             {
-                summary.fontSize = NexusTheme.FontBody;
+                GfScaledText.Attach(summary, NexusTheme.FontBody);
                 summary.color = NexusTheme.Text;
                 summary.textWrappingMode = TextWrappingModes.Normal;
                 if (NexusUiFactory.GetRuntimeFont() != null)
@@ -170,7 +170,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 if (label != null)
                 {
                     label.color = NexusTheme.Cyan;
-                    label.fontSize = NexusTheme.FontButtonSmall;
+                    GfScaledText.Attach(label, NexusTheme.FontButtonSmall);
                 }
             }
         }
@@ -194,7 +194,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 label.text = outcome == BattleOutcome.Victory
                     ? UiText.BattleContinue
                     : UiText.BattleReturn;
-                label.fontSize = NexusTheme.FontButton;
+                GfScaledText.Attach(label, NexusTheme.FontButton);
                 label.fontStyle = FontStyles.Bold;
                 if (NexusUiFactory.GetRuntimeFont() != null)
                     label.font = NexusUiFactory.GetRuntimeFont();

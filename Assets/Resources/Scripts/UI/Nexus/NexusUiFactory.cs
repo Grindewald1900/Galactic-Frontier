@@ -115,6 +115,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Ellipsis;
             text.raycastTarget = false;
+            GfScaledText.Attach(text, fontSize);
             return text;
         }
 

@@ -656,6 +656,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
         // Settings
         public static string SettingsTitle => G("ui.settings.title");
         public static string SettingsHint => G("ui.settings.hint");
+        public static string SettingsFontScale => G("ui.settings.font_scale");
+        public static string SettingsFontScaleHint => G("ui.settings.font_scale_hint");
+        public static string SettingsFontScaleDefault => G("ui.settings.font_scale_default");
         public static string SaveCardData => G("ui.settings.save_cards");
         public static string ClearCardsDebug => G("ui.settings.clear_cards");
         public static string ReturnMainMenu => G("ui.settings.return_menu");
@@ -757,6 +760,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string BattleIntentSpecial(int n) => F("ui.battle.intent_special", n);
         public static string BattleEnergyReady(int n) => F("ui.battle.energy_ready", n);
         public static string BattleStatusHint => G("ui.battle.status_hint");
+        public static string BattleStartTitle => G("ui.battle.start_title");
+        public static string BattleStartSubtitle => G("ui.battle.start_subtitle");
         public static string BattleLogHeader => G("ui.battle.log_header");
         public static string BattleLogStart => G("ui.battle.log_start");
         public static string BattleLogRound(int round) => F("ui.battle.log_round", round);
