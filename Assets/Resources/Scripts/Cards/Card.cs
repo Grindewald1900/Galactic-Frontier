@@ -110,6 +110,10 @@ namespace Assets.Resources.Scripts.Cards
         {
             this.cardEntity = cardEntity;
             deathLogged = false;
+            // A reused card view must not keep the previous unit's status effects.
+            var statusVfx = GetComponent<CardStatusVfx>();
+            if (statusVfx != null)
+                statusVfx.ClearAll();
             SetImage(cardEntity);
             SetName(string.IsNullOrEmpty(cardEntity.cardName)
                 ? cardEntity.characterName.ToString()
@@ -198,7 +202,7 @@ namespace Assets.Resources.Scripts.Cards
                 PulseHit();
             StartCoroutine(ApplyDamage(player, damage));
             if (CardEffectManager.Instance != null)
-                CardEffectManager.Instance.SpawnHitEffect(this);
+                CardEffectManager.Instance.SpawnHitEffect(this, damage);
         }
 
         /// <summary>Lightweight Nexus hit feedback (LitMotion shake + scale pulse).</summary>
@@ -570,6 +574,24 @@ namespace Assets.Resources.Scripts.Cards
             Economy.Domain.CardReadabilityRules.HitAnchor(
                 isPlayerCard, rt.rect.width, rt.rect.height, out float x, out float y);
             return rt.TransformPoint(rt.rect.center + new Vector2(x, y));
+        }
+
+        /// <summary>Status VFX anchor in world space: centred at the feet, just above the HP bar.</summary>
+        public Vector3 FeetVfxWorldPosition()
+        {
+            var rt = transform as RectTransform;
+            if (rt == null)
+                return transform.position;
+            Economy.Domain.CardReadabilityRules.FeetAnchor(rt.rect.width, rt.rect.height, out float x, out float y);
+            return rt.TransformPoint(rt.rect.center + new Vector2(x, y));
+        }
+
+        /// <summary>Same anchor as <see cref="FeetVfxWorldPosition"/>, in the parent's local space.</summary>
+        public Vector3 FeetVfxLocalPosition()
+        {
+            if (transform.parent == null)
+                return transform.localPosition;
+            return transform.parent.InverseTransformPoint(FeetVfxWorldPosition());
         }
 
         /// <summary>Same anchor as <see cref="HitVfxWorldPosition"/>, in the parent's local space.</summary>

@@ -19,6 +19,8 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public const float WorldHitEffectAlpha = 0.5f;
         public const float HitEdgeInset = 0.06f;
         public const float HitEdgeHeight = 0.62f;
+        // Status VFX: centred at the feet, ~22% of the card height from the bottom (just above the HP bar).
+        public const float FeetHeight = 0.22f;
 
         // Bars render on a nested canvas this many orders above the card canvas (above hit VFX).
         public const int BarSortingOffset = 2;
@@ -61,6 +63,13 @@ namespace Assets.Resources.Scripts.Economy.Domain
             float side = isPlayerCard ? 1f : -1f;
             x = side * width * (0.5f - HitEdgeInset);
             y = height * (HitEdgeHeight - 0.5f);
+        }
+
+        /// <summary>Status VFX anchor relative to the card centre: centred, at the feet above the HP bar.</summary>
+        public static void FeetAnchor(float width, float height, out float x, out float y)
+        {
+            x = 0f;
+            y = height * (FeetHeight - 0.5f);
         }
 
         /// <summary>

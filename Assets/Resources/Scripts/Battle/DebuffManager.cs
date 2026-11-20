@@ -53,6 +53,20 @@ namespace Assets.Resources.Scripts.Battle
             UpdateDebuffUI();
             if (isNew)
                 PulseNewestIcon();
+            owner = card;
+            SyncStatusVfx();
+        }
+
+        Card owner;
+
+        /// <summary>Persistent feet VFX mirror the live debuff list (added, expired or cleared).</summary>
+        void SyncStatusVfx()
+        {
+            if (owner == null)
+                owner = GetComponentInParent<Card>();
+            if (owner == null)
+                return;
+            CardStatusVfx.For(owner).Sync(currentDebuffs);
         }
 
         void PulseNewestIcon()
@@ -79,6 +93,7 @@ namespace Assets.Resources.Scripts.Battle
                 }
             }
             UpdateDebuffUI();
+            SyncStatusVfx();
         }
 
         private void UpdateDebuffUI()

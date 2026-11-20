@@ -11,6 +11,14 @@ namespace GalacticFrontier.Tests.EditMode
     {
         [TestCase("Prefabs/UI/VFX/vfx_play_trail_hit")]
         [TestCase("Prefabs/UI/VFX/vfx_resource_gain")]
+        [TestCase("Prefabs/Effect/Bleeding")]
+        [TestCase("Prefabs/Effect/Burning")]
+        [TestCase("Prefabs/Effect/Electrified")]
+        [TestCase("Prefabs/Effect/Explosion")]
+        [TestCase("Prefabs/Effect/Frozen")]
+        [TestCase("Prefabs/Effect/Impact")]
+        [TestCase("Prefabs/Effect/Poisoned")]
+        [TestCase("Prefabs/Effect/Radiated")]
         public void VelocityOverLifetime_AxesShareOneCurveMode(string resourcePath)
         {
             var prefab = Resources.Load<GameObject>(resourcePath);
