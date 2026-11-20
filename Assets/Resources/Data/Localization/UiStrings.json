@@ -2421,6 +2421,21 @@
       "zh": "敌方"
     },
     {
+      "id": "ui.battle.winrate_estimate",
+      "en": "EST.",
+      "zh": "预估"
+    },
+    {
+      "id": "ui.battle.winrate_victory",
+      "en": "VICTORY",
+      "zh": "胜利"
+    },
+    {
+      "id": "ui.battle.winrate_defeat",
+      "en": "DEFEAT",
+      "zh": "失败"
+    },
+    {
       "id": "ui.battle.intent_idle",
       "en": "Intent: charging…",
       "zh": "意图：蓄力中…"

@@ -36,12 +36,26 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private Image speedChipUnderline;
         private MotionHandle speedChipMotion;
         private float shownSpeed = -1f;
-        private TextMeshProUGUI allyHpLabel;
-        private TextMeshProUGUI enemyHpLabel;
         private TextMeshProUGUI intentLabel;
         private TextMeshProUGUI energyLabel;
-        private Image allyHpFill;
-        private Image enemyHpFill;
+        // P1 #4 win-rate bar (replaces the two side-total HP bars).
+        private RectTransform winBar;
+        private Image winAllyFill;
+        private Image winEnemyFill;
+        private RectTransform winDivider;
+        private Image winDividerImage;
+        private Image winFlash;
+        private RectTransform winTagPill;
+        private bool winPreviewHold;
+        private TextMeshProUGUI winAllyCaption;
+        private TextMeshProUGUI winEnemyCaption;
+        private TextMeshProUGUI winAllyPct;
+        private TextMeshProUGUI winEnemyPct;
+        private TextMeshProUGUI winTag;
+        private float winShownFill = 0.5f;
+        private MotionHandle winFillMotion;
+        private MotionHandle winFlashMotion;
+        private BattleWinRateTracker winTracker;
         private RectTransform chromeRect;
         private RectTransform logPanel;
         private RectTransform logContent;
@@ -364,14 +378,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 NexusTheme.MutedText);
         }
 
-        /// <summary>Team HP: ally bar from the left, enemy bar mirrored from the right; 12px bars, 14px numbers.</summary>
+        /// <summary>
+        /// P1 #4 win-rate bar: green ally share from the left, red enemy share from the right, percentages at both
+        /// ends, a divider at the split that flashes on a reversal. Stretches with the strip (log open/closed, 4:3).
+        /// </summary>
         private void BuildTeamStrip(Transform chrome)
         {
             float h = BattleLayoutRules.TeamStripHeight;
             float bottom = BattleLayoutRules.StatusBarHeight;
-            float barH = BattleLayoutRules.TeamBarHeight;
-            float barW = BattleLayoutRules.TeamBarWidth;
-            float barTop = (h - barH) * 0.5f;
             var strip = NexusUiFactory.CreatePanel(
                 chrome,
                 "Team Strip",
@@ -385,56 +399,275 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 strip.transform, "Rule", NexusTheme.Border,
                 new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -1f), Vector2.zero, false);
 
-            NexusUiFactory.CreateText(
+            Color ally = Hex(WinRateBarRules.AllyHex, NexusTheme.Green);
+            Color enemy = Hex(WinRateBarRules.EnemyHex, NexusTheme.Red);
+            winAllyCaption = NexusUiFactory.CreateText(
                 strip.transform, "AllyCaption", UiText.BattleTeamAlly,
-                new Vector2(16f, 0f), new Vector2(64f, h), NexusTheme.FontBodySmall, NexusTheme.Cyan,
+                Vector2.zero, new Vector2(44f, h), WinRateBarRules.CaptionFontSize, ally,
                 TextAlignmentOptions.Left, FontStyles.Bold);
-            bool bossFight = GfBattleHpBar.IsCurrentBossEncounter();
-            allyHpFill = CreateTeamBar(strip.transform, "AllyTrack", new Vector2(84f, barTop), new Vector2(barW, barH),
-                TeamBarColor(false, bossFight), false);
-            allyHpLabel = NexusUiFactory.CreateText(
-                strip.transform, "AllyHp", "100%",
-                new Vector2(84f + barW + 10f, 0f), new Vector2(90f, h),
-                BattleLayoutRules.TeamNumberFontSize, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
-
-            var enemyCaption = NexusUiFactory.CreateText(
+            winAllyPct = NexusUiFactory.CreateText(
+                strip.transform, "AllyWinRate", "--",
+                Vector2.zero, new Vector2(64f, h), WinRateBarRules.PercentFontSize, ally,
+                TextAlignmentOptions.Left, FontStyles.Bold);
+            winEnemyCaption = NexusUiFactory.CreateText(
                 strip.transform, "EnemyCaption", UiText.BattleTeamEnemy,
-                Vector2.zero, new Vector2(64f, h), NexusTheme.FontBodySmall, NexusTheme.Red,
+                Vector2.zero, new Vector2(44f, h), WinRateBarRules.CaptionFontSize, enemy,
                 TextAlignmentOptions.Right, FontStyles.Bold);
-            PlaceTopRight(enemyCaption.rectTransform, 16f, 0f);
-            enemyHpFill = CreateTeamBar(strip.transform, "EnemyTrack", Vector2.zero, new Vector2(barW, barH),
-                TeamBarColor(true, bossFight), true);
-            PlaceTopRight(enemyHpFill.transform.parent as RectTransform, 84f, barTop);
-            enemyHpLabel = NexusUiFactory.CreateText(
-                strip.transform, "EnemyHp", "100%",
-                Vector2.zero, new Vector2(90f, h),
-                BattleLayoutRules.TeamNumberFontSize, NexusTheme.Text, TextAlignmentOptions.Right, FontStyles.Bold);
-            PlaceTopRight(enemyHpLabel.rectTransform, 84f + barW + 10f, 0f);
+            winEnemyPct = NexusUiFactory.CreateText(
+                strip.transform, "EnemyWinRate", "--",
+                Vector2.zero, new Vector2(64f, h), WinRateBarRules.PercentFontSize, enemy,
+                TextAlignmentOptions.Right, FontStyles.Bold);
+
+            var barGo = new GameObject("WinRate Bar", typeof(RectTransform));
+            barGo.transform.SetParent(strip.transform, false);
+            winBar = (RectTransform)barGo.transform;
+            winBar.anchorMin = new Vector2(0f, 0.5f);
+            winBar.anchorMax = new Vector2(1f, 0.5f);
+            winBar.pivot = new Vector2(0.5f, 0.5f);
+            winBar.sizeDelta = new Vector2(0f, WinRateBarRules.BarHeight);
+
+            winEnemyFill = StretchImage(winBar, "Enemy", enemy);
+            winAllyFill = StretchImage(winBar, "Ally", ally);
+            // Sprite-less Image ignores Filled mode, so the ally share is the fill rect's right anchor.
+            winAllyFill.rectTransform.anchorMax = new Vector2(winShownFill, 1f);
+            var frame = NexusUiFactory.CreatePanel(winBar, "Frame", new Color(0f, 0f, 0f, 0f),
+                Vector2.zero, Vector2.one, new Vector2(-1f, -1f), new Vector2(1f, 1f), false);
+            var outline = frame.AddComponent<Outline>();
+            outline.effectColor = NexusTheme.WithAlpha(NexusTheme.Border, 0.9f);
+            outline.effectDistance = new Vector2(1f, -1f);
+
+            var dividerGo = new GameObject("Divider", typeof(RectTransform), typeof(Image));
+            dividerGo.transform.SetParent(winBar, false);
+            winDivider = (RectTransform)dividerGo.transform;
+            winDivider.pivot = new Vector2(0.5f, 0.5f);
+            winDivider.sizeDelta = new Vector2(WinRateBarRules.DividerWidth, WinRateBarRules.BarHeight + 8f);
+            winDividerImage = dividerGo.GetComponent<Image>();
+            winDividerImage.color = NexusTheme.Background;
+            winDividerImage.raycastTarget = false;
+            var flashGo = new GameObject("Swing Flash", typeof(RectTransform), typeof(Image));
+            flashGo.transform.SetParent(winDivider, false);
+            var flashRt = (RectTransform)flashGo.transform;
+            flashRt.anchorMin = flashRt.anchorMax = new Vector2(0.5f, 0.5f);
+            flashRt.sizeDelta = new Vector2(WinRateBarRules.FlashWidth, WinRateBarRules.BarHeight + 16f);
+            winFlash = flashGo.GetComponent<Image>();
+            winFlash.color = new Color(1f, 1f, 1f, 0f);
+            winFlash.raycastTarget = false;
+
+            // Dark pill so EST. / VICTORY / DEFEAT stay legible on top of either fill colour.
+            var pillGo = new GameObject("Tag Pill", typeof(RectTransform), typeof(Image), typeof(Outline));
+            pillGo.transform.SetParent(winBar, false);
+            winTagPill = (RectTransform)pillGo.transform;
+            winTagPill.anchorMin = winTagPill.anchorMax = winTagPill.pivot = new Vector2(0.5f, 0.5f);
+            winTagPill.anchoredPosition = Vector2.zero;
+            winTagPill.sizeDelta = new Vector2(64f, WinRateBarRules.BarHeight + 6f);
+            var pillImg = pillGo.GetComponent<Image>();
+            pillImg.color = NexusTheme.WithAlpha(NexusTheme.Background, 0.92f);
+            pillImg.raycastTarget = false;
+            pillGo.GetComponent<Outline>().effectDistance = new Vector2(1f, -1f);
+            winTag = NexusUiFactory.CreateText(
+                winTagPill, "Tag", "", Vector2.zero, new Vector2(160f, WinRateBarRules.BarHeight + 6f),
+                WinRateBarRules.TagFontSize, NexusTheme.Text, TextAlignmentOptions.Center, FontStyles.Bold);
+            var tagRt = winTag.rectTransform;
+            tagRt.anchorMin = Vector2.zero;
+            tagRt.anchorMax = Vector2.one;
+            tagRt.offsetMin = tagRt.offsetMax = Vector2.zero;
+            pillGo.SetActive(false);
+
+            SetWinFill(winShownFill);
+            ApplyWinBarLayout();
+            UiFontScale.Changed += ApplyWinBarLayout;
+            BindWinRateTracker();
         }
 
-        private static Image CreateTeamBar(Transform parent, string name, Vector2 position, Vector2 size, Color color, bool fromRight)
+        private static Image StretchImage(Transform parent, string name, Color color)
         {
-            var track = NexusUiFactory.CreateBox(
-                parent, name, position, size, NexusTheme.WithAlpha(NexusTheme.Border, 0.6f));
-            var fill = NexusUiFactory.CreateBox(track.transform, "Fill", Vector2.zero, size, color).GetComponent<Image>();
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.fillOrigin = fromRight ? 1 : 0;
-            fill.fillAmount = 1f;
-            var rt = fill.rectTransform;
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
-            return fill;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var img = go.GetComponent<Image>();
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
         }
 
-        /// <summary>Side-total bar colour: shared HP green; the enemy total is boss crimson in boss fights.</summary>
-        private static Color TeamBarColor(bool enemySide, bool bossFight) =>
-            ColorUtility.TryParseHtmlString(
-                Assets.Resources.Scripts.World.Domain.BattleHpBarRules.TeamBarHex(enemySide, bossFight), out var c)
-                ? c
-                : NexusTheme.Green;
+        private static Color Hex(string hex, Color fallback) =>
+            ColorUtility.TryParseHtmlString(hex, out var c) ? c : fallback;
+
+        /// <summary>End blocks widen with the global font scale; the bar takes whatever the strip leaves.</summary>
+        private void ApplyWinBarLayout()
+        {
+            if (winBar == null)
+                return;
+            float scale = UiFontScale.Current;
+            float width = chromeRect != null && chromeRect.rect.width > 0f ? chromeRect.rect.width : 1920f;
+            float inset = WinRateBarRules.BarInset(width, scale);
+            winBar.offsetMin = new Vector2(inset, winBar.offsetMin.y);
+            winBar.offsetMax = new Vector2(-inset, winBar.offsetMax.y);
+            winBar.sizeDelta = new Vector2(-2f * inset, WinRateBarRules.BarHeight);
+            winBar.anchoredPosition = Vector2.zero;
+
+            float block = inset - WinRateBarRules.SideMargin - WinRateBarRules.SideGap;
+            float captionW = Mathf.Round(block * 0.4f);
+            float pctW = block - captionW;
+            float h = BattleLayoutRules.TeamStripHeight;
+            PlaceLeft(winAllyCaption, WinRateBarRules.SideMargin, captionW, h);
+            PlaceLeft(winAllyPct, WinRateBarRules.SideMargin + captionW, pctW, h);
+            PlaceRight(winEnemyCaption, WinRateBarRules.SideMargin, captionW, h);
+            PlaceRight(winEnemyPct, WinRateBarRules.SideMargin + captionW, pctW, h);
+        }
+
+        private static void PlaceLeft(TextMeshProUGUI text, float x, float w, float h)
+        {
+            if (text == null) return;
+            var rt = text.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = new Vector2(x, 0f);
+            rt.sizeDelta = new Vector2(w, h);
+        }
+
+        private static void PlaceRight(TextMeshProUGUI text, float right, float w, float h)
+        {
+            if (text == null) return;
+            var rt = text.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(1f, 1f);
+            rt.anchoredPosition = new Vector2(-right, 0f);
+            rt.sizeDelta = new Vector2(w, h);
+        }
+
+        private void SetWinFill(float fill)
+        {
+            winShownFill = fill;
+            if (winAllyFill != null)
+                winAllyFill.rectTransform.anchorMax = new Vector2(fill, 1f);
+            if (winDivider != null)
+            {
+                winDivider.anchorMin = winDivider.anchorMax = new Vector2(fill, 0.5f);
+                winDivider.anchoredPosition = Vector2.zero;
+            }
+        }
+
+        /// <summary>Subscribe to the live tracker (it appears when BattleController starts the fight).</summary>
+        private void BindWinRateTracker()
+        {
+            var tracker = BattleWinRateTracker.Instance;
+            if (winTracker == tracker && winTracker != null)
+                return;
+            UnbindWinRateTracker();
+            if (tracker == null)
+                return;
+            winTracker = tracker;
+            winTracker.WinRateChanged += OnWinRateChanged;
+            OnWinRateChanged(winTracker.CurrentWinRate);
+        }
+
+        private void UnbindWinRateTracker()
+        {
+            if (!ReferenceEquals(winTracker, null))
+                winTracker.WinRateChanged -= OnWinRateChanged;
+            winTracker = null;
+        }
+
+        private void OnEnable() => BindWinRateTracker();
+
+        private void OnDisable() => UnbindWinRateTracker();
+
+        /// <summary>Captures/review: push a snapshot as if the tracker had published it.</summary>
+        /// <summary>Capture/debug: show a snapshot and hold it (live tracker updates are ignored until released).</summary>
+        public void PreviewWinRate(BattleWinRateSnapshot snapshot)
+        {
+            winPreviewHold = true;
+            ApplyWinRate(snapshot);
+        }
+
+        /// <summary>Drop a <see cref="PreviewWinRate"/> hold and show the live tracker value again.</summary>
+        public void ReleaseWinRatePreview()
+        {
+            winPreviewHold = false;
+            if (winTracker != null)
+                ApplyWinRate(winTracker.CurrentWinRate);
+        }
+
+        private void OnWinRateChanged(BattleWinRateSnapshot s)
+        {
+            if (!winPreviewHold)
+                ApplyWinRate(s);
+        }
+
+        private void ApplyWinRate(BattleWinRateSnapshot s)
+        {
+            if (winBar == null)
+                return;
+            bool has = WinRateBarRules.HasData(s.AllyWinRate, s.IsPriorEstimate, s.IsFinal, s.SampleCount, s.TurnIndex);
+            float target = WinRateBarRules.AllyFill(s.AllyWinRate, s.IsFinal, has);
+            int allyPct = s.IsFinal || !has ? WinRateBarRules.AllyPercent(target) : Mathf.Clamp(s.AllyPercent, 1, 99);
+            winAllyPct.text = WinRateBarRules.PercentLabel(allyPct, s.IsPriorEstimate, has);
+            winEnemyPct.text = WinRateBarRules.PercentLabel(100 - allyPct, s.IsPriorEstimate, has);
+
+            float alpha = WinRateBarRules.FillAlpha(s.IsPriorEstimate, has);
+            winAllyFill.color = NexusTheme.WithAlpha(winAllyFill.color, alpha);
+            winEnemyFill.color = NexusTheme.WithAlpha(winEnemyFill.color, alpha);
+            winDivider.gameObject.SetActive(WinRateBarRules.ShowDivider(s.IsFinal));
+
+            var tag = WinRateBarRules.Tag(s.IsPriorEstimate, s.IsFinal, s.AllyWinRate, has);
+            Color tagColor = NexusTheme.Text;
+            switch (tag)
+            {
+                case WinRateBarTag.Estimate: winTag.text = UiText.BattleWinRateEstimate; break;
+                case WinRateBarTag.Victory: winTag.text = UiText.BattleWinRateVictory; tagColor = Hex(WinRateBarRules.AllyHex, NexusTheme.Green); break;
+                case WinRateBarTag.Defeat: winTag.text = UiText.BattleWinRateDefeat; tagColor = Hex(WinRateBarRules.EnemyHex, NexusTheme.Red); break;
+                default: winTag.text = ""; break;
+            }
+            winTag.color = tagColor;
+            if (winTagPill != null)
+            {
+                winTagPill.gameObject.SetActive(tag != WinRateBarTag.None);
+                winTagPill.GetComponent<Outline>().effectColor = NexusTheme.WithAlpha(tagColor, 0.7f);
+                winTagPill.sizeDelta = new Vector2(Mathf.Max(48f, winTag.GetPreferredValues(winTag.text).x + 16f),
+                    WinRateBarRules.BarHeight + 6f);
+            }
+
+            if (winFillMotion.IsActive())
+                winFillMotion.Cancel();
+            float seconds = GfUiMotion.Theme != null ? GfUiMotion.Theme.WinRateFillSeconds : UiMotionRules.WinRateFillSeconds;
+            if (Mathf.Approximately(winShownFill, target) || seconds <= 0f)
+                SetWinFill(target);
+            else
+                winFillMotion = LMotion.Create(winShownFill, target, seconds)
+                    .WithEase(Ease.OutCubic)
+                    .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                    .Bind(SetWinFill)
+                    .AddTo(gameObject);
+
+            if (WinRateBarRules.ShouldFlash(s.IsSwing, s.Delta, s.IsFinal, s.IsPriorEstimate))
+                PlaySwingFlash();
+        }
+
+        private void PlaySwingFlash()
+        {
+            if (winFlash == null)
+                return;
+            if (winFlashMotion.IsActive())
+                winFlashMotion.Cancel();
+            float seconds = GfUiMotion.Theme != null ? GfUiMotion.Theme.WinRateFlashSeconds : UiMotionRules.WinRateFlashSeconds;
+            winFlashMotion = LMotion.Create(0f, 1f, seconds)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .Bind(u => { if (winFlash != null) winFlash.color = new Color(1f, 1f, 1f, WinRateBarRules.FlashAlpha(u)); })
+                .AddTo(gameObject);
+        }
+
+        /// <summary>Freeze the reversal flash at its peak (captures).</summary>
+        public void PreviewSwingFlashPeak()
+        {
+            if (winFlashMotion.IsActive())
+                winFlashMotion.Cancel();
+            if (winFlash != null)
+                winFlash.color = Color.white;
+        }
 
         private void StyleCardBars()
         {
@@ -478,14 +711,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 }
             }
 
-            float allyRatio = UiChromeRules.AggregateHpRatio(allyCur, allyMax);
-            float enemyRatio = UiChromeRules.AggregateHpRatio(enemyCur, enemyMax);
-            if (allyHpFill != null) allyHpFill.fillAmount = allyRatio;
-            if (enemyHpFill != null) enemyHpFill.fillAmount = enemyRatio;
-            if (allyHpLabel != null)
-                allyHpLabel.text = $"{Mathf.RoundToInt(allyRatio * 100f)}%";
-            if (enemyHpLabel != null)
-                enemyHpLabel.text = $"{Mathf.RoundToInt(enemyRatio * 100f)}%";
+            // Side totals now feed only energy/intent; the strip shows the live win rate (P1 #4).
+            if (winTracker == null)
+                BindWinRateTracker();
             if (energyLabel != null)
                 energyLabel.text = UiText.BattleEnergyReady(energyReady);
             if (intentLabel != null)
@@ -1006,6 +1234,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 logContent.sizeDelta = new Vector2(open, 0f);
             if (logOpen && !logMotion.IsActive())
                 ApplyLogWidth(open);
+            ApplyWinBarLayout();
         }
 
         private void ToggleLog()
@@ -1073,6 +1302,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 logMotion.Cancel();
             if (speedChipMotion.IsActive())
                 speedChipMotion.Cancel();
+            UiFontScale.Changed -= ApplyWinBarLayout;
+            UnbindWinRateTracker();
             BattleLog.Appended -= OnLogAppended;
             BattleLog.Cleared -= OnLogCleared;
         }

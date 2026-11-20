@@ -756,6 +756,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string BattleReturn => G("ui.battle.return");
         public static string BattleTeamAlly => G("ui.battle.team_ally");
         public static string BattleTeamEnemy => G("ui.battle.team_enemy");
+        public static string BattleWinRateEstimate => G("ui.battle.winrate_estimate");
+        public static string BattleWinRateVictory => G("ui.battle.winrate_victory");
+        public static string BattleWinRateDefeat => G("ui.battle.winrate_defeat");
         public static string BattleIntentIdle => G("ui.battle.intent_idle");
         public static string BattleIntentSpecial(int n) => F("ui.battle.intent_special", n);
         public static string BattleEnergyReady(int n) => F("ui.battle.energy_ready", n);

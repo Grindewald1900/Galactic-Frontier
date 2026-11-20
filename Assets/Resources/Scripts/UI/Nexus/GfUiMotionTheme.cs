@@ -46,6 +46,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public float BattleBannerHoldSeconds = UiMotionRules.BattleBannerHoldSeconds;
         public float BattleBannerExitSeconds = UiMotionRules.BattleBannerExitSeconds;
 
+        [Header("Battle win-rate bar")]
+        public float WinRateFillSeconds = UiMotionRules.WinRateFillSeconds;
+        public float WinRateFlashSeconds = UiMotionRules.WinRateFlashSeconds;
+
         [Header("Battle log drawer")]
         public float BattleLogSlideSeconds = BattleLayoutRules.LogSlideSeconds;
 
@@ -90,6 +94,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             BattleBannerFlashSeconds = UiMotionRules.BattleBannerFlashSeconds;
             BattleBannerHoldSeconds = UiMotionRules.BattleBannerHoldSeconds;
             BattleBannerExitSeconds = UiMotionRules.BattleBannerExitSeconds;
+            WinRateFillSeconds = UiMotionRules.WinRateFillSeconds;
+            WinRateFlashSeconds = UiMotionRules.WinRateFlashSeconds;
         }
     }
 }

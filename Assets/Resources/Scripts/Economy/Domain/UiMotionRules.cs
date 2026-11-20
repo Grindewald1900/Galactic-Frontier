@@ -40,6 +40,10 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public const float BattleBannerHoldSeconds = 0.75f;
         public const float BattleBannerExitSeconds = 0.22f;
 
+        /// <summary>Bottom win-rate bar: fill/divider glide and the reversal flash on the centre line.</summary>
+        public const float WinRateFillSeconds = 0.3f;
+        public const float WinRateFlashSeconds = 0.6f;
+
         public static bool IsValid(
             float hoverLiftPixels,
             float hoverLiftSeconds,
