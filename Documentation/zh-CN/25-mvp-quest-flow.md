@@ -1,33 +1,35 @@
 # MVP 任务流程总表
 
-> 文档版本：v1.2  
-> 文档类型：**内容契约（任务权威）**  
+> 文档版本：v2.0  
+> 文档类型：**内容契约（任务总表入口）**  
 > 实现状态见 [PRODUCT-STATUS.md](PRODUCT-STATUS.md)。  
+> 完整 V2 契约、75 条任务表与旧→新映射：[30-p1-quest-rework.md](30-p1-quest-rework.md)  
 > 上级约束：[02-core-product-design.md](02-core-product-design.md) §16、[03-worldbuilding.md](03-worldbuilding.md)  
-> 分系统细则：[17-sector-and-onboarding.md](17-sector-and-onboarding.md)（`onboarding_v1`）、[24-early-chapter-experience.md](24-early-chapter-experience.md)（`chapter_v1` 分镜）、[13-region-and-ship.md](13-region-and-ship.md) / [20-stellar-map-and-navigation.md](20-stellar-map-and-navigation.md)（远征阶段）  
-> 更新日期：2026-11-15（midgame：第 4–6 章大纲；第 1–3 章与真分叉对齐）
+> 分系统细则：[17-sector-and-onboarding.md](17-sector-and-onboarding.md)、[24-early-chapter-experience.md](24-early-chapter-experience.md)（首章分镜）、[13-region-and-ship.md](13-region-and-ship.md) / [20-stellar-map-and-navigation.md](20-stellar-map-and-navigation.md)（远征阶段）  
+> 更新日期：2026-11-21（V2 五分类；旧 CH/OB/EX/LP/SH 表保留为对照）
 
-本文是 MVP **全部任务**的唯一总表：编号、类型、描述、奖励、触发、完成、依赖。  
-权威实现：`QuestCatalog.cs`。叙事口吻以 `03` 为准；完成判定与奖励数值以本文与 Catalog 同步为准。  
-校验：`unity command gf validate_quests` / `Tools → Galactic Frontier → Debug → Validate Quest Catalog`（`QuestCatalogValidator`）。
+当前权威目录是 `Assets/Resources/Data/Quests.json`（75 条），运行时是 `QuestServiceV2`（`IQuestBoard`）。  
+编号、类型、奖励、触发与完成条件以 [30](30-p1-quest-rework.md) 与 JSON 为准。叙事口吻以 `03` 为准。  
+旧 `QuestCatalog.cs` 只服务于存档迁移与 `LegacyQuestBridge`，不再作为新任务的定义源。  
+校验：V2 用 `QuestCatalogValidatorV2`（EditMode `QuestCatalogV2ValidatorTests`）；旧目录对照仍可用 `unity command gf validate_quests`。
 
 ---
 
 ## 1. 目标长度与任务量
 
-| 指标 | MVP 默认 |
+| 指标 | 当前默认（V2） |
 | --- | --- |
 | 首圈体验 | **约 3 小时**有向目标（第 1–3 章）；中后期再 **约 4–6 小时**（第 4–6 章） |
 | 内容容器 | 1 星域 `sector_frontier_vii` × 6 战斗节点（阶段合计 **43** 场）；第 4–6 章复用同星域汇合/工业，不开第二星域地图 |
-| 有向任务数 | **51**（第 1–3 章）+ **12** 剧情（第 4 完整 4 + 第 5–6 完整 8）= **63** 条定义（不含循环重复实例） |
-| 并行上限 | 1 条剧情 Active + 1 条远征环 Active + 最多 **2** 条循环任务 Active |
-| 追踪器 | **只强调一个「当前主目标」**（Story）；OB 折成勾选；远征显示节点进度条 |
-| 首圈终点 | 边境锚点航标恢复（`CH-10`）+ 新手航线 Claim 完毕 |
-| 中后期终点 | `CH-18` 第二前沿信号（叙事收束，不传送第二星域） |
+| 任务定义 | **75** 条：主线 16 · 生产 12 · 采集 16 · 探索 19 · NPC 12（其中 P1-Ready 63、P1-Adapted 7、P2-Reserved 5）。63 条旧任务均有去向，见 [30](30-p1-quest-rework.md) §4 |
+| 可见可领取 | 每个分类最多 **3** 条 Available 展示，其余排队；Active / Completable 不占此名额、始终可见 |
+| 追踪器 | 玩家自选，最多 **3** 条；**没有**强制「当前主目标」。舰桥另有只读「当前主线」卡（第一条 Active 或 Completable 的 Main） |
+| 首圈终点 | 边境锚点相关主线（旧 `CH-10`，现见 [30](30-p1-quest-rework.md) 主线骨架 M-xx）+ 教学门控链领取完毕 |
+| 中后期终点 | 旧 `CH-22` / 现主线末段「第二前沿信号」（叙事收束，不传送第二星域） |
 
-任务不是「一场战斗一条剧情」。战斗阶段由 `NodeCampaignCatalog` 承载；任务层只在**教学、叙事拐点、开挂机、修航标、舰船门、循环资源、中后期工业**上给可追踪目标。
+任务不是「一场战斗一条剧情」。战斗阶段由 `NodeCampaignCatalog` 承载；任务层只在**教学、叙事拐点、开挂机、修航标、舰船门、循环资源、中后期工业**上给可追踪目标。游离中后期遭遇（`enc_mid_static` 等）由主线任务卡 `launchEncounter` 出击。
 
-### 1.1 第 1–3 章主线流程表（权威）
+### 1.1 第 1–3 章主线流程表（旧编号对照，内容仍有效）
 
 | 章 | 时间 | 主线 | 教学意图 | 关键奖励 | 前置 |
 | --- | --- | --- | --- | --- | --- |
@@ -52,7 +54,7 @@
 | 第 3 章分叉 | 90–180 min | `CH-08`…`CH-10`（OB-05 勾选）+ 中段远征 | 真分叉、补给、商店、锚点 Boss |
 | 循环填充 | 全程可并行 | `LP-*` | 同一难度重复刷取，服务升级而非推主线 |
 
-### 1.2 第 4–6 章大纲（midgame，权威）
+### 1.2 第 4–6 章大纲（midgame，旧编号对照）
 
 仍在 **第七前沿** 内：不新开星域地图。目标是把「打开锁」之后的汇合、工业与稀有沉接成可读主脊骨；经济细则见 [15-economy.md](15-economy.md) §0.2。
 
@@ -115,21 +117,33 @@
 
 ## 2. 类型与编号
 
-### 2.1 类型
+### 2.1 类型（V2）
 
-| 类型码 | 名称 | 重复 | 难度 | 说明 |
-| --- | --- | --- | --- | --- |
-| `Onboarding` | 系统教学 | 一次 | 固定 | `onboarding_v1`；Claim 推进功能解锁 |
-| `Story` | 剧情主链 | 一次 | 随章递增 | `chapter_v1`；Claim 可镜像教学步骤 |
-| `Expedition` | 多环远征 | 每环一次 | **层层递增** | 每节点 3 环：采集解锁 → 战斗挂机 → 航标恢复 |
-| `Loop` | 循环任务 | 可重复 | **同区一致** | 模板相同；换区只换掉落，不换规则 |
-| `Ship` | 舰船门 | 一次 | 层层递增 | 为下一区硬门准备模块等级 |
+| 类型码 | 名称 | 重复 | 说明 |
+| --- | --- | --- | --- |
+| `Main` | 主线 | 一次 | 唯一强制链；M-01～M-08 等可 `autoAccept`。显示编号 `M-nn`，内部 id 如 `m01_runaway` |
+| `Production` | 生产 | 一次或可重复 | 制造 / 产线；分类标签依赖 `feat_crafting` |
+| `Gathering` | 采集 | 一次或可重复 | 采集周期；G-01 出现前，任务页隐藏该分类 |
+| `Exploration` | 探索 | 一次或可重复 | 远征环与兴趣点调查并入此类；标签依赖 `feat_explore` |
+| `Npc` | NPC | 一次或可重复 | 委托 / 交易 / 角色相关；标签依赖 `feat_market` |
+
+旧类型 `Onboarding` / `Story` / `Expedition` / `Loop` / `Ship` 已全部映射进上表（教学拆入各分类第一条，剧情留在主线，远征并入探索，循环改为可重复采集/生产，舰船门改为 NPC 或生产）。穷举映射见 [30](30-p1-quest-rework.md) §4.1。
 
 ### 2.2 编号规则
 
 ```text
+M-nn    主线     m##_…
+P-nn    生产     p##_…
+G-nn    采集     g##_…
+E-nn    探索     e##_…
+N-nn    NPC      n##_…
+```
+
+旧编号（仍出现在下文对照表与 `legacyIds` 中）：
+
+```text
 OB-nn          教学          ob_*
-CH-nn          剧情          ch1_*
+CH-nn          剧情          ch1_* / ch*
 EX-{node}-Rn   远征第 n 环   ex_{node}_r{n}
 LP-{kind}-{node} 循环        lp_{kind}_{node}
 SH-nn          舰船          sh_*
@@ -137,25 +151,30 @@ SH-nn          舰船          sh_*
 
 `node`：`outer` / `mining` / `rift` / `abyss` / `convoy` / `anchor`。
 
-### 2.3 状态机（所有一次型任务共用）
+### 2.3 状态机（V2，一次型与可重复共用骨架）
 
-`Locked` → `Active`（触发满足）→ `Ready`（完成条件满足）→ `Claimed`。
+`Hidden` → `Available`（trigger 为真）→ `Active`（玩家接取，或 `autoAccept`）→ `Completable`（goal 为真）→ `Claimed`。
 
-- 完成条件必须可观测（存档字段或服务事件），禁止「只点领取」。
-- Claim 发奖；满仓进 Pending Loot（与 `14` 一致）。
-- 循环任务 Claim 后立刻可再次 Active（无冷却）；同模板同时只允许 1 条 Active。
+- 完成条件必须可观测（GF-Cond 表达式读世界状态或计数），禁止「只点领取」。
+- Claim 发奖；满仓进 Pending Loot（与 `14` 一致）。领奖前复核 goal，并处理 `turnIn`。
+- Hidden→Available 一旦发生不回退（含可消耗条件的 `goalVolatile` 任务除外，见 [30](30-p1-quest-rework.md) §2.4）。
+- 可重复任务领奖后 `claimCount++`、计数清零，状态回到 Hidden，再按 trigger 评估（P1 冷却为 0）。旧「最多 2 条循环 Active」限制取消。
+- 每类可见 Available 最多 3 条，其余为队列提示「还有 N 项」。主线链式 trigger 保证同一时刻通常只有 1 条可接。
 
-### 2.4 镜像与防双份奖励
+### 2.4 迁移与防双份奖励
 
 | 规则 | 行为 |
 | --- | --- |
-| 剧情 Claim 带 `linkedOnboardingStepId` | 置对应 `OnboardingFlags`，教学步骤可领，**不**把教学奖励并进剧情包 |
-| 剧情与远征完成条件重叠 | 以先 Ready 的为准；后到者自动 Ready，Claim 仍各发**本表自己的奖励**（教学/剧情偏信用与券，远征偏材料） |
-| 循环 vs 远征 | 循环统计挂机/采集次数，**不**替代航标恢复 |
+| 旧档升级 | `QuestSaveMigrator` 把 `quest_v1` 迁到 `quest_v2`（幂等）；首次把 `quests.json` 备份为 `quests.json.v1.bak` |
+| 合并任务 | 两两合并的旧任务，奖励条目带 `sourceLegacyId`，迁移本身不发奖，避免重复发放 |
+| 外部旧 ID | `LegacyQuestBridge` 回写 FeatureUnlock / 头像框 / 成长等仍在读取的旧任务 ID 与旗标 |
+| 对照表中的「镜像教学」 | 已收进 V2 主线/分类门控与 `unlockEffects`；下文旧表仍按当时写法保留，便于对照 |
 
 ---
 
-## 3. 总依赖（主脊骨）
+以下 §3–§9 保留 **v1 旧编号与内容对照**（流程、奖励口径、章节节奏）。实现与奖励数值以 `Quests.json` 和 [30](30-p1-quest-rework.md) §3 为准；主线骨架以 [30](30-p1-quest-rework.md) §3.0 为准。
+
+## 3. 总依赖（主脊骨，旧编号）
 
 ```text
 CH-00 序章
@@ -350,18 +369,20 @@ N 默认：**战斗挂机 3 周期**、**采集 3 周期**、**商店 1 次买�
 
 ---
 
-## 10. 追踪器与 Claim 表现
+## 10. 追踪器、任务页与舰桥
 
-| 层 | 数据源 | 显示 |
-| --- | --- | --- |
-| 上层 | `chapter_v1` Active | 标题、进度、Go、Claim |
-| 中层 | 当前 `EX-*-Rn` 或 `SH-*` | 「下一航路钉子」 |
-| 下层 | `onboarding_v1`（链未完成时） | 系统教学 |
-| 侧栏 | 最多 2 条 `LP-*` | 计数 `k/N` |
+数据源统一为 `IQuestBoard`（`QuestServiceV2`）。已去掉任务页 / 舰桥的「一键领取」，也去掉强制主目标。
 
-已 Claim 的一次型任务不再显示「前往」。循环任务 Claim 后若仍符合触发，刷新为下一轮 `0/N`。
+| 表面 | 行为 |
+| --- | --- |
+| 任务追踪器 | 右侧抽屉最多 **3** 行，来自 `GetTracked()`。玩家在任务卡上「追踪 / 取消追踪」；已满时拒绝并提示（当前英文硬编码，见状态表待修） |
+| 任务页 | 五分类标签，固定顺序：主线 · 生产 · 采集 · 探索 · NPC。未解锁分类**隐藏**（生产 `feat_crafting`、NPC `feat_market`、探索 `feat_explore`、采集在 G-01 出现前隐藏）。分类内顺序：可领 → 进行中 → 前 3 条可接 → 「还有 N 项」→ 已领 |
+| 任务卡按钮 | 可接 →「接取」；进行中 →「前往」或「出击 / 开始序章」（`launchEncounter` / `startPrologue`）；可领 →「领取」。追踪钮在接取前为「接取后可追踪」 |
+| 进度行 | 数值显示「当前 / N」（当前取 `min(lhs, N)`）；布尔行用 Lucide check / circle 与本地化显示名，不露出原始条件键 |
+| 舰桥 | 五个分类入口（红点、「可领 n」）+ 页内展开列表（不跳转任务页）+ 只读「当前主线」卡。舰队槽为单行前排/后排布局。入口锁定样式读 `QuestCategoryView.Visible`（与任务页 `feat_*` 尚未完全对齐，见状态表） |
+| 星图 | 追踪任务按 `QuestPin`（body / poi / region）打标；同一节点多条追踪只画一个标记 |
 
-Go 目标屏：与各表「目标屏」列一致；舰船门失败走现有 Explore 对话框。
+已 Claim 的一次型任务不再显示「前往」。可重复任务领奖后回到 Hidden，trigger 再满足时重新可接。
 
 ---
 
@@ -369,18 +390,19 @@ Go 目标屏：与各表「目标屏」列一致；舰船门失败走现有 Expl
 
 | 项 | 说明 |
 | --- | --- |
-| 目录单源 | 定义与奖励只写 `QuestCatalog`；章节/教学 Catalog 只投影字段 |
-| 存档 | 统一 `quests.json`；旧 `onboarding.json` / `chapter_quests.json` 由 `QuestService` 迁移 |
-| 远征环 | 完成条件读 `RegionRuntimeState.highestClearedStage` 与航标；勿把 43 阶段逐条写成 Story |
-| 循环 | 计数在 `QuestState` 循环进度里；Claim 后重置；挂机结算处 +1 |
-| 旧档 | 已完成 onboarding 且无章节档：沿用 `SkipChapterForLegacySave`；远征/循环从当前星图 Evaluate |
-| 非目标 | 日周常日历、阵营声望、多结局、Online 市场任务、第二星域传送（`CH-18` 仅叙事信号） |
+| 目录单源 | 定义与奖励只写 `Assets/Resources/Data/Quests.json`；契约见 [30](30-p1-quest-rework.md)。旧 `QuestCatalog.cs` / 章节/教学 Catalog 仅投影或供迁移 |
+| 存档 | 运行时 `quests_v2.json`（schema `quest_v2`）；首次迁移备份 `quests.json.v1.bak`。更早的 `onboarding.json` / `chapter_quests.json` 仍可由迁移器读取 |
+| 条件引擎 | 自研 GF-Cond（`Quest/Domain/Cond`），不引入 NCalc 运行时 |
+| 远征环 | 完成条件读区域阶段与航标等世界状态；勿把 43 阶段逐条写成主线。探索类承接原 EX 环 |
+| 可重复 | 计数在 V2 `QuestRecord` 中；领奖后清零并回到 Hidden；采集/挂机结算处 bump |
+| 出击 | `action.type = launchEncounter` 的任务卡直接进入指定遭遇（修复旧 CH-16 等游离 `enc_mid_*` 无入口） |
+| 非目标（P2） | 日周常日历、阵营声望、独立 NPC 模型、Yarn 对白、星域内层随机化、Online 市场任务、第二星域传送（主线末段仅叙事信号）。2026-11-19 决议：P2 先不动 |
 
 ---
 
 ## 12. 修订规则
 
-1. 增删 stepId / 改完成条件 / 改链顺序 → 升本文 **主版本**，并改 `17` 或 `24` 对应段落。  
+1. 在 V2 中增删任务 id / 改 trigger 或 goal / 改主线骨架 → 升本文 **主版本**，并同步 [30](30-p1-quest-rework.md) 与 `Quests.json`；若波及首章分镜或星域教学，改 `17` 或 `24` 对应段落。  
 2. 只改默认数量或文案 → 次版本。  
-3. 区域阶段名、推荐战力以 `NodeCampaignCatalog` 与 `17` 为准；任务层只引用阶段索引。  
-4. 实现状态只写 [PRODUCT-STATUS.md](PRODUCT-STATUS.md)，本文保持契约。
+3. 区域阶段名、推荐战力以 `NodeCampaignCatalog` 与 `17` 为准；任务层只引用阶段索引或遭遇 id。  
+4. 实现状态只写 [PRODUCT-STATUS.md](PRODUCT-STATUS.md)，本文与 [30](30-p1-quest-rework.md) 保持契约。

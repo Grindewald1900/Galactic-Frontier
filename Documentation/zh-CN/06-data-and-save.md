@@ -42,7 +42,9 @@ Application.persistentDataPath/
       ├─ ship.json                   // P2：舰船与模块
       ├─ idle.json                   // P3：离线结算 / Pending / 熟练度
       ├─ onboarding.json
-      ├─ chapter_quests.json          // Wave A：首章剧情链 chapter_v1
+      ├─ chapter_quests.json          // 旧 Wave A 镜像；新进度以 quests_v2.json 为准
+      ├─ quests.json                  // 旧 quest_v1；迁移后保留，并备份为 quests.json.v1.bak
+      ├─ quests_v2.json               // 当前任务进度（schema quest_v2）
       ├─ gacha.json                   // 招募状态（含 starterColeGranted）
       ├─ unlocks.json               // 功能解锁
       ├─ expertData.json
@@ -480,7 +482,9 @@ InventoryFile
 | `playerData.json` / `playerCards.json` | 按现有创角流程；禁止 Fake 覆盖 |
 | `inventory_*.json` | 空列表；若是**刚刚 CreatePlayer** 则 Apply Starter Seed（仅 Local） |
 | `decks.json` 等未来文件 | 由对应系统文档的「缺省初始化 / 迁移」负责；存档层提供 `LoadOrDefault` |
-| `chapter_quests.json` | `ChapterQuestService.EnsureLoaded`：缺文件则 `activeStepId=ch1_prologue`；若 `onboarding_v1` 已完成则 `SkipChapterForLegacySave`（见 [24-early-chapter-experience.md](24-early-chapter-experience.md) §6.4） |
+| `chapter_quests.json` | 旧镜像。`ChapterQuestService.EnsureLoaded`：缺文件则 `activeStepId=ch1_prologue`；若 `onboarding_v1` 已完成则 `SkipChapterForLegacySave`（见 [24-early-chapter-experience.md](24-early-chapter-experience.md) §6.4） |
+| `quests.json` | 旧 `quest_v1`。`QuestServiceV2` 首次迁移时若不存在 `quests.json.v1.bak` 则复制一份备份 |
+| `quests_v2.json` | 当前任务档（`QuestSaveMigrator.SchemaV2 = quest_v2`）。缺文件时由 v1（或默认空档）迁移生成；目录本身来自包内 `Resources/Data/Quests.json`，不进玩家档 |
 | `gacha.json` | 缺文件则空 `PlayerGachaState`；`starterColeGranted` 默认 false |
 
 #### 5.4 与静态配置的边界

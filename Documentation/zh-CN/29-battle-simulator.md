@@ -1,7 +1,7 @@
 # 战斗模拟器与胜率校验
 
-> 文档版本：v1.3（midgame）  
-> 代码：`BattleSimulator`、`EncounterBattleSim`；CLI：`gf simulate_battle`  
+> 文档版本：v1.4（2026-11-21：补战中胜率估计与底部胜率条）  
+> 代码：`BattleSimulator`、`EncounterBattleSim`、`BattleWinRateEstimator`、`BattleWinRateTracker`、`WinRateBarRules`；CLI：`gf simulate_battle`  
 > 关联：`12-auto-battle.md`、`27-card-balance.md`、`28-enemy-design.md`
 
 ---
@@ -84,3 +84,39 @@ unity command gf simulate_battle -- --encounter-id enc_mid_overcharge --fights 8
 unity command gf simulate_battle -- --encounter-id enc_mid_echo --fights 80 --format json
 unity command gf simulate_battle -- --encounter-id enc_mid_signal --fights 80 --format json
 ```
+
+
+---
+
+## 6. 战中胜率估计（P1 #4）
+
+> 文档版本补充：v1.4（2026-11-21）。离线曲线工具（§1–§5）未改；本节描述战斗进行中的估计器与底部胜率条。
+
+代码：`BattleWinRateEstimator`、`BattleWinRateTracker`、`WinRateBarRules`。EditMode：`BattleWinRateCalibrationTests`、`WinRateBarRulesTests`。
+
+### 6.1 算法
+
+每次行动结算后，把场上存活单位（当前 HP、能量、持续状态等）交给估计器：
+
+1. **即时先验**（蒙特卡洛尚未出数时先显示）：兰彻斯特强度比。对存活单位，`S = ΣHP × ΣATK`，  
+   `p₀ = 1 / (1 + (S敌 / S我)^1.5)`（指数 `LanchesterExponent = 1.5`）。  
+   边角：敌方 HP 全 0 → 1；我方 HP 全 0 → 0；**双方攻击均为 0 → 0.5**（避免零伤害对打被算成必败）；仅我方 0 攻击 → 0；仅敌方 0 攻击 → 1。
+2. **从当前状态续算**：默认 `N = 128` 场，种子由战斗种派生。超时仍判负，故只有胜 / 负，左右相加为 100%。
+3. **合成与平滑**：`Combine` 用 Beta(1,1) 后验均值 `(W+1)/(N+2)`，再做指数平滑  
+   `p显示 = 0.6 × p旧 + 0.4 × p新`。进行中夹在 1%–99%；决出后为 100% 或 0%。单次变化 ≥ 15% 且已有样本时记为摆动（`IsSwing`）。先验跳到批次结果的抖动不算摆动。
+
+开战前可用既有 `EncounterBattleSim` 整场预测作参考；战中条以估计器快照为准。
+
+### 6.2 底部胜率条
+
+替换原「我方 / 敌方」两条队伍总血条，放在战斗底部状态栏：
+
+| 表现 | 规则（`WinRateBarRules`） |
+| --- | --- |
+| 填充 | 左绿（`#34D399`）为我方占比，右红（`#F87171`）为敌方；分割线在交界，决出后分割线消失、单色铺满 |
+| 数字 | 两端百分比；尚无数据为 `--`；先验阶段数字前加 `~`，填充透明度 0.55 |
+| 标签 | 先验显示「估计」类标记；决出后在我方侧显示 VICTORY 或 DEFEAT |
+| 动画 | LitMotion 约 0.3 秒过渡；摆动 ≥15% 时中线闪光 |
+| 布局 | 按全局字号、日志开合与 4:3 / 16:9 计算左右内边距，条宽不小于 240 |
+
+无数据时条面保持 50/50，避免刚开场闪出 0%。
