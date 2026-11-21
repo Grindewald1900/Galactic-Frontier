@@ -1887,7 +1887,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 slotsRoot,
                 "FrontLabel",
                 UiText.FormationFrontRow,
-                new Vector2(0f, 22f),
+                new Vector2(166f, 22f),
                 new Vector2(200f, 16f),
                 11f,
                 NexusTheme.Cyan);
@@ -1896,29 +1896,29 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 slotsRoot,
                 "BackLabel",
                 UiText.FormationBackRow,
-                new Vector2(0f, 118f),
+                new Vector2(500f, 22f),
                 new Vector2(200f, 16f),
                 11f,
                 NexusTheme.Cyan);
 
             string[] labels = UiText.FormationSlotLabels;
             const float slotW = 148f;
-            const float gap = 10f;
+            const float gap = 8f;
             const float frontY = 40f;
-            const float backY = 136f;
-            float frontRowW = slotW * 2f + gap;
-            float backRowW = slotW * 3f + gap * 2f;
-            float frontStartX = (820f - frontRowW) * 0.5f;
-            float backStartX = (820f - backRowW) * 0.5f;
+            const float dividerW = 12f;
+            float totalW = slotW * 5f + gap * 4f + dividerW;
+            float startX = (820f - totalW) * 0.5f;
+            float dividerX = startX + slotW * 2f + gap * 1.5f;
+            NexusUiFactory.CreateBox(slotsRoot, "RowDivider", new Vector2(dividerX, 38f), new Vector2(1f, 76f), NexusTheme.BorderSoft, NexusTheme.BorderSoft);
             bool registeredEmptySlot = false;
 
             for (int i = 0; i < DeckConstants.SlotsPerDeck; i++)
             {
                 bool isFront = i < 2;
                 float sx = isFront
-                    ? frontStartX + i * (slotW + gap)
-                    : backStartX + (i - 2) * (slotW + gap);
-                float sy = isFront ? frontY : backY;
+                    ? startX + i * (slotW + gap)
+                    : startX + i * (slotW + gap) + dividerW;
+                float sy = frontY;
 
                 CardEntity occupant = editing != null
                     ? DeckService.FindMemberInSlot(editing.deckId, i, all)

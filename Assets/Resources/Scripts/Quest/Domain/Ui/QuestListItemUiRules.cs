@@ -25,5 +25,7 @@ namespace Assets.Resources.Scripts.Quest.Domain
 
         public static bool IsExpanded(ISet<string> expandedIds, string questId) =>
             expandedIds != null && !string.IsNullOrEmpty(questId) && expandedIds.Contains(questId);
+
+        public static float ExpandChevronZDegrees(bool expanded) => expanded ? 90f : -90f;
     }
 }

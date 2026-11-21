@@ -29,5 +29,12 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.IsFalse(QuestListItemUiRules.ToggleExpanded(set, ""));
             Assert.AreEqual(0, set.Count);
         }
+
+        [Test]
+        public void ExpandChevronZDegrees_CollapsedDownExpandedUp()
+        {
+            Assert.AreEqual(-90f, QuestListItemUiRules.ExpandChevronZDegrees(false));
+            Assert.AreEqual(90f, QuestListItemUiRules.ExpandChevronZDegrees(true));
+        }
     }
 }

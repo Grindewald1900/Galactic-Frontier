@@ -308,7 +308,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GoToQuest(card, navigate);
         }
 
-        /// <summary>Draw Lucide chevron rotated to point down (90°) or up (−90°).</summary>
+        /// <summary>
+        /// Draw Lucide chevron-right rotated about its center: down when collapsed, up when expanded.
+        /// </summary>
         public static Image DrawExpandChevron(Transform parent, string name, Vector2 position, bool expanded)
         {
             var sprite = LoadLucide("chevron-right");
@@ -322,18 +324,21 @@ namespace Assets.Resources.Scripts.UI.Nexus
             {
                 var go = new GameObject(name, typeof(RectTransform), typeof(Image));
                 go.transform.SetParent(parent, false);
-                var rt = go.GetComponent<RectTransform>();
-                rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
-                rt.pivot = new Vector2(0f, 1f);
-                rt.anchoredPosition = new Vector2(position.x, -position.y);
-                rt.sizeDelta = new Vector2(20f, 20f);
+                var fallbackRt = go.GetComponent<RectTransform>();
+                fallbackRt.sizeDelta = new Vector2(20f, 20f);
                 icon = go.GetComponent<Image>();
                 icon.color = NexusTheme.Cyan;
             }
 
+            // CreateIcon uses a top-left pivot; rotate about the center or the glyph swings out of the hit box.
+            var rt = icon.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(20f, 20f);
             icon.raycastTarget = false;
-            // chevron-right: 90° = down (collapsed), -90° = up (expanded)
-            icon.rectTransform.localEulerAngles = new Vector3(0f, 0f, expanded ? -90f : 90f);
+            // chevron-right: Unity Z+ is CCW, so -90° points down (collapsed), +90° points up (expanded).
+            rt.localEulerAngles = new Vector3(0f, 0f, QuestListItemUiRules.ExpandChevronZDegrees(expanded));
             return icon;
         }
 

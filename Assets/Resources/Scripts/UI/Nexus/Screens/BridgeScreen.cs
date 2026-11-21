@@ -411,10 +411,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             var expandHit = NexusUiFactory.CreateBox(
                 row.transform, "ExpandHit",
-                new Vector2(width - 168f, 8f), new Vector2(36f, 36f),
-                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.12f), NexusTheme.BorderSoft);
+                new Vector2(width - 152f, 12f), new Vector2(24f, 24f),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.03f), NexusTheme.WithAlpha(NexusTheme.Cyan, 0.18f));
             expandHit.GetComponent<Image>().raycastTarget = true;
-            QuestBoardUi.DrawExpandChevron(expandHit.transform, "Chevron", new Vector2(8f, 8f), expanded);
+            QuestBoardUi.DrawExpandChevron(expandHit.transform, "Chevron", new Vector2(2f, 2f), expanded);
             string questId = card.Id;
             var expandBtn = expandHit.AddComponent<Button>();
             expandBtn.targetGraphic = expandHit.GetComponent<Image>();
@@ -426,7 +426,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             NexusUiFactory.CreateRoleButton(
                 row.transform, "Track", UiText.QuestTrack,
-                new Vector2(width - 128f, 10f), new Vector2(116f, 28f),
+                new Vector2(width - 124f, 10f), new Vector2(116f, 28f),
                 () =>
                 {
                     QuestBoardUi.TrackAndGo(board, card, navigate);
@@ -513,7 +513,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 root,
                 "Fleet",
                 new Vector2(28f, 128f),
-                new Vector2(1040f, 260f),
+                new Vector2(1040f, 190f),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);
             var combat = DeckService.GetActiveCombatDeck();
@@ -546,30 +546,30 @@ namespace Assets.Resources.Scripts.UI.Nexus
             string[] labels = UiText.FormationSlotLabels;
             const float slotW = 120f;
             const float slotH = 96f;
-            const float gap = 12f;
+            const float gap = 10f;
             const float frontY = 44f;
-            const float backY = 152f;
-            float frontRowW = slotW * 2f + gap;
-            float backRowW = slotW * 3f + gap * 2f;
-            float frontStartX = (1040f - frontRowW) * 0.5f;
-            float backStartX = (1040f - backRowW) * 0.5f;
+            const float dividerW = 12f;
+            float totalW = slotW * 5f + gap * 4f + dividerW;
+            float startX = (1040f - totalW) * 0.5f;
+            float dividerX = startX + slotW * 2f + gap * 1.5f;
+            NexusUiFactory.CreateBox(fleet.transform, "RowDivider", new Vector2(dividerX, 42f), new Vector2(1f, 100f), NexusTheme.BorderSoft, NexusTheme.BorderSoft);
 
             NexusUiFactory.CreateText(
                 fleet.transform, "FrontLabel", UiText.FormationFrontRow,
-                new Vector2(frontStartX, 28f), new Vector2(200f, 16f),
+                new Vector2(startX, 28f), new Vector2(240f, 16f),
                 11f, NexusTheme.Cyan);
             NexusUiFactory.CreateText(
                 fleet.transform, "BackLabel", UiText.FormationBackRow,
-                new Vector2(backStartX, 136f), new Vector2(200f, 16f),
+                new Vector2(startX + slotW * 2f + gap * 2f + dividerW, 28f), new Vector2(360f, 16f),
                 11f, NexusTheme.Cyan);
 
             for (int i = 0; i < DeckConstants.SlotsPerDeck; i++)
             {
                 bool isFront = DeckRules.IsFrontRow(i);
                 float sx = isFront
-                    ? frontStartX + i * (slotW + gap)
-                    : backStartX + (i - 2) * (slotW + gap);
-                float sy = isFront ? frontY : backY;
+                    ? startX + i * (slotW + gap)
+                    : startX + i * (slotW + gap) + dividerW;
+                float sy = frontY;
                 int slotIndex = i;
 
                 CardEntity entity = combat != null
