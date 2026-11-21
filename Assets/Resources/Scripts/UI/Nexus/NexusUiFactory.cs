@@ -143,6 +143,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             image.raycastTarget = true;
 
             var button = buttonObject.AddComponent<Button>();
+            button.targetGraphic = image;
             var colors = button.colors;
             colors.normalColor = color ?? NexusTheme.SurfaceRaised;
             colors.highlightedColor = NexusTheme.SurfaceHover;

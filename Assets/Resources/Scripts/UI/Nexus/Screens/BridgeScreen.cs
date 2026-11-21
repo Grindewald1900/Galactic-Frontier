@@ -542,7 +542,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 NexusTheme.WithAlpha(NexusTheme.Cyan, 0.14f),
                 NexusTheme.Cyan,
                 12f);
-            editHint.targetGraphic.raycastTarget = true;
 
             string[] labels = UiText.FormationSlotLabels;
             const float slotW = 120f;
