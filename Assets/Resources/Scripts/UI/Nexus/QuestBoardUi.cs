@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Assets.Resources.Scripts.ChapterQuest;
 using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.Quest.Domain.Ui;
@@ -11,6 +12,7 @@ using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Deck;
 using Assets.Resources.Scripts.Deck.Domain;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Assets.Resources.Scripts.UI.Nexus
 {
@@ -24,6 +26,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private static bool displayWired;
         private static Sprite lucideCheck;
         private static Sprite lucideCircle;
+        private static Sprite lucideChevronRight;
         private static readonly QuestCategory[] TabOrder =
         {
             QuestCategory.Main,
@@ -217,10 +220,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
         {
             if (name == "check" && lucideCheck != null) return lucideCheck;
             if (name == "circle" && lucideCircle != null) return lucideCircle;
+            if (name == "chevron-right" && lucideChevronRight != null) return lucideChevronRight;
             var sprites = UnityEngine.Resources.LoadAll<Sprite>("UI/Icons/Lucide/" + name);
             Sprite sprite = sprites != null && sprites.Length > 0 ? sprites[0] : null;
             if (name == "check") lucideCheck = sprite;
             if (name == "circle") lucideCircle = sprite;
+            if (name == "chevron-right") lucideChevronRight = sprite;
             return sprite;
         }
 
@@ -245,6 +250,91 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
             if (!QuestServiceV2.TryLaunchQuestEncounter(card.Id))
                 BattleController.LaunchEncounter(card.Action.regionId, card.Action.encounterId);
+        }
+
+        /// <summary>
+        /// Shared jump after track (50a120c): launchEncounter / startPrologue / else Battle.
+        /// Does not change <see cref="LaunchEncounter"/> empty-deck rules.
+        /// </summary>
+        public static void GoToQuest(QuestCardView card, Action<AppScreen> navigate)
+        {
+            if (card == null) return;
+            var type = card.Action?.type ?? "";
+            if (type == "startPrologue")
+            {
+                ChapterQuestService.StartPrologueBattle();
+                return;
+            }
+            if (type == "launchEncounter")
+            {
+                NexusDialog.Show(
+                    UiText.QuestLaunch,
+                    card.Title,
+                    UiText.QuestLaunch,
+                    () => LaunchEncounter(card, navigate),
+                    UiText.Back);
+                return;
+            }
+
+            navigate?.Invoke(AppScreen.Battle);
+        }
+
+        /// <summary>
+        /// Ensure quest is tracked (no untrack), then <see cref="GoToQuest"/>. Available shows
+        /// after-accept hint. Full track list shows <see cref="UiText.QuestTrackFull"/>.
+        /// </summary>
+        public static void TrackAndGo(IQuestBoard board, QuestCardView card, Action<AppScreen> navigate)
+        {
+            if (card == null) return;
+            if (card.Lifecycle == QuestLifecycle.Available)
+            {
+                NexusSnackbar.Show(UiText.QuestTrackAfterAccept);
+                return;
+            }
+
+            if (!card.IsTracked)
+            {
+                var r = board?.SetTracked(card.Id, true) ?? QuestCommandResult.Fail("No board");
+                if (!r.Success)
+                {
+                    bool full = QuestBoardUiRules.IsTrackFull(r)
+                        || r.Message == QuestTrackingRules.TrackFullMessage
+                        || r.Message == FakeQuestBoard.TrackFullMessage;
+                    NexusSnackbar.Show(full ? UiText.QuestTrackFull : r.Message);
+                    return;
+                }
+            }
+
+            GoToQuest(card, navigate);
+        }
+
+        /// <summary>Draw Lucide chevron rotated to point down (90°) or up (−90°).</summary>
+        public static Image DrawExpandChevron(Transform parent, string name, Vector2 position, bool expanded)
+        {
+            var sprite = LoadLucide("chevron-right");
+            Image icon;
+            if (sprite != null)
+            {
+                icon = NexusUiFactory.CreateIcon(
+                    parent, name, sprite, position, new Vector2(20f, 20f), NexusTheme.Cyan);
+            }
+            else
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(parent, false);
+                var rt = go.GetComponent<RectTransform>();
+                rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+                rt.pivot = new Vector2(0f, 1f);
+                rt.anchoredPosition = new Vector2(position.x, -position.y);
+                rt.sizeDelta = new Vector2(20f, 20f);
+                icon = go.GetComponent<Image>();
+                icon.color = NexusTheme.Cyan;
+            }
+
+            icon.raycastTarget = false;
+            // chevron-right: 90° = down (collapsed), -90° = up (expanded)
+            icon.rectTransform.localEulerAngles = new Vector3(0f, 0f, expanded ? -90f : 90f);
+            return icon;
         }
 
         private sealed class QuestBoardBinder : MonoBehaviour

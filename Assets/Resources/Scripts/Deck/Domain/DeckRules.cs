@@ -52,6 +52,45 @@ namespace Assets.Resources.Scripts.Deck.Domain
         public static DeckCommandResult TryClearSlot(PlayerDeckState state, string deckId, int slotIndex) =>
             TryAssignSlot(state, deckId, slotIndex, "");
 
+        /// <summary>
+        /// Swap two slot memberships in one step (empty allowed = move). Does not use two
+        /// <see cref="TryAssignSlot"/> calls, which would hit <see cref="DeckCommandError.DuplicateInDeck"/>.
+        /// </summary>
+        public static DeckCommandResult TrySwapSlots(
+            PlayerDeckState state,
+            string deckId,
+            int slotA,
+            int slotB)
+        {
+            var deck = FindDeck(state, deckId);
+            if (deck == null)
+                return DeckCommandResult.Fail(DeckCommandError.DeckNotFound, "Deck not found.");
+            if (!deck.unlocked)
+                return DeckCommandResult.Fail(DeckCommandError.DeckLocked, "Deck slot is locked.");
+            if (deck.IsActionBusy)
+                return DeckCommandResult.Fail(DeckCommandError.DeckBusy, "Stop the action before editing the deck.");
+            if (slotA < 0 || slotA >= DeckConstants.SlotsPerDeck
+                || slotB < 0 || slotB >= DeckConstants.SlotsPerDeck)
+                return DeckCommandResult.Fail(DeckCommandError.InvalidSlot, "Invalid slot index.");
+            if (deck.slotCardIds == null || deck.slotCardIds.Length != DeckConstants.SlotsPerDeck)
+                deck.slotCardIds = DeckEntity.CreateEmptySlots();
+
+            if (slotA == slotB)
+                return DeckCommandResult.Ok();
+
+            var a = deck.slotCardIds[slotA] ?? "";
+            var b = deck.slotCardIds[slotB] ?? "";
+            deck.slotCardIds[slotA] = b;
+            deck.slotCardIds[slotB] = a;
+            return DeckCommandResult.Ok();
+        }
+
+        /// <summary>Front row: slots 0–1 (LineupPosition.ZERO, ONE).</summary>
+        public static bool IsFrontRow(int slotIndex) => slotIndex == 0 || slotIndex == 1;
+
+        /// <summary>Back row: slots 2–4 (LineupPosition.Two, Three, Four).</summary>
+        public static bool IsBackRow(int slotIndex) => slotIndex == 2 || slotIndex == 3 || slotIndex == 4;
+
         public static DeckCommandResult TryRename(PlayerDeckState state, string deckId, string displayName)
         {
             var deck = FindDeck(state, deckId);

@@ -1981,6 +1981,35 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     Rebuild();
                 });
 
+                var drag = slot.AddComponent<DeckSlotDragDrop>();
+                drag.SlotIndex = slotIndex;
+                drag.CanEdit = () =>
+                {
+                    var deck = DeckService.GetEditingDeck();
+                    return deck != null && deck.unlocked && !deck.IsActionBusy;
+                };
+                drag.OnBusy = () =>
+                {
+                    statusText.text = UiText.DeckBusyHint;
+                    NexusSnackbar.Show(UiText.DeckBusyHint);
+                };
+                drag.OnSwapRequested = (a, b) =>
+                {
+                    List<CardEntity> cards = CardListManager.Instance?.GetCardEntities();
+                    if (cards == null) return false;
+                    var result = DeckService.TrySwapEditing(a, b, cards);
+                    if (!result.Success)
+                    {
+                        statusText.text = UiText.DeckCommandMessage(result);
+                        NexusSnackbar.Show(result);
+                        return false;
+                    }
+                    selectedSlot = b;
+                    Persist();
+                    return true;
+                };
+                drag.OnChanged = () => Rebuild();
+
                 if (i == 0)
                 {
                     TutorialGuideService.RegisterAnchor(

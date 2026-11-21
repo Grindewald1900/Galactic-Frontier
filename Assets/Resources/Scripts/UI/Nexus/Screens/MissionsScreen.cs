@@ -536,32 +536,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
         }
 
-        private void RunPrimaryAction(QuestCardView card)
-        {
-            if (card == null) return;
-            var type = card.Action?.type ?? "";
-            if (type == "startPrologue")
-            {
-                ChapterQuestService.StartPrologueBattle();
-                return;
-            }
-            if (type == "launchEncounter")
-            {
-                string title = card.Title;
-                NexusDialog.Show(
-                    UiText.QuestLaunch,
-                    title,
-                    UiText.QuestLaunch,
-                    () =>
-                    {
-                        QuestBoardUi.LaunchEncounter(card, navigate);
-                    },
-                    UiText.Back);
-                return;
-            }
-
-            navigate?.Invoke(AppScreen.Battle);
-        }
+        private void RunPrimaryAction(QuestCardView card) =>
+            QuestBoardUi.GoToQuest(card, navigate);
 
         private static bool TurnInSatisfied(QuestCardView card, out string note)
         {
