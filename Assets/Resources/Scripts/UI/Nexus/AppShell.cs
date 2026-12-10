@@ -376,6 +376,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
 
             ModuleUpgradePopup.Close();
+            bool pageChanged = activeScreen != screen;
             activeScreen = screen;
             SetActiveNavigation(screen);
             SetBreadcrumb(screen);
@@ -410,6 +411,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     FeatureUnlockUi.PresentPending(ShowScreen);
                     TutorialGuideService.PresentForScreen(activeScreen, this);
                 }
+                if (pageChanged && contentHost != null && contentHost.gameObject.activeInHierarchy)
+                    GfUiMotionDirector.PlayPageTransition(contentHost);
                 return;
             }
 
@@ -537,6 +540,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 FeatureUnlockUi.PresentPending(ShowScreen);
                 TutorialGuideService.PresentForScreen(activeScreen, this);
             }
+
+            if (pageChanged && contentHost != null && contentHost.gameObject.activeInHierarchy)
+                GfUiMotionDirector.PlayPageTransition(contentHost);
         }
 
         private void HideNativeRoots()

@@ -158,6 +158,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 return default;
             var t = Theme;
             var end = panel.anchoredPosition;
+            if (GfUiMotionPolicy.ReducedMotion)
+            {
+                if (group != null)
+                    group.alpha = 1f;
+                return default;
+            }
             var start = end + new Vector2(0f, -t.PanelEnterOffsetY);
             panel.anchoredPosition = start;
             if (group != null)

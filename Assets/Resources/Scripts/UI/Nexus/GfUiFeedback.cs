@@ -129,6 +129,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (item == null)
                 return default;
             var t = Theme;
+            if (GfUiMotionPolicy.ReducedMotion)
+            {
+                if (group != null)
+                    group.alpha = 1f;
+                return default;
+            }
             float delay = index * t.ListStaggerSeconds;
             var end = item.anchoredPosition;
             var start = end + new Vector2(0f, -t.ListItemOffsetY);
