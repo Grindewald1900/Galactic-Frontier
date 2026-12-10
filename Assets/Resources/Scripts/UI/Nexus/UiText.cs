@@ -269,6 +269,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string ExploreRecPower(int power) => F("ui.explore.rec_power", power);
         public static string ExploreMapLabel => G("ui.explore.map_label");
         public static string ExploreUniverseLabel => G("ui.explore.universe_label");
+        public static string ExploreResetView => G("ui.explore.reset_view");
+        public static string ExploreUniverseView => G("ui.explore.universe_view");
         public static string ExploreZoomOut => G("ui.explore.zoom_out");
         public static string ExploreZoomIn => G("ui.explore.zoom_in");
         public static string ExploreZoomScale(float zoom, bool universe) => universe
@@ -951,6 +953,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             F("ui.progress.gather_req", ProfessionSkillShort(skill), required, best);
         public static string CombatXpLabel => G("ui.progress.combat_xp");
         public static string CombatLevelLabel => G("ui.progress.combat_level");
+        public static string DetailGrowth => G("ui.formation.growth");
+        public static string DetailSkillSlotHint => G("ui.formation.skill_slot_hint");
+        public static string DetailExpertiseSlotHint => G("ui.formation.expertise_slot_hint");
         public static string CommanderXpLabel => G("ui.progress.commander_xp");
         public static string CommanderLvXp(int level, float current, float needed) =>
             F("ui.progress.commander_lv_xp", level, current, needed);

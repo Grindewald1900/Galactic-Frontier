@@ -42,6 +42,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private CardEntity selectedCard;
         private string pendingStopDeckId = "";
         private readonly List<NexusProgressUi.XpBar> selectedCardXpBars = new List<NexusProgressUi.XpBar>();
+        private TextMeshProUGUI characterXpValue;
+        private NexusProgressUi.XpBar characterXpBar;
+        private readonly List<TextMeshProUGUI> growthValueLabels = new List<TextMeshProUGUI>();
+        private readonly List<NexusProgressUi.XpBar> growthBars = new List<NexusProgressUi.XpBar>();
         private int archetypeFilter;
         private int factionFilter;
         private int rarityFilter;
@@ -174,7 +178,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 new Vector2(RosterW, 0f),
                 new Vector2(0f, SlotBarH),
                 true);
-            slotBar.AddComponent<RectMask2D>();
+            // No RectMask2D here: the shared deck slot uses a stencil Mask for circular busts, and a stencil
+            // Mask nested in a RectMask2D rendered the bust as a solid cyan square.
             NexusUiFactory.CreateText(
                 slotBar.transform,
                 "Header",
@@ -189,11 +194,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GameObject slotsHost = new GameObject("Slots", typeof(RectTransform));
             slotsHost.transform.SetParent(slotBar.transform, false);
             var slotsRect = slotsHost.GetComponent<RectTransform>();
+            // Stretch across the whole bottom slot bar (roster -> right edge) so the shared big-avatar slots
+            // have room for name, Lv and the position chip (design Page a3e0a58f item 3).
             slotsRect.anchorMin = new Vector2(0f, 1f);
-            slotsRect.anchorMax = new Vector2(0f, 1f);
+            slotsRect.anchorMax = new Vector2(1f, 1f);
             slotsRect.pivot = new Vector2(0f, 1f);
-            slotsRect.anchoredPosition = new Vector2(16f, -36f);
-            slotsRect.sizeDelta = new Vector2(820f, 220f);
+            slotsRect.offsetMin = new Vector2(NexusTheme.SpaceLg, -256f);
+            slotsRect.offsetMax = new Vector2(-NexusTheme.SpaceLg, -36f);
 
             GameObject stats = NexusUiFactory.CreatePanel(
                 root.transform,
@@ -381,6 +388,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
             ClearChildren(detailRoot, keepHeader: true);
             ClearChildren(slotsRoot, keepHeader: false);
             selectedCardXpBars.Clear();
+            growthBars.Clear();
+            growthValueLabels.Clear();
+            characterXpBar = null;
+            characterXpValue = null;
 
             List<CardEntity> all = CardListManager.Instance?.GetCardEntities() ?? new List<CardEntity>();
             if (DataUtil.Instance != null)
@@ -1192,7 +1203,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 return;
             }
 
-            DrawOnboardingBanner();
             CardEntity card = selectedCard;
             var editing = DeckService.GetEditingDeck();
             bool inCurrent = editing != null && IndexInEditingDeck(editing, card.id) >= 0;
@@ -1204,144 +1214,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
             string faction = CharacterFactionCatalog.LabelEn(card.characterName);
             string factionZh = CharacterFactionCatalog.LabelZh(card.characterName);
             string factionLabel = string.IsNullOrEmpty(faction) ? "" : UiText.T(faction, factionZh);
-            string gold = ColorUtility.ToHtmlStringRGB(NexusTheme.Gold);
-            string cyan = ColorUtility.ToHtmlStringRGB(NexusTheme.Cyan);
-            string muted = ColorUtility.ToHtmlStringRGB(NexusTheme.MutedText);
-
             Vector2 panel = DetailSize();
-            const float pad = 20f;
-            const float gap = 12f;
-            const float actionBand = 56f;
-            float x0 = pad;
-            float identityTop = 52f;
-
-            NexusUiFactory.CreateIcon(
-                detailRoot,
-                "Portrait",
-                NexusCardVisual.CharacterSprite(card),
-                new Vector2(pad, identityTop),
-                new Vector2(84f, 84f),
-                Color.white);
-
-            string identity =
-                $"<size=20><color=#{gold}>{DisplayName(card)}</color></size>\n" +
-                $"<color=#{cyan}>{card.characterName} · {UiText.ArchetypeLabel(card.archetype.ToString())}" +
-                (string.IsNullOrEmpty(factionLabel) ? "" : $" · {factionLabel}") + "</color>\n" +
-                $"{UiText.LevelAbbrev}{card.Level}  {UiText.EnergyRankLabel(card.EnergyRank.ToString())}  {UiText.TierShort(card.CharacterTier.ToString())}  " +
-                $"<color=#{gold}>{card.power:N0}</color>";
-            if (inCurrent)
-                identity += $"\n<color=#{cyan}>{UiText.RosterAssignedTo(editing.displayName)}</color>";
-            else if (inOther)
-                identity += $"\n<color=#{muted}>{UiText.RosterAssignedTo(JoinDeckNames(names))}</color>";
-
-            var identityText = NexusUiFactory.CreateText(
-                detailRoot,
-                "Identity",
-                identity,
-                new Vector2(pad + 96f, identityTop),
-                new Vector2(Mathf.Max(220f, panel.x - pad - 116f), 84f),
-                13f,
-                NexusTheme.Text);
-            identityText.textWrappingMode = TextWrappingModes.Normal;
-            identityText.overflowMode = TextOverflowModes.Truncate;
-            identityText.richText = true;
-
-            float xpTop = identityTop + 92f;
-            selectedCardXpBars.Clear();
-            float xpHeight = NexusProgressUi.DrawCardXpStack(
-                detailRoot,
-                card,
-                new Vector2(pad, xpTop),
-                panel.x - pad * 2f,
-                22f,
-                selectedCardXpBars);
-            float colTop = xpTop + xpHeight + 10f;
-            float colW = (panel.x - pad * 2f - gap * 2f) / 3f;
-            float colH = Mathf.Max(120f, panel.y - colTop - actionBand - 8f);
-            float x1 = pad + colW + gap;
-            float x2 = pad + (colW + gap) * 2f;
-
-            string statsBlock =
-                $"<color=#{muted}>{UiText.DetailStats}</color>\n" +
-                $"{UiText.StatHp}  {card.GetPanelHealth():N0}\n" +
-                $"{UiText.StatAtk}  {card.GetPanelAttack():N0}\n" +
-                $"{UiText.StatDef}  {card.GetPanelDefense():N0}\n" +
-                $"{UiText.StatAcc}  {card.GetPanelAccuracy():N0}\n" +
-                $"{UiText.StatDodge}  {card.GetPanelDodge():N0}\n" +
-                $"{UiText.StatCrit}  {card.GetPanelCritical():N0}\n" +
-                $"{UiText.StatCritDmg}  {card.GetPanelCritialDamage():N0}\n" +
-                $"{UiText.StatDr}  {card.GetPanelDMGReduction():N0}\n" +
-                $"{UiText.StatEnergy}  {card.GetPanelEnergyRate():N0}\n" +
-                $"{UiText.StatSpeed}  {card.GetPanelSpeed():N0}";
-            var statsBlockText = NexusUiFactory.CreateText(
-                detailRoot,
-                "CombatStats",
-                statsBlock,
-                new Vector2(x0, colTop),
-                new Vector2(colW, colH),
-                12f,
-                NexusTheme.Text);
-            statsBlockText.textWrappingMode = TextWrappingModes.Normal;
-            statsBlockText.overflowMode = TextOverflowModes.Truncate;
-            statsBlockText.richText = true;
-
-            string extras = $"<color=#{muted}>{UiText.DetailSkills}</color>\n";
-            if (card.skills == null || card.skills.Count == 0)
-                extras += $"{UiText.None}\n";
-            else
-            {
-                int shown = Mathf.Min(card.skills.Count, 4);
-                for (int i = 0; i < shown; i++)
-                {
-                    var skill = card.skills[i];
-                    if (skill == null) continue;
-                    extras += $"{skill.GetSkillName()}  {UiText.TierShort(skill.skillTier.ToString())}\n";
-                }
-            }
-
-            extras += $"\n<color=#{muted}>{UiText.DetailExpertise}</color>\n";
-            if (card.expertises == null || card.expertises.Count == 0)
-                extras += UiText.None;
-            else
-            {
-                int shown = Mathf.Min(card.expertises.Count, 4);
-                for (int i = 0; i < shown; i++)
-                {
-                    var exp = card.expertises[i];
-                    if (exp == null) continue;
-                    extras += $"{exp.attributeType}  {UiText.TierShort(exp.expertiseTier.ToString())}  +{exp.value:0.##}\n";
-                }
-            }
-
-            var extrasText = NexusUiFactory.CreateText(
-                detailRoot,
-                "Skills",
-                extras,
-                new Vector2(x1, colTop),
-                new Vector2(colW, colH),
-                12f,
-                NexusTheme.Text);
-            extrasText.textWrappingMode = TextWrappingModes.Normal;
-            extrasText.overflowMode = TextOverflowModes.Truncate;
-            extrasText.richText = true;
-
-            DrawEquippedGear(card, x2, colTop, colW);
+            DrawDetailV2(card, panel, editing, inCurrent, inOther, names, factionLabel);
             DrawDeckActions(canJoin, canLeave);
         }
 
-        private void DrawEquippedGear(CardEntity card, float x, float y, float width)
+        /// <summary>Equipment card: 2x2 slot tiles (weapon / armor / accessory / tool); tile click opens the picker.</summary>
+        private void DrawGearGrid(CardEntity card, float x, float y, float w, float h)
         {
-            NexusUiFactory.CreateText(
-                detailRoot,
-                "GearHeader",
-                UiText.EquippedGear,
-                new Vector2(x, y),
-                new Vector2(width, 22f),
-                13f,
-                NexusTheme.MutedText,
-                TextAlignmentOptions.Left,
-                FontStyles.Bold);
-
             var equipped = new Dictionary<EquipSlot, ItemEntity>();
             var items = ProductionService.GetLocalItems();
             if (items != null)
@@ -1357,38 +1237,388 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 }
             }
 
-            float rowY = y + 26f;
-            float rowH = 34f;
-            foreach (var slot in GearSlots)
+            var box = DetailCard(
+                "GearCard", x, y, w, h, UiText.EquippedGear,
+                $"{equipped.Count} / {GearSlots.Length}");
+            float tileGap = NexusTheme.SpaceSm;
+            float tileW = (w - NexusTheme.SpaceLg * 2f - tileGap) * 0.5f;
+            float tileH = Mathf.Max(56f, (h - 44f - NexusTheme.SpaceLg - tileGap) * 0.5f);
+            for (int i = 0; i < GearSlots.Length; i++)
             {
+                var slot = GearSlots[i];
                 equipped.TryGetValue(slot, out var item);
-                string line = item == null
-                    ? $"{UiText.EquipSlotLabel(slot.ToString())}  ·  {UiText.NoGearInSlot}"
-                    : $"{UiText.EquipSlotLabel(slot.ToString())}  ·  {GearDisplayName(item)}  {item.durability}/{item.maxDurability}";
-
+                float tx = NexusTheme.SpaceLg + (i % 2) * (tileW + tileGap);
+                float ty = 44f + (i / 2) * (tileH + tileGap);
                 EquipSlot captured = slot;
-                var row = NexusUiFactory.CreateButton(
-                    detailRoot,
+                var tile = NexusUiFactory.CreateButton(
+                    box.transform,
                     "Gear " + slot,
-                    line,
-                    new Vector2(x, rowY),
-                    new Vector2(width, rowH),
+                    "",
+                    new Vector2(tx, ty),
+                    new Vector2(tileW, tileH),
                     () => OpenGearPicker(captured),
-                    NexusTheme.SurfaceRaised,
-                    item == null ? NexusTheme.DimText : NexusTheme.Text,
-                    11f);
-                var rowLabel = row.GetComponentInChildren<TextMeshProUGUI>();
-                if (rowLabel != null)
-                {
-                    rowLabel.alignment = TextAlignmentOptions.Left;
-                    rowLabel.fontStyle = FontStyles.Normal;
-                    rowLabel.margin = new Vector4(8f, 0f, 8f, 0f);
-                    rowLabel.overflowMode = TextOverflowModes.Ellipsis;
-                }
+                    item == null ? NexusTheme.WithAlpha(NexusTheme.SurfaceRaised, 0.5f) : NexusTheme.SurfaceRaised,
+                    NexusTheme.Text,
+                    12f);
+                var outline = tile.gameObject.AddComponent<Outline>();
+                outline.effectColor = item == null ? NexusTheme.Border : NexusTheme.WithAlpha(NexusTheme.Cyan, 0.35f);
+                outline.effectDistance = new Vector2(1f, -1f);
 
-                rowY += rowH + 6f;
+                NexusUiFactory.CreateText(
+                    tile.transform, "SlotName", UiText.EquipSlotLabel(slot.ToString()),
+                    new Vector2(NexusTheme.SpaceSm, NexusTheme.SpaceSm), new Vector2(tileW - NexusTheme.SpaceLg, 16f),
+                    11f, NexusTheme.MutedText, TextAlignmentOptions.Left, FontStyles.Bold);
+                var nameText = NexusUiFactory.CreateText(
+                    tile.transform, "ItemName",
+                    item == null ? "+ " + UiText.NoGearInSlot : GearDisplayName(item),
+                    new Vector2(NexusTheme.SpaceSm, 30f), new Vector2(tileW - NexusTheme.SpaceLg, 22f),
+                    12f, item == null ? NexusTheme.DimText : NexusTheme.Text, TextAlignmentOptions.Left);
+                nameText.overflowMode = TextOverflowModes.Ellipsis;
+                if (item != null)
+                {
+                    NexusUiFactory.CreateText(
+                        tile.transform, "Durability", $"{item.durability}/{item.maxDurability}",
+                        new Vector2(NexusTheme.SpaceSm, tileH - 22f), new Vector2(tileW - NexusTheme.SpaceLg, 16f),
+                        11f, NexusTheme.Cyan);
+                }
             }
         }
+
+        // ------------------------------------------------------------------
+        // Character detail v2 (design Page a3e0a58f, Yi decision 1: large full-body portrait on the left).
+        // Left 280 px portrait column + name plate; right: identity row (level / character XP / power),
+        // 3x2 growth grid (combat + 5 profession skills), three cards (combat stats, skills & expertise,
+        // 2x2 equipment). Spacing from NexusTheme 8 px tokens.
+        // ------------------------------------------------------------------
+        private void DrawDetailV2(
+            CardEntity card, Vector2 panel, DeckEntity editing, bool inCurrent, bool inOther,
+            List<string> names, string factionLabel)
+        {
+            const float pad = NexusTheme.SpaceLg;          // 16
+            const float gap = NexusTheme.SpaceLg;          // 16
+            const float portraitW = 280f;
+            const float PlateH = 80f;
+            const float actionBand = 40f + NexusTheme.SpaceLg + NexusTheme.SpaceLg; // button 40 + gaps
+            bool banner = OnboardingBanner.IsVisibleFor(AppScreen.Formation);
+            float top = banner ? 40f : pad;
+            if (banner)
+            {
+                OnboardingBanner.TryDraw(
+                    detailRoot, AppScreen.Formation,
+                    new Vector2(pad, NexusTheme.SpaceSm),
+                    new Vector2(Mathf.Max(240f, panel.x - pad * 2f), 24f));
+            }
+
+            float contentBottom = panel.y - actionBand;
+            float contentH = Mathf.Max(240f, contentBottom - top);
+
+            // ---- left portrait column ----
+            var hero = NexusUiFactory.CreateBox(
+                detailRoot, "PortraitColumn",
+                new Vector2(pad, top), new Vector2(portraitW, contentH),
+                NexusTheme.SurfaceRaised, NexusTheme.Border);
+            var frame = NexusCardVisual.TierFrameSprite(card);
+            if (frame != null)
+            {
+                var backdrop = NexusUiFactory.CreateIcon(
+                    hero.transform, "TierFrame", frame,
+                    new Vector2(NexusTheme.SpaceSm, NexusTheme.SpaceSm),
+                    new Vector2(portraitW - NexusTheme.SpaceLg, contentH - PlateH - NexusTheme.SpaceSm),
+                    NexusTheme.WithAlpha(Color.white, 0.35f));
+                backdrop.preserveAspect = true;
+            }
+            var portraitImg = NexusUiFactory.CreateIcon(
+                hero.transform, "Portrait",
+                NexusCardVisual.CharacterSprite(card),
+                new Vector2(NexusTheme.SpaceSm, NexusTheme.SpaceLg),
+                new Vector2(portraitW - NexusTheme.SpaceLg, Mathf.Max(120f, contentH - PlateH - NexusTheme.SpaceLg)),
+                Color.white);
+            portraitImg.preserveAspect = true;
+
+            Sprite tierBadge = NexusCardVisual.TierBadgeSprite(card);
+            if (tierBadge != null)
+            {
+                NexusUiFactory.CreateIcon(
+                    hero.transform, "TierBadge", tierBadge,
+                    new Vector2(NexusTheme.SpaceMd, NexusTheme.SpaceMd),
+                    new Vector2(36f, 36f), Color.white);
+            }
+
+            var plate = NexusUiFactory.CreateBox(
+                hero.transform, "NamePlate",
+                new Vector2(0f, contentH - PlateH), new Vector2(portraitW, PlateH),
+                NexusTheme.WithAlpha(NexusTheme.Background, 0.82f));
+            NexusUiFactory.CreateText(
+                plate.transform, "Name", DisplayName(card),
+                new Vector2(NexusTheme.SpaceLg, NexusTheme.SpaceSm), new Vector2(portraitW - NexusTheme.SpaceXl, 36f),
+                24f, NexusTheme.Gold, TextAlignmentOptions.Left, FontStyles.Bold);
+            string sub = $"{card.characterName} · {UiText.ArchetypeLabel(card.archetype.ToString())}"
+                + (string.IsNullOrEmpty(factionLabel) ? "" : $" · {factionLabel}");
+            if (inCurrent && editing != null)
+                sub += "   ·   " + UiText.RosterAssignedTo(editing.displayName);
+            else if (inOther && names != null)
+                sub += "   ·   " + UiText.RosterAssignedTo(JoinDeckNames(names));
+            var subText = NexusUiFactory.CreateText(
+                plate.transform, "Sub", sub,
+                new Vector2(NexusTheme.SpaceLg, 48f), new Vector2(portraitW - NexusTheme.SpaceXl, 22f),
+                12f, NexusTheme.Cyan);
+            subText.overflowMode = TextOverflowModes.Ellipsis;
+
+            // ---- right column ----
+            float rx = pad + portraitW + gap;
+            float rw = Mathf.Max(360f, panel.x - rx - pad);
+
+            // identity row: level | character XP | power
+            const float idH = 56f;
+            NexusUiFactory.CreateText(
+                detailRoot, "LevelLabel", UiText.LevelAbbrev.TrimEnd('.'),
+                new Vector2(rx, top), new Vector2(120f, 20f), 12f, NexusTheme.MutedText);
+            NexusUiFactory.CreateText(
+                detailRoot, "Level",
+                $"{UiText.LevelAbbrev}{card.Level}   <color=#{ColorUtility.ToHtmlStringRGB(NexusTheme.DimText)}>{UiText.EnergyRankLabel(card.EnergyRank.ToString())}</color>",
+                new Vector2(rx, top + 18f), new Vector2(170f, 32f), 22f, NexusTheme.Text,
+                TextAlignmentOptions.Left, FontStyles.Bold).richText = true;
+
+            const float powerW = 110f;
+            float xpX = rx + 180f;
+            float xpW = Mathf.Max(120f, rw - 180f - powerW - gap);
+            NexusProgressUi.CombatXpRatio(card, out var cCur, out var cNeed, out var cStored);
+            selectedCardXpBars.Clear();
+            growthBars.Clear();
+            growthValueLabels.Clear();
+            characterXpBar = null;
+            characterXpValue = null;
+            NexusUiFactory.CreateText(
+                detailRoot, "CharXpLabel", UiText.CombatLevelLabel,
+                new Vector2(xpX, top), new Vector2(xpW * 0.5f, 20f), 12f, NexusTheme.MutedText);
+            var xpValue = NexusUiFactory.CreateText(
+                detailRoot, "CharXpValue", $"{cCur:0} / {cNeed:0}",
+                new Vector2(xpX + xpW * 0.5f, top), new Vector2(xpW * 0.5f, 16f), 12f, NexusTheme.Text,
+                TextAlignmentOptions.Right);
+            var charXp = NexusProgressUi.DrawBar(
+                detailRoot, "CharXp",
+                new Vector2(xpX, top + 24f), new Vector2(xpW, 8f),
+                "", NexusTheme.Gold, Mathf.Clamp01(cCur / Mathf.Max(1f, cNeed)));
+            if (charXp.Label != null) charXp.Label.gameObject.SetActive(false);
+            // Not in selectedCardXpBars: live refresh rewrites bar labels with the long source text.
+            characterXpValue = xpValue;
+            characterXpBar = charXp;
+
+            NexusUiFactory.CreateText(
+                detailRoot, "PowerLabel", UiText.StatCombatPower,
+                new Vector2(rx + rw - powerW, top), new Vector2(powerW, 20f), 12f, NexusTheme.MutedText,
+                TextAlignmentOptions.Right);
+            NexusUiFactory.CreateText(
+                detailRoot, "Power", card.power.ToString("N0"),
+                new Vector2(rx + rw - powerW, top + 18f), new Vector2(powerW, 44f), 30f, NexusTheme.Gold,
+                TextAlignmentOptions.Right, FontStyles.Bold);
+
+            // growth grid (3 x 2): combat + 5 profession skills
+            float gy = top + idH + NexusTheme.SpaceMd;
+            const float growthH = 112f;
+            var growth = NexusUiFactory.CreateBox(
+                detailRoot, "GrowthCard",
+                new Vector2(rx, gy), new Vector2(rw, growthH),
+                NexusTheme.Surface, NexusTheme.BorderSoft);
+            NexusUiFactory.CreateText(
+                growth.transform, "Head", UiText.DetailGrowth,
+                new Vector2(NexusTheme.SpaceLg, NexusTheme.SpaceSm), new Vector2(rw * 0.5f, 18f),
+                12f, NexusTheme.DimText);
+            float cellGap = NexusTheme.SpaceLg;
+            float cellW = (rw - NexusTheme.SpaceLg * 2f - cellGap * 2f) / 3f;
+            const float cellH = 32f;
+            int gi = 0;
+            DrawGrowthCell(growth.transform, gi++, cellW, cellGap, cellH, card, null);
+            foreach (var skill in new[]
+            {
+                ProfessionSkill.Gather, ProfessionSkill.Craft, ProfessionSkill.Scan,
+                ProfessionSkill.Navigate, ProfessionSkill.Logistics
+            })
+                DrawGrowthCell(growth.transform, gi++, cellW, cellGap, cellH, card, skill);
+
+            // three cards
+            float cy = gy + growthH + NexusTheme.SpaceMd;
+            float cardH = Mathf.Max(160f, contentBottom - cy);
+            float colGap = NexusTheme.SpaceMd;
+            float colW = (rw - colGap * 2f) / 3f;
+            DrawStatsCard(card, rx, cy, colW, cardH);
+            DrawSkillsCard(card, rx + colW + colGap, cy, colW, cardH);
+            DrawGearGrid(card, rx + (colW + colGap) * 2f, cy, colW, cardH);
+        }
+
+        private void DrawGrowthCell(
+            Transform parent, int index, float cellW, float cellGap, float cellH,
+            CardEntity card, ProfessionSkill? skill)
+        {
+            int col = index % 3;
+            int row = index / 3;
+            float x = NexusTheme.SpaceLg + col * (cellW + cellGap);
+            float y = 32f + row * (cellH + NexusTheme.SpaceSm);
+
+            string title;
+            float cur, need, stored;
+            int level;
+            if (skill == null)
+            {
+                NexusProgressUi.CombatXpRatio(card, out cur, out need, out stored);
+                title = UiText.CombatLevelLabel;
+                level = card.Level;
+            }
+            else
+            {
+                NexusProgressUi.ProfessionXpRatio(card, skill.Value, out cur, out need, out stored);
+                title = UiText.ProfessionSkillFull(skill.Value.ToString());
+                level = card.GetProfessionLevel(skill.Value);
+            }
+
+            var icon = NexusUiFactory.CreateBox(
+                parent, "Icon" + index,
+                new Vector2(x, y + 5f), new Vector2(22f, 22f),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.12f), NexusTheme.WithAlpha(NexusTheme.Cyan, 0.35f));
+            NexusUiFactory.CreateText(
+                icon.transform, "Lv", level.ToString(),
+                Vector2.zero, new Vector2(22f, 22f), 10f, NexusTheme.Cyan,
+                TextAlignmentOptions.Center, FontStyles.Bold);
+
+            float tx = x + 22f + NexusTheme.SpaceSm;
+            float tw = cellW - 22f - NexusTheme.SpaceSm;
+            var name = NexusUiFactory.CreateText(
+                parent, "Name" + index, title,
+                new Vector2(tx, y), new Vector2(tw * 0.6f, 18f), 12f, NexusTheme.DimText);
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            string value = stored > 0f ? $"{cur:0}/{need:0} +{stored:0}" : $"{cur:0}/{need:0}";
+            var valueText = NexusUiFactory.CreateText(
+                parent, "Value" + index, value,
+                new Vector2(tx + tw * 0.6f, y), new Vector2(tw * 0.4f, 18f), 12f, NexusTheme.Text,
+                TextAlignmentOptions.Right);
+            var bar = NexusProgressUi.DrawBar(
+                parent, "Bar" + index,
+                new Vector2(tx, y + 22f), new Vector2(tw, 4f),
+                "", NexusTheme.Cyan, Mathf.Clamp01(cur / Mathf.Max(1f, need)));
+            if (bar.Label != null) bar.Label.gameObject.SetActive(false);
+            growthValueLabels.Add(valueText);
+            growthBars.Add(bar);
+        }
+
+        private GameObject DetailCard(string name, float x, float y, float w, float h, string title, string right = null)
+        {
+            var box = NexusUiFactory.CreateBox(
+                detailRoot, name, new Vector2(x, y), new Vector2(w, h),
+                NexusTheme.Surface, NexusTheme.BorderSoft);
+            NexusUiFactory.CreateText(
+                box.transform, "Head", title,
+                new Vector2(NexusTheme.SpaceLg, NexusTheme.SpaceMd), new Vector2(w - NexusTheme.SpaceXl, 20f),
+                13f, NexusTheme.DimText);
+            if (!string.IsNullOrEmpty(right))
+            {
+                NexusUiFactory.CreateText(
+                    box.transform, "HeadRight", right,
+                    new Vector2(NexusTheme.SpaceLg, NexusTheme.SpaceMd), new Vector2(w - NexusTheme.SpaceXl, 20f),
+                    12f, NexusTheme.MutedText, TextAlignmentOptions.Right);
+            }
+            return box;
+        }
+
+        private void DrawStatsCard(CardEntity card, float x, float y, float w, float h)
+        {
+            var box = DetailCard("StatsCard", x, y, w, h, UiText.DetailStats);
+            var stats = new (string label, float value)[]
+            {
+                (UiText.StatHp, card.GetPanelHealth()), (UiText.StatCrit, card.GetPanelCritical()),
+                (UiText.StatAtk, card.GetPanelAttack()), (UiText.StatCritDmg, card.GetPanelCritialDamage()),
+                (UiText.StatDef, card.GetPanelDefense()), (UiText.StatDr, card.GetPanelDMGReduction()),
+                (UiText.StatAcc, card.GetPanelAccuracy()), (UiText.StatEnergy, card.GetPanelEnergyRate()),
+                (UiText.StatDodge, card.GetPanelDodge()), (UiText.StatSpeed, card.GetPanelSpeed())
+            };
+            float inner = w - NexusTheme.SpaceLg * 2f;
+            float half = (inner - NexusTheme.SpaceLg) * 0.5f;
+            const float rowH = 30f;
+            for (int i = 0; i < stats.Length; i++)
+            {
+                float sx = NexusTheme.SpaceLg + (i % 2) * (half + NexusTheme.SpaceLg);
+                float sy = 44f + (i / 2) * rowH;
+                NexusUiFactory.CreateText(
+                    box.transform, "StatL" + i, stats[i].label,
+                    new Vector2(sx, sy), new Vector2(half * 0.55f, 24f), 13f, NexusTheme.DimText);
+                NexusUiFactory.CreateText(
+                    box.transform, "StatV" + i, stats[i].value.ToString("N0"),
+                    new Vector2(sx + half * 0.5f, sy), new Vector2(half * 0.5f, 24f), 14f, NexusTheme.Text,
+                    TextAlignmentOptions.Right, FontStyles.Bold);
+                NexusUiFactory.CreateBox(
+                    box.transform, "StatRule" + i,
+                    new Vector2(sx, sy + 26f), new Vector2(half, 1f),
+                    NexusTheme.BorderSoft);
+            }
+        }
+
+        private void DrawSkillsCard(CardEntity card, float x, float y, float w, float h)
+        {
+            var box = DetailCard("SkillsCard", x, y, w, h, UiText.DetailSkills + " · " + UiText.DetailExpertise);
+            float inner = w - NexusTheme.SpaceLg * 2f;
+            float sy = 44f;
+            const float slotH = 44f;
+            int shown = 0;
+            if (card.skills != null)
+            {
+                foreach (var skill in card.skills)
+                {
+                    if (skill == null || shown >= 2) continue;
+                    DrawSlotLine(box.transform, sy, inner,
+                        $"{skill.GetSkillName()}  {UiText.TierShort(skill.skillTier.ToString())}", UiText.DetailSkills, false);
+                    sy += slotH + NexusTheme.SpaceSm;
+                    shown++;
+                }
+            }
+            if (shown == 0)
+            {
+                DrawSlotLine(box.transform, sy, inner, UiText.DetailSkills + " · " + UiText.None, UiText.DetailSkillSlotHint, true);
+                sy += slotH + NexusTheme.SpaceSm;
+            }
+
+            int expShown = 0;
+            if (card.expertises != null)
+            {
+                foreach (var exp in card.expertises)
+                {
+                    if (exp == null || expShown >= 2) continue;
+                    DrawSlotLine(box.transform, sy, inner,
+                        $"{exp.attributeType}  {UiText.TierShort(exp.expertiseTier.ToString())}  +{exp.value:0.##}",
+                        UiText.DetailExpertise, false);
+                    sy += slotH + NexusTheme.SpaceSm;
+                    expShown++;
+                }
+            }
+            if (expShown == 0)
+                DrawSlotLine(box.transform, sy, inner, UiText.DetailExpertise + " · " + UiText.None, UiText.DetailExpertiseSlotHint, true);
+        }
+
+        private static void DrawSlotLine(Transform parent, float y, float w, string title, string sub, bool dashed)
+        {
+            var line = NexusUiFactory.CreateBox(
+                parent, "SlotLine",
+                new Vector2(NexusTheme.SpaceLg, y), new Vector2(w, 44f),
+                dashed ? NexusTheme.WithAlpha(NexusTheme.SurfaceRaised, 0.4f) : NexusTheme.SurfaceRaised,
+                dashed ? NexusTheme.Border : NexusTheme.BorderSoft);
+            var icon = NexusUiFactory.CreateBox(
+                line.transform, "Icon",
+                new Vector2(NexusTheme.SpaceSm, NexusTheme.SpaceSm), new Vector2(28f, 28f),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.10f), NexusTheme.WithAlpha(NexusTheme.Cyan, 0.45f));
+            NexusUiFactory.CreateBox(
+                icon.transform, "Glyph",
+                new Vector2(10f, 10f), new Vector2(8f, 8f),
+                dashed ? NexusTheme.WithAlpha(NexusTheme.Cyan, 0.3f) : NexusTheme.Cyan);
+            float tx = NexusTheme.SpaceSm + 28f + NexusTheme.SpaceSm;
+            var t = NexusUiFactory.CreateText(
+                line.transform, "Title", title,
+                new Vector2(tx, 4f), new Vector2(w - tx - NexusTheme.SpaceSm, 20f), 12f,
+                dashed ? NexusTheme.MutedText : NexusTheme.Text);
+            t.overflowMode = TextOverflowModes.Ellipsis;
+            var s = NexusUiFactory.CreateText(
+                line.transform, "Sub", sub,
+                new Vector2(tx, 24f), new Vector2(w - tx - NexusTheme.SpaceSm, 16f), 11f, NexusTheme.MutedText);
+            s.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
 
         private static string GearDisplayName(ItemEntity item)
         {
@@ -1686,11 +1916,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private void DrawDeckActions(bool canJoin, bool canLeave)
         {
             Vector2 panel = DetailSize();
-            float pad = 20f;
-            float gap = 8f;
-            float btnW = Mathf.Max(140f, (panel.x - pad * 2f - gap * 2f) / 3f);
+            float pad = NexusTheme.SpaceLg;
+            float gap = NexusTheme.SpaceMd;
+            float btnW = 190f;
             float btnH = 40f;
-            float bottom = 10f;
+            float bottom = NexusTheme.SpaceLg;
+            const float iconX = 16f;
+            const float icon = 18f;
             float x = pad;
 
             var editing = DeckService.GetEditingDeck();
@@ -1707,10 +1939,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     new Vector2(pad, 500f),
                     new Vector2(btnW, btnH),
                     () => TryLeaveSelected(),
-                    NexusTheme.WithAlpha(NexusTheme.Gold, 0.16f),
                     NexusTheme.Gold,
+                    NexusTheme.Background,
                     14f);
                 PinBottomLeft(leave, x, bottom, new Vector2(btnW, btnH));
+                AddButtonIcon(leave, "Left Arrow", iconX, icon, NexusTheme.Background);
                 x += btnW + gap;
             }
             else if (busy && inCurrent)
@@ -1737,8 +1970,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     new Vector2(pad, 500f),
                     new Vector2(btnW, btnH),
                     () => TryJoinSelected(),
-                    NexusTheme.WithAlpha(NexusTheme.Cyan, 0.16f),
-                    NexusTheme.Cyan,
+                    NexusTheme.Gold,
+                    NexusTheme.Background,
                     14f);
                 join.interactable = canJoin;
                 PinBottomLeft(join, x, bottom, new Vector2(btnW, btnH));
@@ -1756,9 +1989,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 new Vector2(pad, 500f),
                 new Vector2(btnW, btnH),
                 () => AutoEquipSelected(),
-                NexusTheme.WithAlpha(NexusTheme.Green, 0.16f),
-                NexusTheme.Green,
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.10f),
+                NexusTheme.Cyan,
                 13f);
+            AddButtonIcon(equip, "sword", iconX, icon, NexusTheme.Cyan);
             equip.interactable = selectedCard != null;
             PinBottomLeft(equip, x, bottom, new Vector2(btnW, btnH));
             x += btnW + gap;
@@ -1787,12 +2021,35 @@ namespace Assets.Resources.Scripts.UI.Nexus
                         }
                         Rebuild();
                     },
-                    NexusTheme.WithAlpha(NexusTheme.Gold, 0.22f),
+                    NexusTheme.WithAlpha(NexusTheme.Gold, 0.10f),
                     NexusTheme.Gold,
                     12f);
                 PinBottomLeft(ascend, x, bottom, new Vector2(btnW, btnH));
+                AddButtonIcon(ascend, "Up Arrow", iconX, icon, NexusTheme.Gold);
             }
         }
+
+        /// <summary>Small lucide icon on the left of an action-band button (design Page item 2).</summary>
+        private static void AddButtonIcon(Button button, string iconName, float x, float size, Color tint)
+        {
+            if (button == null) return;
+            var sprite = NexusCardVisual.UiIcon(iconName);
+            if (sprite == null) return;
+            var img = NexusUiFactory.CreateIcon(
+                button.transform, "Icon", sprite,
+                Vector2.zero, new Vector2(size, size), tint);
+            var rect = img.rectTransform;
+            rect.anchorMin = new Vector2(0f, 0.5f);
+            rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(x, 0f);
+            img.preserveAspect = true;
+            var label = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null)
+                label.margin = new Vector4(x + size, 0f, NexusTheme.SpaceSm, 0f);
+        }
+
+
 
         private bool CanJoinSelected(
             DeckEntity editing, CardEntity card, bool inCurrent, bool inOther, out string reason)
@@ -1873,12 +2130,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     : $"{editing.displayName}  ·  {MemberCountLabel(editing)}  ·  {UiText.FormationFrontRow}/{UiText.FormationBackRow}";
             }
 
+            Canvas.ForceUpdateCanvases();
+            var slotsHostRect = slotsRoot as RectTransform;
+            float innerW = slotsHostRect != null && slotsHostRect.rect.width > 100f ? slotsHostRect.rect.width : 820f;
+
             NexusUiFactory.CreateText(
                 slotsRoot,
                 "EnemyFacing",
                 UiText.FormationEnemyFacing,
                 new Vector2(0f, 0f),
-                new Vector2(820f, 18f),
+                new Vector2(innerW, 18f),
                 11f,
                 NexusTheme.Text,
                 TextAlignmentOptions.Center);
@@ -1887,7 +2148,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 slotsRoot,
                 "FrontLabel",
                 UiText.FormationFrontRow,
-                new Vector2(166f, 22f),
+                new Vector2(DeckSlotLayoutRules.SlotX(innerW, 0), 22f),
                 new Vector2(200f, 16f),
                 11f,
                 NexusTheme.Cyan);
@@ -1896,28 +2157,22 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 slotsRoot,
                 "BackLabel",
                 UiText.FormationBackRow,
-                new Vector2(500f, 22f),
+                new Vector2(DeckSlotLayoutRules.SlotX(innerW, 2), 22f),
                 new Vector2(200f, 16f),
                 11f,
                 NexusTheme.Cyan);
 
             string[] labels = UiText.FormationSlotLabels;
-            const float slotW = 148f;
-            const float gap = 8f;
             const float frontY = 40f;
-            const float dividerW = 12f;
-            float totalW = slotW * 5f + gap * 4f + dividerW;
-            float startX = (820f - totalW) * 0.5f;
-            float dividerX = startX + slotW * 2f + gap * 1.5f;
-            NexusUiFactory.CreateBox(slotsRoot, "RowDivider", new Vector2(dividerX, 38f), new Vector2(1f, 76f), NexusTheme.BorderSoft, NexusTheme.BorderSoft);
+            float slotW = DeckSlotLayoutRules.SlotWidth(innerW);
+            float slotH = DeckSlotLayoutRules.SlotHeight;
+            float dividerX = DeckSlotLayoutRules.DividerX(innerW);
+            NexusUiFactory.CreateBox(slotsRoot, "RowDivider", new Vector2(dividerX, frontY - 2f), new Vector2(1f, slotH + 4f), NexusTheme.BorderSoft, NexusTheme.BorderSoft);
             bool registeredEmptySlot = false;
 
             for (int i = 0; i < DeckConstants.SlotsPerDeck; i++)
             {
-                bool isFront = i < 2;
-                float sx = isFront
-                    ? startX + i * (slotW + gap)
-                    : startX + i * (slotW + gap) + dividerW;
+                float sx = DeckSlotLayoutRules.SlotX(innerW, i);
                 float sy = frontY;
 
                 CardEntity occupant = editing != null
@@ -1926,48 +2181,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 int slotIndex = i;
                 bool selected = selectedSlot == i
                     || (occupant != null && selectedCard != null && selectedCard.id == occupant.id);
-                string title = occupant != null
-                    ? DisplayName(occupant)
-                    : UiText.AddUnit;
 
-                GameObject slot = NexusUiFactory.CreateBox(
+                GameObject slot = GfDeckSlotView.Create(
                     slotsRoot,
                     $"Slot {i}",
                     new Vector2(sx, sy),
-                    new Vector2(slotW, 72f),
-                    occupant != null
-                        ? NexusTheme.WithAlpha(NexusTheme.Cyan, 0.10f)
-                        : NexusTheme.SurfaceRaised,
-                    selected ? NexusTheme.Gold : NexusTheme.BorderSoft);
-
-                if (occupant != null)
-                {
-                    GfPortraitCrop.CreateBust(
-                        slot.transform,
-                        "Portrait",
-                        NexusCardVisual.CharacterSprite(occupant),
-                        new Vector2(8f, 18f),
-                        new Vector2(44f, 44f));
-                }
-
-                NexusUiFactory.CreateText(
-                    slot.transform, "Pos", labels[Mathf.Min(i, labels.Length - 1)],
-                    new Vector2(occupant != null ? 56f : 8f, 4f),
-                    new Vector2(slotW - (occupant != null ? 64f : 16f), 14f),
-                    10f, NexusTheme.Text);
-                NexusUiFactory.CreateText(
-                    slot.transform, "Name", Truncate(title, 12),
-                    new Vector2(occupant != null ? 56f : 8f, 22f),
-                    new Vector2(slotW - (occupant != null ? 64f : 16f), 18f), 12f,
-                    occupant != null ? NexusTheme.Text : NexusTheme.DimText,
-                    TextAlignmentOptions.Left, FontStyles.Bold);
-                if (occupant != null)
-                {
-                    NexusUiFactory.CreateText(
-                        slot.transform, "Meta",
-                        $"Lv.{occupant.Level}  {occupant.power:N0}",
-                        new Vector2(56f, 44f), new Vector2(slotW - 64f, 16f), 10f, NexusTheme.Cyan);
-                }
+                    slotW,
+                    occupant,
+                    labels[Mathf.Min(i, labels.Length - 1)],
+                    selected,
+                    UiText.AddUnit);
 
                 var image = slot.GetComponent<Image>();
                 image.raycastTarget = true;
@@ -2299,10 +2522,41 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         public void RefreshProgressBars()
         {
-            if (selectedCard == null || selectedCardXpBars.Count == 0)
+            if (selectedCard == null)
                 return;
             selectedCard.EnsureProgressionDefaults();
-            NexusProgressUi.ApplyCardXpBars(selectedCard, selectedCardXpBars);
+            if (selectedCardXpBars.Count > 0)
+            {
+                NexusProgressUi.ApplyCardXpBars(selectedCard, selectedCardXpBars);
+                return;
+            }
+
+            // Character detail v2: update fills only, value texts use the short "cur / need" form.
+            var card = selectedCard;
+            NexusProgressUi.CombatXpRatio(card, out var cCur, out var cNeed, out var cStored);
+            if (characterXpValue != null) characterXpValue.text = $"{cCur:0} / {cNeed:0}";
+            NexusProgressUi.ApplyBar(characterXpBar, "", Mathf.Clamp01(cCur / Mathf.Max(1f, cNeed)));
+            var skills = new ProfessionSkill?[]
+            {
+                null, ProfessionSkill.Gather, ProfessionSkill.Craft,
+                ProfessionSkill.Scan, ProfessionSkill.Navigate, ProfessionSkill.Logistics
+            };
+            for (int i = 0; i < growthBars.Count && i < skills.Length; i++)
+            {
+                float cur, need, stored;
+                if (skills[i] == null)
+                {
+                    cur = cCur; need = cNeed; stored = cStored;
+                }
+                else
+                {
+                    NexusProgressUi.ProfessionXpRatio(card, skills[i].Value, out cur, out need, out stored);
+                }
+                string value = stored > 0f ? $"{cur:0}/{need:0} +{stored:0}" : $"{cur:0}/{need:0}";
+                if (i < growthValueLabels.Count && growthValueLabels[i] != null)
+                    growthValueLabels[i].text = value;
+                NexusProgressUi.ApplyBar(growthBars[i], "", Mathf.Clamp01(cur / Mathf.Max(1f, need)));
+            }
         }
 
         private void Persist()

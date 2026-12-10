@@ -95,6 +95,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public const float SpaceLg = 16f;
         public const float SpaceXl = 24f;
         public const float SpacePagePad = 28f;
+        /// <summary>8 px grid tokens (design Page a3e0a58f item 1): 32 px page padding and 32 px section gap.</summary>
+        public const float Space2xl = 32f;
+        public const float PagePad = 32f;
         public const float ButtonHeight = 40f;
         public const float ButtonHeightSm = 30f;
         public const float IconSm = 28f;

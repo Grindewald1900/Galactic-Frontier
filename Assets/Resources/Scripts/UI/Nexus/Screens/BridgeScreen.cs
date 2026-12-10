@@ -11,6 +11,7 @@ using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.Unlock;
 using Assets.Resources.Scripts.Utils;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.World;
 using Assets.Resources.Scripts.World.Domain;
 using TMPro;
@@ -24,6 +25,19 @@ namespace Assets.Resources.Scripts.UI.Nexus
     /// </summary>
     internal sealed class BridgeScreen
     {
+        // Page a3e0a58f layout: 32 px page padding, 16 px column gutter, content starts at y 88
+        // (event banner removed, Yi decision 5).
+        private const float LeftX = NexusTheme.PagePad;          // 32
+        private const float LeftW = 1040f;
+        private const float RightX = LeftX + LeftW + NexusTheme.SpaceLg; // 1088
+        private const float RightW = 678f;
+        private const float ContentTop = 88f;
+        private const float DeckY = ContentTop;
+        private const float DeckH = 160f;
+        private const float CarouselY = DeckY + DeckH + NexusTheme.SpaceLg;           // 264
+        private const float CarouselH = FleetCardLayoutRules.CarouselHeight;          // 176
+        private const float SectorsY = CarouselY + CarouselH + NexusTheme.SpaceLg;    // 456
+
         private readonly Transform root;
         private readonly System.Action openFormation;
         private readonly System.Action openExplore;
@@ -112,7 +126,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 root,
                 "Title",
                 UiText.BridgeTitle,
-                new Vector2(NexusTheme.SpacePagePad, NexusTheme.SpaceLg),
+                new Vector2(NexusTheme.PagePad, NexusTheme.SpaceLg),
                 new Vector2(520f, 36f),
                 NexusTheme.FontPageTitle,
                 NexusTheme.Text,
@@ -124,34 +138,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 root,
                 "Subtitle",
                 UiText.BridgeSubtitle(commander),
-                new Vector2(NexusTheme.SpacePagePad, 52f),
+                new Vector2(NexusTheme.PagePad, 52f),
                 new Vector2(720f, 22f),
                 NexusTheme.FontBodySmall,
                 NexusTheme.MutedText);
 
-            GameObject banner = NexusUiFactory.CreateBox(
-                root,
-                "Event Banner",
-                new Vector2(28f, 76f),
-                new Vector2(1740f, 40f),
-                NexusTheme.WithAlpha(NexusTheme.Gold, 0.08f),
-                NexusTheme.WithAlpha(NexusTheme.Gold, 0.25f));
-            NexusUiFactory.CreateIcon(
-                banner.transform,
-                "Icon",
-                NexusCardVisual.UiIcon("Battle"),
-                new Vector2(12f, 8f),
-                new Vector2(28f, 28f),
-                NexusTheme.Gold);
-            var bannerText = NexusUiFactory.CreateText(
-                banner.transform,
-                "Text",
-                UiText.BridgeBanner,
-                new Vector2(48f, 12f),
-                new Vector2(1600f, 22f),
-                13f,
-                NexusTheme.Gold);
-            bannerText.textWrappingMode = TextWrappingModes.NoWrap;
 
             int power = NexusProgressUi.ActiveCombatPower();
             int progress = WorldService.State?.explorationProgress
@@ -178,7 +169,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 root,
                 "OpsHint",
                 opsHint,
-                new Vector2(28f, 868f),
+                new Vector2(LeftX, 812f),
                 new Vector2(1740f, 28f),
                 11f,
                 NexusTheme.DimText);
@@ -194,7 +185,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             float panelH = listOpen ? 720f : 300f;
             GameObject panel = NexusUiFactory.CreateBox(
                 root, "Commander Goal",
-                new Vector2(1090f, 128f), new Vector2(678f, panelH),
+                new Vector2(RightX, ContentTop), new Vector2(RightW, panelH),
                 NexusTheme.Surface, NexusTheme.BorderSoft);
 
             const float contentW = 640f;
@@ -512,8 +503,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GameObject fleet = NexusUiFactory.CreateBox(
                 root,
                 "Fleet",
-                new Vector2(28f, 128f),
-                new Vector2(1040f, 190f),
+                new Vector2(LeftX, DeckY),
+                new Vector2(LeftW, DeckH),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);
             var combat = DeckService.GetActiveCombatDeck();
@@ -524,7 +515,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 fleet.transform,
                 "Heading",
                 heading,
-                new Vector2(20f, 8f),
+                new Vector2(NexusTheme.SpaceLg, NexusTheme.SpaceSm),
                 new Vector2(640f, 24f),
                 15f,
                 NexusTheme.Text,
@@ -536,7 +527,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 fleet.transform,
                 "EditHint",
                 UiText.EditFormationHint,
-                new Vector2(740f, 6f),
+                new Vector2(LeftW - 280f - NexusTheme.SpaceLg, NexusTheme.SpaceXs),
                 new Vector2(280f, 28f),
                 () => openFormation?.Invoke(),
                 NexusTheme.WithAlpha(NexusTheme.Cyan, 0.14f),
@@ -544,79 +535,41 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 12f);
 
             string[] labels = UiText.FormationSlotLabels;
-            const float slotW = 120f;
-            const float slotH = 96f;
-            const float gap = 10f;
-            const float frontY = 44f;
-            const float dividerW = 12f;
-            float totalW = slotW * 5f + gap * 4f + dividerW;
-            float startX = (1040f - totalW) * 0.5f;
-            float dividerX = startX + slotW * 2f + gap * 1.5f;
-            NexusUiFactory.CreateBox(fleet.transform, "RowDivider", new Vector2(dividerX, 42f), new Vector2(1f, 100f), NexusTheme.BorderSoft, NexusTheme.BorderSoft);
+            const float innerW = LeftW - NexusTheme.SpaceLg * 2f;
+            const float labelY = 36f;
+            const float slotY = 54f;
+            float slotW = DeckSlotLayoutRules.SlotWidth(innerW);
+            float slotH = DeckSlotLayoutRules.SlotHeight;
+            float dividerX = NexusTheme.SpaceLg + DeckSlotLayoutRules.DividerX(innerW);
+            NexusUiFactory.CreateBox(fleet.transform, "RowDivider", new Vector2(dividerX, slotY - 2f), new Vector2(1f, slotH + 4f), NexusTheme.BorderSoft, NexusTheme.BorderSoft);
 
             NexusUiFactory.CreateText(
                 fleet.transform, "FrontLabel", UiText.FormationFrontRow,
-                new Vector2(startX, 28f), new Vector2(240f, 16f),
+                new Vector2(NexusTheme.SpaceLg + DeckSlotLayoutRules.SlotX(innerW, 0), labelY), new Vector2(240f, 16f),
                 11f, NexusTheme.Cyan);
             NexusUiFactory.CreateText(
                 fleet.transform, "BackLabel", UiText.FormationBackRow,
-                new Vector2(startX + slotW * 2f + gap * 2f + dividerW, 28f), new Vector2(360f, 16f),
+                new Vector2(NexusTheme.SpaceLg + DeckSlotLayoutRules.SlotX(innerW, 2), labelY), new Vector2(360f, 16f),
                 11f, NexusTheme.Cyan);
 
             for (int i = 0; i < DeckConstants.SlotsPerDeck; i++)
             {
-                bool isFront = DeckRules.IsFrontRow(i);
-                float sx = isFront
-                    ? startX + i * (slotW + gap)
-                    : startX + i * (slotW + gap) + dividerW;
-                float sy = frontY;
+                float sx = NexusTheme.SpaceLg + DeckSlotLayoutRules.SlotX(innerW, i);
                 int slotIndex = i;
 
                 CardEntity entity = combat != null
                     ? DeckService.FindMemberInSlot(combat.deckId, i, all)
                     : null;
 
-                GameObject slotGo;
-                if (entity != null)
-                {
-                    string footer = $"Lv.{entity.Level} · {labels[Mathf.Min(i, labels.Length - 1)]}";
-                    slotGo = NexusCardVisual.CreatePortraitCard(
-                        fleet.transform,
-                        $"Unit {i}",
-                        entity,
-                        new Vector2(sx, sy),
-                        new Vector2(slotW, slotH),
-                        footer);
-                }
-                else
-                {
-                    slotGo = NexusUiFactory.CreateBox(
-                        fleet.transform,
-                        $"Empty {i}",
-                        new Vector2(sx, sy),
-                        new Vector2(slotW, slotH),
-                        NexusTheme.WithAlpha(NexusTheme.SurfaceRaised, 0.55f),
-                        NexusTheme.BorderSoft);
-                    NexusUiFactory.CreateText(
-                        slotGo.transform,
-                        "Slot",
-                        labels[Mathf.Min(i, labels.Length - 1)],
-                        new Vector2(8f, 8f),
-                        new Vector2(slotW - 16f, 18f),
-                        11f,
-                        NexusTheme.DimText,
-                        TextAlignmentOptions.Center);
-                    NexusUiFactory.CreateText(
-                        slotGo.transform,
-                        "Plus",
-                        UiText.BridgeEmptySlot,
-                        new Vector2(8f, slotH * 0.5f - 10f),
-                        new Vector2(slotW - 16f, 24f),
-                        12f,
-                        NexusTheme.Cyan,
-                        TextAlignmentOptions.Center,
-                        FontStyles.Bold);
-                }
+                GameObject slotGo = GfDeckSlotView.Create(
+                    fleet.transform,
+                    entity != null ? $"Unit {i}" : $"Empty {i}",
+                    new Vector2(sx, slotY),
+                    slotW,
+                    entity,
+                    labels[Mathf.Min(i, labels.Length - 1)],
+                    selected: false,
+                    emptyLabel: UiText.BridgeEmptySlot);
 
                 var slotImg = slotGo.GetComponent<Image>();
                 slotImg.raycastTarget = true;
@@ -647,8 +600,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GameObject ops = NexusUiFactory.CreateBox(
                 root,
                 "FleetCarousel",
-                new Vector2(28f, 400f),
-                new Vector2(1040f, 108f),
+                new Vector2(LeftX, CarouselY),
+                new Vector2(LeftW, CarouselH),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);
             NexusUiFactory.CreateText(
@@ -667,8 +620,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var viewportRect = viewport.GetComponent<RectTransform>();
             viewportRect.anchorMin = new Vector2(0f, 0f);
             viewportRect.anchorMax = new Vector2(1f, 1f);
-            viewportRect.offsetMin = new Vector2(12f, 8f);
-            viewportRect.offsetMax = new Vector2(-12f, -32f);
+            viewportRect.offsetMin = new Vector2(NexusTheme.SpaceLg, NexusTheme.SpaceLg);
+            viewportRect.offsetMax = new Vector2(-NexusTheme.SpaceLg, -40f);
             var viewportImage = viewport.GetComponent<Image>();
             viewportImage.color = new Color(0f, 0f, 0f, 0.01f);
             viewportImage.raycastTarget = true;
@@ -681,13 +634,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
             contentRect.pivot = new Vector2(0f, 0.5f);
             contentRect.anchoredPosition = Vector2.zero;
 
-            const float cardW = 280f;
-            const float cardH = 72f;
+            const float cardW = FleetCardLayoutRules.FlagshipWidth;
+            const float cardH = FleetCardLayoutRules.CardHeight;
             const float gap = 12f;
             DrawFlagshipCard(content.transform, 0f, cardW, cardH);
-            DrawBerthCard(content.transform, cardW + gap, cardW, cardH);
+            DrawBerthCard(content.transform, cardW + gap, FleetCardLayoutRules.BerthWidth, cardH);
 
-            contentRect.sizeDelta = new Vector2(cardW * 2f + gap + 8f, 0f);
+            contentRect.sizeDelta = new Vector2(cardW + FleetCardLayoutRules.BerthWidth + gap + 8f, 0f);
 
             var scroll = viewport.GetComponent<ScrollRect>();
             scroll.content = contentRect;
@@ -733,55 +686,64 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     FeatureUnlockUi.ShowLocked(AppScreen.Ship);
             });
 
+            // 64 px round ship badge on the left, content column on the right.
+            const float badge = 64f;
+            var badgeGo = NexusUiFactory.CreateIcon(
+                card.transform, "Icon", NexusCardVisual.UiIcon("circle"),
+                new Vector2(NexusTheme.SpaceLg, (height - badge) * 0.5f), new Vector2(badge, badge),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.14f));
             NexusUiFactory.CreateIcon(
-                card.transform,
-                "Icon",
-                NexusCardVisual.UiIcon("World"),
-                new Vector2(10f, 18f),
-                new Vector2(36f, 36f),
-                NexusTheme.Cyan);
-            NexusUiFactory.CreateText(
-                card.transform,
-                "Name",
-                shipName,
-                new Vector2(54f, 8f),
-                new Vector2(width - 64f, 22f),
-                13f,
-                NexusTheme.Text,
-                TextAlignmentOptions.Left,
-                FontStyles.Bold);
-            NexusUiFactory.CreateText(
-                card.transform,
-                "Deck",
-                UiText.FleetDeckLabel(deckName),
-                new Vector2(54f, 32f),
-                new Vector2(width - 64f, 18f),
-                11f,
-                NexusTheme.MutedText);
-            NexusUiFactory.CreateText(
-                card.transform,
-                "Status",
-                status,
-                new Vector2(54f, 52f),
-                new Vector2(width - 64f, 18f),
-                11f,
-                combat != null && combat.IsActionBusy ? NexusTheme.Cyan : NexusTheme.Green);
+                badgeGo.transform, "Ship", NexusCardVisual.UiIcon("World"),
+                new Vector2(14f, 14f), new Vector2(36f, 36f), NexusTheme.Cyan);
 
-            float fill = combat != null && combat.IsActionBusy ? 0.65f : 0f;
+            float cx = NexusTheme.SpaceLg + badge + NexusTheme.SpaceLg;
+            float cw = width - cx - NexusTheme.SpaceLg;
+            bool busy = combat != null && combat.IsActionBusy;
+            var nameText = NexusUiFactory.CreateText(
+                card.transform, "Name", shipName,
+                new Vector2(cx, FleetCardLayoutRules.NameY - 4f), new Vector2(cw - 132f, 32f),
+                17f, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
+            nameText.overflowMode = TextOverflowModes.Ellipsis;
+
+            // Status pill, top-right.
+            float pillW = 116f;
+            var pill = NexusUiFactory.CreateBox(
+                card.transform, "StatusPill",
+                new Vector2(width - pillW - NexusTheme.SpaceLg, FleetCardLayoutRules.NameY), new Vector2(pillW, 22f),
+                NexusTheme.WithAlpha(busy ? NexusTheme.Cyan : NexusTheme.Green, 0.16f));
+            var pillText = NexusUiFactory.CreateText(
+                pill.transform, "Status", status,
+                Vector2.zero, new Vector2(pillW, 22f), 11f, busy ? NexusTheme.Cyan : NexusTheme.Green,
+                TextAlignmentOptions.Center, FontStyles.Bold);
+            pillText.overflowMode = TextOverflowModes.Ellipsis;
+
+            NexusUiFactory.CreateText(
+                card.transform, "Deck", UiText.FleetDeckLabel(deckName),
+                new Vector2(cx, FleetCardLayoutRules.DeckY), new Vector2(cw, FleetCardLayoutRules.DeckH),
+                12f, NexusTheme.MutedText);
+
+            // Capacity chip row: one cell per deck slot, filled = occupied.
+            int members = combat != null ? combat.MemberCount : 0;
+            float cell = 22f;
+            for (int i = 0; i < DeckConstants.SlotsPerDeck; i++)
+            {
+                NexusUiFactory.CreateBox(
+                    card.transform, "Cap" + i,
+                    new Vector2(cx + i * (cell + 6f), FleetCardLayoutRules.StatusY), new Vector2(cell, 8f),
+                    i < members ? NexusTheme.Cyan : NexusTheme.WithAlpha(NexusTheme.Border, 0.6f));
+            }
+
+            float fill = busy ? 0.65f : 0f;
             GameObject barBg = NexusUiFactory.CreateBox(
-                card.transform,
-                "BarBg",
-                new Vector2(12f, height - 14f),
-                new Vector2(width - 24f, 6f),
+                card.transform, "BarBg",
+                new Vector2(cx, FleetCardLayoutRules.BarY), new Vector2(cw, FleetCardLayoutRules.BarH),
                 NexusTheme.WithAlpha(NexusTheme.Border, 0.5f));
             barBg.GetComponent<Image>().raycastTarget = false;
             if (fill > 0f)
             {
                 GameObject bar = NexusUiFactory.CreateBox(
-                    card.transform,
-                    "Bar",
-                    new Vector2(12f, height - 14f),
-                    new Vector2((width - 24f) * fill, 6f),
+                    card.transform, "Bar",
+                    new Vector2(cx, FleetCardLayoutRules.BarY), new Vector2(cw * fill, FleetCardLayoutRules.BarH),
                     NexusTheme.Cyan);
                 bar.GetComponent<Image>().raycastTarget = false;
             }
@@ -806,24 +768,23 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var button = card.AddComponent<Button>();
             button.onClick.AddListener(() => NexusSnackbar.Show(UiText.FleetBerthHint));
 
+            const float badge = 48f;
+            var plus = NexusUiFactory.CreateIcon(
+                card.transform, "PlusRing", NexusCardVisual.UiIcon("circle"),
+                new Vector2(NexusTheme.SpaceLg, (height - badge) * 0.5f), new Vector2(badge, badge),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.10f));
             NexusUiFactory.CreateText(
-                card.transform,
-                "Title",
-                UiText.FleetBerthLocked,
-                new Vector2(16f, 20f),
-                new Vector2(width - 32f, 24f),
-                14f,
-                NexusTheme.MutedText,
-                TextAlignmentOptions.Left,
-                FontStyles.Bold);
+                plus.transform, "Plus", "+",
+                Vector2.zero, new Vector2(badge, badge), 26f, NexusTheme.Cyan, TextAlignmentOptions.Center);
+            float cx = NexusTheme.SpaceLg + badge + NexusTheme.SpaceLg;
+            NexusUiFactory.CreateText(
+                card.transform, "Title", UiText.FleetBerthLocked,
+                new Vector2(cx, 24f), new Vector2(width - cx - NexusTheme.SpaceLg, 24f),
+                15f, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
             var hint = NexusUiFactory.CreateText(
-                card.transform,
-                "Hint",
-                UiText.FleetBerthHint,
-                new Vector2(16f, 48f),
-                new Vector2(width - 32f, 36f),
-                11f,
-                NexusTheme.DimText);
+                card.transform, "Hint", UiText.FleetBerthHint,
+                new Vector2(cx, 52f), new Vector2(width - cx - NexusTheme.SpaceLg, 40f),
+                12f, NexusTheme.DimText);
             hint.textWrappingMode = TextWrappingModes.Normal;
         }
 
@@ -833,7 +794,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GameObject box = NexusUiFactory.CreateBox(
                 root,
                 "PendingLoot",
-                new Vector2(1090f, 440f),
+                new Vector2(RightX, ContentTop + 312f),
                 new Vector2(678f, 100f),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);
@@ -889,8 +850,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GameObject sectors = NexusUiFactory.CreateBox(
                 root,
                 "Sectors",
-                new Vector2(28f, 520f),
-                new Vector2(1040f, 332f),
+                new Vector2(LeftX, SectorsY),
+                new Vector2(LeftW, 332f),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);
             NexusUiFactory.CreateText(
@@ -1090,7 +1051,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GameObject log = NexusUiFactory.CreateBox(
                 root,
                 "Log",
-                new Vector2(1090f, 552f),
+                new Vector2(RightX, ContentTop + 424f),
                 new Vector2(678f, 300f),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);

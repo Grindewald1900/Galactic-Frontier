@@ -28,12 +28,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
     /// </summary>
     internal sealed class ExploreScreen
     {
-        private const float MapX = 28f;
-        private const float MapY = 140f;
+        private const float MapX = NexusTheme.PagePad;
+        private const float MapY = 112f;
+        private const float StatusRowY = 80f;
         private const float MapW = 1252f;
         private const float MapH = 640f;
         private const float MapPad = 28f;
-        private const float SideX = 1296f;
+        private const float SideX = 1300f;
 
         private readonly Transform root;
         private readonly System.Action openFormation;
@@ -121,34 +122,37 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             NexusUiFactory.CreateText(
                 root, "Title", UiText.ExploreTitle,
-                new Vector2(28f, 20f), new Vector2(720f, 40f), 22f, NexusTheme.Text,
+                new Vector2(NexusTheme.PagePad, NexusTheme.SpaceLg), new Vector2(720f, 32f), 22f, NexusTheme.Text,
                 TextAlignmentOptions.Left, FontStyles.Bold);
 
+            // Header rows (Page a3e0a58f item 1): title 16-48, hint 52-72, status row 80-100, map from 112.
             var hint = NexusUiFactory.CreateText(
                 root, "Hint", UiText.ExploreHint,
-                new Vector2(28f, 64f), new Vector2(1500f, 40f), 13f, NexusTheme.MutedText);
-            hint.textWrappingMode = TextWrappingModes.Normal;
-            OnboardingBanner.TryDraw(root, AppScreen.Battle, new Vector2(28f, 100f));
+                new Vector2(NexusTheme.PagePad, 52f), new Vector2(1740f, 20f), 13f, NexusTheme.MutedText);
+            hint.textWrappingMode = TextWrappingModes.NoWrap;
+            hint.overflowMode = TextOverflowModes.Ellipsis;
 
             int inLine = CardListManager.Instance?.GetInLineCardEntities()?.Count ?? 0;
             NexusUiFactory.CreateText(
                 root, "FleetReady", UiText.ExploreFleetReady(inLine),
-                new Vector2(28f, 110f), new Vector2(600f, 24f), 13f,
+                new Vector2(NexusTheme.PagePad, StatusRowY), new Vector2(280f, 20f), 13f,
                 inLine > 0 ? NexusTheme.Green : NexusTheme.Red);
 
             int gridPct = WorldService.State?.explorationProgress ?? 0;
             NexusUiFactory.CreateText(
                 root, "GridProgress",
                 UiText.ExploreGridProgress(gridPct),
-                new Vector2(640f, 110f), new Vector2(420f, 24f), 13f, NexusTheme.Cyan);
+                new Vector2(NexusTheme.PagePad + 296f, StatusRowY), new Vector2(260f, 20f), 13f, NexusTheme.Cyan);
 
             if (WorldService.IsSectorComplete())
             {
                 NexusUiFactory.CreateText(
                     root, "SectorComplete", UiText.SectorComplete,
-                    new Vector2(1240f, 110f), new Vector2(420f, 24f), 13f, NexusTheme.Gold,
+                    new Vector2(NexusTheme.PagePad + 572f, StatusRowY), new Vector2(260f, 20f), 13f, NexusTheme.Gold,
                     TextAlignmentOptions.Left, FontStyles.Bold);
             }
+            // Onboarding banner sits at the right end of the status row instead of over the status lines.
+            OnboardingBanner.TryDraw(root, AppScreen.Battle, new Vector2(880f, StatusRowY), new Vector2(880f, 20f));
 
             EnsureMapHost();
             RefreshMapContent();
@@ -244,13 +248,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             image.raycastTarget = false;
             ApplyRegionBackdrop(image, null);
 
-            float ringW = MapW * 0.72f;
-            float ringH = MapH * 0.72f;
-            NexusUiFactory.CreateBox(
-                backdropGo.transform, "ClusterRing",
-                new Vector2((MapW - ringW) * 0.5f, (MapH - ringH) * 0.5f),
-                new Vector2(ringW, ringH),
-                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.05f));
 
             var random = new System.Random(1900);
             for (int i = 0; i < 36; i++)
@@ -422,7 +419,18 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 TextAlignmentOptions.Left, FontStyles.Bold);
             NexusUiFactory.CreateText(
                 map, "Legend", UiText.ExploreLegend,
-                new Vector2(12f, 32f), new Vector2(MapW - 220f, 18f), 10f, NexusTheme.DimText);
+                new Vector2(12f, 32f), new Vector2(MapW - 400f, 18f), 10f, NexusTheme.DimText);
+            // Star-map controls (Page a3e0a58f item 5, P1): reset view + universe-layer entry.
+            NexusUiFactory.CreateButton(
+                map, "UniverseView", UiText.ExploreUniverseView,
+                new Vector2(MapW - 372f, 6f), new Vector2(80f, 28f),
+                () => mapRig?.ShowUniverseView(),
+                NexusTheme.WithAlpha(NexusTheme.Purple, 0.18f), NexusTheme.Purple, 12f);
+            NexusUiFactory.CreateButton(
+                map, "ResetView", UiText.ExploreResetView,
+                new Vector2(MapW - 286f, 6f), new Vector2(80f, 28f),
+                () => mapRig?.ResetView(),
+                NexusTheme.SurfaceRaised, NexusTheme.Text, 12f);
             NexusUiFactory.CreateButton(
                 map, "ZoomOut", UiText.ExploreZoomOut,
                 new Vector2(MapW - 196f, 6f), new Vector2(36f, 28f),
@@ -502,6 +510,27 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 },
                 fill,
                 border, 1f);
+
+            // Per-node glow (Yi decision 4): purple fog halo for entropy-fogged silhouettes,
+            // gold halo for the selected / docked node. Two soft circle sprites behind the marker.
+            Color? glow = fogged
+                ? NexusTheme.Purple
+                : (selected || docked) ? NexusTheme.Gold : (Color?)null;
+            if (glow.HasValue)
+            {
+                Sprite circle = NexusCardVisual.UiIcon("circle");
+                int markerIndex = marker.transform.GetSiblingIndex();
+                for (int g = 0; g < 2; g++)
+                {
+                    float gs = size * (g == 0 ? 2.4f : 1.6f);
+                    var halo = NexusUiFactory.CreateIcon(
+                        map, "NodeGlow" + g, circle,
+                        new Vector2(local.x - gs * 0.5f, local.y - gs * 0.5f), new Vector2(gs, gs),
+                        NexusTheme.WithAlpha(glow.Value, g == 0 ? 0.10f : 0.20f));
+                    halo.transform.SetSiblingIndex(markerIndex + g);
+                    halo.raycastTarget = false;
+                }
+            }
 
             // Badge sits on the node top-right so it is not confused with the name or the stage bar.
             if (tracked)

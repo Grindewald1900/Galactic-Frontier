@@ -1186,6 +1186,31 @@
       "zh": "{0}% · 星域"
     },
     {
+      "id": "ui.explore.reset_view",
+      "en": "Reset view",
+      "zh": "复位"
+    },
+    {
+      "id": "ui.explore.universe_view",
+      "en": "Universe",
+      "zh": "宇宙层"
+    },
+    {
+      "id": "ui.formation.growth",
+      "en": "GROWTH",
+      "zh": "成长"
+    },
+    {
+      "id": "ui.formation.skill_slot_hint",
+      "en": "Combat skill slot",
+      "zh": "战斗技能槽"
+    },
+    {
+      "id": "ui.formation.expertise_slot_hint",
+      "en": "Expertise slot",
+      "zh": "专长槽"
+    },
+    {
       "id": "ui.explore.zoom_sector",
       "en": "{0}% · Planets",
       "zh": "{0}% · 星球"
