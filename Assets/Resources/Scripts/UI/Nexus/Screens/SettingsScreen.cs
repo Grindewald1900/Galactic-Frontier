@@ -110,6 +110,18 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 NexusTheme.Text,
                 14f);
 
+            // System settings (display / audio / gameplay / motion): same overlay as the main menu.
+            var sysButton = NexusUiFactory.CreateButton(
+                root.transform,
+                "System Settings",
+                UiText.SystemSettingsOpen,
+                new Vector2(1264f, 24f),
+                new Vector2(240f, 44f),
+                () => SystemSettingsOverlay.Open(root.transform),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.14f),
+                NexusTheme.Cyan,
+                13f);
+
             BuildGiftCodeSection(root.transform);
             BuildDebugToggleSection(root.transform);
             BuildBattleVisualSection(root.transform);

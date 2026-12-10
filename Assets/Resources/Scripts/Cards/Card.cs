@@ -321,7 +321,8 @@ namespace Assets.Resources.Scripts.Cards
                 }
 
                 float popScale = Economy.Domain.DamageNumberRules.PopScale(kind);
-                dt.SetDamageText(text, textColor, popScale, slot, popDelay);
+                if (UI.Nexus.GfGameSettings.DamageNumbers)
+                    dt.SetDamageText(text, textColor, popScale, slot, popDelay);
                 if (heal)
                     currentHealth = Mathf.Min(cardEntity.Health, currentHealth + Mathf.Abs(d.damageAmount));
                 else

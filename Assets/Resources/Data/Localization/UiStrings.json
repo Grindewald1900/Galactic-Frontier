@@ -4980,6 +4980,161 @@
       "id": "ui.quest_board.line_todo",
       "en": "TODO",
       "zh": "待办"
+    },
+    {
+      "id": "ui.load.panel_title",
+      "en": "Load Save",
+      "zh": "读取存档"
+    },
+    {
+      "id": "ui.load.panel_hint",
+      "en": "Select a save, then choose Load. Click a save once to select it.",
+      "zh": "选择一个存档后点击「载入」；单击存档可选中。"
+    },
+    {
+      "id": "ui.load.enter",
+      "en": "Load",
+      "zh": "载入"
+    },
+    {
+      "id": "ui.load.empty",
+      "en": "No saves yet. Start a new game from the main menu.",
+      "zh": "暂无存档，请从主菜单开始新游戏。"
+    },
+    {
+      "id": "ui.load.last_saved",
+      "en": "Last saved {0}",
+      "zh": "上次保存 {0}"
+    },
+    {
+      "id": "ui.system_settings.title",
+      "en": "Settings",
+      "zh": "设置"
+    },
+    {
+      "id": "ui.system_settings.back",
+      "en": "Back",
+      "zh": "返回"
+    },
+    {
+      "id": "ui.system_settings.open",
+      "en": "System Settings",
+      "zh": "系统设置"
+    },
+    {
+      "id": "ui.system_settings.display",
+      "en": "DISPLAY",
+      "zh": "画面"
+    },
+    {
+      "id": "ui.system_settings.window_mode",
+      "en": "Window mode",
+      "zh": "窗口模式"
+    },
+    {
+      "id": "ui.system_settings.fullscreen",
+      "en": "Fullscreen",
+      "zh": "全屏"
+    },
+    {
+      "id": "ui.system_settings.windowed",
+      "en": "Windowed",
+      "zh": "窗口"
+    },
+    {
+      "id": "ui.system_settings.resolution",
+      "en": "Resolution",
+      "zh": "分辨率"
+    },
+    {
+      "id": "ui.system_settings.vsync",
+      "en": "VSync",
+      "zh": "垂直同步"
+    },
+    {
+      "id": "ui.system_settings.frame_cap",
+      "en": "Frame cap",
+      "zh": "帧率上限"
+    },
+    {
+      "id": "ui.system_settings.unlimited",
+      "en": "Unlimited",
+      "zh": "不限"
+    },
+    {
+      "id": "ui.system_settings.display_editor_note",
+      "en": "In the Unity editor, resolution and window mode apply in builds only.",
+      "zh": "在 Unity 编辑器中，分辨率和窗口模式仅在打包后生效。"
+    },
+    {
+      "id": "ui.system_settings.audio",
+      "en": "AUDIO",
+      "zh": "声音"
+    },
+    {
+      "id": "ui.system_settings.master_volume",
+      "en": "Master volume",
+      "zh": "主音量"
+    },
+    {
+      "id": "ui.system_settings.music_volume",
+      "en": "Music",
+      "zh": "音乐"
+    },
+    {
+      "id": "ui.system_settings.sfx_volume",
+      "en": "Sound effects",
+      "zh": "音效"
+    },
+    {
+      "id": "ui.system_settings.gameplay",
+      "en": "GAMEPLAY",
+      "zh": "游戏"
+    },
+    {
+      "id": "ui.system_settings.battle_speed",
+      "en": "Default battle speed",
+      "zh": "默认战斗速度"
+    },
+    {
+      "id": "ui.system_settings.battle_speed_hint",
+      "en": "Applied when a battle starts. You can still change speed during battle.",
+      "zh": "战斗开始时生效，战斗中仍可切换速度。"
+    },
+    {
+      "id": "ui.system_settings.damage_numbers",
+      "en": "Damage numbers",
+      "zh": "伤害数字"
+    },
+    {
+      "id": "ui.system_settings.reduced_motion",
+      "en": "Reduced motion",
+      "zh": "减弱动画"
+    },
+    {
+      "id": "ui.system_settings.reduced_motion_hint",
+      "en": "Reduced motion turns off hover, press, panel and page-transition animations.",
+      "zh": "开启后关闭悬停、点击、面板和页面切换动画。"
+    },
+    {
+      "id": "ui.system_settings.interface",
+      "en": "INTERFACE",
+      "zh": "界面"
+    },
+    {
+      "id": "ui.system_settings.text_size",
+      "en": "Text size",
+      "zh": "文字大小"
+    },
+    {
+      "id": "ui.common.on",
+      "en": "On",
+      "zh": "开"
+    },
+    {
+      "id": "ui.common.off",
+      "en": "Off",
+      "zh": "关"
     }
   ]
 }

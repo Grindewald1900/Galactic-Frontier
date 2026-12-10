@@ -100,6 +100,40 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string LoadDeleteConfirmTitle => G("ui.load.delete_confirm_title");
         public static string LoadDeleteConfirmBody(string playerName) => F("ui.load.delete_confirm_body", playerName);
 
+        public static string LoadPanelTitle => G("ui.load.panel_title");
+        public static string LoadPanelHint => G("ui.load.panel_hint");
+        public static string LoadEnterGame => G("ui.load.enter");
+        public static string LoadEmpty => G("ui.load.empty");
+        public static string LoadLastSaved(string when) => F("ui.load.last_saved", when);
+
+        // System settings overlay
+        public static string SystemSettingsTitle => G("ui.system_settings.title");
+        public static string SystemSettingsBack => G("ui.system_settings.back");
+        public static string SystemSettingsOpen => G("ui.system_settings.open");
+        public static string SettingsDisplay => G("ui.system_settings.display");
+        public static string SettingsWindowMode => G("ui.system_settings.window_mode");
+        public static string SettingsFullscreen => G("ui.system_settings.fullscreen");
+        public static string SettingsWindowed => G("ui.system_settings.windowed");
+        public static string SettingsResolution => G("ui.system_settings.resolution");
+        public static string SettingsVSync => G("ui.system_settings.vsync");
+        public static string SettingsFrameCap => G("ui.system_settings.frame_cap");
+        public static string SettingsUnlimited => G("ui.system_settings.unlimited");
+        public static string SettingsDisplayEditorNote => G("ui.system_settings.display_editor_note");
+        public static string SettingsAudio => G("ui.system_settings.audio");
+        public static string SettingsMasterVolume => G("ui.system_settings.master_volume");
+        public static string SettingsMusicVolume => G("ui.system_settings.music_volume");
+        public static string SettingsSfxVolume => G("ui.system_settings.sfx_volume");
+        public static string SettingsGameplay => G("ui.system_settings.gameplay");
+        public static string SettingsBattleSpeed => G("ui.system_settings.battle_speed");
+        public static string SettingsBattleSpeedHint => G("ui.system_settings.battle_speed_hint");
+        public static string SettingsDamageNumbers => G("ui.system_settings.damage_numbers");
+        public static string SettingsReducedMotion => G("ui.system_settings.reduced_motion");
+        public static string SettingsReducedMotionHint => G("ui.system_settings.reduced_motion_hint");
+        public static string SettingsInterface => G("ui.system_settings.interface");
+        public static string SettingsTextSize => G("ui.system_settings.text_size");
+        public static string SettingsOn => G("ui.common.on");
+        public static string SettingsOff => G("ui.common.off");
+
         // Reward popup
         public static string RewardTitle => G("ui.reward.title");
         public static string RewardHint => G("ui.reward.hint");

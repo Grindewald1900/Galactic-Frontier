@@ -41,6 +41,8 @@ public class SpeedController : MonoBehaviour
 
     void Start()
     {
+        // Settings → Gameplay: default battle speed (1x / 2x).
+        SetSpeed(Assets.Resources.Scripts.UI.Nexus.GfGameSettings.BattleSpeed);
         // 初始化全局游戏速度
         Time.timeScale = speeds[currentSpeedIndex];
 
