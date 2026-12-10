@@ -42,7 +42,7 @@ namespace Assets.Resources.Scripts.UI
         public void SetFocus(bool focus)
         {
             isFocused = focus;
-            transform.localScale = isFocused ? focusedScale : defaultScale;
+            Nexus.GfLoadSlotSkin.SetSelected(this, focus);
         }
 
         public void OnPointerClick(PointerEventData eventData)
