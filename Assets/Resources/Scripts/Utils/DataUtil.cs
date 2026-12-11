@@ -16,6 +16,7 @@ using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Gacha;
 using Assets.Resources.Scripts.Economy;
 using Assets.Resources.Scripts.Economy.Domain;
+using Assets.Resources.Scripts.Economy.Domain.Outfits;
 using Assets.Resources.Scripts.Unlock;
 using Assets.Resources.Scripts.Utils.Save;
 using Assets.Resources.Scripts.World;
@@ -110,6 +111,7 @@ namespace Assets.Resources.Scripts.Utils
             metaPath = CombinePath(playerSavePath, DefaultProperty.META_DATA);
             playerAvatarPath = GetPlayerAvatarPath(currentPlayer.playerID);
             EquipmentV2Service.EnsureLoaded();
+            OutfitService.EnsureLoaded();
         }
 
         /// <summary>Creates a new player identity, binds its save directory, writes seed + decks + meta.</summary>
@@ -1260,6 +1262,40 @@ namespace Assets.Resources.Scripts.Utils
                 if (instance != null) state.instances.Add(instance);
             }
             return state;
+        }
+
+        public OutfitSaveState LoadOutfitState()
+        {
+            EnsurePlayerBound();
+            return ReadOutfitStateFromDirectory(playerSavePath) ?? new OutfitSaveState();
+        }
+
+        public bool SaveOutfitState(OutfitSaveState state, bool touchMeta = true)
+        {
+            EnsurePlayerBound();
+            var ok = SaveData(state ?? new OutfitSaveState(), playerSavePath, DefaultProperty.OUTFITS_DATA);
+            if (ok && touchMeta) TouchMetaLastSaved();
+            return ok;
+        }
+
+        public OutfitSaveState ReadOutfitStateFromDirectory(string directory)
+        {
+            var path = CombinePath(directory, DefaultProperty.OUTFITS_DATA);
+            if (!File.Exists(path)) return null;
+            try
+            {
+                var decoded = DecryptBase64(File.ReadAllText(path));
+                var state = JsonUtility.FromJson<OutfitSaveState>(decoded);
+                if (state == null) return null;
+                state.unlocked ??= new List<OwnedOutfit>();
+                state.equipped ??= new List<EquippedOutfit>();
+                return state;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[SAVE] Failed to read outfits.json: " + ex.Message);
+                return null;
+            }
         }
 
         public bool SaveEquipmentV2(EquipmentSaveSection state, bool touchMeta = true)

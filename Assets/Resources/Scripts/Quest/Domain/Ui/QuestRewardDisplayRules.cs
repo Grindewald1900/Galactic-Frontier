@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Assets.Resources.Scripts.Economy.Domain;
 
 namespace Assets.Resources.Scripts.Quest.Domain
 {
@@ -49,7 +50,11 @@ namespace Assets.Resources.Scripts.Quest.Domain
             }
 
             if (kind == "item" && !string.IsNullOrEmpty(reward.itemDefId))
-                return Chip(QuestRewardIconKind.Item, reward.itemDefId, UnknownIconKey, Math.Max(1, reward.quantity));
+            {
+                var def = ItemCatalog.Get(reward.itemDefId);
+                var icon = def != null && !string.IsNullOrEmpty(def.icon) ? def.icon : UnknownIconKey;
+                return Chip(QuestRewardIconKind.Item, reward.itemDefId, icon, Math.Max(1, reward.quantity));
+            }
 
             return Chip(QuestRewardIconKind.Unknown, "", UnknownIconKey, Math.Max(1, reward.quantity));
         }

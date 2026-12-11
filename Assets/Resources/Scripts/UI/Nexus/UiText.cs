@@ -42,11 +42,26 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string InventoryTabEquipment => G("ui.inventory.tab_equipment");
         public static string InventoryTabMaterial => G("ui.inventory.tab_material");
         public static string InventoryTabConsumable => G("ui.inventory.tab_consumable");
+        public static string InventoryTabOutfit => G("ui.inventory.tab_outfit");
         public static string InventoryQualityAll => G("ui.inventory.quality_all");
         public static string InventoryEmpty => G("ui.inventory.empty");
         public static string InventoryQty(int quality, int qty) => F("ui.inventory.qty", quality, qty);
         public static string InventoryQtyOnly(int qty) => F("ui.inventory.qty_only", qty);
         public static string InventoryHintHover => G("ui.inventory.hint_hover");
+        public static string OutfitUse => G("ui.outfit.use");
+        public static string OutfitDismantle => G("ui.outfit.dismantle");
+        public static string OutfitPickerTitle => G("ui.outfit.picker_title");
+        public static string OutfitEquip => G("ui.outfit.equip");
+        public static string OutfitUnequip => G("ui.outfit.unequip");
+        public static string OutfitLocked => G("ui.outfit.locked");
+        public static string OutfitEquipped => G("ui.outfit.equipped");
+        public static string OutfitBonus(string text) => F("ui.outfit.bonus", text);
+        public static string OutfitPortraitFallback => G("ui.outfit.portrait_fallback");
+        public static string TailorShopTitle => G("ui.tailor.title");
+        public static string TailorShopHint => G("ui.tailor.hint");
+        public static string TailorStock(int week, int tickets) => F("ui.tailor.stock", week, tickets);
+        public static string TailorBuy => G("ui.tailor.buy");
+        public static string TailorCost(int vouchers, int credits) => F("ui.tailor.cost", vouchers, credits);
 
         public static string ItemCategoryLabel(ItemCategory category) => category switch
         {
@@ -55,6 +70,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             ItemCategory.Consumable => G("ui.item.cat_consumable"),
             ItemCategory.Equipment => G("ui.item.cat_equipment"),
             ItemCategory.ShipModule => G("ui.item.cat_ship_module"),
+            ItemCategory.Outfit => G("ui.item.cat_outfit"),
             _ => G("ui.item.cat_material")
         };
 

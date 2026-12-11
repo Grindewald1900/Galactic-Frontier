@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using Assets.Resources.Scripts.Economy.Domain.Outfits;
 
 namespace Assets.Resources.Scripts.Economy.Domain
 {
@@ -185,6 +186,13 @@ namespace Assets.Resources.Scripts.Economy.Domain
             set.Add("eq_gather_drill");
             set.Add("eq_energy_pack");
             set.Add(EconomyConstants.NavShardDefId); // quest / elite midgame source
+            foreach (var outfit in OutfitItemDefs.All)
+            {
+                if (outfit == null) continue;
+                if (outfit.category == ItemCategory.Outfit)
+                    set.Add(outfit.itemDefId); // V2 quest rewards and npc_tailor rotation
+            }
+            set.Add(OutfitItemDefs.TailorVoucherDefId); // duplicate disassembly
             return set;
         }
 
@@ -224,6 +232,13 @@ namespace Assets.Resources.Scripts.Economy.Domain
             set.Add("mat_biofiber");
             set.Add("mat_energy_cell");
             set.Add(EconomyConstants.NavShardDefId); // line/ship high-tier sink (midgame)
+            foreach (var outfit in OutfitItemDefs.All)
+            {
+                if (outfit == null) continue;
+                if (outfit.category == ItemCategory.Outfit)
+                    set.Add(outfit.itemDefId); // use-to-unlock / duplicate star / disassemble
+            }
+            set.Add(OutfitItemDefs.TailorVoucherDefId); // tailor purchase
             return set;
         }
     }

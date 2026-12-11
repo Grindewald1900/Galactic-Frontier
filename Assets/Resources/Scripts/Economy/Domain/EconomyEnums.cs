@@ -7,7 +7,8 @@ namespace Assets.Resources.Scripts.Economy.Domain
         Consumable = 2,
         Equipment = 3,
         ShipModule = 4,
-        Blueprint = 5
+        Blueprint = 5,
+        Outfit = 6
     }
 
     /// <summary>

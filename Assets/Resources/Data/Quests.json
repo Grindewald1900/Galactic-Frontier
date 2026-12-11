@@ -43,6 +43,14 @@
           "quantity": 0,
           "quality": 0,
           "sourceLegacyId": "ob_formation"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_luna_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_luna_s1"
         }
       ],
       "turnIn": [],
@@ -103,6 +111,14 @@
           "quantity": 0,
           "quality": 0,
           "sourceLegacyId": "ch1_recruit_cole"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_cole_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_cole_s1"
         }
       ],
       "turnIn": [],
@@ -233,6 +249,14 @@
           "quantity": 10,
           "quality": 2,
           "sourceLegacyId": "ob_first_battle"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_dax_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_dax_s1"
         }
       ],
       "turnIn": [],
@@ -415,6 +439,14 @@
           "quantity": 4,
           "quality": 2,
           "sourceLegacyId": "ch1_two_routes"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_pike_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_pike_s1"
         }
       ],
       "turnIn": [],
@@ -482,6 +514,14 @@
           "quantity": 2,
           "quality": 2,
           "sourceLegacyId": "ch1_expedition_prep"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_kael_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_kael_s1"
         }
       ],
       "turnIn": [],
@@ -663,6 +703,14 @@
           "quantity": 25,
           "quality": 2,
           "sourceLegacyId": "ch4_abyss_edge"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_groth_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_groth_s1"
         }
       ],
       "turnIn": [],
@@ -797,6 +845,14 @@
           "quantity": 4,
           "quality": 2,
           "sourceLegacyId": "ch5_static_clear"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_draven_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_draven_s1"
         }
       ],
       "turnIn": [],
@@ -931,6 +987,14 @@
           "quantity": 2,
           "quality": 2,
           "sourceLegacyId": "ch6_echo_scout"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_ash_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_ash_s1"
         }
       ],
       "turnIn": [],
@@ -998,6 +1062,14 @@
           "quantity": 3,
           "quality": 2,
           "sourceLegacyId": "ch6_second_signal"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_thorn_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_thorn_s1"
         }
       ],
       "turnIn": [],
@@ -4085,6 +4157,14 @@
           "quantity": 4,
           "quality": 2,
           "sourceLegacyId": ""
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_asra_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_asra_s1"
         }
       ],
       "turnIn": [
@@ -4143,6 +4223,14 @@
           "quantity": 6,
           "quality": 2,
           "sourceLegacyId": ""
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_sernia_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_sernia_s1"
         }
       ],
       "turnIn": [],
@@ -4195,6 +4283,14 @@
           "quantity": 3,
           "quality": 2,
           "sourceLegacyId": ""
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_magki_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_magki_s1"
         }
       ],
       "turnIn": [],
@@ -4231,7 +4327,24 @@
       "cooldownSeconds": 0,
       "resetPolicy": "never",
       "maxClaims": 1,
-      "rewards": [],
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_ibalon_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_ibalon_s1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_brann_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_brann_s1"
+        }
+      ],
       "turnIn": [],
       "unlockEffects": [],
       "dialogueOnAccept": "",
@@ -4266,7 +4379,24 @@
       "cooldownSeconds": 0,
       "resetPolicy": "never",
       "maxClaims": 1,
-      "rewards": [],
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_vex_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_vex_s1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_seraph_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_seraph_s1"
+        }
+      ],
       "turnIn": [],
       "unlockEffects": [],
       "dialogueOnAccept": "",

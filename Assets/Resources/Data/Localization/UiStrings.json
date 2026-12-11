@@ -5265,6 +5265,86 @@
       "id": "item.eq_crit_chip",
       "en": "Critical Chip",
       "zh": "暴击芯片"
+    },
+    {
+      "id": "ui.item.cat_outfit",
+      "en": "Outfit",
+      "zh": "时装"
+    },
+    {
+      "id": "ui.inventory.tab_outfit",
+      "en": "Outfit",
+      "zh": "时装"
+    },
+    {
+      "id": "ui.outfit.use",
+      "en": "Unlock / Star",
+      "zh": "解锁 / 升星"
+    },
+    {
+      "id": "ui.outfit.dismantle",
+      "en": "Dismantle",
+      "zh": "分解"
+    },
+    {
+      "id": "ui.outfit.picker_title",
+      "en": "Outfit wardrobe",
+      "zh": "角色衣橱"
+    },
+    {
+      "id": "ui.outfit.equip",
+      "en": "Equip",
+      "zh": "装备"
+    },
+    {
+      "id": "ui.outfit.unequip",
+      "en": "Unequip",
+      "zh": "卸下"
+    },
+    {
+      "id": "ui.outfit.locked",
+      "en": "Locked",
+      "zh": "未解锁"
+    },
+    {
+      "id": "ui.outfit.equipped",
+      "en": "Equipped",
+      "zh": "已装备"
+    },
+    {
+      "id": "ui.outfit.bonus",
+      "en": "Bonus: {0}",
+      "zh": "加成：{0}"
+    },
+    {
+      "id": "ui.outfit.portrait_fallback",
+      "en": "Portrait art pending; default portrait shown.",
+      "zh": "时装立绘尚未就绪，已显示默认立绘。"
+    },
+    {
+      "id": "ui.tailor.title",
+      "en": "Starport Tailor",
+      "zh": "星港裁缝"
+    },
+    {
+      "id": "ui.tailor.hint",
+      "en": "Weekly outfit rotation",
+      "zh": "每周时装轮换"
+    },
+    {
+      "id": "ui.tailor.stock",
+      "en": "Week {0} · vouchers {1}",
+      "zh": "第 {0} 周 · 裁缝券 {1}"
+    },
+    {
+      "id": "ui.tailor.buy",
+      "en": "Buy outfit",
+      "zh": "购买时装"
+    },
+    {
+      "id": "ui.tailor.cost",
+      "en": "Cost: {0} vouchers + {1} credits",
+      "zh": "消耗：{0} 张裁缝券 + {1} 信用点"
     }
   ]
 }

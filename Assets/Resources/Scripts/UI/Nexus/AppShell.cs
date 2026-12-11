@@ -138,6 +138,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                         AvatarFrameService.EnsurePlayer();
                         AvatarFrameService.Evaluate();
                         Assets.Resources.Scripts.Gacha.GachaService.EnsureLoaded(DataUtil.Instance);
+                        OutfitService.EnsureLoaded(DataUtil.Instance);
                         IdleSettlementService.OnAppResume(CardListManager.Instance?.cardEntities);
                     }
                     AppScreen initial = PendingScreen;

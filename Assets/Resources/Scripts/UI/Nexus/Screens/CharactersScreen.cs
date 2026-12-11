@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Assets.Resources.Scripts.CharacterPanel;
+using Assets.Resources.Scripts.Economy;
+using Assets.Resources.Scripts.Economy.Domain.Outfits;
 using Assets.Resources.Scripts.Entity;
 using TMPro;
 using UnityEngine;
@@ -107,7 +109,69 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 selectedXpBars);
 
             if (detail != null && groups.TryGetValue(detail.characterName, out var copiesOf))
+            {
                 DrawCopyStrip(copiesOf);
+                DrawOutfitPicker(detail);
+            }
+        }
+
+        private void DrawOutfitPicker(CardEntity detail)
+        {
+            OutfitService.EnsureLoaded();
+            var box = NexusUiFactory.CreateBox(
+                root, "Outfit Picker", new Vector2(1130f, 710f), new Vector2(540f, 240f),
+                NexusTheme.Surface, NexusTheme.BorderSoft);
+            NexusUiFactory.CreateText(
+                box.transform, "Title", UiText.OutfitPickerTitle,
+                new Vector2(18f, 12f), new Vector2(500f, 26f), 15f, NexusTheme.Gold,
+                TextAlignmentOptions.Left, FontStyles.Bold);
+
+            var character = detail.characterName.ToString();
+            var equipped = OutfitService.Equipped(character);
+            var outfits = OutfitService.Catalog?.ForCharacter(character)
+                ?? new List<OutfitDef>();
+            for (var i = 0; i < outfits.Count; i++)
+            {
+                var outfit = outfits[i];
+                if (outfit == null) continue;
+                var owned = OutfitRules.IsUnlocked(OutfitService.State, outfit.outfitId);
+                var isEquipped = equipped != null && equipped.outfitId == outfit.outfitId;
+                var bonusParts = new List<string>();
+                foreach (var bonus in outfit.bonus ?? new List<OutfitStatBonus>())
+                {
+                    if (bonus == null) continue;
+                    bonusParts.Add(bonus.stat + " +" + Mathf.RoundToInt(bonus.value * 100f) + "%");
+                }
+                var y = 46f + i * 58f;
+                NexusUiFactory.CreateText(
+                    box.transform, "Outfit " + outfit.outfitId,
+                    UiText.ItemName(Assets.Resources.Scripts.Economy.Domain.ItemCatalog.Get(outfit.itemDefId))
+                    + "  " + (owned ? UiText.OutfitBonus(string.Join(", ", bonusParts)) : UiText.OutfitLocked),
+                    new Vector2(18f, y + 8f), new Vector2(330f, 38f), 11f,
+                    owned ? NexusTheme.Text : NexusTheme.DimText);
+                var captured = outfit;
+                NexusUiFactory.CreateButton(
+                    box.transform, "Equip " + outfit.outfitId,
+                    isEquipped ? UiText.OutfitUnequip : (owned ? UiText.OutfitEquip : UiText.OutfitLocked),
+                    new Vector2(365f, y), new Vector2(145f, 38f),
+                    () =>
+                    {
+                        if (!owned) return;
+                        if (isEquipped) OutfitService.Unequip(character);
+                        else OutfitService.Equip(captured.outfitId, character);
+                        detail.RefreshDerivedStats();
+                        Rebuild();
+                    },
+                    isEquipped ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.22f) : NexusTheme.SurfaceRaised,
+                    isEquipped ? NexusTheme.Gold : NexusTheme.Text, 11f);
+            }
+
+            if (equipped != null && OutfitService.ResolvePortraitKey(character) == character + "_01")
+            {
+                NexusUiFactory.CreateText(
+                    box.transform, "PortraitFallback", UiText.OutfitPortraitFallback,
+                    new Vector2(18f, 190f), new Vector2(500f, 30f), 10f, NexusTheme.DimText);
+            }
         }
 
         private void DrawCopyStrip(List<CardEntity> copies)

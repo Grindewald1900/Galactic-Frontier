@@ -1,5 +1,6 @@
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Entity;
+using Assets.Resources.Scripts.Economy;
 using Assets.Resources.Scripts.Utils;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,7 +20,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (!string.IsNullOrEmpty(entity.portraitKey))
                 return ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, entity.portraitKey);
 
-            return ImageUtil.GetSpriteByName(
+            var key = OutfitService.ResolvePortraitKey(entity.characterName.ToString());
+            var outfit = ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, key);
+            return outfit ?? ImageUtil.GetSpriteByName(
                 ImageUtil.characterImagePath,
                 entity.characterName + "_01");
         }

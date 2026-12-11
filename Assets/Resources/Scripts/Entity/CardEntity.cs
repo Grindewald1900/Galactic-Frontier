@@ -638,6 +638,11 @@ namespace Assets.Resources.Scripts.Entity
                 DataUtil.Instance?.SaveCardData(CardListManager.Instance?.cardEntities);
         }
 
+        public void RefreshDerivedStats()
+        {
+            CalculatePower();
+        }
+
         public void UpgradeCard()
         {
             Assets.Resources.Scripts.Progression.ProgressionService.TryAscendEnergyRank(this);
@@ -789,17 +794,20 @@ namespace Assets.Resources.Scripts.Entity
 
         public float GetPanelHealth()
         {
-            return health * characterAttrs[Status.AttributeType.Health] * panelAttrs[Status.AttributeType.Health] * RankAttrMul;
+            var value = health * characterAttrs[Status.AttributeType.Health] * panelAttrs[Status.AttributeType.Health] * RankAttrMul;
+            return OutfitService.ApplyPanelStat(value, characterName.ToString(), "hp");
         }
 
         public float GetPanelAttack()
         {
-            return attack * characterAttrs[Status.AttributeType.Attack] * panelAttrs[Status.AttributeType.Attack] * RankAttrMul;
+            var value = attack * characterAttrs[Status.AttributeType.Attack] * panelAttrs[Status.AttributeType.Attack] * RankAttrMul;
+            return OutfitService.ApplyPanelStat(value, characterName.ToString(), "attack");
         }
 
         public float GetPanelDefense()
         {
-            return defense * characterAttrs[Status.AttributeType.Defense] * panelAttrs[Status.AttributeType.Defense] * RankAttrMul;
+            var value = defense * characterAttrs[Status.AttributeType.Defense] * panelAttrs[Status.AttributeType.Defense] * RankAttrMul;
+            return OutfitService.ApplyPanelStat(value, characterName.ToString(), "defense");
         }
 
         private float RankAttrMul => ProgressionRules.RankAttrMultiplier(EnergyRank);
@@ -836,7 +844,8 @@ namespace Assets.Resources.Scripts.Entity
 
         public float GetPanelSpeed()
         {
-            return speed * characterAttrs[Status.AttributeType.Speed] * panelAttrs[Status.AttributeType.Speed];
+            var value = speed * characterAttrs[Status.AttributeType.Speed] * panelAttrs[Status.AttributeType.Speed];
+            return OutfitService.ApplyPanelStat(value, characterName.ToString(), "speed");
         }
 
         public float GetBattleHealth()

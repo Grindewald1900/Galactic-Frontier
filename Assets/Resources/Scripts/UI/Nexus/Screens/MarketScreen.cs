@@ -1,5 +1,6 @@
 using Assets.Resources.Scripts.Economy;
 using Assets.Resources.Scripts.Economy.Domain;
+using Assets.Resources.Scripts.Economy.Domain.Outfits;
 using Assets.Resources.Scripts.Market;
 using Assets.Resources.Scripts.Market.Domain;
 using Assets.Resources.Scripts.Onboarding;
@@ -155,11 +156,54 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
 
             BuildActions(shop, ctx);
+            DrawTailorShop();
             if (!string.IsNullOrEmpty(statusMessage))
             {
                 NexusUiFactory.CreateText(
                     root, "Status", statusMessage,
                     new Vector2(980f, 200f), new Vector2(700f, 120f), 14f, NexusTheme.Cyan);
+            }
+        }
+
+        private void DrawTailorShop()
+        {
+            OutfitService.EnsureLoaded(DataUtil.Instance);
+            var box = NexusUiFactory.CreateBox(
+                root, "Tailor Shop", new Vector2(980f, 490f), new Vector2(700f, 350f),
+                NexusTheme.Surface, NexusTheme.BorderSoft);
+            NexusUiFactory.CreateText(
+                box.transform, "Title", UiText.TailorShopTitle,
+                new Vector2(24f, 14f), new Vector2(400f, 28f), 16f, NexusTheme.Gold,
+                TextAlignmentOptions.Left, FontStyles.Bold);
+            NexusUiFactory.CreateText(
+                box.transform, "Hint",
+                UiText.TailorShopHint + " · " + UiText.TailorStock(
+                    OutfitService.CurrentWeekIndex, OutfitService.State?.tailorTickets ?? 0),
+                new Vector2(24f, 44f), new Vector2(640f, 24f), 12f, NexusTheme.MutedText);
+
+            var stock = OutfitService.TailorStock();
+            for (var i = 0; i < stock.Count; i++)
+            {
+                var outfit = stock[i];
+                if (outfit == null) continue;
+                var def = ItemCatalog.Get(outfit.itemDefId);
+                var name = def != null ? UiText.ItemName(def) : outfit.nameZh;
+                var y = 78f + i * 58f;
+                NexusUiFactory.CreateText(
+                    box.transform, "Outfit " + outfit.outfitId,
+                    name + " · " + UiText.TailorCost(OutfitService.TailorVoucherCost, OutfitService.TailorCreditCost),
+                    new Vector2(24f, y + 8f), new Vector2(420f, 32f), 12f, NexusTheme.Text);
+                var captured = outfit.outfitId;
+                NexusUiFactory.CreateButton(
+                    box.transform, "Buy " + outfit.outfitId, UiText.TailorBuy,
+                    new Vector2(510f, y), new Vector2(150f, 40f),
+                    () =>
+                    {
+                        var result = OutfitService.TryBuyFromTailor(captured);
+                        if (!result.Success) NexusSnackbar.Show(UiText.OutfitLocked);
+                        Rebuild();
+                    },
+                    NexusTheme.WithAlpha(NexusTheme.Gold, 0.18f), NexusTheme.Gold, 11f);
             }
         }
 

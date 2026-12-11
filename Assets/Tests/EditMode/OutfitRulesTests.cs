@@ -96,7 +96,7 @@ namespace GalacticFrontier.Tests.EditMode
             var w1 = OutfitRules.TailorWeeklyStock(cat, 1, 4);
             Assert.AreEqual(4, w0.Count);
             Assert.AreEqual(4, w0.Select(x => x.outfitId).Distinct().Count());
-            Assert.AreNotEqual(w0[0].outfitId, w1[0].outfitId, "stock rotates weekly");
+            Assert.IsTrue(w0[0].outfitId != w1[0].outfitId, "stock rotates weekly");
             CollectionAssert.AreEqual(w0.Select(x => x.outfitId), OutfitRules.TailorWeeklyStock(cat, 0, 4).Select(x => x.outfitId));
         }
 
@@ -109,7 +109,7 @@ namespace GalacticFrontier.Tests.EditMode
             var ids = Regex.Matches(text, "\"outfitId\"\\s*:\\s*\"(outfit_[a-z]+_s1)\"").Cast<Match>().Select(m => m.Groups[1].Value).ToList();
             Assert.AreEqual(42, ids.Count);
             Assert.AreEqual(42, ids.Distinct().Count());
-            Assert.Contains("outfit_luna_s1", ids);
+            Assert.IsTrue(ids.Contains("outfit_luna_s1"));
             foreach (Match m in Regex.Matches(text, "\"rarity\"\\s*:\\s*\"(\\w+)\""))
                 Assert.Greater(OutfitRules.RarityRank(m.Groups[1].Value), 0, m.Value);
         }

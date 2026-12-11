@@ -26,6 +26,7 @@ namespace Assets.Resources.Scripts.Economy
                 ItemCategory.Equipment => ItemType.Equipment,
                 ItemCategory.ShipModule => ItemType.Equipment,
                 ItemCategory.Consumable => ItemType.Food,
+                ItemCategory.Outfit => ItemType.Material,
                 _ => ItemType.Material
             };
 
@@ -38,7 +39,7 @@ namespace Assets.Resources.Scripts.Economy
                 itemDescription = def.descriptionEn
             };
 
-            if (!def.stackable || def.category == ItemCategory.Equipment || def.category == ItemCategory.ShipModule)
+            if (!def.stackable || def.category == ItemCategory.Equipment || def.category == ItemCategory.ShipModule || def.category == ItemCategory.Outfit)
             {
                 entity.quantity = 1;
                 entity.itemInstanceId = Guid.NewGuid().ToString("N");
@@ -131,6 +132,7 @@ namespace Assets.Resources.Scripts.Economy
                     ItemCategory.Equipment => ItemType.Equipment,
                     ItemCategory.ShipModule => ItemType.Equipment,
                     ItemCategory.Consumable => ItemType.Food,
+                    ItemCategory.Outfit => ItemType.Material,
                     _ => ItemType.Material
                 };
                 if (!def.stackable && string.IsNullOrEmpty(e.itemInstanceId))

@@ -22,7 +22,7 @@
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_asra_s1",
       "sources": [
         "shop:npc_tailor",
-        "quest:tbd_asra"
+        "quest:n08_asra_weld_mesh"
       ],
       "sourceNoteZh": "主线 M-章末 + 星港裁缝（限购 1）",
       "shopLimit": 1
@@ -47,7 +47,7 @@
       "portraitKey": "Magki_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_magki_s1",
       "sources": [
-        "quest:tbd_magki"
+        "quest:n10_magki_armor"
       ],
       "sourceNoteZh": "矿脉支线故事任务",
       "shopLimit": 0
@@ -72,7 +72,7 @@
       "portraitKey": "Sernia_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_sernia_s1",
       "sources": [
-        "quest:tbd_sernia"
+        "quest:n09_sernia_echo"
       ],
       "sourceNoteZh": "量子裂隙故事任务",
       "shopLimit": 0
@@ -98,7 +98,7 @@
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_ibalon_s1",
       "sources": [
         "shop:npc_tailor",
-        "quest:tbd_ibalon"
+        "quest:n11_guard_commission"
       ],
       "sourceNoteZh": "舰桥日常任务链 + 星港裁缝",
       "shopLimit": 0
@@ -124,7 +124,7 @@
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_luna_s1",
       "sources": [
         "shop:npc_tailor",
-        "event:tbd"
+        "quest:m01_runaway_return"
       ],
       "sourceNoteZh": "签到/活动 + 星港裁缝",
       "shopLimit": 0
@@ -149,7 +149,7 @@
       "portraitKey": "Cole_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_cole_s1",
       "sources": [
-        "quest:tbd_cole"
+        "quest:m02_personnel_beacon"
       ],
       "sourceNoteZh": "教学招募任务",
       "shopLimit": 0
@@ -170,7 +170,7 @@
       "portraitKey": "Vex_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_vex_s1",
       "sources": [
-        "quest:tbd_vex"
+        "quest:n12_syndicate_commission"
       ],
       "sourceNoteZh": "外缘带支线",
       "shopLimit": 0
@@ -237,7 +237,7 @@
       "portraitKey": "Kael_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_kael_s1",
       "sources": [
-        "quest:tbd_kael"
+        "quest:m08_expedition_prep"
       ],
       "sourceNoteZh": "护航航道故事任务",
       "shopLimit": 0
@@ -258,7 +258,7 @@
       "portraitKey": "Groth_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_groth_s1",
       "sources": [
-        "quest:tbd_groth",
+        "quest:m11_abyss_edge",
         "drop:abyss_edge"
       ],
       "sourceNoteZh": "深渊边界掉落/任务",
@@ -322,7 +322,7 @@
       "portraitKey": "Dax_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_dax_s1",
       "sources": [
-        "quest:tbd_dax"
+        "quest:m04_outer_cleanup"
       ],
       "sourceNoteZh": "外缘带支线",
       "shopLimit": 0
@@ -385,7 +385,7 @@
       "portraitKey": "Brann_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_brann_s1",
       "sources": [
-        "quest:tbd_brann"
+        "quest:n11_guard_commission"
       ],
       "sourceNoteZh": "矿脉支线",
       "shopLimit": 0
@@ -448,7 +448,7 @@
       "portraitKey": "Pike_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_pike_s1",
       "sources": [
-        "quest:tbd_pike"
+        "quest:m07_pick_a_spur"
       ],
       "sourceNoteZh": "护航航道",
       "shopLimit": 0
@@ -532,7 +532,7 @@
       "portraitKey": "Ash_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_ash_s1",
       "sources": [
-        "quest:tbd_ash"
+        "quest:m15_echo_scout"
       ],
       "sourceNoteZh": "外缘带支线",
       "shopLimit": 0
@@ -658,7 +658,7 @@
       "portraitKey": "Draven_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_draven_s1",
       "sources": [
-        "quest:tbd_draven"
+        "quest:m13_static_sweep"
       ],
       "sourceNoteZh": "深渊边界",
       "shopLimit": 0
@@ -721,7 +721,7 @@
       "portraitKey": "Thorn_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_thorn_s1",
       "sources": [
-        "quest:tbd_thorn"
+        "quest:m16_second_signal"
       ],
       "sourceNoteZh": "矿脉支线",
       "shopLimit": 0
@@ -889,7 +889,7 @@
       "portraitKey": "Seraph_outfit_s1",
       "promptRef": "Tools/gf-sdwebui/characters.json#outfit_seraph_s1",
       "sources": [
-        "event:tbd"
+        "quest:n12_syndicate_commission"
       ],
       "sourceNoteZh": "中后期活动",
       "shopLimit": 0

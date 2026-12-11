@@ -122,6 +122,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             Tab(168f, 80f, "type-eq", typeTab == 1, UiText.InventoryTabEquipment, () => SetType(1));
             Tab(308f, 80f, "type-mat", typeTab == 2, UiText.InventoryTabMaterial, () => SetType(2));
             Tab(448f, 80f, "type-con", typeTab == 3, UiText.InventoryTabConsumable, () => SetType(3));
+            Tab(588f, 80f, "type-outfit", typeTab == 4, UiText.InventoryTabOutfit, () => SetType(4));
         }
 
         private void DrawQualityTabs()
@@ -243,6 +244,28 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     },
                     NexusTheme.Gold, NexusTheme.Background, 11f);
             }
+
+            if (def != null && def.category == ItemCategory.Outfit)
+            {
+                NexusUiFactory.CreateButton(
+                    box.transform, "UseOutfit", UiText.OutfitUse,
+                    new Vector2(176f, 50f), new Vector2(78f, 28f),
+                    () =>
+                    {
+                        OutfitService.TryUseOutfitItem(def.itemDefId);
+                        AppShell.RequestScreen(AppScreen.Inventory);
+                    },
+                    NexusTheme.Gold, NexusTheme.Background, 10f);
+                NexusUiFactory.CreateButton(
+                    box.transform, "DismantleOutfit", UiText.OutfitDismantle,
+                    new Vector2(258f, 50f), new Vector2(72f, 28f),
+                    () =>
+                    {
+                        OutfitService.TryDismantleOutfitItem(def.itemDefId);
+                        AppShell.RequestScreen(AppScreen.Inventory);
+                    },
+                    NexusTheme.SurfaceRaised, NexusTheme.Text, 10f);
+            }
         }
 
         private List<ItemEntity> VisibleItems()
@@ -262,6 +285,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     continue;
                 if (typeTab == 3 && item.itemType != ItemType.Food
                     && category != ItemCategory.Consumable)
+                    continue;
+                if (typeTab == 4 && category != ItemCategory.Outfit)
                     continue;
                 if (qualityTab >= 1 && item.quality != qualityTab) continue;
                 list.Add(item);

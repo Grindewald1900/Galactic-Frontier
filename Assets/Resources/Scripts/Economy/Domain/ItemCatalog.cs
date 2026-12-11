@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Assets.Resources.Scripts.Economy.Domain.Outfits;
 
 namespace Assets.Resources.Scripts.Economy.Domain
 {
@@ -242,6 +243,35 @@ namespace Assets.Resources.Scripts.Economy.Domain
                     maxStack = 999
                 });
             }
+
+            foreach (var outfit in OutfitItemDefs.All)
+            {
+                if (outfit == null || ById.ContainsKey(outfit.itemDefId)) continue;
+                Add(outfit);
+            }
+        }
+
+        /// <summary>Replaces the placeholder bilingual fields with the authored Outfits.json row.</summary>
+        public static void RegisterOutfit(OutfitDef outfit)
+        {
+            if (outfit == null || string.IsNullOrEmpty(outfit.itemDefId)) return;
+            Ensure();
+            var id = outfit.itemDefId;
+            var icon = OutfitItemDefs.IconKeyFor(outfit.characterName);
+            ById[id] = new ItemDef
+            {
+                itemDefId = id,
+                displayNameEn = string.IsNullOrEmpty(outfit.nameZh) ? id : id,
+                displayNameZh = string.IsNullOrEmpty(outfit.nameZh) ? id : outfit.nameZh,
+                descriptionEn = "Character outfit item.",
+                descriptionZh = "角色时装道具。",
+                category = (ItemCategory)6,
+                resourceTier = ResourceTier.Gear,
+                icon = icon,
+                stackable = false,
+                maxStack = 1,
+                baseCost = 1
+            };
         }
 
         private static ItemDef Mat(

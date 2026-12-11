@@ -1,5 +1,6 @@
 using System;
 using Assets.Resources.Scripts.Economy.Domain.Outfits;
+using Assets.Resources.Scripts.Economy.Domain;
 using UnityEngine;
 
 namespace Assets.Resources.Scripts.Outfits
@@ -19,6 +20,9 @@ namespace Assets.Resources.Scripts.Outfits
                 try { file = asset != null ? JsonUtility.FromJson<OutfitCatalogFile>(asset.text) : null; }
                 catch (Exception e) { Debug.LogWarning("[Outfits] parse failed: " + e.Message); }
                 cached = new OutfitCatalog(file?.outfits);
+                if (file?.outfits != null)
+                    foreach (var outfit in file.outfits)
+                        ItemCatalog.RegisterOutfit(outfit);
                 return cached;
             }
         }

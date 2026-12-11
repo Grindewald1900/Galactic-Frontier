@@ -488,7 +488,9 @@ namespace Assets.Resources.Scripts.Cards
             }
 
             Debug.Log("Tier Image: " + cardEntity.CharacterTier.ToString());
-            Sprite characterSprite = ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, cardEntity.characterName.ToString() + "_01");
+            var portraitKey = Assets.Resources.Scripts.Economy.OutfitService.ResolvePortraitKey(cardEntity.characterName.ToString());
+            Sprite characterSprite = ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, portraitKey)
+                ?? ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, cardEntity.characterName.ToString() + "_01");
             Sprite baseColorSprite = ImageUtil.GetSpriteByName(ImageUtil.cardBkImagePath, cardEntity.CharacterTier.ToString() + "_Default");
             // Hand-made Tier*_Default backgrounds are the card base; no AI card-art override.
 
