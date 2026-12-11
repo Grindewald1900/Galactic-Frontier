@@ -24,7 +24,7 @@
                            "seeds":  [
                                          2187719741
                                      ],
-                           "prompt":  "masterpiece,best quality,1girl,simple background,(white background:1.5),multiple views,\ngame cg,ban,faux_traditional_media,science fiction,adult,fair_skin,curvy,slender face,hime cut,red hair,mole_under_eye,dragon_horns,devil_eyes,sharp_teeth,red_nails,demon_wings,red and black heavy brawler armor,oversized mechanical gauntlets,chain belt,torn contract papers,mining helmet hanging on belt,glowing cracks on skin,rift syndicate insignia,\n\u003clora:charturnbetalora:0.5\u003e,",
+                           "prompt":  "masterpiece,best quality,1girl,simple background,(white background:1.5),multiple views,\ngame cg,ban,faux_traditional_media,science fiction,adult,fair_skin,curvy,slender face,hime cut,red hair,mole_under_eye,dragon_horns,devil_eyes,sharp_teeth,red_nails,demon_wings,red and black heavy brawler armor,(oversized mechanical gauntlets:1.5),(large demon_wings:1.4),(bat wings:1.2),chain belt,torn contract papers,mining helmet hanging on belt,glowing cracks on skin,rift syndicate insignia,\n\u003clora:charturnbetalora:0.5\u003e,",
                            "overrides":  {
                                              "vae":  "animevae.pt"
                                          }
@@ -38,10 +38,11 @@
                            "seeds":  [
                                          3183046144
                                      ],
-                           "prompt":  "masterpiece,best quality,1girl,simple background,(white background:1.5),multiple views,\ngame cg,ban,faux_traditional_media,science fiction,adult,magician,fair_skin,slender face,brown hair,medium hair,elf ears,brown eyes,lipstick,grin,(tiffany blue:1.3) and white layered robe,frost crystal ornaments,phase stabilizer vials on belt,floating ice runes,translucent veil,fur collar,rift syndicate insignia,\n\u003clora:charturnbetalora:0.5\u003e,",
+                           "prompt":  "masterpiece,best quality,1girl,simple background,(white background:1.5),multiple views,\ngame cg,ban,faux_traditional_media,science fiction,adult,magician,fair_skin,slender face,(brown hair:1.5),(medium hair:1.2),(brown eyes:1.2),elf ears,brown eyes,lipstick,grin,(tiffany blue:1.3) and white layered robe,frost crystal ornaments,phase stabilizer vials on belt,floating ice runes,translucent veil,fur collar,rift syndicate insignia,\n\u003clora:charturnbetalora:0.5\u003e,",
                            "overrides":  {
                                              "vae":  "animevae.pt"
-                                         }
+                                         },
+                           "negativeExtra":  "blue hair,aqua hair,cyan hair,teal hair,white hair"
                        },
                        {
                            "id":  "outfit_ibalon_s1",
@@ -52,10 +53,11 @@
                            "seeds":  [
                                          1112501592
                                      ],
-                           "prompt":  "masterpiece,best quality,1girl,simple background,(white background:1.5),multiple views,\ngame cg,ban,faux_traditional_media,science fiction,child,white_skin,thin,round face,short purple hair,cat_ears,black cat companion,oversized frontier guard parka,white and black cadet uniform,thigh strap,knee pads,armband,headset,black cat companion,frontier guard insignia,\n\u003clora:charturnbetalora:0.5\u003e,",
+                           "prompt":  "masterpiece,best quality,1girl,simple background,(white background:1.5),multiple views,\ngame cg,ban,faux_traditional_media,science fiction,(child:1.5),(chibi:1.2),(toddler:1.2),white_skin,thin,round face,(short purple hair:1.4),(purple hair:1.3),(cat_ears:1.3),(black cat companion:1.4),(black cat:1.3),oversized frontier guard parka,white and black cadet uniform,thigh strap,knee pads,armband,headset,black cat companion,frontier guard insignia,\n\u003clora:charturnbetalora:0.5\u003e,",
                            "overrides":  {
                                              "vae":  "animevae.pt"
-                                         }
+                                         },
+                           "negativeExtra":  "black hair,adult,teenager,mature female,tall"
                        },
                        {
                            "id":  "outfit_luna_s1",
@@ -67,6 +69,20 @@
                                          3220346717
                                      ],
                            "prompt":  "masterpiece,best quality,1girl,simple background,(white background:1.5),multiple views,\ngame cg,ban,faux_traditional_media,science fiction,chibi,toddler,round face,dark purple hair,cat ears,ahoge,purple eyes,oversized purple and black hoodie with star print,cat ear hood,mini backpack,star hairpin,striped thighhighs,sneakers,\n\u003clora:fairy tale girl_20230711162639:0.5\u003e,\u003clora:charturnbetalora:0.5\u003e,",
+                           "overrides":  {
+                                             "vae":  "animevae.pt"
+                                         }
+                       },
+                       {
+                           "id":  "outfit_cole_s1",
+                           "group":  "outfit",
+                           "portraitKey":  "Cole",
+                           "profile":  "turnaround",
+                           "note":  "Phase 3 outfit draft, doc 31 A.2",
+                           "seeds":  [
+                                         508887678
+                                     ],
+                           "prompt":  "masterpiece,best quality,1boy,male focus,simple background,(white background:1.5),multiple views,\ngame cg,ban,faux_traditional_media,science fiction,adult,short black hair,grey eyes,scarf over mouth,hooded cloak,twin daggers,assassin,serious,dark grey stealth flight suit,hooded cloak with reflective trim,pilot goggles,scarf over mouth,twin daggers,holster harness,frontier guard insignia,\n\u003clora:charturnbetalora:0.5\u003e,",
                            "overrides":  {
                                              "vae":  "animevae.pt"
                                          }

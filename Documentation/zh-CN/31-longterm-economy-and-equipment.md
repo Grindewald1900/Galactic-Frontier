@@ -674,7 +674,7 @@ game cg,ban,faux_traditional_media,science fiction,adult,white hair,very long ha
 
 ```text
 masterpiece,best quality,1girl,simple background,(white background:1.5),multiple views,
-game cg,ban,faux_traditional_media,science fiction,adult,fair_skin,curvy,slender face,hime cut,red hair,mole_under_eye,dragon_horns,devil_eyes,sharp_teeth,red_nails,demon_wings,red and black heavy brawler armor,oversized mechanical gauntlets,chain belt,torn contract papers,mining helmet hanging on belt,glowing cracks on skin,rift syndicate insignia,
+game cg,ban,faux_traditional_media,science fiction,adult,fair_skin,curvy,slender face,hime cut,red hair,mole_under_eye,dragon_horns,devil_eyes,sharp_teeth,red_nails,demon_wings,red and black heavy brawler armor,(oversized mechanical gauntlets:1.5),(large demon_wings:1.4),(bat wings:1.2),chain belt,torn contract papers,mining helmet hanging on belt,glowing cracks on skin,rift syndicate insignia,
 <lora:charturnbetalora:0.5>,
 ```
 
@@ -682,7 +682,7 @@ game cg,ban,faux_traditional_media,science fiction,adult,fair_skin,curvy,slender
 
 ```text
 masterpiece,best quality,1girl,simple background,(white background:1.5),multiple views,
-game cg,ban,faux_traditional_media,science fiction,adult,magician,fair_skin,slender face,brown hair,medium hair,elf ears,brown eyes,lipstick,grin,(tiffany blue:1.3) and white layered robe,frost crystal ornaments,phase stabilizer vials on belt,floating ice runes,translucent veil,fur collar,rift syndicate insignia,
+game cg,ban,faux_traditional_media,science fiction,adult,magician,fair_skin,slender face,(brown hair:1.5),(medium hair:1.2),(brown eyes:1.2),elf ears,brown eyes,lipstick,grin,(tiffany blue:1.3) and white layered robe,frost crystal ornaments,phase stabilizer vials on belt,floating ice runes,translucent veil,fur collar,rift syndicate insignia,
 <lora:charturnbetalora:0.5>,
 ```
 
@@ -690,7 +690,7 @@ game cg,ban,faux_traditional_media,science fiction,adult,magician,fair_skin,slen
 
 ```text
 masterpiece,best quality,1girl,simple background,(white background:1.5),multiple views,
-game cg,ban,faux_traditional_media,science fiction,child,white_skin,thin,round face,short purple hair,cat_ears,black cat companion,oversized frontier guard parka,white and black cadet uniform,thigh strap,knee pads,armband,headset,black cat companion,frontier guard insignia,
+game cg,ban,faux_traditional_media,science fiction,(child:1.5),(chibi:1.2),(toddler:1.2),white_skin,thin,round face,(short purple hair:1.4),(purple hair:1.3),(cat_ears:1.3),(black cat companion:1.4),(black cat:1.3),oversized frontier guard parka,white and black cadet uniform,thigh strap,knee pads,armband,headset,black cat companion,frontier guard insignia,
 <lora:charturnbetalora:0.5>,
 ```
 
