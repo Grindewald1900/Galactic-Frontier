@@ -2916,6 +2916,11 @@
       "zh": "最多同时追踪 3 条任务，请先取消一条再追踪。"
     },
     {
+      "id": "ui.quest.rewards_label",
+      "en": "Rewards",
+      "zh": "奖励"
+    },
+    {
       "id": "ui.quest.tracker_explore",
       "en": "Free exploration. Pin up to 3 contracts from the Missions board.",
       "zh": "自由探索。可在任务面板自选最多 3 条追踪。"
@@ -5005,6 +5010,16 @@
       "id": "ui.load.last_saved",
       "en": "Last saved {0}",
       "zh": "上次保存 {0}"
+    },
+    {
+      "id": "ui.load.last_played",
+      "en": "Last played {0}",
+      "zh": "上次游玩 {0}"
+    },
+    {
+      "id": "ui.load.slot_level",
+      "en": "Commander Lv.{0}",
+      "zh": "指挥官 Lv.{0}"
     },
     {
       "id": "ui.system_settings.title",
