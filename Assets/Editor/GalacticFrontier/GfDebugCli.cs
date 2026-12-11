@@ -23,11 +23,11 @@ namespace GalacticFrontier.DebugTools
         internal static ExitCode NewPlayer(CommandContext cmd) =>
             Write(cmd, GfDebugSession.NewPlayer);
 
-        [CliGroupCommand(Group, "Make a catalog quest the current target. Prerequisites are claimed; the target is not.",
+        [CliGroupCommand(Group, "Make a quest the current target (v1 catalog or v2 Quests.json). Prerequisites are claimed; the target is not.",
             Effect = CommandEffect.Additive, Tags = new[] { "debug", "quest" })]
         internal static ExitCode JumpQuest(
             CommandContext cmd,
-            [CliArg("quest-id", "Quest id, for example ch1_recruit_cole.", Required = true)] string questId) =>
+            [CliArg("quest-id", "Quest id or displayId: v1 (ch1_recruit_cole, CH-08) or v2 (m13_static_sweep, M-13).", Required = true)] string questId) =>
             Write(cmd, () => GfDebugSession.JumpToQuest(questId));
 
         [CliGroupCommand(Group, "Enter a real battle for an encounter id (ExploreScreen.LaunchBattle / prologue).",

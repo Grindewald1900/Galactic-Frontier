@@ -55,7 +55,13 @@ namespace Assets.Resources.Scripts.Entity
         public EnergyRankKind EnergyRank
         {
             get => ProgressionRules.ClampRank((EnergyRankKind)energyRank);
-            set => energyRank = (int)ProgressionRules.ClampRank(value);
+            set
+            {
+                var next = (int)ProgressionRules.ClampRank(value);
+                if (next == energyRank) return;
+                energyRank = next;
+                CalculatePower();
+            }
         }
 
         public int Level
@@ -517,13 +523,32 @@ namespace Assets.Resources.Scripts.Entity
             }
         }
 
+        /// <summary>Post-payment half of an energy-rank breakthrough: new rank, banked XP settled, stats recomputed.</summary>
+        public void ApplyRankAscension(EnergyRankKind to)
+        {
+            EnergyRank = to;
+            DumpStoredCombatXp();
+            DumpStoredProfessionXp();
+            EnsureProgressionDefaults();
+            RefreshBaseAttributes();
+        }
+
         public void RefreshBaseAttributes()
         {
-            var mgr = CardDataManager.Instance;
-            if (mgr == null) return;
-            var attrEntity = mgr.GetBaseAttrEntitiy(Math.Max(1, Level));
+            var attrEntity = CardDataManager.Instance?.GetBaseAttrEntitiy(Math.Max(1, Level));
             if (attrEntity == null)
             {
+                var curve = CardBalanceRules.BaseAtLevel(Level);
+                health = curve.Health;
+                attack = curve.Attack;
+                defense = curve.Defense;
+                accuracy = curve.Accuracy;
+                dodge = curve.Dodge;
+                critical = curve.Critical;
+                criticalDamage = curve.CriticalDamage;
+                damageReduction = curve.DamageReduction;
+                energyGenerateRate = curve.EnergyRate;
+                speed = curve.Speed;
                 CalculatePower();
                 return;
             }
@@ -715,18 +740,20 @@ namespace Assets.Resources.Scripts.Entity
 
         public float GetPanelHealth()
         {
-            return health * characterAttrs[Status.AttributeType.Health] * panelAttrs[Status.AttributeType.Health];
+            return health * characterAttrs[Status.AttributeType.Health] * panelAttrs[Status.AttributeType.Health] * RankAttrMul;
         }
 
         public float GetPanelAttack()
         {
-            return attack * characterAttrs[Status.AttributeType.Attack] * panelAttrs[Status.AttributeType.Attack];
+            return attack * characterAttrs[Status.AttributeType.Attack] * panelAttrs[Status.AttributeType.Attack] * RankAttrMul;
         }
 
         public float GetPanelDefense()
         {
-            return defense * characterAttrs[Status.AttributeType.Defense] * panelAttrs[Status.AttributeType.Defense];
+            return defense * characterAttrs[Status.AttributeType.Defense] * panelAttrs[Status.AttributeType.Defense] * RankAttrMul;
         }
+
+        private float RankAttrMul => ProgressionRules.RankAttrMultiplier(EnergyRank);
 
         public float GetPanelAccuracy()
         {

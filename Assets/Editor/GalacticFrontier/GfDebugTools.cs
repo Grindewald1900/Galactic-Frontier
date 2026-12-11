@@ -55,12 +55,12 @@ namespace GalacticFrontier.DebugTools
         public static object HandleCommand(JObject @params) => GfDebugMcp.Call(GfDebugSession.NewPlayer);
     }
 
-    [McpForUnityTool("gf_jump_quest", Description = "Make a catalog quest the current target. Prerequisites are completed and claimed through QuestService. The target itself is not claimed.")]
+    [McpForUnityTool("gf_jump_quest", Description = "Make a quest the current target. v1 ids are completed and claimed through QuestService; v2 ids (Quests.json) claim their trigger chain on the v2 board. The target itself is not claimed.")]
     public static class GfJumpQuestTool
     {
         public class Parameters
         {
-            [ToolParameter("Quest id, for example ch1_recruit_cole.", Required = true)]
+            [ToolParameter("Quest id or displayId: v1 (ch1_recruit_cole) or v2 (m13_static_sweep).", Required = true)]
             public string quest_id { get; set; }
         }
 

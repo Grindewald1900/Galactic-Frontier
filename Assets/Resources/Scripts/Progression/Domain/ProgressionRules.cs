@@ -53,6 +53,19 @@ namespace Assets.Resources.Scripts.Progression.Domain
             _ => 5
         };
 
+        /// <summary>Panel HP/ATK/DEF multiplier per energy rank (design 19 §6.8 attrMul).</summary>
+        public static float RankAttrMultiplier(EnergyRank rank) => ClampRank(rank) switch
+        {
+            EnergyRank.F => 1.00f,
+            EnergyRank.E => 1.04f,
+            EnergyRank.D => 1.08f,
+            EnergyRank.C => 1.14f,
+            EnergyRank.B => 1.22f,
+            EnergyRank.A => 1.32f,
+            EnergyRank.S => 1.45f,
+            _ => 1.00f
+        };
+
         /// <summary>XP required to leave <paramref name="currentLevel"/> for the next combat level.</summary>
         public static float CombatExpToNext(int currentLevel)
         {

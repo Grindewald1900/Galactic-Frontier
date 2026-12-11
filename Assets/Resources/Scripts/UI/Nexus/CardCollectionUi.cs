@@ -141,7 +141,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             NexusUiFactory.CreateText(
                 parent, "Stats",
-                $"Lv.{card.Level}  {UiText.EnergyRankLabel(card.EnergyRank.ToString())}  ATK {card.Attack:0}  HP {card.Health:0}  DEF {card.Defense:0}\n" +
+                $"Lv.{card.Level}  {UiText.EnergyRankLabel(card.EnergyRank.ToString())}  ATK {card.GetPanelAttack():0}  HP {card.GetPanelHealth():0}  DEF {card.GetPanelDefense():0}\n" +
                 $"POW {card.power:0}  ACC {card.Accuracy:0}  DOD {card.Dodge:0}",
                 new Vector2(origin.x + 220f, origin.y + 120f), new Vector2(size.x - 244f, 48f),
                 13f, NexusTheme.Cyan);

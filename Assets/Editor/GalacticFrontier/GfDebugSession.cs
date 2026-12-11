@@ -162,6 +162,12 @@ namespace GalacticFrontier.DebugTools
 
             QuestService.EnsureLoaded(data);
             var target = ResolveCatalogQuest(questId.Trim());
+            if (target == null && QuestService.UseV2 && QuestServiceV2.IsLoaded)
+            {
+                var v2Target = QuestJumpPlanner.Resolve(QuestServiceV2.Catalog, questId);
+                if (v2Target != null)
+                    return JumpToQuestV2(v2Target);
+            }
             if (target == null)
                 return GfDebugResult.Fail("Unknown quest id: " + questId);
             if (target.type != QuestType.Loop && Claimed(target.questId))
@@ -183,8 +189,26 @@ namespace GalacticFrontier.DebugTools
             if (target.questId == QuestIds.ChFormation)
                 SatisfyFormationLayout();
 
+            // v1 claims land only in the in-memory v1 state while the v2 board is live, and feature unlocks
+            // read v2 legacy ids, so mirror them (and the v2 equivalent's chain) into the v2 state.
+            List<string> mirroredV2 = null;
+            string v2Equivalent = "";
+            if (QuestService.UseV2 && QuestServiceV2.IsLoaded)
+            {
+                mirroredV2 = QuestJumpPlanner.MirrorLegacyClaims(
+                    QuestServiceV2.Catalog, QuestServiceV2.State, QuestService.State?.claimedIds);
+                var equivalent = QuestJumpPlanner.FindByLegacyId(QuestServiceV2.Catalog, target.questId);
+                if (equivalent != null && !V2Claimed(equivalent))
+                {
+                    v2Equivalent = equivalent.id;
+                    ApplyV2Plan(QuestJumpPlanner.Plan(QuestServiceV2.Catalog, equivalent.id, FeatureRequiredStep));
+                }
+            }
+
             QuestService.Evaluate(true);
             FeatureUnlockService.Evaluate();
+            if (mirroredV2 != null)
+                Assets.Resources.Scripts.Progression.ProgressionService.RefreshDeckScaleUnlocks();
             var view = FindView(target);
             bool current = IsCurrent(target, view);
             var payload = new Dictionary<string, object>
@@ -198,11 +222,79 @@ namespace GalacticFrontier.DebugTools
                 ["isCurrentTarget"] = current,
                 ["activeStoryId"] = QuestService.State?.activeStoryId ?? "",
                 ["activeOnboardingId"] = QuestService.State?.activeOnboardingId ?? "",
-                ["claimedPrerequisites"] = ClaimedIds(ancestors)
+                ["claimedPrerequisites"] = ClaimedIds(ancestors),
+                ["v2Equivalent"] = v2Equivalent,
+                ["v2MirroredClaims"] = mirroredV2 ?? new List<string>(),
+                ["exploreUnlocked"] = FeatureUnlockService.IsScreenUnlocked("Battle")
             };
             if (!current)
                 return GfDebugResult.Fail("Quest did not become the current target.", payload);
             return GfDebugResult.Ok("Quest is the current target.", payload);
+        }
+
+        /// <summary>v2 id (Quests.json): claim the trigger chain, set flags / legacy gates, open the target on the board.</summary>
+        private static GfDebugResult JumpToQuestV2(QuestDefV2 target)
+        {
+            if (!QuestBoardRules.IsRepeatable(target) && V2Claimed(target))
+                return GfDebugResult.Fail("Target quest is already claimed: " + target.id);
+
+            var plan = QuestJumpPlanner.Plan(QuestServiceV2.Catalog, target.id, FeatureRequiredStep);
+            ApplyV2Plan(plan);
+            QuestService.Evaluate(true);
+            FeatureUnlockService.Evaluate();
+            Assets.Resources.Scripts.Progression.ProgressionService.RefreshDeckScaleUnlocks();
+
+            QuestCardView card = null;
+            var board = QuestServiceV2.Board;
+            var category = board.GetCategory(target.Category);
+            if (category?.Cards != null)
+            {
+                foreach (var c in category.Cards)
+                    if (c != null && c.Id == target.id) card = c;
+            }
+
+            var lifecycle = card != null ? card.Lifecycle : QuestLifecycle.Hidden;
+            bool onBoard = card != null && (lifecycle == QuestLifecycle.Available
+                || lifecycle == QuestLifecycle.Active || lifecycle == QuestLifecycle.Completable);
+            var payload = new Dictionary<string, object>
+            {
+                ["questId"] = target.id,
+                ["displayId"] = target.displayId,
+                ["board"] = "v2",
+                ["category"] = target.Category.ToString(),
+                ["chapter"] = plan.Chapter,
+                ["status"] = lifecycle.ToString(),
+                ["onBoard"] = onBoard,
+                ["claimedPrerequisites"] = plan.ClaimIds,
+                ["legacyClaims"] = plan.LegacyClaimIds,
+                ["legacyGates"] = plan.LegacyGateIds,
+                ["flags"] = plan.FlagNames,
+                ["unresolvedTriggerTerms"] = plan.UnresolvedTriggerTerms,
+                ["actionType"] = target.action?.type ?? "",
+                ["regionId"] = target.action?.regionId ?? "",
+                ["encounterId"] = target.action?.encounterId ?? "",
+                ["exploreUnlocked"] = FeatureUnlockService.IsScreenUnlocked("Battle")
+            };
+            if (!onBoard)
+                return GfDebugResult.Fail("Quest did not land on the v2 board.", payload);
+            return GfDebugResult.Ok("Quest is on the v2 board (" + lifecycle + ").", payload);
+        }
+
+        private static void ApplyV2Plan(QuestJumpPlan plan)
+        {
+            QuestJumpPlanner.Apply(QuestServiceV2.Catalog, QuestServiceV2.State, plan);
+            // QuestService.Evaluate copies v1 flags over v2 flags; keep both in step.
+            if (QuestService.State?.flags != null)
+                QuestJumpPlanner.ApplyFlags(QuestService.State.flags, plan);
+        }
+
+        private static string FeatureRequiredStep(string featureId) =>
+            FeatureUnlockCatalog.Get(featureId)?.requiredStepId ?? "";
+
+        private static bool V2Claimed(QuestDefV2 def)
+        {
+            var record = QuestBoardRules.FindRecord(QuestServiceV2.State, def?.id);
+            return record != null && (QuestLifecycle)record.status == QuestLifecycle.Claimed;
         }
 
         /// <summary>

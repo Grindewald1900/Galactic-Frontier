@@ -267,11 +267,7 @@ namespace Assets.Resources.Scripts.Progression
                 return EconomyCommandResult.Fail(err);
             }
 
-            card.EnergyRank = cost.To;
-            card.DumpStoredCombatXp();
-            card.DumpStoredProfessionXp();
-            card.EnsureProgressionDefaults();
-            card.RefreshBaseAttributes();
+            card.ApplyRankAscension(cost.To);
             card.NotifyRankAscended();
             DataUtil.Instance?.SaveCardData(CardListManager.Instance?.cardEntities);
             NexusSnackbar.Show(UiText.EnergyRankAscended(card.cardName, cost.To.ToString()));
