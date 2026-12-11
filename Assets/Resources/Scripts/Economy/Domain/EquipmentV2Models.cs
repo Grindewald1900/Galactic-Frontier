@@ -108,5 +108,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public List<string> learnedBlueprints = new List<string>();
         public List<ItemCost> blueprintFragments = new List<ItemCost>();
         public List<string> unlockedNpcIds = new List<string>();
+        /// <summary>Boss ids whose first-clear guaranteed drop was already granted.</summary>
+        public List<string> clearedBossIds = new List<string>();
     }
 }
