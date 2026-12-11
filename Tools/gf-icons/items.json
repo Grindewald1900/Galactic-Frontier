@@ -1,0 +1,764 @@
+{
+ "_doc": "Galactic Frontier placeholder icon list. Spec: Documentation/zh-CN/31-longterm-economy-and-equipment.md s5.3. Fields: key (icon key = PNG name), label (1-2 chars), category (raw|refined|component|advanced|relic|consumable|chip|fragment|equipment|blueprint|outfit|generic), tier 1-5, rarity E..SS (optional), zh (name, informational).",
+ "items": [
+  {
+   "key": "res_titanium_ore",
+   "label": "钛矿",
+   "category": "raw",
+   "tier": 1,
+   "zh": "钛矿"
+  },
+  {
+   "key": "res_cobalt_ore",
+   "label": "钴矿",
+   "category": "raw",
+   "tier": 1,
+   "zh": "钴矿"
+  },
+  {
+   "key": "res_relic_scrap",
+   "label": "遗废",
+   "category": "raw",
+   "tier": 1,
+   "zh": "遗迹废件"
+  },
+  {
+   "key": "res_ancient_circuit",
+   "label": "古路",
+   "category": "raw",
+   "tier": 1,
+   "zh": "古代电路"
+  },
+  {
+   "key": "res_entropy_gel",
+   "label": "熵凝",
+   "category": "raw",
+   "tier": 1,
+   "zh": "熵雾凝胶"
+  },
+  {
+   "key": "res_phase_dust",
+   "label": "相尘",
+   "category": "raw",
+   "tier": 1,
+   "zh": "相位尘"
+  },
+  {
+   "key": "res_spice_algae",
+   "label": "香藻",
+   "category": "raw",
+   "tier": 1,
+   "zh": "香料藻"
+  },
+  {
+   "key": "res_synth_protein",
+   "label": "蛋白",
+   "category": "raw",
+   "tier": 1,
+   "zh": "合成蛋白"
+  },
+  {
+   "key": "res_plasma",
+   "label": "等子",
+   "category": "raw",
+   "tier": 1,
+   "zh": "等离子体"
+  },
+  {
+   "key": "res_solar_salt",
+   "label": "阳盐",
+   "category": "raw",
+   "tier": 1,
+   "zh": "太阳盐"
+  },
+  {
+   "key": "res_titanium_alloy",
+   "label": "钛金",
+   "category": "refined",
+   "tier": 2,
+   "zh": "钛合金"
+  },
+  {
+   "key": "res_cobalt_cell",
+   "label": "钴芯",
+   "category": "refined",
+   "tier": 2,
+   "zh": "钴电池芯"
+  },
+  {
+   "key": "res_phase_crystal",
+   "label": "相晶",
+   "category": "refined",
+   "tier": 2,
+   "zh": "相位晶体"
+  },
+  {
+   "key": "res_rare_earth",
+   "label": "稀土",
+   "category": "refined",
+   "tier": 2,
+   "zh": "稀土"
+  },
+  {
+   "key": "res_rail_coil",
+   "label": "磁圈",
+   "category": "component",
+   "tier": 3,
+   "zh": "磁轨线圈"
+  },
+  {
+   "key": "res_phase_lens",
+   "label": "相镜",
+   "category": "component",
+   "tier": 3,
+   "zh": "相位透镜"
+  },
+  {
+   "key": "res_servo_joint",
+   "label": "伺节",
+   "category": "component",
+   "tier": 3,
+   "zh": "伺服关节"
+  },
+  {
+   "key": "res_bio_gel_pack",
+   "label": "凝包",
+   "category": "component",
+   "tier": 3,
+   "zh": "生物凝胶包"
+  },
+  {
+   "key": "adv_tungsten_core",
+   "label": "钨芯",
+   "category": "advanced",
+   "tier": 4,
+   "zh": "钨芯"
+  },
+  {
+   "key": "adv_mesh_sigil",
+   "label": "符片",
+   "category": "advanced",
+   "tier": 4,
+   "zh": "航网符片"
+  },
+  {
+   "key": "adv_dark_dust",
+   "label": "暗尘",
+   "category": "advanced",
+   "tier": 4,
+   "zh": "暗物质尘"
+  },
+  {
+   "key": "adv_star_core",
+   "label": "星核",
+   "category": "advanced",
+   "tier": 4,
+   "zh": "星核碎片"
+  },
+  {
+   "key": "relic_singularity",
+   "label": "奇点",
+   "category": "relic",
+   "tier": 5,
+   "zh": "奇点物质"
+  },
+  {
+   "key": "relic_grid_heart",
+   "label": "航心",
+   "category": "relic",
+   "tier": 5,
+   "zh": "航网核心碎片"
+  },
+  {
+   "key": "relic_reach",
+   "label": "遗迹",
+   "category": "relic",
+   "tier": 5,
+   "zh": "遗迹遗物"
+  },
+  {
+   "key": "relic_scrap",
+   "label": "残件",
+   "category": "relic",
+   "tier": 5,
+   "zh": "遗物残件"
+  },
+  {
+   "key": "con_combat_log_s",
+   "label": "记S",
+   "category": "chip",
+   "tier": 1,
+   "zh": "战斗记录芯片·小"
+  },
+  {
+   "key": "con_combat_log_m",
+   "label": "记M",
+   "category": "chip",
+   "tier": 2,
+   "zh": "战斗记录芯片·中"
+  },
+  {
+   "key": "con_combat_log_l",
+   "label": "记L",
+   "category": "chip",
+   "tier": 3,
+   "zh": "战斗记录芯片·大"
+  },
+  {
+   "key": "con_weapon_calib",
+   "label": "校准",
+   "category": "consumable",
+   "tier": 2,
+   "zh": "武器校准包"
+  },
+  {
+   "key": "con_gather_stim",
+   "label": "兴奋",
+   "category": "consumable",
+   "tier": 1,
+   "zh": "采集兴奋剂"
+  },
+  {
+   "key": "con_offline_beacon",
+   "label": "信标",
+   "category": "consumable",
+   "tier": 2,
+   "zh": "离线信标"
+  },
+  {
+   "key": "con_outfit_voucher",
+   "label": "裁缝",
+   "category": "consumable",
+   "tier": 2,
+   "zh": "裁缝券"
+  },
+  {
+   "key": "frag_bp_rifle",
+   "label": "碎",
+   "category": "fragment",
+   "tier": 1,
+   "zh": "图纸碎片·步枪"
+  },
+  {
+   "key": "frag_bp_blade",
+   "label": "碎",
+   "category": "fragment",
+   "tier": 1,
+   "zh": "图纸碎片·刃"
+  },
+  {
+   "key": "frag_bp_staff",
+   "label": "碎",
+   "category": "fragment",
+   "tier": 1,
+   "zh": "图纸碎片·法杖"
+  },
+  {
+   "key": "frag_bp_armor",
+   "label": "碎",
+   "category": "fragment",
+   "tier": 1,
+   "zh": "图纸碎片·护甲"
+  },
+  {
+   "key": "frag_bp_accessory",
+   "label": "碎",
+   "category": "fragment",
+   "tier": 1,
+   "zh": "图纸碎片·饰品"
+  },
+  {
+   "key": "frag_bp_tool",
+   "label": "碎",
+   "category": "fragment",
+   "tier": 1,
+   "zh": "图纸碎片·工具"
+  },
+  {
+   "key": "eq_rifle",
+   "label": "步枪",
+   "category": "equipment",
+   "tier": 2,
+   "zh": "装备系·步枪"
+  },
+  {
+   "key": "bp_rifle",
+   "label": "步枪",
+   "category": "blueprint",
+   "tier": 2,
+   "zh": "图纸·步枪"
+  },
+  {
+   "key": "eq_blade",
+   "label": "刃",
+   "category": "equipment",
+   "tier": 2,
+   "zh": "装备系·刃"
+  },
+  {
+   "key": "bp_blade",
+   "label": "刃",
+   "category": "blueprint",
+   "tier": 2,
+   "zh": "图纸·刃"
+  },
+  {
+   "key": "eq_staff",
+   "label": "法杖",
+   "category": "equipment",
+   "tier": 2,
+   "zh": "装备系·法杖"
+  },
+  {
+   "key": "bp_staff",
+   "label": "法杖",
+   "category": "blueprint",
+   "tier": 2,
+   "zh": "图纸·法杖"
+  },
+  {
+   "key": "eq_injector",
+   "label": "药枪",
+   "category": "equipment",
+   "tier": 2,
+   "zh": "装备系·药枪"
+  },
+  {
+   "key": "bp_injector",
+   "label": "药枪",
+   "category": "blueprint",
+   "tier": 2,
+   "zh": "图纸·药枪"
+  },
+  {
+   "key": "eq_hammer",
+   "label": "重锤",
+   "category": "equipment",
+   "tier": 2,
+   "zh": "装备系·重锤"
+  },
+  {
+   "key": "bp_hammer",
+   "label": "重锤",
+   "category": "blueprint",
+   "tier": 2,
+   "zh": "图纸·重锤"
+  },
+  {
+   "key": "eq_arm",
+   "label": "机臂",
+   "category": "equipment",
+   "tier": 2,
+   "zh": "装备系·机臂"
+  },
+  {
+   "key": "bp_arm",
+   "label": "机臂",
+   "category": "blueprint",
+   "tier": 2,
+   "zh": "图纸·机臂"
+  },
+  {
+   "key": "eq_armor",
+   "label": "护甲",
+   "category": "equipment",
+   "tier": 2,
+   "zh": "装备系·护甲"
+  },
+  {
+   "key": "bp_armor",
+   "label": "护甲",
+   "category": "blueprint",
+   "tier": 2,
+   "zh": "图纸·护甲"
+  },
+  {
+   "key": "eq_accessory",
+   "label": "饰品",
+   "category": "equipment",
+   "tier": 2,
+   "zh": "装备系·饰品"
+  },
+  {
+   "key": "bp_accessory",
+   "label": "饰品",
+   "category": "blueprint",
+   "tier": 2,
+   "zh": "图纸·饰品"
+  },
+  {
+   "key": "eq_tool",
+   "label": "工具",
+   "category": "equipment",
+   "tier": 2,
+   "zh": "装备系·工具"
+  },
+  {
+   "key": "bp_tool",
+   "label": "工具",
+   "category": "blueprint",
+   "tier": 2,
+   "zh": "图纸·工具"
+  },
+  {
+   "key": "bp_pulse_rifle",
+   "label": "脉冲",
+   "category": "blueprint",
+   "tier": 2,
+   "rarity": "C",
+   "zh": "图纸·脉冲步枪"
+  },
+  {
+   "key": "bp_rail_rifle",
+   "label": "磁轨",
+   "category": "blueprint",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "图纸·磁轨步枪"
+  },
+  {
+   "key": "bp_phase_sniper",
+   "label": "相狙",
+   "category": "blueprint",
+   "tier": 5,
+   "rarity": "S",
+   "zh": "图纸·相位狙击枪（限3次）"
+  },
+  {
+   "key": "outfit_asra",
+   "label": "As",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "S",
+   "zh": "时装·阿斯拉"
+  },
+  {
+   "key": "outfit_magki",
+   "label": "Mg",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "S",
+   "zh": "时装·玛吉"
+  },
+  {
+   "key": "outfit_sernia",
+   "label": "Se",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "S",
+   "zh": "时装·瑟妮娅"
+  },
+  {
+   "key": "outfit_ibalon",
+   "label": "Ib",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "S",
+   "zh": "时装·伊巴隆"
+  },
+  {
+   "key": "outfit_luna",
+   "label": "Lu",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "A",
+   "zh": "时装·露娜"
+  },
+  {
+   "key": "outfit_cole",
+   "label": "Co",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "A",
+   "zh": "时装·科尔"
+  },
+  {
+   "key": "outfit_vex",
+   "label": "Vx",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "时装·维克斯"
+  },
+  {
+   "key": "outfit_nyx",
+   "label": "Nx",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "时装·尼克斯"
+  },
+  {
+   "key": "outfit_rynn",
+   "label": "Ry",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "时装·瑞恩"
+  },
+  {
+   "key": "outfit_kael",
+   "label": "Ka",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "A",
+   "zh": "时装·凯尔"
+  },
+  {
+   "key": "outfit_groth",
+   "label": "Gr",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "时装·格罗斯"
+  },
+  {
+   "key": "outfit_lyra",
+   "label": "Ly",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "时装·莱拉"
+  },
+  {
+   "key": "outfit_orin",
+   "label": "Or",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "时装·奥林"
+  },
+  {
+   "key": "outfit_dax",
+   "label": "Dx",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·达克斯"
+  },
+  {
+   "key": "outfit_mira",
+   "label": "Mi",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·米拉"
+  },
+  {
+   "key": "outfit_solen",
+   "label": "So",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·索伦"
+  },
+  {
+   "key": "outfit_brann",
+   "label": "Br",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·布兰"
+  },
+  {
+   "key": "outfit_tess",
+   "label": "Te",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·苔丝"
+  },
+  {
+   "key": "outfit_juno",
+   "label": "Ju",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·朱诺"
+  },
+  {
+   "key": "outfit_pike",
+   "label": "Pk",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·派克"
+  },
+  {
+   "key": "outfit_wren",
+   "label": "Wr",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·瑞雯"
+  },
+  {
+   "key": "outfit_hale",
+   "label": "Ha",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·黑尔"
+  },
+  {
+   "key": "outfit_lumen",
+   "label": "Lm",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·卢门"
+  },
+  {
+   "key": "outfit_ash",
+   "label": "As",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·艾什"
+  },
+  {
+   "key": "outfit_zara",
+   "label": "Za",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "时装·扎拉"
+  },
+  {
+   "key": "outfit_keth",
+   "label": "Ke",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·凯斯"
+  },
+  {
+   "key": "outfit_voss",
+   "label": "Vo",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·沃斯"
+  },
+  {
+   "key": "outfit_nira",
+   "label": "Ni",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·妮拉"
+  },
+  {
+   "key": "outfit_quill",
+   "label": "Qu",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·奎尔"
+  },
+  {
+   "key": "outfit_draven",
+   "label": "Dr",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·德雷文"
+  },
+  {
+   "key": "outfit_sable",
+   "label": "Sa",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·赛博"
+  },
+  {
+   "key": "outfit_yara",
+   "label": "Ya",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "时装·雅拉"
+  },
+  {
+   "key": "outfit_thorn",
+   "label": "Th",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·索恩"
+  },
+  {
+   "key": "outfit_cinder",
+   "label": "Ci",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·辛德"
+  },
+  {
+   "key": "outfit_rook",
+   "label": "Ro",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "时装·鲁克"
+  },
+  {
+   "key": "outfit_faye",
+   "label": "Fa",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·菲伊"
+  },
+  {
+   "key": "outfit_korin",
+   "label": "Kr",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "C",
+   "zh": "时装·科林"
+  },
+  {
+   "key": "outfit_vega",
+   "label": "Ve",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "B",
+   "zh": "时装·维加"
+  },
+  {
+   "key": "outfit_pax",
+   "label": "Px",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "A",
+   "zh": "时装·帕克斯"
+  },
+  {
+   "key": "outfit_ion",
+   "label": "Io",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "A",
+   "zh": "时装·艾恩"
+  },
+  {
+   "key": "outfit_seraph",
+   "label": "Sr",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "A",
+   "zh": "时装·瑟拉芙"
+  },
+  {
+   "key": "outfit_flint",
+   "label": "Fl",
+   "category": "outfit",
+   "tier": 3,
+   "rarity": "A",
+   "zh": "时装·弗林特"
+  }
+ ]
+}
