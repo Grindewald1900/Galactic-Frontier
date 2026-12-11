@@ -1,6 +1,6 @@
 # Galactic Frontier 中文开发文档
 
-本目录为**唯一**中文文档集（共 **30** 篇编号文档 + 状态表 + 冲刺记录）。若与代码冲突，以代码为准，并同步 [PRODUCT-STATUS.md](PRODUCT-STATUS.md)。
+本目录为**唯一**中文文档集（共 **31** 篇编号文档 + 状态表 + 冲刺记录）。若与代码冲突，以代码为准，并同步 [PRODUCT-STATUS.md](PRODUCT-STATUS.md)。
 
 ## 必读入口
 
@@ -13,7 +13,7 @@
 | [25-mvp-quest-flow.md](25-mvp-quest-flow.md) / [30-p1-quest-rework.md](30-p1-quest-rework.md) | 任务总表与 V2 契约 |
 | [sprints/2026-11-playtest-p0-p1.md](sprints/2026-11-playtest-p0-p1.md) | 2026-11 试玩 P0/P1 实现纪要 |
 
-## 文档总表（01–30）
+## 文档总表（01–31）
 
 | # | 文档 | 类别 |
 | ---: | --- | --- |
@@ -47,6 +47,7 @@
 | 28 | [enemy-design](28-enemy-design.md) | 内容 |
 | 29 | [battle-simulator](29-battle-simulator.md) | 工具/规则（离线曲线 + 战中胜率） |
 | 30 | [p1-quest-rework](30-p1-quest-rework.md) | **内容契约（任务 V2 数据化与五分类）** |
+| 31 | [longterm-economy-and-equipment](31-longterm-economy-and-equipment.md) | **已批准规格（长期留存、经验曲线、经济、装备、时装、Luna 卡；2026-12-10）** |
 
 ## 推荐阅读
 
@@ -71,6 +72,7 @@
 | 19-characters-and-progression | gacha + roster + energy-rank |
 | 21-fleet-factions-and-exploration | 自 `systems/21`（master）迁入根目录 |
 | 30-p1-quest-rework | 2026-11-19 P1 任务落地设计稿，2026-11-21 补实现状态后纳入本目录 |
+| 31-longterm-economy-and-equipment | 2026-12-10 长期经济与装备设计，Yi 当日拍板 12 项决定后定为已批准规格 |
 
 ## 环境基线
 

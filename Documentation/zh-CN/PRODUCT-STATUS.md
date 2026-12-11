@@ -1,6 +1,7 @@
 # 产品与文档状态（唯一权威）
 
-> 更新日期：2026-11-21（试玩 P0/P1：字号与战斗 UI、实时胜率条、任务 V2 五分类；见 `sprints/2026-11-playtest-p0-p1.md`）  
+> 更新日期：2026-12-10（新增 [31](31-longterm-economy-and-equipment.md) 长期经济与装备**已批准规格**；19 号文档按手绘修正 Magki / Ibalon 外观）  
+> 上次更新：2026-11-21（试玩 P0/P1：字号与战斗 UI、实时胜率条、任务 V2 五分类；见 `sprints/2026-11-playtest-p0-p1.md`）  
 > **本文是唯一**记录实现状态 / 验收完成度的地方。规则文档不写「已落地」。  
 > 叙事权威：[03-worldbuilding.md](03-worldbuilding.md)（v1.3）。舰队/探索度：[21](21-fleet-factions-and-exploration.md)。航网探索：[20](20-stellar-map-and-navigation.md)。程序生成航网：[23](23-procedural-universe-generation.md)（M3 试点已落地）。首章前期 Wave A：[24](24-early-chapter-experience.md)（附录分镜；任务权威见 [25](25-mvp-quest-flow.md) / [30](30-p1-quest-rework.md)）。成长权威：[19](19-characters-and-progression.md)（代码能级费用以 `ProgressionCatalog` 为准）。
 
@@ -28,7 +29,7 @@
 | MVP 缺口 | 角色扩至 50（可选）、抽卡概率公示/十连折扣、装备深度与消耗品效果 |
 | 后 MVP 缺口 | 舰队/探索度（21）、星图 M3+（20：信标跃迁/完整宇宙交互）、程序生成航网深化（23：热力图 UI；CLI 报告已有 `gf report_map`） |
 | **P6 UX** | 指挥官循环 / 五级 IA / 缺口跳转 — 见 [22](22-ux-loop-and-ia.md)；**M6 未验收** |
-| **试玩范围** | 2026-11-19 批准：P0（#1 #2 #3 #6 #7）与 P1（#4 #5 #8）连续推进；**P2（#9 阵营/NPC、#10 星域内层随机化）先不动** |
+| **试玩范围** | 2026-11-19 批准：P0（#1 #2 #3 #6 #7）与 P1（#4 #5 #8）连续推进；**P2（#9 阵营/NPC、#10 星域内层随机化）先不动**；2026-12-10 Yi 重新批准 P2，纳入 [31](31-longterm-economy-and-equipment.md) §11 路线图第 5–6 阶段 |
 
 ---
 
@@ -60,6 +61,7 @@
 | 28 | [enemy-design](28-enemy-design.md) | 内容 | 部分 | 进行中 | 精英/首领机制 |
 | 29 | [battle-simulator](29-battle-simulator.md) | 工具/规则 | 部分 | 进行中 | 离线曲线模拟 + **战中胜率估计与底部胜率条** |
 | 30 | [p1-quest-rework](30-p1-quest-rework.md) | 内容契约 | 部分 | 进行中 | P1 任务数据化与五分类重做（#5 / #8）完整契约 |
+| 31 | [longterm-economy-and-equipment](31-longterm-economy-and-equipment.md) | 已批准规格 | 未开始 | — | 2026-12-10 Yi 拍板：新经验曲线、强制能级上限、训练行动、离线经验衰减、装备升级与进阶、时装、Luna 角色卡、星域特产与存档随机偏置；路线图 6 个阶段，均未实现 |
 
 ---
 
@@ -125,7 +127,7 @@
 | M-01 高亮对比 | 高亮卡偏黄，对比不足 |
 | 字体子集 | 缺「飞 / ◎ / 由」及部分新任务字符串；约定 P1 收束后批量补图集 |
 
-P2（#9 阵营/NPC 与 Yarn、#10 星域内层种子化）按 2026-11-19 决议暂缓，不列入本迭代。
+P2（#9 阵营/NPC 与 Yarn、#10 星域内层种子化）按 2026-11-19 决议暂缓；**2026-12-10 Yi 重新批准**，排入 [31](31-longterm-economy-and-equipment.md) §11 第 5 阶段。
 
 ---
 
