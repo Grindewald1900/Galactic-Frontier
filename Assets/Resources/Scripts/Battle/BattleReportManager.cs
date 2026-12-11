@@ -76,7 +76,7 @@ namespace Assets.Resources.Scripts.Battle
                 summaryText.fontSize = summaryFontSize;
                 summaryText.color = summaryColor;
                 summaryText.alignment = TextAlignmentOptions.MidlineLeft;
-                summaryText.enableWordWrapping = true;
+                summaryText.textWrappingMode = TextWrappingModes.Normal;
                 summaryText.raycastTarget = false;
             }
 

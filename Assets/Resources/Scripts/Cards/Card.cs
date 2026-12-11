@@ -53,7 +53,6 @@ namespace Assets.Resources.Scripts.Cards
         public int position = 0;
         public float moveDistance = 50f;
         public float forwardTime = 0.2f;
-        private readonly float backTime = 0.2f;
         private readonly float attackTime = 0.3f;
         public float vanishDuration = 1f;
         public float cardScale = 1.0f;
