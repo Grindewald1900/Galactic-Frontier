@@ -26,6 +26,11 @@ namespace Assets.Resources.Scripts.Quest
         public static QuestCatalogFileV2 Catalog { get; private set; }
         public static bool IsLoaded => State != null && Catalog != null;
 
+        private static QuestCatalogFileV2 peekedCatalog;
+
+        /// <summary>Catalog for read-only views (e.g. save slots) without binding a player or touching State.</summary>
+        public static QuestCatalogFileV2 PeekCatalog() => Catalog ?? (peekedCatalog ??= LoadCatalog());
+
         private static string boundPlayerId;
         private static bool loading;
         private static bool saving;

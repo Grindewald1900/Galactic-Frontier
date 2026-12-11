@@ -37,6 +37,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private const float FooterHeight = 84f;
 
         private static GameObject current;
+        public const float AutoCloseSeconds = 3f;
 
         /// <summary>Converts claimed loot into display lines; names are localized at draw time.</summary>
         public static List<Line> FromPending(IList<PendingLootEntry> entries)
@@ -90,6 +91,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (AppShell.Instance != null)
                 canvas.transform.SetParent(AppShell.Instance.transform, false);
             current = canvas.gameObject;
+            var owner = canvas.gameObject;
+            var gate = new UiDismissGate(onClosed);
+            canvas.gameObject.AddComponent<AutoCloser>().Begin(() => Dismiss(owner, gate));
 
             GameObject scrim = NexusUiFactory.CreatePanel(
                 canvas.transform,
@@ -102,7 +106,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 true);
             var dismiss = scrim.AddComponent<Button>();
             dismiss.transition = Selectable.Transition.None;
-            dismiss.onClick.AddListener(() => Dismiss(onClosed));
+            dismiss.onClick.AddListener(() => Dismiss(owner, gate));
 
             int count = lines?.Count ?? 0;
             float listHeight = Mathf.Clamp(count * RowHeight + 12f, ListMinHeight, ListMaxHeight);
@@ -167,7 +171,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 UiText.RewardConfirm,
                 new Vector2((DialogWidth - confirmWidth) * 0.5f, ListTop + listHeight + 14f),
                 new Vector2(confirmWidth, 44f),
-                () => Dismiss(onClosed),
+                () => Dismiss(owner, gate),
                 NexusTheme.WithAlpha(NexusTheme.Gold, 0.2f),
                 NexusTheme.Gold,
                 14f);
@@ -182,10 +186,24 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 TextAlignmentOptions.Center);
         }
 
-        private static void Dismiss(System.Action onClosed)
+        /// <summary>Confirm, scrim and auto-close all land here; the gate keeps Close + onClosed to one run.</summary>
+        private static void Dismiss(GameObject owner, UiDismissGate gate)
         {
-            Close();
-            onClosed?.Invoke();
+            if (gate == null || gate.Fired)
+                return;
+            if (current == owner)
+                Close();
+            gate.TryFire();
+        }
+
+        private sealed class AutoCloser : MonoBehaviour
+        {
+            public void Begin(System.Action dismiss) { StartCoroutine(CloseLater(dismiss)); }
+            private System.Collections.IEnumerator CloseLater(System.Action dismiss)
+            {
+                yield return new WaitForSecondsRealtime(AutoCloseSeconds);
+                dismiss?.Invoke();
+            }
         }
 
         private static void BuildList(Transform dialog, IList<Line> lines, float listHeight)

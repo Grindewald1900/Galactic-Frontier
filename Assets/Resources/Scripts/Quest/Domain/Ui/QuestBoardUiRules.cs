@@ -194,5 +194,16 @@ namespace Assets.Resources.Scripts.Quest.Domain
         /// <summary>True when a command failed because 3 quests are already tracked (board message is the shared constant).</summary>
         public static bool IsTrackFull(QuestCommandResult result) =>
             result != null && !result.Success && result.Message == QuestTrackingRules.TrackFullMessage;
+
+        /// <summary>
+        /// Player-facing text for a failed track command: the localized <paramref name="trackFullText"/> when the
+        /// list is full (the English domain constant is for detection only), else the board message.
+        /// </summary>
+        public static string TrackFailureText(QuestCommandResult result, string trackFullText)
+        {
+            if (result == null || result.Success)
+                return "";
+            return IsTrackFull(result) ? trackFullText ?? "" : result.Message ?? "";
+        }
     }
 }

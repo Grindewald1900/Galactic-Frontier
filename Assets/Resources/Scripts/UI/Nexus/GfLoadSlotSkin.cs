@@ -1,5 +1,8 @@
 using System;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Main;
+using Assets.Resources.Scripts.Quest;
+using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.Utils;
 using LitMotion;
 using LitMotion.Extensions;
@@ -17,6 +20,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
     {
         const float PortraitSize = 92f;
         const float LeftPad = 18f;
+        const float TierReserve = 60f;
 
         public static void Apply(GameLoadSlot slot, int index)
         {
@@ -144,26 +148,34 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 infoImg.color = Color.clear;
 
             float w = GfLoadPanelSkin.PanelWidth - 2 * GfLoadPanelSkin.SidePad - 8f - (LeftPad + PortraitSize + 22f) - 16f;
+            // Right edge is reserved for the tier badge so text never runs under it.
+            float textW = w - TierReserve;
 
-            Place(slot.nameText, 0f, 8f, w - 80f, 38f, 22f, NexusTheme.Text, TextAlignmentOptions.Left);
+            // Three stacked rows inside the 108px info area: name, level/chapter, last played.
+            Place(slot.nameText, 0f, 8f, textW, 32f, 22f, NexusTheme.Text, TextAlignmentOptions.Left);
             if (slot.nameText != null)
                 slot.nameText.fontStyle = FontStyles.Bold;
 
-            // Lv chip
-            Place(slot.levelText, 0f, 58f, 120f, 30f, 15f, NexusTheme.Cyan, TextAlignmentOptions.Left);
+            Place(slot.levelText, 0f, 46f, textW, 24f, 15f, NexusTheme.Cyan, TextAlignmentOptions.Left);
             if (slot.levelText != null && slot.playerEntity != null)
-                slot.levelText.text = "Lv." + slot.playerEntity.level;
+            {
+                int chapter = ResolveChapter(slot.playerEntity.playerID);
+                slot.levelText.text = SaveSlotDisplayRules.FormatProgress(
+                    UiText.LoadSlotLevel(slot.playerEntity.level),
+                    chapter > 0 ? UiText.QuestChapterShort(chapter) : null);
+            }
 
-            // Last saved
-            Place(slot.dateText, 130f, 58f, w - 130f, 30f, 14f, NexusTheme.DimText, TextAlignmentOptions.Left);
+            Place(slot.dateText, 0f, 76f, textW, 22f, 13f, NexusTheme.DimText, TextAlignmentOptions.Left);
             if (slot.dateText != null && slot.playerEntity != null)
             {
                 long utc = 0;
                 try { utc = DataUtil.Instance != null ? DataUtil.Instance.GetPlayerLastSavedUtc(slot.playerEntity.playerID) : 0; }
                 catch (Exception) { utc = 0; }
-                slot.dateText.text = utc > 0
-                    ? UiText.LoadLastSaved(DateTimeOffset.FromUnixTimeSeconds(utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm"))
+                string when = utc > 0
+                    ? SaveSlotDisplayRules.FormatLastPlayed(
+                        utc, TimeZoneInfo.Local.GetUtcOffset(DateTimeOffset.FromUnixTimeSeconds(utc)))
                     : string.Empty;
+                slot.dateText.text = string.IsNullOrEmpty(when) ? string.Empty : UiText.LoadLastPlayed(when);
             }
 
             // Tier badge: small, vertically centred on the right.
@@ -174,6 +186,23 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 tier.pivot = new Vector2(1f, 0.5f);
                 tier.anchoredPosition = new Vector2(-8f, 0f);
                 tier.sizeDelta = new Vector2(44f, 44f);
+            }
+        }
+
+        /// <summary>Furthest chapter the save reached, read from its quests_v2 file; 0 when unknown.</summary>
+        static int ResolveChapter(string playerId)
+        {
+            if (DataUtil.Instance == null || string.IsNullOrWhiteSpace(playerId))
+                return 0;
+            try
+            {
+                var state = DataUtil.Instance.ReadQuestStateV2FromDirectory(DataUtil.Instance.GetPlayerSavePath(playerId));
+                return QuestChapterRules.HighestReachedChapter(QuestServiceV2.PeekCatalog(), state);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[SAVE] Could not read chapter for save '{playerId}': {ex.Message}");
+                return 0;
             }
         }
 

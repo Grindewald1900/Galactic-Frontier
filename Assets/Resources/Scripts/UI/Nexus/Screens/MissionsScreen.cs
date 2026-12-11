@@ -20,6 +20,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         /// <summary>Bridge / deep-link: open this category on the next Build/Rebuild.</summary>
         public static QuestCategory? PendingCategory;
 
+        private const float RewardRowHeight = 28f;
+
         private static QuestCategory? sessionTab;
         private static bool claimedExpanded;
 
@@ -372,14 +374,19 @@ namespace Assets.Resources.Scripts.UI.Nexus
             const float rowWidth = 1480f;
             int progressCount = card.Lifecycle != QuestLifecycle.Available && card.Progress != null
                 ? card.Progress.Count : 0;
+            bool hasRewards = QuestRewardDisplayRules.Build(card.Rewards).Count > 0;
             float height = progressCount > 1 ? Mathf.Max(96f, 72f + progressCount * 18f) : 96f;
+            if (hasRewards)
+                height += RewardRowHeight;
+            bool highlighted = card.Lifecycle == QuestLifecycle.Completable;
+            Color bodyText = highlighted ? NexusTheme.QuestHighlightText : NexusTheme.QuestCardBodyText;
             Color border = NexusTheme.BorderSoft;
             Color bg = NexusTheme.SurfaceRaised;
             switch (card.Lifecycle)
             {
                 case QuestLifecycle.Completable:
                     border = NexusTheme.Gold;
-                    bg = NexusTheme.WithAlpha(NexusTheme.Gold, 0.16f);
+                    bg = NexusTheme.QuestHighlightPlate;
                     break;
                 case QuestLifecycle.Active:
                     border = NexusTheme.Cyan;
@@ -429,23 +436,33 @@ namespace Assets.Resources.Scripts.UI.Nexus
             {
                 NexusUiFactory.CreateText(
                     listParent, "Sum_" + card.Id, card.Summary ?? "",
-                    new Vector2(16f, y + 36f), new Vector2(900f, 28f), NexusTheme.FontBodySmall, NexusTheme.MutedText);
+                    new Vector2(16f, y + 36f), new Vector2(900f, 28f), NexusTheme.FontBodySmall, bodyText);
             }
             else
             {
                 QuestBoardUi.DrawProgressRows(
                     listParent, card,
                     new Vector2(16f, y + 36f), 900f,
-                    NexusTheme.FontBodySmall, NexusTheme.MutedText);
+                    NexusTheme.FontBodySmall, bodyText);
+            }
+
+            if (hasRewards)
+            {
+                float rewardTop = y + 36f + Mathf.Max(28f, Mathf.Max(1, progressCount) * 18f) + 6f;
+                QuestBoardUi.DrawRewardRow(
+                    listParent, card, new Vector2(16f, rewardTop), 880f,
+                    NexusTheme.FontBodySmall, highlighted ? NexusTheme.QuestHighlightText : NexusTheme.DimText,
+                    NexusTheme.Gold, "Rw_" + card.Id + "_");
             }
 
             if (!readOnly)
-                DrawCardActions(listParent, board, card, y, height);
+                DrawCardActions(listParent, board, card, y, height, highlighted);
 
             y += height + 10f;
         }
 
-        private void DrawCardActions(Transform listParent, IQuestBoard board, QuestCardView card, float y, float height)
+        private void DrawCardActions(
+            Transform listParent, IQuestBoard board, QuestCardView card, float y, float height, bool highlighted)
         {
             float btnY = y + Mathf.Max(52f, height - 44f);
             float x = 920f;
@@ -466,15 +483,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     }
                     var r = board.SetTracked(card.Id, !card.IsTracked);
                     if (!r.Success)
-                    {
-                        bool full = r.Message == QuestTrackingRules.TrackFullMessage
-                            || r.Message == FakeQuestBoard.TrackFullMessage;
-                        NexusSnackbar.Show(full ? UiText.QuestTrackFull : r.Message);
-                    }
+                        NexusSnackbar.Show(QuestBoardUiRules.TrackFailureText(r, UiText.QuestTrackFull));
                     Rebuild();
                 },
                 canTrackUi || available
-                    ? (card.IsTracked ? NexusButtonRole.Secondary : NexusButtonRole.Confirm)
+                    ? (card.IsTracked
+                        ? (highlighted ? NexusButtonRole.SecondarySolid : NexusButtonRole.Secondary)
+                        : NexusButtonRole.Confirm)
                     : NexusButtonRole.Disabled,
                 NexusTheme.FontButtonSmall);
             trackBtn.interactable = canTrackUi || available;

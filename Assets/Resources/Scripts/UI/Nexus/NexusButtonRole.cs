@@ -11,7 +11,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
         Confirm,
         Danger,
         Disabled,
-        Link
+        Link,
+        /// <summary>Opaque plate + light label; secondary actions on tinted/highlighted surfaces.</summary>
+        SecondarySolid
     }
 
     internal static class NexusButtonStyles
@@ -40,6 +42,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 case NexusButtonRole.Link:
                     fill = Color.clear;
                     text = NexusTheme.Cyan;
+                    break;
+                case NexusButtonRole.SecondarySolid:
+                    fill = NexusTheme.SecondarySolidPlate;
+                    text = NexusTheme.SecondarySolidLabel;
                     break;
                 case NexusButtonRole.Disabled:
                     fill = NexusTheme.WithAlpha(NexusTheme.Surface, 0.65f);

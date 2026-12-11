@@ -61,6 +61,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static readonly Color MutedText = Hex("#64748B");
         public static readonly Color DimText = Hex("#94A3B8");
 
+        // Highlighted (claimable) quest card: opaque plate + text/button pairs that clear 4.5:1.
+        public static readonly Color QuestHighlightPlate = Hex(QuestCardContrastRules.HighlightPlateHex);
+        public static readonly Color QuestHighlightText = Hex(QuestCardContrastRules.HighlightTextHex);
+        public static readonly Color QuestCardBodyText = Hex(QuestCardContrastRules.BodyTextHex);
+        public static readonly Color SecondarySolidPlate = Hex(QuestCardContrastRules.SecondaryPlateHex);
+        public static readonly Color SecondarySolidLabel = Hex(QuestCardContrastRules.SecondaryLabelHex);
+
         /// <summary>Category colour bar for quest tracker / bridge entries (P1 §5.3).</summary>
         public static Color QuestCategoryColor(Assets.Resources.Scripts.Quest.Domain.QuestCategory category) =>
             category switch

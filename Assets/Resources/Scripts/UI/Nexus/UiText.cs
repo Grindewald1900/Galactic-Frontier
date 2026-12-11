@@ -105,6 +105,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string LoadEnterGame => G("ui.load.enter");
         public static string LoadEmpty => G("ui.load.empty");
         public static string LoadLastSaved(string when) => F("ui.load.last_saved", when);
+        public static string LoadLastPlayed(string when) => F("ui.load.last_played", when);
+        public static string LoadSlotLevel(int level) => F("ui.load.slot_level", level);
 
         // System settings overlay
         public static string SystemSettingsTitle => G("ui.system_settings.title");
@@ -831,6 +833,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string QuestTrack => G("ui.quest.track");
         public static string QuestUntrack => G("ui.quest.untrack");
         public static string QuestTrackFull => G("ui.quest.track_full");
+        public static string QuestRewardsLabel => G("ui.quest.rewards_label");
         public static string QuestTrackerExplore => G("ui.quest.tracker_explore");
         public static string QuestTrackerHint => G("ui.quest.tracker_hint");
         public static string QuestGo => G("ui.quest.go");

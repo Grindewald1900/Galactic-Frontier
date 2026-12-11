@@ -98,6 +98,32 @@ namespace Assets.Resources.Scripts.Quest.Domain
             }
         }
 
+        /// <summary>
+        /// Highest V2 Main-quest chapter the save has reached (record Active or later); 0 when unknown.
+        /// Used for save-slot summaries, where the board for that save is not loaded.
+        /// </summary>
+        public static int HighestReachedChapter(QuestCatalogFileV2 file, QuestStateV2 state)
+        {
+            if (file?.quests == null || state?.records == null)
+                return 0;
+            var reached = new HashSet<string>();
+            foreach (var record in state.records)
+            {
+                if (record != null && !string.IsNullOrEmpty(record.id) && record.status >= (int)QuestLifecycle.Active)
+                    reached.Add(record.id);
+            }
+
+            int best = 0;
+            foreach (var def in file.quests)
+            {
+                if (def == null || def.Category != QuestCategory.Main || def.chapter <= best)
+                    continue;
+                if (reached.Contains(def.id))
+                    best = def.chapter;
+            }
+            return best;
+        }
+
         public static bool HasClaimable(IEnumerable<QuestView> views, int chapter)
         {
             foreach (var view in InChapter(views, chapter))

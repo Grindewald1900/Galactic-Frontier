@@ -297,15 +297,76 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 var r = board?.SetTracked(card.Id, true) ?? QuestCommandResult.Fail("No board");
                 if (!r.Success)
                 {
-                    bool full = QuestBoardUiRules.IsTrackFull(r)
-                        || r.Message == QuestTrackingRules.TrackFullMessage
-                        || r.Message == FakeQuestBoard.TrackFullMessage;
-                    NexusSnackbar.Show(full ? UiText.QuestTrackFull : r.Message);
+                    NexusSnackbar.Show(QuestBoardUiRules.TrackFailureText(r, UiText.QuestTrackFull));
                     return;
                 }
             }
 
             GoToQuest(card, navigate);
+        }
+
+        /// <summary>
+        /// One row: "奖励" label, then icon + "×N" per reward (capped to <paramref name="width"/>).
+        /// Returns false and draws nothing when the card grants no visible reward.
+        /// </summary>
+        public static bool DrawRewardRow(
+            Transform parent,
+            QuestCardView card,
+            Vector2 position,
+            float width,
+            float fontSize,
+            Color labelColor,
+            Color countColor,
+            string namePrefix = "")
+        {
+            var chips = QuestRewardDisplayRules.Build(card?.Rewards);
+            if (chips.Count == 0)
+                return false;
+
+            float h = Mathf.Ceil(fontSize + 10f);
+            float right = position.x + width;
+            float labelW = Mathf.Ceil(fontSize * 3.2f);
+            NexusUiFactory.CreateText(
+                parent, namePrefix + "RewardsLabel", UiText.QuestRewardsLabel,
+                position, new Vector2(labelW, h), fontSize, labelColor,
+                TMPro.TextAlignmentOptions.Left, TMPro.FontStyles.Bold);
+
+            float x = position.x + labelW;
+            for (int i = 0; i < chips.Count; i++)
+            {
+                var chip = chips[i];
+                float countW = Mathf.Ceil(8f + chip.CountText.Length * fontSize * 0.62f);
+                if (x + h + 4f + countW > right)
+                    break;
+                var icon = NexusUiFactory.CreateIcon(
+                    parent, namePrefix + "RewardIcon_" + i, RewardSprite(chip),
+                    new Vector2(x, position.y), new Vector2(h, h), Color.white);
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                x += h + 4f;
+                NexusUiFactory.CreateText(
+                    parent, namePrefix + "RewardCount_" + i, chip.CountText,
+                    new Vector2(x, position.y), new Vector2(countW, h), fontSize, countColor,
+                    TMPro.TextAlignmentOptions.Left, TMPro.FontStyles.Bold);
+                x += countW + 10f;
+            }
+            return true;
+        }
+
+        /// <summary>Item art for item rewards; placeholder icon for credits / xp / unknown.</summary>
+        public static Sprite RewardSprite(QuestRewardChip chip)
+        {
+            if (chip == null)
+                return PlaceholderIcons.Load(QuestRewardDisplayRules.UnknownIconKey);
+            if (chip.Kind == QuestRewardIconKind.Item && !string.IsNullOrEmpty(chip.ItemDefId))
+            {
+                var def = Economy.Domain.ItemCatalog.Get(chip.ItemDefId);
+                var sprite = PlaceholderIcons.ItemSprite(Economy.ItemFactory.ResolveIcon(def?.icon));
+                if (sprite != null)
+                    return sprite;
+            }
+            return PlaceholderIcons.Load(chip.IconKey)
+                ?? PlaceholderIcons.Load(QuestRewardDisplayRules.UnknownIconKey);
         }
 
         /// <summary>

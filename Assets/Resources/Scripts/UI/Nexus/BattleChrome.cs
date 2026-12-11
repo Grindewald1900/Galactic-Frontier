@@ -940,6 +940,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             layout.Bind(cardArea);
             layout.ApplyBackdrop(BattleBackdrop.ResolveCurrent());
 
+            // First entry defaults collapsed; an explicit prior player choice still wins.
             logOpen = PlayerPrefs.GetInt(LogOpenPrefKey, 0) == 1;
             OnChromeResized();
             ApplyLogWidth(logOpen ? BattleLayoutRules.LogOpenWidth(ChromeWidth) : 0f);

@@ -10,7 +10,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
     /// <summary>Framed commander portrait used in Settings and the AppShell top bar.</summary>
     internal static class ProfilePortrait
     {
-        public const string FallbackPreset = "Asra_01";
+        public const string FallbackPreset = Economy.Domain.SaveSlotDisplayRules.DefaultAvatarKey;
 
         public static Color ParseFrameColor(string hex)
         {

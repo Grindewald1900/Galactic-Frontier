@@ -372,7 +372,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             float width)
         {
             bool expanded = QuestListItemUiRules.IsExpanded(expandedQuestIds, card.Id);
-            float height = expanded ? 150f : 72f;
+            bool showRewards = expanded && QuestRewardDisplayRules.Build(card.Rewards).Count > 0;
+            float height = expanded ? (showRewards ? 178f : 150f) : 72f;
             GameObject row = NexusUiFactory.CreateBox(
                 parent, "Q_" + card.Id,
                 new Vector2(0f, y), new Vector2(width, height),
@@ -430,7 +431,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 QuestBoardUi.DrawProgressRows(
                     row.transform, card,
                     new Vector2(10f, 54f), width - 24f,
-                    11f, NexusTheme.MutedText);
+                    11f, NexusTheme.QuestCardBodyText);
+                if (showRewards)
+                {
+                    QuestBoardUi.DrawRewardRow(
+                        row.transform, card, new Vector2(10f, height - 56f), width - 24f,
+                        11f, NexusTheme.DimText, NexusTheme.Gold);
+                }
                 if (!string.IsNullOrEmpty(card.Summary))
                 {
                     NexusUiFactory.CreateText(
