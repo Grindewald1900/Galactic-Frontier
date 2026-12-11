@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Assets.Resources.Scripts.Battle;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Deck;
 using Assets.Resources.Scripts.Deck.Domain;
@@ -71,7 +72,14 @@ namespace Assets.Resources.Scripts.Progression
 
         public static void GrantCombatToParty(IList<CardEntity> members, IList<bool> knockedOut, float baseXp)
         {
+            GrantCombatToParty(members, knockedOut, baseXp, null);
+        }
+
+        public static void GrantCombatToParty(
+            IList<CardEntity> members, IList<bool> knockedOut, float baseXp, string regionId)
+        {
             if (members == null || baseXp <= 0f) return;
+            baseXp *= ProgressionRules.RegionXpMultiplier(regionId);
             for (var i = 0; i < members.Count; i++)
             {
                 var card = members[i];
@@ -128,17 +136,6 @@ namespace Assets.Resources.Scripts.Progression
             {
                 LastLog.NotesEn.Add($"Commander Lv.{before} → Lv.{state.Level}");
                 LastLog.NotesZh.Add($"舰长 Lv.{before} → Lv.{state.Level}");
-            }
-        }
-
-        public static void GrantIdleCombat(IList<CardEntity> allCards, HashSet<string> busyIds, float baselineXp)
-        {
-            if (allCards == null || baselineXp <= 0f) return;
-            foreach (var card in allCards)
-            {
-                if (card == null) continue;
-                if (busyIds != null && busyIds.Contains(card.id)) continue;
-                ApplyCombat(card, baselineXp * ProgressionRules.IdleCombatShare);
             }
         }
 
@@ -366,6 +363,7 @@ namespace Assets.Resources.Scripts.Progression
             var before = card.Level;
             var atCapBefore = card.Level >= ProgressionRules.CombatCap(card.EnergyRank);
             card.AddExperience(amount);
+            RefreshActiveBattleSnapshot(card);
             if (LastLog == null) return;
             if (card.Level > before)
             {
@@ -376,6 +374,25 @@ namespace Assets.Resources.Scripts.Progression
             {
                 LastLog.NotesEn.Add($"{card.cardName} combat cap {card.Level} — stored XP {card.storedCombatXp:0}");
                 LastLog.NotesZh.Add($"{card.cardName} 战斗等级已达上限 {card.Level}，已储存经验 {card.storedCombatXp:0}");
+            }
+        }
+
+        private static void RefreshActiveBattleSnapshot(CardEntity persistent)
+        {
+            if (persistent == null || !LiveBattleSession.Active || LiveBattleSession.Players == null)
+                return;
+
+            foreach (var state in LiveBattleSession.Players)
+            {
+                if (state?.entity == null) continue;
+                if (!string.IsNullOrEmpty(persistent.id)
+                    ? state.cardId != persistent.id
+                    : state.entity.id != persistent.id)
+                    continue;
+                state.entity.ApplyProgressionFrom(persistent);
+                state.maxHp = state.entity.Health;
+                if (state.currentHp > state.maxHp)
+                    state.currentHp = state.maxHp;
             }
         }
 

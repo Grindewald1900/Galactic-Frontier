@@ -152,7 +152,8 @@ namespace Assets.Resources.Scripts.World
             }
 
             ProgressionService.BeginGrant();
-            ProgressionService.GrantCombatToParty(members, null, ProgressionCatalog.FarmCombatXpPerCycle);
+            ProgressionService.GrantCombatToParty(
+                members, null, ProgressionCatalog.FarmCombatXpPerCycle, regionId);
             ProgressionService.GrantCommander(ProgressionCatalog.CommanderFarmXp);
             ProgressionService.EndGrant(presentUi: false);
 

@@ -1132,9 +1132,10 @@ namespace Assets.Resources.Scripts.Battle
 
             ProgressionService.BeginGrant();
             ProgressionService.GrantCombatToParty(
-                grantMembers, ko, ProgressionCatalog.FarmCombatXpPerCycle);
+                grantMembers, ko, ProgressionCatalog.FarmCombatXpPerCycle, regionId);
             ProgressionService.GrantCommander(ProgressionCatalog.CommanderFarmXp);
             ProgressionService.EndGrant(presentUi: true);
+            RefreshLivePlayerSnapshots(cards);
 
             if (deck?.action != null)
             {
@@ -1181,11 +1182,35 @@ namespace Assets.Resources.Scripts.Battle
 
             ProgressionService.BeginGrant();
             if (combatLeft > 0f)
-                ProgressionService.GrantCombatToParty(members, ko, combatLeft);
+                ProgressionService.GrantCombatToParty(members, ko, combatLeft, PendingBattleTargetId);
             if (cmdLeft > 0f)
                 ProgressionService.GrantCommander(cmdLeft);
             ProgressionService.EndGrant(presentUi: true);
+            RefreshLivePlayerSnapshots(originals);
             LiveBattleSession.AddXpGranted(cmdLeft, combatLeft);
+        }
+
+        private void RefreshLivePlayerSnapshots(IList<CardEntity> originals)
+        {
+            if (playerCards == null || originals == null) return;
+            foreach (var view in playerCards)
+            {
+                if (view?.cardEntity == null) continue;
+                CardEntity persistent = null;
+                foreach (var card in originals)
+                {
+                    if (card != null && card.id == view.cardEntity.id)
+                    {
+                        persistent = card;
+                        break;
+                    }
+                }
+
+                if (persistent == null) continue;
+                var hp = view.currentHealth;
+                view.cardEntity.ApplyProgressionFrom(persistent);
+                view.ApplyBattleRuntime(hp, view.currentEnergy);
+            }
         }
 
         private void WireReportConfirm()

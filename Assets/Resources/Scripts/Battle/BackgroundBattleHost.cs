@@ -489,7 +489,7 @@ namespace Assets.Resources.Scripts.Battle
                 {
                     ProgressionService.BeginGrant();
                     if (farmCombatLeft > 0f)
-                        ProgressionService.GrantCombatToParty(members, null, farmCombatLeft);
+                        ProgressionService.GrantCombatToParty(members, null, farmCombatLeft, regionId);
                     if (farmCmdLeft > 0f)
                         ProgressionService.GrantCommander(farmCmdLeft);
                     ProgressionService.EndGrant(presentUi: false);
@@ -520,7 +520,7 @@ namespace Assets.Resources.Scripts.Battle
                 {
                     ProgressionService.BeginGrant();
                     if (combatLeft > 0f)
-                        ProgressionService.GrantCombatToParty(members, null, combatLeft);
+                        ProgressionService.GrantCombatToParty(members, null, combatLeft, regionId);
                     if (cmdLeft > 0f)
                         ProgressionService.GrantCommander(cmdLeft);
                     ProgressionService.EndGrant(presentUi: false);

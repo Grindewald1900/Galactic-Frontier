@@ -249,7 +249,6 @@ namespace Assets.Resources.Scripts.Economy
 
             if (!DeckService.IsLoaded) return;
             State.lastProgressNotes = new List<OfflineProgressNote>();
-            var busyIds = ProgressionService.BusyCardIds();
             ProgressionService.BeginGrant();
             foreach (var deck in DeckService.GetBusyDecks())
             {
@@ -290,20 +289,12 @@ namespace Assets.Resources.Scripts.Economy
                     if (qty > 0)
                         EnqueueLoot(EconomyConstants.ScrapDefId, EconomyConstants.DefaultQuality, qty, false, 0);
                     ProgressionService.GrantCombatToParty(
-                        members, null, ProgressionCatalog.FarmCombatXpPerCycle * cycles);
+                            members, null, ProgressionCatalog.FarmCombatXpPerCycle * cycles,
+                            deck.action.targetId);
                     ProgressionService.GrantCommander(ProgressionCatalog.CommanderFarmXp * cycles);
                     if (cycles > 0 && !string.IsNullOrEmpty(deck.action.targetId))
                         QuestService.NotifyFarmVictory(deck.action.targetId, cycles);
                 }
-            }
-
-            var farmCycles = (int)(effective / Math.Max(1, EconomyConstants.OnlineFarmCycleSeconds));
-            if (farmCycles > 0)
-            {
-                ProgressionService.GrantIdleCombat(
-                    cards,
-                    busyIds,
-                    ProgressionCatalog.FarmCombatXpPerCycle * farmCycles);
             }
 
             ProgressionService.EndGrant(presentUi: false);

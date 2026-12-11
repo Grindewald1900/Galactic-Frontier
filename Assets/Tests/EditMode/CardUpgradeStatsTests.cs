@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Reflection;
 using Assets.Resources.Scripts.Progression.Domain;
 using NUnit.Framework;
@@ -30,14 +31,32 @@ namespace GalacticFrontier.Tests.EditMode
                 if (type != null) return type;
             }
 
-            Assert.Inconclusive("CardEntity type not loaded (Assembly-CSharp missing).");
+            // The standalone harness references Assembly-CSharp but may not load it until a
+            // reflected type is requested. Unity's test runner already has it loaded.
+            var candidate = Path.Combine(AppContext.BaseDirectory, "Assembly-CSharp.dll");
+            if (File.Exists(candidate))
+            {
+                var asm = Assembly.LoadFrom(candidate);
+                var type = asm.GetType(CardEntityTypeName, false);
+                if (type != null) return type;
+            }
+
+            Assert.Fail("CardEntity type not loaded (Assembly-CSharp missing).");
             return null;
         }
 
         private static object NewCard(int level, EnergyRank rank)
         {
             var type = CardEntityType();
-            var card = Activator.CreateInstance(type);
+            object card;
+            try
+            {
+                card = Activator.CreateInstance(type);
+            }
+            catch (TargetInvocationException ex)
+            {
+                throw ex.InnerException ?? ex;
+            }
             type.GetProperty("EnergyRank").SetValue(card, rank);
             type.GetMethod("SetLevel").Invoke(card, new object[] { level });
             type.GetMethod("RefreshBaseAttributes").Invoke(card, null);
@@ -132,6 +151,30 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.Greater(after.Defense, before.Defense, "DEF unchanged after level-up");
             Assert.Greater(after.Health, before.Health, "HP unchanged after level-up");
             Assert.Greater(after.Power, before.Power, "power unchanged after level-up");
+        }
+
+        [Test]
+        public void CombatLevelUp_DuringBattle_RaisesLiveStats()
+        {
+            // BattleController/BackgroundBattleHost run on a deep-copied battle entity. The
+            // persistent card can level while the battle copy is still on the board, so the
+            // copy must receive the progression refresh immediately.
+            var persistent = NewCard(3, EnergyRank.F);
+            var battleCopy = NewCard(3, EnergyRank.F);
+            var before = Read(battleCopy);
+            var cardType = persistent.GetType();
+            var toNext = ProgressionRules.CombatExpToNext(before.Level);
+
+            cardType.GetMethod("AddExperience").Invoke(persistent, new object[] { toNext });
+            var sync = cardType.GetMethod("ApplyProgressionFrom");
+            Assert.IsNotNull(sync, "live battle entity has no progression refresh path");
+            sync.Invoke(battleCopy, new[] { persistent });
+
+            var after = Read(battleCopy);
+            Assert.AreEqual(before.Level + 1, after.Level);
+            Assert.Greater(after.Attack, before.Attack, "in-battle ATK unchanged after level-up");
+            Assert.Greater(after.Health, before.Health, "in-battle HP unchanged after level-up");
+            Assert.Greater(after.Power, before.Power, "in-battle power unchanged after level-up");
         }
     }
 }

@@ -342,6 +342,54 @@ namespace Assets.Resources.Scripts.Entity
                 RefreshBaseAttributes();
         }
 
+        /// <summary>
+        /// Refreshes a battle snapshot from its persistent card without touching transient battle
+        /// attributes or the current HP/energy held by the Card view.
+        /// </summary>
+        public void ApplyProgressionFrom(CardEntity source)
+        {
+            if (source == null || ReferenceEquals(this, source)) return;
+
+            energyRank = source.energyRank;
+            storedCombatXp = source.storedCombatXp;
+            gatherSkill = source.gatherSkill;
+            craftSkill = source.craftSkill;
+            scanSkill = source.scanSkill;
+            navSkill = source.navSkill;
+            logisticsSkill = source.logisticsSkill;
+            gatherXp = source.gatherXp;
+            craftXp = source.craftXp;
+            scanXp = source.scanXp;
+            navXp = source.navXp;
+            logisticsXp = source.logisticsXp;
+            storedGatherXp = source.storedGatherXp;
+            storedCraftXp = source.storedCraftXp;
+            storedScanXp = source.storedScanXp;
+            storedNavXp = source.storedNavXp;
+            storedLogisticsXp = source.storedLogisticsXp;
+            craftSpec = source.craftSpec;
+            gatherSpec = source.gatherSpec;
+            expToLevelUp = source.expToLevelUp;
+            characterTier = source.characterTier;
+            health = source.health;
+            attack = source.attack;
+            defense = source.defense;
+            accuracy = source.accuracy;
+            dodge = source.dodge;
+            critical = source.critical;
+            criticalDamage = source.criticalDamage;
+            damageReduction = source.damageReduction;
+            energyGenerateRate = source.energyGenerateRate;
+            speed = source.speed;
+            currentExp = source.currentExp;
+            level = source.level;
+            evolutionPending = source.evolutionPending;
+            maxEnergy = source.maxEnergy;
+            maxAttack = source.maxAttack;
+            score = source.score;
+            CalculatePower();
+        }
+
         private void ApplyCombatState(CombatXpState state)
         {
             level = state.Level;
@@ -459,8 +507,6 @@ namespace Assets.Resources.Scripts.Entity
             if (navSkill < 1) navSkill = 1;
             if (logisticsSkill < 1) logisticsSkill = 1;
             EnergyRank = EnergyRank;
-            while (level > ProgressionRules.CombatCap(EnergyRank) && EnergyRank < EnergyRankKind.S)
-                EnergyRank = ProgressionRules.NextRank(EnergyRank);
             if (level < 1) level = 1;
 
             var beforeLevel = level;
@@ -478,8 +524,6 @@ namespace Assets.Resources.Scripts.Entity
             currentExp = combat.CurrentXp;
             expToLevelUp = combat.ExpToNext;
             storedCombatXp = combat.StoredXp;
-            while (level > ProgressionRules.CombatCap(EnergyRank) && EnergyRank < EnergyRankKind.S)
-                EnergyRank = ProgressionRules.NextRank(EnergyRank);
             evolutionPending = level >= ProgressionRules.CombatCap(EnergyRank) && EnergyRank < EnergyRankKind.S;
 
             foreach (var skill in new[]

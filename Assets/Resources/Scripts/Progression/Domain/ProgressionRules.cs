@@ -9,7 +9,8 @@ namespace Assets.Resources.Scripts.Progression.Domain
         public const int MaxCommanderLevel = 99;
         public const int MaxCombatLevel = 100;
         public const int MaxProfessionLevel = 60;
-        public const float IdleCombatShare = 0.10f;
+        // Kept as a compatibility constant for old callers; offline idle cards now receive no XP.
+        public const float IdleCombatShare = 0f;
         public const float KoCombatShare = 0.80f;
         public const float LeaderShare = 1.00f;
         public const float MainAssistantShare = 0.60f;
@@ -53,6 +54,23 @@ namespace Assets.Resources.Scripts.Progression.Domain
             _ => 5
         };
 
+        /// <summary>
+        /// Combat XP multipliers for the six existing sector-1 region ids. The ids intentionally
+        /// stay here as data-only rules so farm and main-line callers share one table.
+        /// sec01_outer_belt = 外缘, sec01_mining_spur = 矿脉, sec01_convoy_lane = 护航,
+        /// sec01_quantum_rift = 裂隙, sec01_abyssal_edge = 深渊, sec01_frontier_boss = 锚点.
+        /// </summary>
+        public static float RegionXpMultiplier(string regionId) => regionId switch
+        {
+            "sec01_mining_spur" => 1.3f,
+            "sec01_convoy_lane" => 1.6f,
+            "sec01_quantum_rift" => 2.0f,
+            "sec01_abyssal_edge" => 2.5f,
+            "sec01_frontier_boss" => 3.0f,
+            "sec01_outer_belt" => 1.0f,
+            _ => 1.0f
+        };
+
         /// <summary>Panel HP/ATK/DEF multiplier per energy rank (design 19 §6.8 attrMul).</summary>
         public static float RankAttrMultiplier(EnergyRank rank) => ClampRank(rank) switch
         {
@@ -70,10 +88,9 @@ namespace Assets.Resources.Scripts.Progression.Domain
         public static float CombatExpToNext(int currentLevel)
         {
             if (currentLevel < 0) return 0f;
-            if (currentLevel == 0) return 50f;
-            if (currentLevel <= 20) return currentLevel * 100f;
-            if (currentLevel <= 40) return CombatExpToNext(20) + 200f * (currentLevel - 20);
-            return currentLevel * 1000f;
+            var level = Math.Max(1, currentLevel);
+            var raw = 50d * Math.Pow(level, 1.4d) * Math.Pow(1.032d, level);
+            return (float)(Math.Round(raw / 10d, MidpointRounding.AwayFromZero) * 10d);
         }
 
         public static float ProfessionExpToNext(int currentLevel)
@@ -201,7 +218,7 @@ namespace Assets.Resources.Scripts.Progression.Domain
 
         public static CombatXpState ApplyCombatXp(CombatXpState state, EnergyRank rank, float added)
         {
-            var cap = MaxCombatLevel;
+            var cap = Math.Min(MaxCombatLevel, CombatCap(rank));
             state.Level = Math.Max(1, state.Level);
             state.CurrentXp += Math.Max(0f, state.StoredXp);
             state.StoredXp = 0f;
@@ -216,6 +233,14 @@ namespace Assets.Resources.Scripts.Progression.Domain
         private static CombatXpState ResolveCombatOverflow(CombatXpState state, int cap)
         {
             state.ExpToNext = CombatExpToNext(state.Level);
+            if (state.Level >= cap)
+            {
+                state.StoredXp += state.CurrentXp;
+                state.CurrentXp = 0f;
+                state.AtCap = true;
+                return state;
+            }
+
             while (state.Level < cap && state.CurrentXp >= state.ExpToNext && state.ExpToNext > 0f)
             {
                 state.CurrentXp -= state.ExpToNext;
@@ -248,7 +273,7 @@ namespace Assets.Resources.Scripts.Progression.Domain
 
         public static ProfessionXpState ApplyProfessionXp(ProfessionXpState state, EnergyRank rank, float added)
         {
-            var cap = MaxProfessionLevel;
+            var cap = Math.Min(MaxProfessionLevel, SkillCap(rank));
             state.Level = Math.Max(1, state.Level);
             state.CurrentXp += Math.Max(0f, state.StoredXp);
             state.StoredXp = 0f;
@@ -265,6 +290,14 @@ namespace Assets.Resources.Scripts.Progression.Domain
         private static ProfessionXpState ResolveProfessionOverflow(ProfessionXpState state, int cap)
         {
             var need = ProfessionExpToNext(state.Level);
+            if (state.Level >= cap)
+            {
+                state.StoredXp += state.CurrentXp;
+                state.CurrentXp = 0f;
+                state.AtCap = true;
+                return state;
+            }
+
             while (state.Level < cap && state.CurrentXp >= need && need > 0f)
             {
                 state.CurrentXp -= need;
