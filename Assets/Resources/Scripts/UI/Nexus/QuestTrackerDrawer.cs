@@ -179,10 +179,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (card.Lifecycle == QuestLifecycle.Completable && card.CanClaim)
             {
                 var r = board.TryClaim(card.Id);
-                if (r.Success)
-                    NexusSnackbar.Show(UiText.MissionsClaimed(card.Title));
-                else if (!string.IsNullOrEmpty(r.Message))
-                    NexusSnackbar.Show(r.Message);
+                QuestBoardUi.ShowClaimFeedback(r, card);
                 Rebuild();
                 return;
             }

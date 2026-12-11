@@ -36,6 +36,41 @@ namespace Assets.Resources.Scripts.UI.Nexus
             QuestCategory.Npc
         };
 
+        /// <summary>Applies the shared claim decision: success opens RewardPopup, failure remains a snackbar.</summary>
+        public static void ShowClaimFeedback(QuestCommandResult result, QuestCardView card)
+        {
+            var feedback = QuestClaimFeedbackRules.Build(result, card);
+            if (!feedback.ShowRewardPopup)
+            {
+                if (!string.IsNullOrEmpty(feedback.SnackbarText))
+                    NexusSnackbar.Show(feedback.SnackbarText);
+                return;
+            }
+
+            var lines = new List<RewardPopup.Line>();
+            foreach (var reward in feedback.RewardLines)
+            {
+                if (reward == null) continue;
+                lines.Add(new RewardPopup.Line
+                {
+                    DefId = reward.ItemDefId,
+                    IconKey = reward.Kind == QuestRewardIconKind.Item ? "" : reward.IconKey,
+                    FallbackName = RewardFallbackName(reward.Kind),
+                    Quantity = reward.Quantity,
+                    Quality = reward.Quality,
+                    UseCountGlyph = true
+                });
+            }
+            RewardPopup.Show(UiText.RewardTitle, lines);
+        }
+
+        private static string RewardFallbackName(QuestRewardIconKind kind) => kind switch
+        {
+            QuestRewardIconKind.Credits => UiText.CreditsName,
+            QuestRewardIconKind.Xp => UiText.CommanderXpLabel,
+            _ => UiText.RewardTitle
+        };
+
         public static QuestCategory[] Categories => TabOrder;
 
         private static void EnsureDisplayWired()

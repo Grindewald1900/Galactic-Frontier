@@ -24,9 +24,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
         {
             public string DefId = "";
             public string FallbackName = "";
+            public string IconKey = "";
             public int Quantity = 1;
             public int Quality = EconomyConstants.DefaultQuality;
             public bool IsNote;
+            public bool UseCountGlyph;
         }
 
         private const float DialogWidth = 560f;
@@ -255,7 +257,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             string name = def != null
                 ? UiText.T(def.displayNameEn, def.displayNameZh)
                 : (string.IsNullOrEmpty(line.FallbackName) ? line.DefId : line.FallbackName);
-            Sprite sprite = PlaceholderIcons.ItemSprite(ItemFactory.ResolveIcon(def?.icon));
+            Sprite sprite = string.IsNullOrEmpty(line.IconKey)
+                ? PlaceholderIcons.ItemSprite(ItemFactory.ResolveIcon(def?.icon))
+                : PlaceholderIcons.Load(line.IconKey);
 
             NexusUiFactory.CreateBox(
                 parent,
@@ -292,7 +296,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             NexusUiFactory.CreateText(
                 parent,
                 $"Qty {index}",
-                $"+{line.Quantity}",
+                (line.UseCountGlyph ? UiText.RewardQuantityPrefix : "+") + line.Quantity,
                 new Vector2(width - 132f, y + 16f),
                 new Vector2(110f, 26f),
                 17f,

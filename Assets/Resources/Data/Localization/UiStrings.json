@@ -621,6 +621,11 @@
       "zh": "点击确认或弹窗外空白处关闭。"
     },
     {
+      "id": "ui.reward.quantity_prefix",
+      "en": "×",
+      "zh": "×"
+    },
+    {
       "id": "ui.explore.rec_power",
       "en": "Rec power {0}",
       "zh": "推荐战力 {0}"

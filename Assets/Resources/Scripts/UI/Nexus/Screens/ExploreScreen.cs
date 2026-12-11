@@ -11,6 +11,7 @@ using Assets.Resources.Scripts.Progression;
 using Assets.Resources.Scripts.Progression.Domain;
 using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Quest.Domain;
+using Assets.Resources.Scripts.Quest.Domain.Ui;
 using Assets.Resources.Scripts.Scene;
 using Assets.Resources.Scripts.UI.Nexus.Tutorial;
 using Assets.Resources.Scripts.Utils;
@@ -312,7 +313,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             {
                 if (card == null) continue;
                 string bodyId = QuestTrackingRules.ResolveMapBodyId(card.Pin);
-                if (string.IsNullOrEmpty(bodyId) || !GridService.IsBodyOnMap(bodyId))
+                if (string.IsNullOrEmpty(bodyId) || SectorMapCatalog.Get(bodyId) == null)
                     continue;
                 if (!trackedByBody.TryGetValue(bodyId, out var list))
                 {
@@ -324,7 +325,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             foreach (var body in SectorMapCatalog.Bodies)
             {
-                if (body == null || !GridService.IsBodyOnMap(body.bodyId))
+                if (body == null || !QuestMapNodeRules.ShouldGenerateNode(
+                    body.bodyId, GridService.IsBodyOnMap(body.bodyId), trackedByBody.ContainsKey(body.bodyId)))
                     continue;
                 BuildBodyMarker(map, body, trackedByBody.ContainsKey(body.bodyId),
                     trackedByBody.TryGetValue(body.bodyId, out var t) ? t : null);
@@ -333,7 +335,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             // Points of interest hang off restored lanes. They never affect grid scoring.
             foreach (var poi in SectorMapCatalog.PointsOfInterest)
             {
-                if (poi == null || !GridService.IsBodyOnMap(poi.bodyId))
+                if (poi == null || !QuestMapNodeRules.ShouldGenerateNode(
+                    poi.bodyId, GridService.IsBodyOnMap(poi.bodyId), trackedByBody.ContainsKey(poi.bodyId)))
                     continue;
                 BuildBodyMarker(map, poi, trackedByBody.ContainsKey(poi.bodyId),
                     trackedByBody.TryGetValue(poi.bodyId, out var t) ? t : null);

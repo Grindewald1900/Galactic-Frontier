@@ -142,6 +142,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string RewardEmpty => G("ui.reward.empty");
         public static string RewardConfirm => G("ui.reward.confirm");
         public static string RewardDismissHint => G("ui.reward.dismiss_hint");
+        public static string RewardQuantityPrefix => G("ui.reward.quantity_prefix");
         public static string GotIt => G("ui.common.got_it");
         public static string Later => G("ui.common.later");
         public static string NotificationIdle => G("ui.notify.idle");
