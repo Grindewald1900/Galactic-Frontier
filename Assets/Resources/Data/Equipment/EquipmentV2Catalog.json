@@ -310,8 +310,8 @@
               2
             ],
             [
-              "mat_alloy_plate",
-              5
+              "mat_titanium_alloy",
+              2
             ]
           ],
           "credits": 300,
@@ -323,11 +323,11 @@
           "items": [
             [
               "int_cobalt_cell",
-              4
+              3
             ],
             [
-              "mat_titanium_alloy",
-              4
+              "int_edge_crystal",
+              2
             ]
           ],
           "credits": 1200,
@@ -343,15 +343,15 @@
           "levelCap": 20,
           "items": [
             [
-              "int_reactor_coil",
+              "int_weave_fiber",
               2
             ],
             [
               "mat_alloy_plate",
-              5
+              4
             ]
           ],
-          "credits": 300,
+          "credits": 240,
           "unlockNpcId": "npc_rivet"
         },
         {
@@ -360,14 +360,14 @@
           "items": [
             [
               "int_cobalt_cell",
-              4
+              2
             ],
             [
               "mat_titanium_alloy",
               4
             ]
           ],
-          "credits": 1200,
+          "credits": 960,
           "unlockNpcId": "npc_cobalt_claw"
         }
       ]

@@ -35,19 +35,17 @@ namespace Assets.Resources.Scripts.Economy.Domain
             Add(new EquipDefV2 { itemDefId = "eq_plated_suit", equipSlot = EquipSlot.Armor, baseStats = new EquipStatBlock { defense = 6f, hp = 40f }, rarityMin = EquipRarity.TierE, rarityMax = EquipRarity.TierB, blueprintId = "bp_plated_suit", ascensionTableId = "asc_gear", icon = "eq_armor" });
             Add(new EquipDefV2 { itemDefId = "eq_crit_chip", equipSlot = EquipSlot.Accessory, baseStats = new EquipStatBlock { critical = 0.02f, accuracy = 0.02f }, rarityMin = EquipRarity.TierE, rarityMax = EquipRarity.TierB, blueprintId = "bp_crit_chip", ascensionTableId = "asc_gear", icon = "eq_accessory" });
 
-            // Ascension ★0→★1→★2 (§8.4). Rifle table is the spec example; others reuse the same costs for now.
-            foreach (var id in new[] { "asc_rifle", "asc_blade", "asc_gear" })
-                Tables[id] = new AscensionTable
-                {
-                    ascensionTableId = id,
-                    steps = new List<AscensionStep>
-                    {
-                        new AscensionStep { to = 1, levelCap = 20, credits = 300, unlockNpcId = NpcRivet,
-                            items = new List<ItemCost> { new ItemCost("int_reactor_coil", 2), new ItemCost("mat_alloy_plate", 5) } },
-                        new AscensionStep { to = 2, levelCap = 35, credits = 1200, unlockNpcId = NpcCobaltClaw,
-                            items = new List<ItemCost> { new ItemCost("int_cobalt_cell", 4), new ItemCost("mat_titanium_alloy", 4) } },
-                    }
-                };
+            // Ascension ★0→★1→★2 (§8.4). Rifle = spec table. Blade swaps plate for titanium and adds edge crystal;
+            // armour/accessory (gear) is ~80% of the weapon credit cost with weave fiber instead of coils.
+            Tables["asc_rifle"] = T("asc_rifle", 300, 1200,
+                new[] { new ItemCost("int_reactor_coil", 2), new ItemCost("mat_alloy_plate", 5) },
+                new[] { new ItemCost("int_cobalt_cell", 4), new ItemCost("mat_titanium_alloy", 4) });
+            Tables["asc_blade"] = T("asc_blade", 300, 1200,
+                new[] { new ItemCost("int_reactor_coil", 2), new ItemCost("mat_titanium_alloy", 2) },
+                new[] { new ItemCost("int_cobalt_cell", 3), new ItemCost("int_edge_crystal", 2) });
+            Tables["asc_gear"] = T("asc_gear", 240, 960,
+                new[] { new ItemCost("int_weave_fiber", 2), new ItemCost("mat_alloy_plate", 4) },
+                new[] { new ItemCost("int_cobalt_cell", 2), new ItemCost("mat_titanium_alloy", 4) });
 
             foreach (var d in Defs.Values)
             {
@@ -80,6 +78,17 @@ namespace Assets.Resources.Scripts.Economy.Domain
             new EquipDefV2 { itemDefId = id, equipSlot = EquipSlot.Armor, baseStats = new EquipStatBlock { defense = def, hp = hp }, blueprintId = bp, ascensionTableId = "asc_gear", icon = "eq_armor", rarityMax = EquipRarity.TierC };
         private static EquipDefV2 Acc(string id, float acc, float dodge, string bp) =>
             new EquipDefV2 { itemDefId = id, equipSlot = EquipSlot.Accessory, baseStats = new EquipStatBlock { accuracy = acc, dodge = dodge }, blueprintId = bp, ascensionTableId = "asc_gear", icon = "eq_accessory", rarityMax = EquipRarity.TierC };
+
+        private static AscensionTable T(string id, long c1, long c2, ItemCost[] i1, ItemCost[] i2) =>
+            new AscensionTable
+            {
+                ascensionTableId = id,
+                steps = new List<AscensionStep>
+                {
+                    new AscensionStep { to = 1, levelCap = 20, credits = c1, unlockNpcId = NpcRivet, items = new List<ItemCost>(i1) },
+                    new AscensionStep { to = 2, levelCap = 35, credits = c2, unlockNpcId = NpcCobaltClaw, items = new List<ItemCost>(i2) },
+                }
+            };
 
         private static void Add(EquipDefV2 d) => Defs[d.itemDefId] = d;
 
