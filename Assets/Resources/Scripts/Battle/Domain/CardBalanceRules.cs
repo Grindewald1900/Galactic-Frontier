@@ -238,6 +238,7 @@ namespace Assets.Resources.Scripts.Battle.Domain
                 Kit("Ion", "Magician", "E–SS", "aoe_freeze", "范围冻结"),
                 Kit("Seraph", "Mechanician", "E–SS", "burn_strike", "灼烧打击"),
                 Kit("Flint", "Assassin", "E–SS", "burn_strike", "灼烧突袭"),
+                Kit("Luna", "Assassin", "D–SS", "back_burn", "后排灼烧"),
             };
         }
 
