@@ -13,7 +13,10 @@ namespace Assets.Resources.Scripts.Economy.Domain
         /// <summary>Icons that may be shared across multiple defs (empty = unique required).</summary>
         public static readonly HashSet<string> AllowedSharedIcons = new HashSet<string>
         {
-            // Keep empty for polish: every catalog item should have its own placeholder.
+            // Equipment and blueprint family icons are intentionally shared by every item of that family
+            // (doc 31 s5.3; keys from Tools/gf-icons/items.json).
+            "eq_rifle", "eq_blade", "eq_staff", "eq_injector", "eq_hammer", "eq_arm", "eq_armor", "eq_accessory", "eq_tool",
+            "bp_rifle", "bp_blade", "bp_staff", "bp_injector", "bp_hammer", "bp_arm", "bp_armor", "bp_accessory", "bp_tool",
         };
 
         public sealed class ShareGroup
