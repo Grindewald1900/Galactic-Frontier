@@ -5180,6 +5180,91 @@
       "id": "ui.common.off",
       "en": "Off",
       "zh": "关"
+    },
+    {
+      "id": "ui.equip.blueprint_required",
+      "en": "Learn the blueprint before crafting this equipment.",
+      "zh": "制造该装备前请先学会图纸。"
+    },
+    {
+      "id": "ui.equip.npc_summary",
+      "en": "Equipment specialists unlocked: {0}",
+      "zh": "已解锁装备专精 NPC：{0}"
+    },
+    {
+      "id": "ui.equip.ascend",
+      "en": "Ascend",
+      "zh": "进阶"
+    },
+    {
+      "id": "ui.equip.ascend_missing",
+      "en": "Missing materials or credits",
+      "zh": "材料或信用不足"
+    },
+    {
+      "id": "ui.equip.blueprint_learned",
+      "en": "Blueprint learned: {0}",
+      "zh": "已学会图纸：{0}"
+    },
+    {
+      "id": "ui.equip.fragment_combine",
+      "en": "Combine blueprint ({0}/{1})",
+      "zh": "合成图纸（{0}/{1}）"
+    },
+    {
+      "id": "ui.equip.level_cap",
+      "en": "Level cap reached; XP stored",
+      "zh": "已达等级上限，经验已储存"
+    },
+    {
+      "id": "ui.equip.npc_unlocked",
+      "en": "NPC unlocked: {0}",
+      "zh": "解锁 NPC：{0}"
+    },
+    {
+      "id": "npc.npc_rivet",
+      "en": "Rivet",
+      "zh": "铆钉"
+    },
+    {
+      "id": "npc.npc_cobalt_claw",
+      "en": "Cobalt Claw",
+      "zh": "钴爪"
+    },
+    {
+      "id": "item.eq_rail_rifle",
+      "en": "Rail Rifle",
+      "zh": "磁轨步枪"
+    },
+    {
+      "id": "item.eq_arc_focus",
+      "en": "Arc Focus",
+      "zh": "电弧法器"
+    },
+    {
+      "id": "item.eq_vial_launcher",
+      "en": "Vial Launcher",
+      "zh": "药剂发射器"
+    },
+    {
+      "id": "item.eq_grav_hammer",
+      "en": "Grav Hammer",
+      "zh": "重力锤"
+    },
+    {
+      "id": "item.eq_plated_suit",
+      "en": "Plated Suit",
+      "zh": "板甲战衣"
+    },
+    {
+      "id": "ui.equip.drop_feedback",
+      "en": "Equipment drop: {0}",
+      "zh": "获得装备：{0}"
+    },
+    {
+      "id": "item.eq_crit_chip",
+      "en": "Critical Chip",
+      "zh": "暴击芯片"
     }
   ]
 }

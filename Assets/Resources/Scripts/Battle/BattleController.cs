@@ -401,11 +401,11 @@ namespace Assets.Resources.Scripts.Battle
             var roll = CombatMath.ResolveAttack(
                 attackerAccuracy: pEntity.Accuracy + atkGear.accuracy,
                 defenderDodge: eEntity.Dodge + defGear.dodge,
-                criticalChance: pEntity.Critical,
-                criticalDamageMultiplier: pEntity.CriticalDamage,
+                criticalChance: pEntity.Critical + atkGear.critical,
+                criticalDamageMultiplier: pEntity.CriticalDamage + atkGear.criticalDamage,
                 battleAttack: pEntity.GetBattleAttack() + atkGear.attack,
                 battleDefense: eEntity.GetBattleDefense() + defGear.defense,
-                fixedDamageReduction: eEntity.DamageReduction,
+                fixedDamageReduction: eEntity.DamageReduction + defGear.damageReduction,
                 attackMultiplier: mult,
                 rng: battleRng);
 

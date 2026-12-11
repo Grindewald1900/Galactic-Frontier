@@ -1,3 +1,4 @@
+using System.Linq;
 using Assets.Resources.Scripts.Economy.Domain;
 using NUnit.Framework;
 
@@ -41,7 +42,11 @@ namespace Assets.Tests.EditMode
         {
             var report = ItemIconShareRules.Analyze();
             Assert.IsTrue(report.Ok, report.ToMarkdown());
-            Assert.AreEqual(ItemCatalog.All.Count, report.UniqueIconCount);
+            var allowedDuplicateItems = ItemCatalog.All.Values
+                .GroupBy(def => PlaceholderIconRules.CanonicalResourceKey(def.icon))
+                .Where(group => group.Count() > 1 && ItemIconShareRules.AllowedSharedIcons.Contains(group.Key))
+                .Sum(group => group.Count() - 1);
+            Assert.AreEqual(ItemCatalog.All.Count - allowedDuplicateItems, report.UniqueIconCount);
         }
     }
 }

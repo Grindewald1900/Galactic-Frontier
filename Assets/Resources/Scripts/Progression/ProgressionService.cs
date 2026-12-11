@@ -55,6 +55,7 @@ namespace Assets.Resources.Scripts.Progression
             GrantCommander(0f);
             CardEntity.EndBatchPersist(true);
             SaveCommander();
+            EquipmentV2Service.Save();
             if (LastLog != null && LastLog.CommanderLeveled)
             {
                 RefreshDeckScaleUnlocks();
@@ -363,6 +364,8 @@ namespace Assets.Resources.Scripts.Progression
             var before = card.Level;
             var atCapBefore = card.Level >= ProgressionRules.CombatCap(card.EnergyRank);
             card.AddExperience(amount);
+            EquipmentV2Service.EnsureLoaded();
+            EquipmentXpHook.NotifyCardCombatXp(card.id, amount);
             RefreshActiveBattleSnapshot(card);
             if (LastLog == null) return;
             if (card.Level > before)

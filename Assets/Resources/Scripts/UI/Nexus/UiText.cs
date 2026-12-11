@@ -992,6 +992,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string StoredXpHint(float stored) => F("ui.progress.stored_xp", stored);
         public static string CraftReqLine(string skill, int required, int best) =>
             F("ui.progress.craft_req", skill, required, best);
+        public static string EquipmentBlueprintRequired => G("ui.equip.blueprint_required");
+        public static string EquipmentNpcSummary(string names) => F("ui.equip.npc_summary", names);
+        public static string EquipmentDropFeedback(string summary) => F("ui.equip.drop_feedback", summary);
         public static string TeamPowerLine(float power) => F("ui.progress.team_power", power);
         public static string GatherReqLine(string skill, int required, int best) =>
             F("ui.progress.gather_req", ProfessionSkillShort(skill), required, best);

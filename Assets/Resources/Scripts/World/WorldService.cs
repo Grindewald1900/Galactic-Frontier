@@ -137,6 +137,7 @@ namespace Assets.Resources.Scripts.World
                 if (result.BeaconRestored || result.WasFirstClear)
                     GridService.OnRegionCleared(regionId);
                 GridService.RecalcExplore();
+                // RewardService owns the visible campaign reward and equipment drop feedback.
                 Save();
                 SyncPlayerExploration();
                 Assets.Resources.Scripts.Unlock.FeatureUnlockService.Evaluate();

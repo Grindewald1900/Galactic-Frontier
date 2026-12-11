@@ -79,6 +79,10 @@ namespace Assets.Resources.Scripts.Economy
                 return EconomyCommandResult.Fail("Unknown recipe.");
             if (!IsManualRecipeUnlocked(recipe))
                 return EconomyCommandResult.Fail("Recipe is locked.");
+            EquipmentV2RuntimeLoader.EnsureLoaded();
+            EquipmentV2Service.EnsureLoaded();
+            if (!EquipmentV2Rules.CanCraft(recipe.outputDefId, EquipmentV2Service.State))
+                return EconomyCommandResult.Fail(Assets.Resources.Scripts.UI.Nexus.UiText.EquipmentBlueprintRequired);
             if (IsManualCrafting)
                 return EconomyCommandResult.Fail("Already crafting another item.");
             if (!WarehouseHasRoom())

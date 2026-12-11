@@ -17,6 +17,8 @@ namespace Assets.Resources.Scripts.Economy.Domain
             // (doc 31 s5.3; keys from Tools/gf-icons/items.json).
             "eq_rifle", "eq_blade", "eq_staff", "eq_injector", "eq_hammer", "eq_arm", "eq_armor", "eq_accessory", "eq_tool",
             "bp_rifle", "bp_blade", "bp_staff", "bp_injector", "bp_hammer", "bp_arm", "bp_armor", "bp_accessory", "bp_tool",
+            // Blueprint fragments currently use one family placeholder until dedicated art exists.
+            "bpf_placeholder",
         };
 
         public sealed class ShareGroup

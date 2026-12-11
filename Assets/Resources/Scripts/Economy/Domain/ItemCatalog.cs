@@ -203,6 +203,45 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 "Bio-synth bay kit for mesh weaving. Distinct from the ship Synth Loom upgrade.",
                 "生物合成舱组件（物品）。与舰船「合成织机」升级模块不同 id。",
                 125, "fac_synth"));
+
+            // Equipment v2 definitions and blueprint/ascension materials are runtime catalog rows.
+            foreach (var equipment in EquipmentV2Catalog.All)
+            {
+                if (equipment == null || ById.ContainsKey(equipment.itemDefId)) continue;
+                Add(new ItemDef
+                {
+                    itemDefId = equipment.itemDefId,
+                    displayNameEn = equipment.itemDefId,
+                    displayNameZh = equipment.itemDefId,
+                    descriptionEn = "Equipment v2 item.",
+                    descriptionZh = "装备 v2 物品。",
+                    category = ItemCategory.Equipment,
+                    resourceTier = ResourceTier.Gear,
+                    icon = string.IsNullOrEmpty(equipment.icon) ? "item_generic" : equipment.icon,
+                    stackable = false,
+                    maxStack = 1,
+                    baseMaxDurability = equipment.baseMaxDurability,
+                    equipSlot = equipment.equipSlot,
+                    baseCost = equipment.baseMaxDurability
+                });
+            }
+            foreach (var supplement in EquipmentV2ItemDefs.All)
+            {
+                if (supplement == null || ById.ContainsKey(supplement.id)) continue;
+                Add(new ItemDef
+                {
+                    itemDefId = supplement.id,
+                    displayNameEn = supplement.nameEn,
+                    displayNameZh = supplement.nameZh,
+                    descriptionEn = supplement.nameEn,
+                    descriptionZh = supplement.nameZh,
+                    category = supplement.category,
+                    resourceTier = supplement.tier,
+                    icon = supplement.icon,
+                    stackable = true,
+                    maxStack = 999
+                });
+            }
         }
 
         private static ItemDef Mat(

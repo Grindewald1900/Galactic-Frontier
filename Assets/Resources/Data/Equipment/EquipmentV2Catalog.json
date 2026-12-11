@@ -426,6 +426,30 @@
       "kind": "Craft",
       "sourceRef": "rc_eq_rail_rifle",
       "note": "needs bp_rail_rifle"
+    },
+    {
+      "itemOrBlueprintId": "int_cobalt_cell",
+      "kind": "NpcShop",
+      "sourceRef": "npc_cobalt_claw",
+      "note": "advanced material shelf"
+    },
+    {
+      "itemOrBlueprintId": "mat_titanium_alloy",
+      "kind": "NpcShop",
+      "sourceRef": "npc_cobalt_claw",
+      "note": "advanced material shelf"
+    },
+    {
+      "itemOrBlueprintId": "int_weave_fiber",
+      "kind": "NpcShop",
+      "sourceRef": "npc_rivet",
+      "note": "advanced material shelf"
+    },
+    {
+      "itemOrBlueprintId": "int_edge_crystal",
+      "kind": "NpcShop",
+      "sourceRef": "npc_cobalt_claw",
+      "note": "advanced material shelf"
     }
   ]
 }

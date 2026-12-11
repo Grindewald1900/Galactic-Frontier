@@ -111,4 +111,11 @@ namespace Assets.Resources.Scripts.Economy.Domain
         /// <summary>Boss ids whose first-clear guaranteed drop was already granted.</summary>
         public List<string> clearedBossIds = new List<string>();
     }
+
+    /// <summary>Runtime publication point used by panels, battle, and simulation bridges.</summary>
+    public static class EquipmentV2RuntimeState
+    {
+        public static IList<EquipInstanceV2> Instances;
+        public static System.Func<string, string> ArchetypeForCard;
+    }
 }

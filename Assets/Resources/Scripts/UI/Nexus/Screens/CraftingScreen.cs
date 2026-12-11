@@ -332,8 +332,18 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var job = ProductionService.ActiveManualJob;
             var busy = job != null;
             var viewingActive = busy && job.recipeId == recipe.recipeId;
-            var startEnabled = !busy;
+            EquipmentV2RuntimeLoader.EnsureLoaded();
+            EquipmentV2Service.EnsureLoaded();
+            var blueprintReady = EquipmentV2Rules.CanCraft(recipe.outputDefId, EquipmentV2Service.State);
+            var startEnabled = !busy && blueprintReady;
             var stopEnabled = viewingActive;
+
+            if (!blueprintReady)
+            {
+                NexusUiFactory.CreateText(
+                    detailHost, "BlueprintHint", UiText.EquipmentBlueprintRequired,
+                    new Vector2(24f, 390f), new Vector2(1070f, 28f), 13f, NexusTheme.Gold);
+            }
 
             var start = NexusUiFactory.CreateRoleButton(
                 detailHost, "Start", UiText.CraftingStart,

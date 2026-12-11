@@ -147,7 +147,7 @@ namespace Assets.Resources.Scripts.World
             if (result.Victory)
             {
                 Economy.DurabilityService.ApplyCombatWearToEquipped(cards);
-                var grant = RewardService.GrantForFarmCycle(regionId);
+                var grant = RewardService.GrantForFarmCycle(regionId, unchecked((int)seed));
                 if (!grant.Success && result.LootScrap > 0)
                     GrantScrap(result.LootScrap);
                 QuestService.NotifyFarmVictory(regionId);

@@ -2,7 +2,8 @@
     "name": "GalacticFrontier.WorldDomain",
     "rootNamespace": "Assets.Resources.Scripts.World.Domain",
     "references": [
-        "GalacticFrontier.BattleDomain"
+        "GalacticFrontier.BattleDomain",
+        "GalacticFrontier.EconomyDomain"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

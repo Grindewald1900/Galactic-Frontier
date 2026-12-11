@@ -15,6 +15,7 @@ using Assets.Resources.Scripts.Onboarding;
 using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Gacha;
 using Assets.Resources.Scripts.Economy;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Unlock;
 using Assets.Resources.Scripts.Utils.Save;
 using Assets.Resources.Scripts.World;
@@ -108,6 +109,7 @@ namespace Assets.Resources.Scripts.Utils
             inventoryRemotePath = GetInventoryPath(currentPlayer.playerID, InventoryStore.Remote);
             metaPath = CombinePath(playerSavePath, DefaultProperty.META_DATA);
             playerAvatarPath = GetPlayerAvatarPath(currentPlayer.playerID);
+            EquipmentV2Service.EnsureLoaded();
         }
 
         /// <summary>Creates a new player identity, binds its save directory, writes seed + decks + meta.</summary>
@@ -322,6 +324,7 @@ namespace Assets.Resources.Scripts.Utils
             GachaService.Save(this);
             IdleSettlementService.Save(this);
             FeatureUnlockService.Save(this);
+            SaveEquipmentV2(EquipmentV2Service.State, touchMeta: false);
 
             SaveInventoryIfPopulated(InventoryStore.Local, ItemManager.Instance?.GetItems());
             SaveInventoryIfPopulated(InventoryStore.Remote, RemoteItemManager.Instance?.GetItems());
@@ -1237,6 +1240,56 @@ namespace Assets.Resources.Scripts.Utils
             catch (Exception ex)
             {
                 Debug.LogError($"[SAVE] Failed to read item list at {absolutePath}: {ex.Message}");
+                return null;
+            }
+        }
+
+        public EquipmentSaveSection LoadEquipmentV2()
+        {
+            EnsurePlayerBound();
+            var state = ReadEquipmentV2FromDirectory(playerSavePath);
+            if (state != null) return state;
+
+            // Legacy fallback only: convert existing local equipment when the new section is absent.
+            state = new EquipmentSaveSection();
+            var legacy = ReadItemListFile(inventoryLocalPath) ?? new List<ItemEntity>();
+            foreach (var item in legacy)
+            {
+                if (item == null || !ItemCatalog.IsEquipment(ItemFactory.ResolveDefId(item))) continue;
+                var instance = EquipmentV2Rules.FromLegacy(ItemFactory.ToStack(item));
+                if (instance != null) state.instances.Add(instance);
+            }
+            return state;
+        }
+
+        public bool SaveEquipmentV2(EquipmentSaveSection state, bool touchMeta = true)
+        {
+            EnsurePlayerBound();
+            if (state == null) state = new EquipmentSaveSection();
+            var ok = SaveData(state, playerSavePath, DefaultProperty.EQUIPMENT_V2_DATA);
+            if (ok && touchMeta) TouchMetaLastSaved();
+            return ok;
+        }
+
+        public EquipmentSaveSection ReadEquipmentV2FromDirectory(string directory)
+        {
+            var path = CombinePath(directory, DefaultProperty.EQUIPMENT_V2_DATA);
+            if (!File.Exists(path)) return null;
+            try
+            {
+                var decoded = DecryptBase64(File.ReadAllText(path));
+                var state = JsonUtility.FromJson<EquipmentSaveSection>(decoded);
+                if (state == null) return null;
+                state.instances ??= new List<EquipInstanceV2>();
+                state.learnedBlueprints ??= new List<string>();
+                state.blueprintFragments ??= new List<ItemCost>();
+                state.unlockedNpcIds ??= new List<string>();
+                state.clearedBossIds ??= new List<string>();
+                return state;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[SAVE] Failed to read equipment_v2.json: " + ex.Message);
                 return null;
             }
         }

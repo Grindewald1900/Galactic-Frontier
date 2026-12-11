@@ -144,6 +144,35 @@ namespace Assets.Resources.Scripts.Economy.Domain
             foreach (var id in EconomyBudgetRules.ShopItemIds())
                 set.Add(id);
 
+            // Equipment v2 sources are domain rules, not legacy RecipeCatalog rows:
+            // - equipment defs are candidates of RollIdleCycle/RollElite/RollBoss;
+            // - blueprint fragments are the fragment branch of RollIdleCycle/RollElite;
+            // - learned blueprints make the equipment craftable through CanCraft;
+            // - explicit quest/NPC source rows cover fixed rewards and specialist shelves.
+            foreach (var def in EquipmentV2Catalog.All)
+            {
+                if (def == null) continue;
+                var blueprint = EquipmentV2Catalog.BlueprintForItem(def.itemDefId);
+                if (blueprint != null)
+                {
+                    var learned = new EquipmentSaveSection();
+                    learned.learnedBlueprints.Add(blueprint.blueprintId);
+                    if (EquipmentV2Rules.CanCraft(def.itemDefId, learned))
+                        set.Add(def.itemDefId);
+                    set.Add(blueprint.fragmentItemId);
+                }
+
+                if (def.equipSlot != EquipSlot.None && def.equipSlot != EquipSlot.Tool)
+                    set.Add(def.itemDefId);
+            }
+
+            foreach (var source in EquipmentV2Catalog.Sources)
+            {
+                if (source == null || string.IsNullOrEmpty(source.itemOrBlueprintId)) continue;
+                var blueprint = EquipmentV2Catalog.GetBlueprint(source.itemOrBlueprintId);
+                set.Add(blueprint == null ? source.itemOrBlueprintId : blueprint.producesItemDefId);
+            }
+
             // Combat / facility / quest endpoints not fully listed in gather/recipe.
             set.Add("mat_scrap");
             set.Add("con_recruit_ticket");
@@ -170,6 +199,20 @@ namespace Assets.Resources.Scripts.Economy.Domain
                     if (input != null && !string.IsNullOrEmpty(input.itemDefId))
                         set.Add(input.itemDefId);
                 }
+            }
+
+            // V2 blueprint fragments are consumed by CombineFragments, and V2 ascension
+            // materials are consumed by the actual ★1/★2 cost tables.
+            foreach (var def in EquipmentV2Catalog.All)
+            {
+                if (def == null) continue;
+                var blueprint = EquipmentV2Catalog.BlueprintForItem(def.itemDefId);
+                if (blueprint != null) set.Add(blueprint.fragmentItemId);
+                var table = EquipmentV2Catalog.GetTable(def.ascensionTableId);
+                if (table?.steps == null) continue;
+                foreach (var step in table.steps)
+                    foreach (var cost in step?.items ?? new List<ItemCost>())
+                        if (cost != null && !string.IsNullOrEmpty(cost.itemDefId)) set.Add(cost.itemDefId);
             }
 
             set.Add(EconomyConstants.RepairKitDefId);

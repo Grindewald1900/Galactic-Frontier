@@ -15,6 +15,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
         private static readonly Dictionary<string, AscensionTable> Tables = new Dictionary<string, AscensionTable>();
         private static readonly Dictionary<string, BlueprintDef> Blueprints = new Dictionary<string, BlueprintDef>();
         public static readonly List<EquipSourceEntry> Sources = new List<EquipSourceEntry>();
+        public static bool LoadedFromResourcesJson { get; private set; }
 
         static EquipmentV2Catalog()
         {
@@ -69,6 +70,10 @@ namespace Assets.Resources.Scripts.Economy.Domain
             Sources.Add(new EquipSourceEntry { itemOrBlueprintId = "bp_plated_suit", kind = EquipSourceKind.NpcShop, sourceRef = NpcRivet, note = "unlocked by first ★1" });
             Sources.Add(new EquipSourceEntry { itemOrBlueprintId = "bp_rail_rifle", kind = EquipSourceKind.NpcShop, sourceRef = NpcCobaltClaw, note = "unlocked by first ★2" });
             Sources.Add(new EquipSourceEntry { itemOrBlueprintId = "eq_rail_rifle", kind = EquipSourceKind.Craft, sourceRef = "rc_eq_rail_rifle", note = "needs bp_rail_rifle" });
+            Sources.Add(new EquipSourceEntry { itemOrBlueprintId = "int_cobalt_cell", kind = EquipSourceKind.NpcShop, sourceRef = NpcCobaltClaw, note = "advanced material shelf" });
+            Sources.Add(new EquipSourceEntry { itemOrBlueprintId = "mat_titanium_alloy", kind = EquipSourceKind.NpcShop, sourceRef = NpcCobaltClaw, note = "advanced material shelf" });
+            Sources.Add(new EquipSourceEntry { itemOrBlueprintId = "int_weave_fiber", kind = EquipSourceKind.NpcShop, sourceRef = NpcRivet, note = "advanced material shelf" });
+            Sources.Add(new EquipSourceEntry { itemOrBlueprintId = "int_edge_crystal", kind = EquipSourceKind.NpcShop, sourceRef = NpcCobaltClaw, note = "advanced material shelf" });
         }
 
         private static EquipDefV2 W(string id, string cls, string[] aff, float atk, float acc, EquipRarity min, EquipRarity max, string bp, string asc) =>
@@ -101,5 +106,31 @@ namespace Assets.Resources.Scripts.Economy.Domain
             return d == null ? null : GetBlueprint(d.blueprintId);
         }
         public static IEnumerable<EquipDefV2> All => Defs.Values;
+
+        /// <summary>Runtime-only overlay. The C# catalog remains the parity/test fallback.</summary>
+        public static void LoadFromResourcesJson(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+            var parsed = EquipmentV2CatalogJson.Parse(text);
+            if (parsed.items.Count == 0) return;
+            Defs.Clear();
+            Tables.Clear();
+            Blueprints.Clear();
+            foreach (var item in parsed.items) Add(item);
+            foreach (var table in parsed.tables) Tables[table.ascensionTableId] = table;
+            foreach (var d in Defs.Values)
+            {
+                if (string.IsNullOrEmpty(d.blueprintId)) continue;
+                Blueprints[d.blueprintId] = new BlueprintDef
+                {
+                    blueprintId = d.blueprintId,
+                    fragmentItemId = "bpf_" + d.blueprintId.Substring(3),
+                    fragmentsToCombine = 10,
+                    recipeId = "rc_" + d.itemDefId,
+                    producesItemDefId = d.itemDefId
+                };
+            }
+            LoadedFromResourcesJson = true;
+        }
     }
 }

@@ -130,6 +130,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 root, "Hint", UiText.MissionsOnboardingHint,
                 new Vector2(NexusTheme.SpacePagePad, 48f), new Vector2(1200f, 24f),
                 NexusTheme.FontBodySmall, NexusTheme.MutedText);
+            var unlockedNpcs = new System.Collections.Generic.List<string>();
+            foreach (var npc in Assets.Resources.Scripts.Economy.EquipmentV2Service.UnlockedNpcIds())
+                unlockedNpcs.Add(UiText.T(npc, npc));
+            if (unlockedNpcs.Count > 0)
+                NexusUiFactory.CreateText(
+                    root, "EquipmentNpcs", UiText.EquipmentNpcSummary(string.Join(", ", unlockedNpcs)),
+                    new Vector2(900f, 48f), new Vector2(760f, 24f), 12f, NexusTheme.Cyan,
+                    TextAlignmentOptions.Right);
 
             // Clear unseen for the opened tab before drawing dots (§5.1).
             board.MarkCategorySeen(selectedTab);

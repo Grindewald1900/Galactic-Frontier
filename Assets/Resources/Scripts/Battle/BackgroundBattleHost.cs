@@ -262,11 +262,11 @@ namespace Assets.Resources.Scripts.Battle
                 var roll = CombatMath.ResolveAttack(
                     actor.entity.Accuracy + atkGear.accuracy,
                     target.entity.Dodge + defGear.dodge,
-                    actor.entity.Critical,
-                    actor.entity.CriticalDamage,
+                    actor.entity.Critical + atkGear.critical,
+                    actor.entity.CriticalDamage + atkGear.criticalDamage,
                     actor.entity.GetBattleAttack() + atkGear.attack,
                     target.entity.GetBattleDefense() + defGear.defense,
-                    target.entity.DamageReduction,
+                    target.entity.DamageReduction + defGear.damageReduction,
                     multiplier,
                     rng);
                 if (roll.Hit)

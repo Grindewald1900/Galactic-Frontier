@@ -46,6 +46,7 @@ namespace Assets.Resources.Scripts.Props
         public const string QUEST_DATA_V2 = "/quests_v2.json";
         public const string QUEST_DATA_V1_BAK = "/quests.json.v1.bak";
         public const string EXPERT_DATA = "/expertData.json";
+        public const string EQUIPMENT_V2_DATA = "/equipment_v2.json";
 
         // Paths
         public const string SKILL_DATA_PATH = "data/SkillData_encrypted";

@@ -6,7 +6,8 @@ namespace Assets.Resources.Scripts.Economy.Domain
         Intermediate = 1,
         Consumable = 2,
         Equipment = 3,
-        ShipModule = 4
+        ShipModule = 4,
+        Blueprint = 5
     }
 
     /// <summary>

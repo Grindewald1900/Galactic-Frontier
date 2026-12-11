@@ -13,14 +13,41 @@ namespace Assets.Resources.Scripts.Economy.Domain
         {
             public float attack;
             public float defense;
+            public float hp;
             public float accuracy;
             public float dodge;
+            public float critical;
+            public float criticalDamage;
+            public float speed;
+            public float energyRate;
+            public float damageReduction;
             /// <summary>Multiplies gather cycle length; 1 = unchanged, lower is faster.</summary>
             public float gatherCycleMul;
         }
 
         public static Bonuses ForCard(string cardId, IList<InventoryStack> items)
         {
+            if (EquipmentV2RuntimeState.Instances != null)
+            {
+                var v2 = EquipmentV2Rules.ForCard(
+                    cardId,
+                    EquipmentV2RuntimeState.Instances,
+                    EquipmentV2RuntimeState.ArchetypeForCard?.Invoke(cardId));
+                return new Bonuses
+                {
+                    attack = v2.attack,
+                    defense = v2.defense,
+                    hp = v2.hp,
+                    accuracy = v2.accuracy,
+                    dodge = v2.dodge,
+                    critical = v2.critical,
+                    criticalDamage = v2.criticalDamage,
+                    speed = v2.speed,
+                    energyRate = v2.energyRate,
+                    damageReduction = v2.damageReduction,
+                    gatherCycleMul = Math.Clamp(1f - v2.gatherCycleCut, 0.7f, 1f)
+                };
+            }
             var result = new Bonuses { gatherCycleMul = 1f };
             if (string.IsNullOrEmpty(cardId) || items == null) return result;
 

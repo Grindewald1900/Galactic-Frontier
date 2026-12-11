@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Assets.Resources.Scripts.Battle.Domain;
+using Assets.Resources.Scripts.Economy.Domain;
 
 namespace Assets.Resources.Scripts.World.Domain
 {
@@ -60,6 +61,25 @@ namespace Assets.Resources.Scripts.World.Domain
             var enemy = EnemyCatalog.RecommendedPower(encounterId);
             var stage = EnemyTierRules.InferStageType(EncounterCatalog.Get(encounterId));
             return Math.Max(50, (int)Math.Round(enemy * PlayerPowerRatio(stage, encounterId)));
+        }
+
+        public sealed class EquipmentBudget
+        {
+            public int ItemCount;
+            public EquipRarity MinimumRarity;
+            public int Ascension;
+        }
+
+        /// <summary>Expected equipment budget by chapter; recommendation numbers remain unchanged.</summary>
+        public static EquipmentBudget ExpectedEquipmentBudget(string encounterId)
+        {
+            if (string.IsNullOrEmpty(encounterId) || encounterId.Contains("outer"))
+                return new EquipmentBudget { ItemCount = 0, MinimumRarity = EquipRarity.TierE, Ascension = 0 };
+            if (encounterId.Contains("mining"))
+                return new EquipmentBudget { ItemCount = 1, MinimumRarity = EquipRarity.TierB, Ascension = 1 };
+            if (encounterId.Contains("rift") || encounterId.Contains("convoy"))
+                return new EquipmentBudget { ItemCount = 2, MinimumRarity = EquipRarity.TierB, Ascension = 1 };
+            return new EquipmentBudget { ItemCount = 3, MinimumRarity = EquipRarity.TierA, Ascension = 2 };
         }
 
         public sealed class EncounterBatch
@@ -149,6 +169,40 @@ namespace Assets.Resources.Scripts.World.Domain
                 PlayerPower = rec,
                 Report = report
             };
+        }
+
+        /// <summary>Same encounter and power budget, with an explicit ★0/★1/★2 equipment loadout.</summary>
+        public static BattleSimulator.BatchReport SimulateEncounterWithEquipment(
+            string encounterId, int ascension, int fights = 80, long seed = 42)
+        {
+            var rec = RecommendedPlayerPower(encounterId);
+            var enemies = BuildEnemies(encounterId);
+            var slots = enemies.Count < 1 ? 1 : Math.Min(5, enemies.Count);
+            var players = BattleSimulator.PartyFromPowerBudget(rec, slots);
+            var equipment = new EquipInstanceV2
+            {
+                itemDefId = "eq_rail_rifle",
+                rarity = EquipRarity.TierB,
+                quality = 3,
+                level = 1,
+                ascension = Math.Max(0, ascension),
+                durability = 100
+            };
+            var stats = EquipmentV2Rules.Stats(equipment, "Assassin");
+            if (ascension > 0)
+            {
+                foreach (var player in players)
+                {
+                    player.Attack += stats.attack;
+                    player.MaxHp += stats.hp;
+                    player.Hp = player.MaxHp;
+                    player.Defense += stats.defense;
+                    player.Accuracy += stats.accuracy;
+                    player.Critical += stats.critical;
+                    player.Speed += stats.speed;
+                }
+            }
+            return BattleSimulator.RunBatch(players, enemies, fights, seed);
         }
 
         public static ChapterReport SimulateChapterCurve(int fightsPerEncounter = 60, long seed = 42)

@@ -72,12 +72,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var shopName = shop != null
                 ? UiText.T(shop.displayNameEn, shop.displayNameZh)
                 : UiText.StarportShopTitle;
+            var unlockedNpcNames = new System.Collections.Generic.List<string>();
+            foreach (var npc in EquipmentV2Service.UnlockedNpcIds())
+                unlockedNpcNames.Add(UiText.T(npc, npc));
             NexusUiFactory.CreateText(
                 root, "Subtitle",
                 $"{shopName} · {UiText.CreditsLabel(CurrencyService.Credits)}" +
                 (CurrencyService.CreditsBound > 0
                     ? $" · {UiText.BoundCreditsLabel(CurrencyService.CreditsBound)}"
-                    : ""),
+                    : "") +
+                (unlockedNpcNames.Count > 0 ? " · " + UiText.EquipmentNpcSummary(string.Join(", ", unlockedNpcNames)) : ""),
                 new Vector2(28f, 56f), new Vector2(1100f, 28f), 13f, NexusTheme.MutedText);
 
             NexusUiFactory.CreateText(

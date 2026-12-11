@@ -36,6 +36,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
                     blueprintId = Str(d, "blueprintId"),
                     ascensionTableId = Str(d, "ascensionTableId"),
                     baseMaxDurability = (int)Num(d, "baseMaxDurability", 100),
+                     icon = Str(d, "icon"),
                 };
                 var aff = new List<string>();
                 foreach (var a in Arr(d, "archetypeAffinity")) aff.Add(a as string);

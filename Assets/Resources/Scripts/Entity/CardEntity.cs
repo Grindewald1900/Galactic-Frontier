@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Assets.Resources.Scripts.Battle.Domain;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.CharacterPanel;
+using Assets.Resources.Scripts.Economy;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Progression.Domain;
 using Assets.Resources.Scripts.Props;
 using Assets.Resources.Scripts.Utils;
@@ -617,17 +619,20 @@ namespace Assets.Resources.Scripts.Entity
         /// </summary>
         private void CalculatePower()
         {
+            EquipmentV2Service.EnsureLoaded();
+            var gear = EquipmentCombatRules.ForCard(
+                id, ItemFactory.ToStacks(ProductionService.GetLocalItems()));
             power = CombatPowerRules.Score(
-                GetPanelHealth(),
-                GetPanelAttack(),
-                GetPanelDefense(),
-                GetPanelSpeed(),
-                GetPanelAccuracy(),
-                GetPanelDodge(),
-                GetPanelCritical(),
-                GetPanelCritialDamage(),
-                GetPanelDMGReduction(),
-                GetPanelEnergyRate());
+                GetPanelHealth() + gear.hp,
+                GetPanelAttack() + gear.attack,
+                GetPanelDefense() + gear.defense,
+                GetPanelSpeed() + gear.speed,
+                GetPanelAccuracy() + gear.accuracy,
+                GetPanelDodge() + gear.dodge,
+                GetPanelCritical() + gear.critical,
+                GetPanelCritialDamage() + gear.criticalDamage,
+                GetPanelDMGReduction() + gear.damageReduction,
+                GetPanelEnergyRate() + gear.energyRate);
             OnDataChanged?.Invoke();
             if (persistSuppress == 0)
                 DataUtil.Instance?.SaveCardData(CardListManager.Instance?.cardEntities);
