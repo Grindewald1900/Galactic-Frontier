@@ -46,6 +46,7 @@ namespace Assets.Resources.Scripts.CharacterPanel
                 new Nyx(),
                 new Orin(),
                 new Rynn(),
+                new Luna(),
             };
             list.AddRange(Batch2Characters.CreateAll());
             list.AddRange(Batch3Characters.CreateAll());
@@ -98,5 +99,7 @@ namespace Assets.Resources.Scripts.CharacterPanel
         Ion,
         Seraph,
         Flint,
+        // Pullable starport guide (spec 31 §9.4); appended to keep persisted enum values stable.
+        Luna,
     }
 }

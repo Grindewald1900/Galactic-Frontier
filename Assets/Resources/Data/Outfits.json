@@ -1,0 +1,919 @@
+{
+  "version": 1,
+  "outfits": [
+    {
+      "outfitId": "outfit_asra_s1",
+      "itemDefId": "outfit_asra_s1",
+      "characterName": "Asra",
+      "rarity": "TierS",
+      "nameZh": "焊火夜班·船坞工装",
+      "conceptZh": "断航夜困在船坞时的维护站工装，焊枪改喷火器",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.08
+        },
+        {
+          "stat": "burnDamagePct",
+          "value": 0.05
+        }
+      ],
+      "portraitKey": "Asra_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_asra_s1",
+      "sources": [
+        "shop:npc_tailor",
+        "quest:tbd_asra"
+      ],
+      "sourceNoteZh": "主线 M-章末 + 星港裁缝（限购 1）",
+      "shopLimit": 1
+    },
+    {
+      "outfitId": "outfit_magki_s1",
+      "itemDefId": "outfit_magki_s1",
+      "characterName": "Magki",
+      "rarity": "TierS",
+      "nameZh": "龙裔契约·矿坑重拳",
+      "conceptZh": "矿脉契约劳工 + 熵雾异化，商盟打手的重装拳套",
+      "bonus": [
+        {
+          "stat": "hpPct",
+          "value": 0.08
+        },
+        {
+          "stat": "stunChancePct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Magki_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_magki_s1",
+      "sources": [
+        "quest:tbd_magki"
+      ],
+      "sourceNoteZh": "矿脉支线故事任务",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_sernia_s1",
+      "itemDefId": "outfit_sernia_s1",
+      "characterName": "Sernia",
+      "rarity": "TierS",
+      "nameZh": "相位白夜·占卜礼服",
+      "conceptZh": "量子裂隙边缘的商盟占卜者，冰晶术式长袍",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.08
+        },
+        {
+          "stat": "freezeTurns",
+          "value": 0.3
+        }
+      ],
+      "portraitKey": "Sernia_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_sernia_s1",
+      "sources": [
+        "quest:tbd_sernia"
+      ],
+      "sourceNoteZh": "量子裂隙故事任务",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_ibalon_s1",
+      "itemDefId": "outfit_ibalon_s1",
+      "characterName": "Ibalon",
+      "rarity": "TierS",
+      "nameZh": "猫与舰桥·卫队见习服",
+      "conceptZh": "带着黑猫的卫队小见习兵，舰桥值勤服",
+      "bonus": [
+        {
+          "stat": "defensePct",
+          "value": 0.08
+        },
+        {
+          "stat": "energyOnHitPct",
+          "value": 0.05
+        }
+      ],
+      "portraitKey": "Ibalon_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_ibalon_s1",
+      "sources": [
+        "shop:npc_tailor",
+        "quest:tbd_ibalon"
+      ],
+      "sourceNoteZh": "舰桥日常任务链 + 星港裁缝",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_luna_s1",
+      "itemDefId": "outfit_luna_s1",
+      "characterName": "Luna",
+      "rarity": "TierA",
+      "nameZh": "星港看板·猫耳卫衣",
+      "conceptZh": "星港向导的猫耳卫衣",
+      "bonus": [
+        {
+          "stat": "speedPct",
+          "value": 0.06
+        },
+        {
+          "stat": "firstTurnDodgePct",
+          "value": 0.05
+        }
+      ],
+      "portraitKey": "Luna_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_luna_s1",
+      "sources": [
+        "shop:npc_tailor",
+        "event:tbd"
+      ],
+      "sourceNoteZh": "签到/活动 + 星港裁缝",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_cole_s1",
+      "itemDefId": "outfit_cole_s1",
+      "characterName": "Cole",
+      "rarity": "TierA",
+      "nameZh": "航道幽影·侦察斗篷",
+      "conceptZh": "第七前沿飞行员兼侦察刺客，夜航斗篷",
+      "bonus": [
+        {
+          "stat": "speedPct",
+          "value": 0.06
+        },
+        {
+          "stat": "firstTurnCritPct",
+          "value": 0.05
+        }
+      ],
+      "portraitKey": "Cole_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_cole_s1",
+      "sources": [
+        "quest:tbd_cole"
+      ],
+      "sourceNoteZh": "教学招募任务",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_vex_s1",
+      "itemDefId": "outfit_vex_s1",
+      "characterName": "Vex",
+      "rarity": "TierB",
+      "nameZh": "引信爆破·拆解工装",
+      "conceptZh": "废料场爆破技工，雷管背心",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.04
+        }
+      ],
+      "portraitKey": "Vex_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_vex_s1",
+      "sources": [
+        "quest:tbd_vex"
+      ],
+      "sourceNoteZh": "外缘带支线",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_nyx_s1",
+      "itemDefId": "outfit_nyx_s1",
+      "characterName": "Nyx",
+      "rarity": "TierB",
+      "nameZh": "影信使·夜行服",
+      "conceptZh": "裂隙走私线影子信使",
+      "bonus": [
+        {
+          "stat": "speedPct",
+          "value": 0.04
+        }
+      ],
+      "portraitKey": "Nyx_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_nyx_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "裂隙商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_rynn_s1",
+      "itemDefId": "outfit_rynn_s1",
+      "characterName": "Rynn",
+      "rarity": "TierB",
+      "nameZh": "战地药师·白衣",
+      "conceptZh": "前哨医务舱药剂师",
+      "bonus": [
+        {
+          "stat": "hpPct",
+          "value": 0.04
+        }
+      ],
+      "portraitKey": "Rynn_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_rynn_s1",
+      "sources": [
+        "shop:npc_tailor"
+      ],
+      "sourceNoteZh": "星港裁缝",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_kael_s1",
+      "itemDefId": "outfit_kael_s1",
+      "characterName": "Kael",
+      "rarity": "TierA",
+      "nameZh": "盾锤老兵·礼装甲",
+      "conceptZh": "护航航道老兵的阅兵礼装甲",
+      "bonus": [
+        {
+          "stat": "defensePct",
+          "value": 0.06
+        },
+        {
+          "stat": "hpPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Kael_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_kael_s1",
+      "sources": [
+        "quest:tbd_kael"
+      ],
+      "sourceNoteZh": "护航航道故事任务",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_groth_s1",
+      "itemDefId": "outfit_groth_s1",
+      "characterName": "Groth",
+      "rarity": "TierB",
+      "nameZh": "锈骨锁链·残骸甲",
+      "conceptZh": "深渊打捞出的半机械体",
+      "bonus": [
+        {
+          "stat": "hpPct",
+          "value": 0.04
+        }
+      ],
+      "portraitKey": "Groth_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_groth_s1",
+      "sources": [
+        "quest:tbd_groth",
+        "drop:abyss_edge"
+      ],
+      "sourceNoteZh": "深渊边界掉落/任务",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_lyra_s1",
+      "itemDefId": "outfit_lyra_s1",
+      "characterName": "Lyra",
+      "rarity": "TierB",
+      "nameZh": "航标观测·冬季礼装",
+      "conceptZh": "开拓局相位观测员冬装",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.04
+        }
+      ],
+      "portraitKey": "Lyra_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_lyra_s1",
+      "sources": [
+        "shop:npc_tailor"
+      ],
+      "sourceNoteZh": "星港裁缝",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_orin_s1",
+      "itemDefId": "outfit_orin_s1",
+      "characterName": "Orin",
+      "rarity": "TierB",
+      "nameZh": "冷锋气象员·风衣",
+      "conceptZh": "前航网气象员",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.04
+        }
+      ],
+      "portraitKey": "Orin_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_orin_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_dax_s1",
+      "itemDefId": "outfit_dax_s1",
+      "characterName": "Dax",
+      "rarity": "TierC",
+      "nameZh": "学徒焊工·连体服",
+      "conceptZh": "见习机械师",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Dax_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_dax_s1",
+      "sources": [
+        "quest:tbd_dax"
+      ],
+      "sourceNoteZh": "外缘带支线",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_mira_s1",
+      "itemDefId": "outfit_mira_s1",
+      "characterName": "Mira",
+      "rarity": "TierC",
+      "nameZh": "前哨军官·刺刀制服",
+      "conceptZh": "卫队军官",
+      "bonus": [
+        {
+          "stat": "defensePct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Mira_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_mira_s1",
+      "sources": [
+        "shop:npc_guard_store"
+      ],
+      "sourceNoteZh": "卫队商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_solen_s1",
+      "itemDefId": "outfit_solen_s1",
+      "characterName": "Solen",
+      "rarity": "TierC",
+      "nameZh": "冷核技师·防护服",
+      "conceptZh": "相位冷却技师",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Solen_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_solen_s1",
+      "sources": [
+        "shop:npc_tailor"
+      ],
+      "sourceNoteZh": "星港裁缝",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_brann_s1",
+      "itemDefId": "outfit_brann_s1",
+      "characterName": "Brann",
+      "rarity": "TierC",
+      "nameZh": "晶岩矿工·重装",
+      "conceptZh": "异变矿工",
+      "bonus": [
+        {
+          "stat": "hpPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Brann_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_brann_s1",
+      "sources": [
+        "quest:tbd_brann"
+      ],
+      "sourceNoteZh": "矿脉支线",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_tess_s1",
+      "itemDefId": "outfit_tess_s1",
+      "characterName": "Tess",
+      "rarity": "TierC",
+      "nameZh": "实验室火花·白大褂",
+      "conceptZh": "爱实验的药剂师",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Tess_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_tess_s1",
+      "sources": [
+        "shop:npc_tailor"
+      ],
+      "sourceNoteZh": "星港裁缝",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_juno_s1",
+      "itemDefId": "outfit_juno_s1",
+      "characterName": "Juno",
+      "rarity": "TierC",
+      "nameZh": "侦察灼痕·迷彩",
+      "conceptZh": "卫队侦察兵",
+      "bonus": [
+        {
+          "stat": "speedPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Juno_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_juno_s1",
+      "sources": [
+        "shop:npc_guard_store"
+      ],
+      "sourceNoteZh": "卫队商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_pike_s1",
+      "itemDefId": "outfit_pike_s1",
+      "characterName": "Pike",
+      "rarity": "TierC",
+      "nameZh": "枪骑突击·轻甲",
+      "conceptZh": "卫队枪兵",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Pike_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_pike_s1",
+      "sources": [
+        "quest:tbd_pike"
+      ],
+      "sourceNoteZh": "护航航道",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_wren_s1",
+      "itemDefId": "outfit_wren_s1",
+      "characterName": "Wren",
+      "rarity": "TierC",
+      "nameZh": "信号员·全息工作服",
+      "conceptZh": "卫队通讯术士",
+      "bonus": [
+        {
+          "stat": "speedPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Wren_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_wren_s1",
+      "sources": [
+        "shop:npc_guard_store"
+      ],
+      "sourceNoteZh": "卫队商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_hale_s1",
+      "itemDefId": "outfit_hale_s1",
+      "characterName": "Hale",
+      "rarity": "TierC",
+      "nameZh": "推进器飞行服",
+      "conceptZh": "喷气机械师",
+      "bonus": [
+        {
+          "stat": "speedPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Hale_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_hale_s1",
+      "sources": [
+        "shop:npc_tailor"
+      ],
+      "sourceNoteZh": "星港裁缝",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_lumen_s1",
+      "itemDefId": "outfit_lumen_s1",
+      "characterName": "Lumen",
+      "rarity": "TierC",
+      "nameZh": "灯塔工程师·反光服",
+      "conceptZh": "信标工程师",
+      "bonus": [
+        {
+          "stat": "accuracyPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Lumen_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_lumen_s1",
+      "sources": [
+        "shop:npc_guard_store"
+      ],
+      "sourceNoteZh": "卫队商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_ash_s1",
+      "itemDefId": "outfit_ash_s1",
+      "characterName": "Ash",
+      "rarity": "TierC",
+      "nameZh": "余烬孤影·破斗篷",
+      "conceptZh": "卫队孤儿刺客",
+      "bonus": [
+        {
+          "stat": "critRatePct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Ash_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_ash_s1",
+      "sources": [
+        "quest:tbd_ash"
+      ],
+      "sourceNoteZh": "外缘带支线",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_zara_s1",
+      "itemDefId": "outfit_zara_s1",
+      "characterName": "Zara",
+      "rarity": "TierB",
+      "nameZh": "账簿与火·商盟礼服",
+      "conceptZh": "商盟账房刺客",
+      "bonus": [
+        {
+          "stat": "critRatePct",
+          "value": 0.04
+        }
+      ],
+      "portraitKey": "Zara_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_zara_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_keth_s1",
+      "itemDefId": "outfit_keth_s1",
+      "characterName": "Keth",
+      "rarity": "TierC",
+      "nameZh": "晶脊打手·绷带装",
+      "conceptZh": "商盟异变打手",
+      "bonus": [
+        {
+          "stat": "hpPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Keth_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_keth_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_voss_s1",
+      "itemDefId": "outfit_voss_s1",
+      "characterName": "Voss",
+      "rarity": "TierC",
+      "nameZh": "冰海水手·船长外套",
+      "conceptZh": "商盟冰系术士",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Voss_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_voss_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_nira_s1",
+      "itemDefId": "outfit_nira_s1",
+      "characterName": "Nira",
+      "rarity": "TierC",
+      "nameZh": "毒香面纱·舞者装",
+      "conceptZh": "商盟药剂师",
+      "bonus": [
+        {
+          "stat": "critRatePct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Nira_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_nira_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_quill_s1",
+      "itemDefId": "outfit_quill_s1",
+      "characterName": "Quill",
+      "rarity": "TierC",
+      "nameZh": "逃兵佣兵·羽饰外套",
+      "conceptZh": "商盟佣兵",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Quill_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_quill_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_draven_s1",
+      "itemDefId": "outfit_draven_s1",
+      "characterName": "Draven",
+      "rarity": "TierC",
+      "nameZh": "拾荒切割·焊工服",
+      "conceptZh": "商盟拾荒机械师",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Draven_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_draven_s1",
+      "sources": [
+        "quest:tbd_draven"
+      ],
+      "sourceNoteZh": "深渊边界",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_sable_s1",
+      "itemDefId": "outfit_sable_s1",
+      "characterName": "Sable",
+      "rarity": "TierC",
+      "nameZh": "夜燃面具·斗篷",
+      "conceptZh": "商盟纵火刺客",
+      "bonus": [
+        {
+          "stat": "critRatePct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Sable_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_sable_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_yara_s1",
+      "itemDefId": "outfit_yara_s1",
+      "characterName": "Yara",
+      "rarity": "TierB",
+      "nameZh": "星卜师·星纹长袍",
+      "conceptZh": "商盟占星术士",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.04
+        }
+      ],
+      "portraitKey": "Yara_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_yara_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_thorn_s1",
+      "itemDefId": "outfit_thorn_s1",
+      "characterName": "Thorn",
+      "rarity": "TierC",
+      "nameZh": "菌棘骑士·苔藓甲",
+      "conceptZh": "菌毯异变骑士",
+      "bonus": [
+        {
+          "stat": "defensePct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Thorn_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_thorn_s1",
+      "sources": [
+        "quest:tbd_thorn"
+      ],
+      "sourceNoteZh": "矿脉支线",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_cinder_s1",
+      "itemDefId": "outfit_cinder_s1",
+      "characterName": "Cinder",
+      "rarity": "TierC",
+      "nameZh": "熔岩调剂·围裙",
+      "conceptZh": "商盟火系药剂师",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Cinder_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_cinder_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_rook_s1",
+      "itemDefId": "outfit_rook_s1",
+      "characterName": "Rook",
+      "rarity": "TierB",
+      "nameZh": "车卫保镖·塔盾甲",
+      "conceptZh": "商盟保镖",
+      "bonus": [
+        {
+          "stat": "defensePct",
+          "value": 0.04
+        }
+      ],
+      "portraitKey": "Rook_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_rook_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_faye_s1",
+      "itemDefId": "outfit_faye_s1",
+      "characterName": "Faye",
+      "rarity": "TierC",
+      "nameZh": "冰霜医者·外科服",
+      "conceptZh": "商盟冰系医生",
+      "bonus": [
+        {
+          "stat": "hpPct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Faye_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_faye_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_korin_s1",
+      "itemDefId": "outfit_korin_s1",
+      "characterName": "Korin",
+      "rarity": "TierC",
+      "nameZh": "仓库钩手·外骨骼",
+      "conceptZh": "商盟仓库守卫",
+      "bonus": [
+        {
+          "stat": "defensePct",
+          "value": 0.03
+        }
+      ],
+      "portraitKey": "Korin_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_korin_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_vega_s1",
+      "itemDefId": "outfit_vega_s1",
+      "characterName": "Vega",
+      "rarity": "TierB",
+      "nameZh": "领航星图·航海服",
+      "conceptZh": "商盟领航员",
+      "bonus": [
+        {
+          "stat": "speedPct",
+          "value": 0.04
+        }
+      ],
+      "portraitKey": "Vega_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_vega_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_pax_s1",
+      "itemDefId": "outfit_pax_s1",
+      "characterName": "Pax",
+      "rarity": "TierA",
+      "nameZh": "维和动力甲",
+      "conceptZh": "卫队维和兵（暂拟）",
+      "bonus": [
+        {
+          "stat": "defensePct",
+          "value": 0.06
+        }
+      ],
+      "portraitKey": "Pax_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_pax_s1",
+      "sources": [
+        "shop:npc_guard_store"
+      ],
+      "sourceNoteZh": "中后期卫队商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_ion_s1",
+      "itemDefId": "outfit_ion_s1",
+      "characterName": "Ion",
+      "rarity": "TierA",
+      "nameZh": "离子场·实验服",
+      "conceptZh": "商盟术士（暂拟）",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.06
+        }
+      ],
+      "portraitKey": "Ion_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_ion_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "中后期商盟商店",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_seraph_s1",
+      "itemDefId": "outfit_seraph_s1",
+      "characterName": "Seraph",
+      "rarity": "TierA",
+      "nameZh": "机械天使·礼装",
+      "conceptZh": "卫队机械师（暂拟）",
+      "bonus": [
+        {
+          "stat": "attackPct",
+          "value": 0.06
+        }
+      ],
+      "portraitKey": "Seraph_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_seraph_s1",
+      "sources": [
+        "event:tbd"
+      ],
+      "sourceNoteZh": "中后期活动",
+      "shopLimit": 0
+    },
+    {
+      "outfitId": "outfit_flint_s1",
+      "itemDefId": "outfit_flint_s1",
+      "characterName": "Flint",
+      "rarity": "TierA",
+      "nameZh": "火石浪人·皮夹克",
+      "conceptZh": "商盟刺客（暂拟）",
+      "bonus": [
+        {
+          "stat": "critRatePct",
+          "value": 0.06
+        }
+      ],
+      "portraitKey": "Flint_outfit_s1",
+      "promptRef": "Tools/gf-sdwebui/characters.json#outfit_flint_s1",
+      "sources": [
+        "shop:npc_league_store"
+      ],
+      "sourceNoteZh": "中后期商盟商店",
+      "shopLimit": 0
+    }
+  ]
+}
