@@ -1266,6 +1266,21 @@
       "zh": "卡组槽"
     },
     {
+      "id": "ui.formation.start_training",
+      "en": "Select trainees",
+      "zh": "选择训练成员"
+    },
+    {
+      "id": "ui.formation.training_select",
+      "en": "Train selected ({0}/{1})",
+      "zh": "训练成员（{0}/{1}）"
+    },
+    {
+      "id": "ui.formation.training_hint",
+      "en": "Select reserve cards. They receive 30% of this deck's farm XP and never enter battle.",
+      "zh": "选择后备成员。他们获得本卡组挂机经验的 30%，不会进入战斗。"
+    },
+    {
       "id": "ui.formation.add",
       "en": "+ Add",
       "zh": "+ 添加"
@@ -1504,6 +1519,11 @@
       "id": "ui.occupation.in_transit",
       "en": "Transit",
       "zh": "运输中"
+    },
+    {
+      "id": "ui.occupation.training",
+      "en": "Training",
+      "zh": "训练中"
     },
     {
       "id": "ui.purpose.combat",
@@ -3324,6 +3344,11 @@
       "id": "ui.deck.action_transit",
       "en": "In transit",
       "zh": "航行中"
+    },
+    {
+      "id": "ui.deck.action_train",
+      "en": "Train",
+      "zh": "训练"
     },
     {
       "id": "ui.strategy.balanced",

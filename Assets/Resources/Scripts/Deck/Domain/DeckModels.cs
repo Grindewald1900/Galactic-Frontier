@@ -12,6 +12,8 @@ namespace Assets.Resources.Scripts.Deck.Domain
         public DeckPurpose purpose = DeckPurpose.Flexible;
         /// <summary>Exactly <see cref="DeckConstants.SlotsPerDeck"/> entries; empty string = vacant.</summary>
         public string[] slotCardIds = CreateEmptySlots();
+        /// <summary>Reserve cards receiving 30% of this deck's farm XP while Train is running.</summary>
+        public List<string> trainingCardIds = new List<string>();
         public DeckActionState action = new DeckActionState();
         public string combatStrategyId = "";
         public int sortOrder;
@@ -46,6 +48,9 @@ namespace Assets.Resources.Scripts.Deck.Domain
             (action.status == DeckActionStatus.Running
              || action.status == DeckActionStatus.PausedCap
              || action.status == DeckActionStatus.PausedBlock);
+
+        public int TrainingCount => trainingCardIds?.Count ?? 0;
+        public int TrainingCapacity => MemberCount;
     }
 
     [Serializable]

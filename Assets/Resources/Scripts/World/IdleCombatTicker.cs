@@ -81,6 +81,8 @@ namespace Assets.Resources.Scripts.World
                 }
                 else if (deck.action.actionType == DeckActionType.Gather)
                     TickGather(deck);
+                else if (deck.action.actionType == DeckActionType.Train)
+                    TickTraining(deck);
                 else if (deck.action.actionType == DeckActionType.Process
                          || deck.action.actionType == DeckActionType.Manufacture)
                 {
@@ -200,6 +202,52 @@ namespace Assets.Resources.Scripts.World
             DeckService.Save();
             QuestService.NotifyGatherCycle(node.nodeId);
             Debug.Log($"[GATHER] {node.nodeId} +{node.outputQty} {node.outputDefId}");
+        }
+
+        private void TickTraining(DeckEntity deck)
+        {
+            var regionId = deck?.action?.targetId ?? "";
+            if (string.IsNullOrEmpty(regionId) || !WorldService.IsFarmUnlocked(regionId))
+            {
+                DeckService.TryStop(deck.deckId);
+                return;
+            }
+
+            var cards = CardListManager.Instance?.cardEntities;
+            var members = DeckService.GetOrderedMembers(deck.deckId, cards);
+            if (members.Count == 0 || deck.trainingCardIds == null || deck.trainingCardIds.Count == 0)
+            {
+                ActionScheduler.TryPauseAtCap(
+                    DeckService.State, deck.deckId, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                DeckService.Save();
+                return;
+            }
+
+            var trainees = new System.Collections.Generic.List<CardEntity>();
+            foreach (var id in deck.trainingCardIds)
+            {
+                foreach (var card in cards ?? new System.Collections.Generic.List<CardEntity>())
+                {
+                    if (card != null && card.id == id)
+                    {
+                        trainees.Add(card);
+                        break;
+                    }
+                }
+            }
+
+            // Training is deliberately not routed through FarmCombatResolver or BackgroundBattleHost.
+            ProgressionService.BeginGrant();
+            ProgressionService.GrantCombatToParty(
+                members, null, ProgressionCatalog.FarmCombatXpPerCycle, regionId);
+            ProgressionService.GrantCombatToParty(
+                trainees, null,
+                ProgressionCatalog.FarmCombatXpPerCycle * OfflineXpRules.TrainingShare,
+                regionId);
+            ProgressionService.EndGrant(presentUi: false);
+            deck.action.lastSettledAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            DataUtil.Instance?.SaveCardData(cards);
+            DeckService.Save();
         }
 
         private static void GrantScrap(int qty)

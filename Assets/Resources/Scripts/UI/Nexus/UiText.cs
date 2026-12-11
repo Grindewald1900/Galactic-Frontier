@@ -462,6 +462,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string ActiveCombatBadge => G("ui.formation.combat_badge");
         public static string DeckLocked => G("ui.common.locked");
         public static string DeckListHeader => G("ui.formation.deck_slots");
+        public static string StartTraining => G("ui.formation.start_training");
+        public static string TrainingSelect(int selected, int capacity) => F("ui.formation.training_select", selected, capacity);
+        public static string TrainingHint => G("ui.formation.training_hint");
+        public static string TrainingOccupation => G("ui.occupation.training");
         public static string AddUnit => G("ui.formation.add");
         public static string JoinDeck => G("ui.formation.join");
         public static string LeaveDeck => G("ui.formation.leave");
@@ -496,6 +500,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             "Manufacture" => G("ui.deck.action_manufacture"),
             "Research" => G("ui.deck.action_research"),
             "Transit" => G("ui.deck.action_transit"),
+            "Train" => G("ui.deck.action_train"),
             "None" => G("ui.deck.idle"),
             _ => actionType
         };
@@ -602,6 +607,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             "Manufacturing" => G("ui.occupation.manufacturing"),
             "Researching" => G("ui.occupation.researching"),
             "InTransit" => G("ui.occupation.in_transit"),
+            "Training" => G("ui.occupation.training"),
             _ => ""
         };
         public static string DeckPurposeLabel(string purpose) => purpose switch

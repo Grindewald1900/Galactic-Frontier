@@ -9,6 +9,7 @@ using Assets.Resources.Scripts.Progression.Domain;
 using Assets.Resources.Scripts.Utils;
 using Assets.Resources.Scripts.Utils.Save;
 using UnityEngine;
+using Assets.Resources.Scripts.World;
 
 namespace Assets.Resources.Scripts.Economy
 {
@@ -135,6 +136,7 @@ namespace Assets.Resources.Scripts.Economy
                     list.Add(ItemFactory.FromStack(s));
                 Persist(list);
                 GrantRepairProgression(list);
+                FarmWearService.ResetAfterService(CardListManager.Instance?.cardEntities);
             }
 
             return repaired;
@@ -173,6 +175,7 @@ namespace Assets.Resources.Scripts.Economy
                 list.Add(ItemFactory.FromStack(s));
             Persist(list);
             GrantRepairProgression(items);
+            FarmWearService.ResetAfterService(CardListManager.Instance?.cardEntities);
             return true;
         }
 

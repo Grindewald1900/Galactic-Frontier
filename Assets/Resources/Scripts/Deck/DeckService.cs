@@ -443,6 +443,15 @@ namespace Assets.Resources.Scripts.Deck
             return DeckCommandResult.Ok();
         }
 
+        public static DeckCommandResult TrySetTrainingCards(string deckId, IEnumerable<string> cardIds)
+        {
+            EnsureState();
+            var result = DeckRules.TrySetTrainingCards(State, deckId, cardIds);
+            if (result.Success)
+                Save();
+            return result;
+        }
+
         public static DeckCommandResult TryStart(
             string deckId,
             DeckActionType actionType,
@@ -581,6 +590,7 @@ namespace Assets.Resources.Scripts.Deck
                 if (deck == null) continue;
                 if (deck.slotCardIds == null || deck.slotCardIds.Length != DeckConstants.SlotsPerDeck)
                     deck.slotCardIds = DeckEntity.CreateEmptySlots();
+                deck.trainingCardIds ??= new List<string>();
                 deck.action ??= new DeckActionState();
                 deck.unlocked = i < state.unlockedDeckSlots;
             }

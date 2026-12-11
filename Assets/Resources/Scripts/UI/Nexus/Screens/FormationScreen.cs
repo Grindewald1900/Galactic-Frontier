@@ -38,6 +38,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private Button strategyButton;
         private Button stopButton;
         private Button enterBattleButton;
+        private Button trainingButton;
         private int selectedSlot = -1;
         private CardEntity selectedCard;
         private string pendingStopDeckId = "";
@@ -53,6 +54,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         /// <summary>0 = All, 1 = Idle (not slotted), 2 = Busy (occupied / running).</summary>
         private int occupancyFilter;
         private string openFilterMenu = "";
+        private bool trainingSelectionMode;
+        private readonly HashSet<string> selectedTrainingIds = new HashSet<string>();
 
         private const float DeckBarH = 92f;
         private const float SlotBarH = 268f;
@@ -299,11 +302,22 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 NexusTheme.WithAlpha(NexusTheme.Cyan, 0.2f),
                 NexusTheme.Cyan,
                 13f);
+            var trainBtn = NexusUiFactory.CreateButton(
+                stats.transform,
+                "Train",
+                UiText.StartTraining,
+                new Vector2(16f, 532f),
+                new Vector2(StatsW - 32f, 40f),
+                () => screen.TryStartOrSelectTraining(),
+                NexusTheme.WithAlpha(NexusTheme.Purple, 0.16f),
+                NexusTheme.Purple,
+                13f);
 
             screen.setCombatButton = setCombat;
             screen.strategyButton = strategyBtn;
             screen.stopButton = stopBtn;
             screen.enterBattleButton = enterBattleBtn;
+            screen.trainingButton = trainBtn;
             screen.LayoutDeckButtons();
 
             return screen;
@@ -370,6 +384,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             // Visual order: Strategy → Enter Battle → Stop Area Battle
             Stack(stopButton, busy);
             Stack(enterBattleButton, canEnterBattle);
+            Stack(trainingButton, !busy && editing != null && editing.MemberCount > 0);
             Stack(strategyButton, isCombatDeck);
             Stack(setCombatButton, !isCombatDeck);
         }
@@ -396,6 +411,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
             List<CardEntity> all = CardListManager.Instance?.GetCardEntities() ?? new List<CardEntity>();
             if (DataUtil.Instance != null)
                 DeckService.EnsureLoaded(DataUtil.Instance, all);
+            if (!trainingSelectionMode)
+            {
+                selectedTrainingIds.Clear();
+                var deck = DeckService.GetEditingDeck();
+                if (deck?.trainingCardIds != null)
+                    foreach (var id in deck.trainingCardIds)
+                        if (!string.IsNullOrEmpty(id)) selectedTrainingIds.Add(id);
+            }
 
             BuildDeckTabs();
             BuildRoster(all);
@@ -923,6 +946,19 @@ namespace Assets.Resources.Scripts.UI.Nexus
             button.targetGraphic = rowImage;
             button.onClick.AddListener(() =>
             {
+                if (trainingSelectionMode)
+                {
+                    if (selectedTrainingIds.Contains(captured.id))
+                        selectedTrainingIds.Remove(captured.id);
+                    else
+                    {
+                        var trainingDeck = DeckService.GetEditingDeck();
+                        if (trainingDeck != null && selectedTrainingIds.Count < trainingDeck.TrainingCapacity)
+                            selectedTrainingIds.Add(captured.id);
+                    }
+                    Rebuild();
+                    return;
+                }
                 selectedCard = captured;
                 var deck = DeckService.GetEditingDeck();
                 if (selectedSlot >= 0 && deck != null && !IsSlotEmpty(deck, selectedSlot))
@@ -2356,6 +2392,41 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var next = (CombatStrategyId)(((int)current + 1) % 4);
             DeckService.TrySetCombatStrategy(editing.deckId, next.ToString());
             statusText.text = $"{UiText.CombatStrategyLabel}: {UiText.CombatStrategyName(next.ToString())}";
+            Rebuild();
+        }
+
+        private void TryStartOrSelectTraining()
+        {
+            var editing = DeckService.GetEditingDeck();
+            if (editing == null) return;
+            if (trainingSelectionMode)
+            {
+                if (selectedTrainingIds.Count == 0)
+                {
+                    statusText.text = UiText.TrainingHint;
+                    return;
+                }
+
+                var set = DeckService.TrySetTrainingCards(editing.deckId, selectedTrainingIds);
+                if (!set.Success)
+                {
+                    statusText.text = UiText.DeckCommandMessage(set);
+                    return;
+                }
+
+                var started = DeckService.TryStart(
+                    editing.deckId,
+                    DeckActionType.Train,
+                    WorldConstants.OuterBeltId,
+                    CardListManager.Instance?.GetCardEntities());
+                statusText.text = started.Success ? UiText.DeckActionLabel("Running", "Train") : UiText.DeckCommandMessage(started);
+                trainingSelectionMode = false;
+                Rebuild();
+                return;
+            }
+
+            trainingSelectionMode = true;
+            statusText.text = UiText.TrainingHint;
             Rebuild();
         }
 
