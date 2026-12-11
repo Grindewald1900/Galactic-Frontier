@@ -117,9 +117,7 @@ namespace Assets.Resources.Scripts.Cards
             if (statusVfx != null)
                 statusVfx.ClearAll();
             SetImage(cardEntity);
-            SetName(string.IsNullOrEmpty(cardEntity.cardName)
-                ? cardEntity.characterName.ToString()
-                : cardEntity.cardName);
+            SetName(UiText.CardDisplayName(cardEntity));
             FlipCard(false, false);
 
             healthBarBackground.SetActive(IsBattleActive());

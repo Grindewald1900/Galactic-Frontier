@@ -1,5 +1,7 @@
 ﻿using Assets.Resources.Scripts.Deck.Domain;
 using Assets.Resources.Scripts.Economy.Domain;
+using Assets.Resources.Scripts.CharacterPanel;
+using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.World.Domain;
 using Assets.Scripts.Utils;
 
@@ -17,13 +19,56 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private static string F(string id, params object[] args) => LocalizationUtil.Format(id, args);
 
         /// <summary>Localized item display name from <see cref="ItemDef"/>.</summary>
-        public static string ItemName(ItemDef def) =>
-            def == null ? "" : T(def.displayNameEn, def.displayNameZh);
+        public static string ItemName(ItemDef def)
+        {
+            if (def == null) return "";
+            if (def.itemDefId == "outfit_luna_s1")
+                return G("character.luna.outfit.s1.name");
+            return T(def.displayNameEn, def.displayNameZh);
+        }
+
+        /// <summary>Localized character identity used by roster, formation, and draw results.</summary>
+        public static string CharacterDisplayName(CharacterName name) => name == CharacterName.Luna
+            ? G("character.luna.name")
+            : name.ToString();
+
+        public static string CharacterTitle(CharacterName name) => name == CharacterName.Luna
+            ? G("character.luna.title")
+            : "";
+
+        public static string CharacterDescription(CharacterName name) => name == CharacterName.Luna
+            ? G("character.luna.description")
+            : "";
+
+        public static string CharacterFaction(CharacterName name) => name == CharacterName.Luna
+            ? G("character.luna.faction")
+            : T(Assets.Resources.Scripts.Characters.CharacterFactionCatalog.LabelEn(name), Assets.Resources.Scripts.Characters.CharacterFactionCatalog.LabelZh(name));
+
+        public static string CharacterSkillName(CharacterName name, string skill) => name == CharacterName.Luna
+            ? G("character.luna.skill." + skill + ".name")
+            : skill;
+
+        public static string CharacterSkillDescription(CharacterName name, string skill) => name == CharacterName.Luna
+            ? G("character.luna.skill." + skill + ".description")
+            : "";
+
+        public static string CardDisplayName(CardEntity card)
+        {
+            if (card == null) return "";
+            if (card.characterName == CharacterName.Luna &&
+                (string.IsNullOrEmpty(card.cardName) || card.cardName == CharacterName.Luna.ToString()))
+                return CharacterDisplayName(card.characterName);
+            return string.IsNullOrEmpty(card.cardName)
+                ? CharacterDisplayName(card.characterName)
+                : card.cardName;
+        }
 
         /// <summary>Localized item lore / usage description from <see cref="ItemDef"/>.</summary>
         public static string ItemDescription(ItemDef def)
         {
             if (def == null) return "";
+            if (def.itemDefId == "outfit_luna_s1")
+                return G("character.luna.outfit.s1.description");
             var en = def.descriptionEn ?? "";
             var zh = string.IsNullOrEmpty(def.descriptionZh) ? en : def.descriptionZh;
             return T(en, zh);

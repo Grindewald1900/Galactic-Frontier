@@ -67,9 +67,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
                 float tx = ax + avatar + NexusTheme.SpaceMd;
                 float tw = Mathf.Max(40f, width - tx - NexusTheme.SpaceSm);
-                string display = string.IsNullOrEmpty(occupant.cardName)
-                    ? occupant.characterName.ToString()
-                    : occupant.cardName;
+                string display = UiText.CardDisplayName(occupant);
                 var nameText = NexusUiFactory.CreateText(
                     slot.transform, "Name", display,
                     new Vector2(tx, 12f), new Vector2(tw, 26f), 16f, NexusTheme.Text,

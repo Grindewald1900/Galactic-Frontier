@@ -5345,6 +5345,66 @@
       "id": "ui.tailor.cost",
       "en": "Cost: {0} vouchers + {1} credits",
       "zh": "消耗：{0} 张裁缝券 + {1} 信用点"
+    },
+    {
+      "id": "character.luna.name",
+      "en": "Luna",
+      "zh": "露娜"
+    },
+    {
+      "id": "character.luna.title",
+      "en": "Starport Guide",
+      "zh": "星港向导"
+    },
+    {
+      "id": "character.luna.faction",
+      "en": "Frontier Guard",
+      "zh": "边境卫队"
+    },
+    {
+      "id": "character.luna.description",
+      "en": "Luna is the starport guide who grew up among the station's conduits and cargo holds. She wears an oversized cat-ear hoodie and carries a notebook filled with routes. When the lanes fell silent, she volunteered to guide the captain aboard the ship.",
+      "zh": "露娜是星港里的向导，总穿着一件大得过分的猫耳卫衣，带着一本画满航线的小本子。断航以后她在星港的管线和货舱之间长大，谁要找路都会先问她。开拓舰长到来后，她自告奋勇上船带路。"
+    },
+    {
+      "id": "character.luna.skill.normal.name",
+      "en": "Star-tail Claw",
+      "zh": "星尾爪击"
+    },
+    {
+      "id": "character.luna.skill.normal.description",
+      "en": "Two back-row hits; each hit applies Burning.",
+      "zh": "攻击后排两段伤害，每个目标附加燃烧。"
+    },
+    {
+      "id": "character.luna.skill.special.name",
+      "en": "Cat-ear Flare",
+      "zh": "猫耳闪燃"
+    },
+    {
+      "id": "character.luna.skill.special.description",
+      "en": "Hits up to five random targets with special damage and applies Burning.",
+      "zh": "随机攻击最多五个目标，造成特攻并附加燃烧。"
+    },
+    {
+      "id": "character.luna.skill.passive.name",
+      "en": "Pricked Ears",
+      "zh": "竖耳警戒"
+    },
+    {
+      "id": "character.luna.skill.passive.description",
+      "en": "Reserved passive slot for a future dodge increase.",
+      "zh": "预留被动槽位，未来提升闪避。"
+    },
+    {
+      "id": "character.luna.outfit.s1.name",
+      "en": "Starport Signboard · Cat-ear Hoodie",
+      "zh": "星港看板·猫耳卫衣"
+    },
+    {
+      "id": "character.luna.outfit.s1.description",
+      "en": "A-tier outfit: Speed +6%; first-turn Dodge +5%.",
+      "zh": "A级时装：速度 +6%；首回合闪避 +5%。"
     }
   ]
 }

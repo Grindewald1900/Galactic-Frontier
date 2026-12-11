@@ -117,7 +117,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
 
             string title = entity != null
-                ? (string.IsNullOrEmpty(entity.cardName) ? entity.characterName.ToString() : entity.cardName)
+                ? UiText.CardDisplayName(entity)
                 : "?";
             NexusUiFactory.CreateText(
                 card.transform,

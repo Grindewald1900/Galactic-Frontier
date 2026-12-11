@@ -1132,9 +1132,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private static string DisplayName(CardEntity entity)
         {
-            return string.IsNullOrEmpty(entity.cardName)
-                ? entity.characterName.ToString()
-                : entity.cardName;
+            return UiText.CardDisplayName(entity);
         }
 
         private static Transform CreateRosterScroll(Transform parent)

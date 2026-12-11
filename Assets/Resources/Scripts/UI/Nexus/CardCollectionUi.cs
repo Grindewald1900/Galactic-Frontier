@@ -25,8 +25,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         public static string DisplayName(CardEntity card)
         {
-            if (card == null) return "";
-            return string.IsNullOrEmpty(card.cardName) ? card.characterName.ToString() : card.cardName;
+            return UiText.CardDisplayName(card);
         }
 
         public static Transform CreateScroll(Transform parent, Vector2 position, Vector2 size)
@@ -128,9 +127,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var occLabel = occ == CardOccupationState.Idle
                 ? UiText.OccupationIdle
                 : UiText.OccupationBadge(occ.ToString());
-            var faction = UiText.T(
-                CharacterFactionCatalog.LabelEn(card.characterName),
-                CharacterFactionCatalog.LabelZh(card.characterName));
+            var faction = UiText.CharacterFaction(card.characterName);
             var bound = card.boundReason != CardBoundReason.None ? " · " + UiText.CardBound : "";
             var meta = NexusUiFactory.CreateText(
                 parent, "DetailMeta",

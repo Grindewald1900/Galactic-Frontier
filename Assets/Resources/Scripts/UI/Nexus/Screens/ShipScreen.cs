@@ -325,8 +325,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private static string DisplayName(CardEntity card)
         {
-            if (card == null) return "";
-            return string.IsNullOrEmpty(card.cardName) ? card.characterName.ToString() : card.cardName;
+            return UiText.CardDisplayName(card);
         }
 
         private void CloseMascotPicker()

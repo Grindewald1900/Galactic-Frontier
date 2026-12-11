@@ -309,7 +309,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     continue;
                 if (!seen.Add(card.characterName))
                     continue;
-                names.Add(card.characterName.ToString());
+                names.Add(UiText.CharacterDisplayName(card.characterName));
             }
 
             names.Sort(string.CompareOrdinal);
