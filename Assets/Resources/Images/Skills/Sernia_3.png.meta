@@ -134,7 +134,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Sernia_3_0: -5064581130344732287
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

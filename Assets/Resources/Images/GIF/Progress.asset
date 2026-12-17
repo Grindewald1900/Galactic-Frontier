@@ -20,7 +20,7 @@ MonoBehaviour:
   - DelayInMs: 40
     Sprite: {fileID: 21300000, guid: 4bb31c75f3f2d6c469b406d5499948af, type: 3}
   - DelayInMs: 40
-    Sprite: {fileID: 21300000, guid: 14991f2a4b87ca44f8d52ede6bd9eb8d, type: 3}
+    Sprite: {fileID: 6569638860588966713, guid: 14991f2a4b87ca44f8d52ede6bd9eb8d, type: 3}
   - DelayInMs: 40
     Sprite: {fileID: 21300000, guid: 182560f10543a0242b87785c88ee87b5, type: 3}
   - DelayInMs: 40
