@@ -108,4 +108,5 @@ namespace Assets.Resources.Scripts.World.Domain
         public const string FarmLootItemName = "seed_scrap";
         public const int FarmLootQuantity = 2;
     }
+
 }

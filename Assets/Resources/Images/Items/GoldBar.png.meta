@@ -184,7 +184,10 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      GoldBar_0: 8479311819752980968
+      GoldBar_1: -8807338709167917138
+      GoldBar_2: -6286235386091703405
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

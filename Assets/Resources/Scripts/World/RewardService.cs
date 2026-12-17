@@ -19,6 +19,8 @@ namespace Assets.Resources.Scripts.World
             public int ItemsGranted;
             public int ItemsPending;
             public string Message = "";
+            public string EquipmentDropId = "";
+            public string BlueprintFragmentId = "";
         }
 
         public static GrantResult GrantForRegionVictory(string regionId, bool wasFirstClear)
@@ -33,24 +35,55 @@ namespace Assets.Resources.Scripts.World
                 return new GrantResult { Success = false, Message = "Unknown region." };
 
             if (victory != null && victory.WasFirstClear)
-                return GrantTable(cfg.firstClearRewardId, preferPending: false);
+                return AddEncounterDrop(GrantTable(cfg.firstClearRewardId, preferPending: false), victory, 101);
 
             if (victory != null && victory.WasStageFirstClear && !string.IsNullOrEmpty(victory.StageRewardTableId))
-                return GrantTable(victory.StageRewardTableId, preferPending: false);
+                return AddEncounterDrop(GrantTable(victory.StageRewardTableId, preferPending: false), victory, 103);
 
             if (WorldService.IsLoaded && WorldRules.IsRegionBeaconRestored(WorldService.State, regionId))
-                return GrantTable(cfg.repeatClearRewardId, preferPending: false);
+                return AddEncounterDrop(GrantTable(cfg.repeatClearRewardId, preferPending: false), victory, 107);
 
             return new GrantResult { Success = true, Message = "No campaign reward." };
         }
 
         public static GrantResult GrantForFarmCycle(string regionId)
+            => GrantForFarmCycle(regionId, Environment.TickCount);
+
+        public static GrantResult GrantForFarmCycle(string regionId, int seed)
         {
             var cfg = RegionCatalog.Get(regionId);
             if (cfg == null)
                 return new GrantResult { Success = false, Message = "Unknown region." };
 
-            return GrantTable(cfg.farmRewardId, preferPending: false);
+            var result = GrantTable(cfg.farmRewardId, preferPending: false);
+            var drop = EquipmentV2Service.GrantIdleCycle(seed);
+            return AddDrop(result, drop);
+        }
+
+        private static GrantResult AddEncounterDrop(GrantResult result, WorldCommandResult victory, int salt)
+        {
+            if (victory == null || string.IsNullOrEmpty(victory.EncounterId)) return result;
+            var stage = EnemyTierRules.InferStageType(EncounterCatalog.Get(victory.EncounterId));
+            var seed = unchecked(victory.EncounterId.GetHashCode() ^ salt ^ Environment.TickCount);
+            var drop = stage == BattleStageType.Boss
+                ? EquipmentV2Service.GrantBoss(victory.EncounterId, seed)
+                : stage == BattleStageType.Elite
+                    ? EquipmentV2Service.GrantElite(victory.EncounterId, seed)
+                    : null;
+            return AddDrop(result, drop);
+        }
+
+        private static GrantResult AddDrop(GrantResult result, EquipmentV2Service.DropGrant drop)
+        {
+            if (result == null || drop == null || !drop.HasAny) return result;
+            result.EquipmentDropId = drop.EquipmentId;
+            result.BlueprintFragmentId = drop.FragmentId;
+            result.ItemsGranted++;
+            var feedback = Assets.Resources.Scripts.UI.Nexus.UiText.EquipmentDropFeedback(drop.Summary);
+            result.Message = string.IsNullOrEmpty(result.Message)
+                ? feedback
+                : result.Message + " " + feedback;
+            return result;
         }
 
         public static GrantResult GrantTable(string tableId, bool preferPending, int? seed = null)

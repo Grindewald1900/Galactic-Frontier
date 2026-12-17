@@ -214,6 +214,43 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 requiredLineTier = 3
             });
 
+            // Early refined mats — close source gaps for alloy / parts
+            Add(new RecipeDef
+            {
+                recipeId = "rcp_stamp_alloy",
+                chainId = "chain_metal",
+                displayNameEn = "Stamp Alloy Plate",
+                displayNameZh = "冲压合金板",
+                kind = RecipeKind.Process,
+                inputs = new[]
+                {
+                    new RecipeInput { itemDefId = "mat_iron_ore", quantity = 2, minQuality = 1 },
+                    new RecipeInput { itemDefId = "mat_scrap", quantity = 2, minQuality = 1 }
+                },
+                outputDefId = "mat_alloy_plate",
+                outputQty = 1,
+                facilityModuleId = "mod_armor",
+                cycleSeconds = 30,
+                requiredLineTier = 1
+            });
+            Add(new RecipeDef
+            {
+                recipeId = "rcp_salvage_parts",
+                chainId = "chain_metal",
+                displayNameEn = "Salvage Repair Parts",
+                displayNameZh = "拆解维修零件",
+                kind = RecipeKind.Process,
+                inputs = new[]
+                {
+                    new RecipeInput { itemDefId = "mat_scrap", quantity = 4, minQuality = 1 }
+                },
+                outputDefId = "mat_repair_parts",
+                outputQty = 1,
+                facilityModuleId = "mod_armor",
+                cycleSeconds = 20,
+                requiredLineTier = 1
+            });
+
             // Repair kit from scrap + parts
             Add(new RecipeDef
             {
@@ -232,6 +269,29 @@ namespace Assets.Resources.Scripts.Economy.Domain
                 facilityModuleId = "mod_armor",
                 cycleSeconds = 45,
                 requiredLineTier = 1
+            });
+
+            // Plasma blade — craft sink for coil + alloy (was orphan combat tip)
+            Add(new RecipeDef
+            {
+                recipeId = "rcp_make_plasma_blade",
+                chainId = "chain_energy",
+                displayNameEn = "Forge Plasma Blade",
+                displayNameZh = "锻造等离子刃",
+                kind = RecipeKind.Manufacture,
+                inputs = new[]
+                {
+                    new RecipeInput { itemDefId = "int_reactor_coil", quantity = 1, minQuality = 1 },
+                    new RecipeInput { itemDefId = "mat_alloy_plate", quantity = 1, minQuality = 1 }
+                },
+                outputDefId = "eq_plasma_blade",
+                outputQty = 1,
+                outputIsEquipment = true,
+                facilityModuleId = "mod_reactor",
+                cycleSeconds = 120,
+                requiredProfession = ProfessionSkill.Craft,
+                requiredSkillLevel = 5,
+                requiredLineTier = 2
             });
         }
 

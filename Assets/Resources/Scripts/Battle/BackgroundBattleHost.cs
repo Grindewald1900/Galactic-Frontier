@@ -5,6 +5,8 @@ using Assets.Resources.Scripts.Battle.Domain;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Deck;
 using Assets.Resources.Scripts.Deck.Domain;
+using Assets.Resources.Scripts.Economy;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Main;
 using Assets.Resources.Scripts.Progression;
@@ -254,14 +256,17 @@ namespace Assets.Resources.Scripts.Battle
                 if (actor.entity == null || target.entity == null)
                     continue;
 
+                var items = ItemFactory.ToStacks(ProductionService.GetLocalItems());
+                var atkGear = EquipmentCombatRules.ForCard(actor.entity.id, items);
+                var defGear = EquipmentCombatRules.ForCard(target.entity.id, items);
                 var roll = CombatMath.ResolveAttack(
-                    actor.entity.Accuracy,
-                    target.entity.Dodge,
-                    actor.entity.Critical,
-                    actor.entity.CriticalDamage,
-                    actor.entity.GetBattleAttack(),
-                    target.entity.GetBattleDefense(),
-                    target.entity.DamageReduction,
+                    actor.entity.Accuracy + atkGear.accuracy,
+                    target.entity.Dodge + defGear.dodge,
+                    actor.entity.Critical + atkGear.critical,
+                    actor.entity.CriticalDamage + atkGear.criticalDamage,
+                    actor.entity.GetBattleAttack() + atkGear.attack,
+                    target.entity.GetBattleDefense() + defGear.defense,
+                    target.entity.DamageReduction + defGear.damageReduction,
                     multiplier,
                     rng);
                 if (roll.Hit)
@@ -484,7 +489,7 @@ namespace Assets.Resources.Scripts.Battle
                 {
                     ProgressionService.BeginGrant();
                     if (farmCombatLeft > 0f)
-                        ProgressionService.GrantCombatToParty(members, null, farmCombatLeft);
+                        ProgressionService.GrantCombatToParty(members, null, farmCombatLeft, regionId);
                     if (farmCmdLeft > 0f)
                         ProgressionService.GrantCommander(farmCmdLeft);
                     ProgressionService.EndGrant(presentUi: false);
@@ -515,7 +520,7 @@ namespace Assets.Resources.Scripts.Battle
                 {
                     ProgressionService.BeginGrant();
                     if (combatLeft > 0f)
-                        ProgressionService.GrantCombatToParty(members, null, combatLeft);
+                        ProgressionService.GrantCombatToParty(members, null, combatLeft, regionId);
                     if (cmdLeft > 0f)
                         ProgressionService.GrantCommander(cmdLeft);
                     ProgressionService.EndGrant(presentUi: false);

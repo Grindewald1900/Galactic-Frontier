@@ -51,9 +51,15 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
 
             Redraw();
+            GfUiScreenMotion.PlayPanelEnter(root);
+            if (gridContent != null)
+                GfUiScreenMotion.StaggerChildren(gridContent, 16);
 
             if (claimedLines != null && claimedLines.Count > 0)
+            {
                 RewardPopup.Show(UiText.RewardTitle, claimedLines);
+                GfUiVfx.PlayResourceGain(root, new Vector3(0f, 80f, 0f));
+            }
         }
 
         /// <summary>Updates item cards only so filter buttons do not flicker.</summary>
@@ -116,6 +122,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             Tab(168f, 80f, "type-eq", typeTab == 1, UiText.InventoryTabEquipment, () => SetType(1));
             Tab(308f, 80f, "type-mat", typeTab == 2, UiText.InventoryTabMaterial, () => SetType(2));
             Tab(448f, 80f, "type-con", typeTab == 3, UiText.InventoryTabConsumable, () => SetType(3));
+            Tab(588f, 80f, "type-outfit", typeTab == 4, UiText.InventoryTabOutfit, () => SetType(4));
         }
 
         private void DrawQualityTabs()
@@ -203,10 +210,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var image = box.GetComponent<Image>();
             image.raycastTarget = true;
 
-            var sprite = ImageUtil.GetSpriteByName(ImageUtil.itemImagePath, iconName ?? "Steel");
+            var sprite = PlaceholderIcons.ItemSprite(iconName ?? "Steel");
             NexusUiFactory.CreateIcon(
                 box.transform, "Icon", sprite,
-                new Vector2(12f, 18f), new Vector2(60f, 60f), Color.white);
+                new Vector2(12f, 18f), new Vector2(NexusTheme.IconLg, NexusTheme.IconLg), Color.white);
 
             NexusUiFactory.CreateText(
                 box.transform, "Name", name ?? "",
@@ -220,6 +227,45 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var tip = box.AddComponent<ItemTooltipAnchor>();
             tip.Def = def;
             tip.Entity = item;
+
+            if (def != null && def.itemDefId == ConsumableRules.FieldRationDefId)
+            {
+                NexusUiFactory.CreateButton(
+                    box.transform, "UseRation", UiText.T("Use", "使用"),
+                    new Vector2(240f, 52f), new Vector2(88f, 28f),
+                    () =>
+                    {
+                        var result = ConsumableService.TryUseFieldRation(1);
+                        if (!result.Success)
+                            Debug.LogWarning("[RATION] " + result.Message);
+                        else
+                            Debug.Log("[RATION] " + result.Message);
+                        AppShell.RequestScreen(AppScreen.Inventory);
+                    },
+                    NexusTheme.Gold, NexusTheme.Background, 11f);
+            }
+
+            if (def != null && def.category == ItemCategory.Outfit)
+            {
+                NexusUiFactory.CreateButton(
+                    box.transform, "UseOutfit", UiText.OutfitUse,
+                    new Vector2(176f, 50f), new Vector2(78f, 28f),
+                    () =>
+                    {
+                        OutfitService.TryUseOutfitItem(def.itemDefId);
+                        AppShell.RequestScreen(AppScreen.Inventory);
+                    },
+                    NexusTheme.Gold, NexusTheme.Background, 10f);
+                NexusUiFactory.CreateButton(
+                    box.transform, "DismantleOutfit", UiText.OutfitDismantle,
+                    new Vector2(258f, 50f), new Vector2(72f, 28f),
+                    () =>
+                    {
+                        OutfitService.TryDismantleOutfitItem(def.itemDefId);
+                        AppShell.RequestScreen(AppScreen.Inventory);
+                    },
+                    NexusTheme.SurfaceRaised, NexusTheme.Text, 10f);
+            }
         }
 
         private List<ItemEntity> VisibleItems()
@@ -239,6 +285,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     continue;
                 if (typeTab == 3 && item.itemType != ItemType.Food
                     && category != ItemCategory.Consumable)
+                    continue;
+                if (typeTab == 4 && category != ItemCategory.Outfit)
                     continue;
                 if (qualityTab >= 1 && item.quality != qualityTab) continue;
                 list.Add(item);

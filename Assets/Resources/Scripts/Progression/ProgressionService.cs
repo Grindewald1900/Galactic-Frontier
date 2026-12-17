@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Assets.Resources.Scripts.Battle;
 using Assets.Resources.Scripts.Cards;
-using Assets.Resources.Scripts.ChapterQuest;
 using Assets.Resources.Scripts.Deck;
 using Assets.Resources.Scripts.Deck.Domain;
 using Assets.Resources.Scripts.Economy;
@@ -9,6 +9,8 @@ using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Market;
 using Assets.Resources.Scripts.Progression.Domain;
+using Assets.Resources.Scripts.Quest;
+using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.UI.Nexus;
 using Assets.Resources.Scripts.Unlock;
 using Assets.Resources.Scripts.Utils;
@@ -53,6 +55,7 @@ namespace Assets.Resources.Scripts.Progression
             GrantCommander(0f);
             CardEntity.EndBatchPersist(true);
             SaveCommander();
+            EquipmentV2Service.Save();
             if (LastLog != null && LastLog.CommanderLeveled)
             {
                 RefreshDeckScaleUnlocks();
@@ -70,7 +73,14 @@ namespace Assets.Resources.Scripts.Progression
 
         public static void GrantCombatToParty(IList<CardEntity> members, IList<bool> knockedOut, float baseXp)
         {
+            GrantCombatToParty(members, knockedOut, baseXp, null);
+        }
+
+        public static void GrantCombatToParty(
+            IList<CardEntity> members, IList<bool> knockedOut, float baseXp, string regionId)
+        {
             if (members == null || baseXp <= 0f) return;
+            baseXp *= ProgressionRules.RegionXpMultiplier(regionId);
             for (var i = 0; i < members.Count; i++)
             {
                 var card = members[i];
@@ -127,17 +137,6 @@ namespace Assets.Resources.Scripts.Progression
             {
                 LastLog.NotesEn.Add($"Commander Lv.{before} → Lv.{state.Level}");
                 LastLog.NotesZh.Add($"舰长 Lv.{before} → Lv.{state.Level}");
-            }
-        }
-
-        public static void GrantIdleCombat(IList<CardEntity> allCards, HashSet<string> busyIds, float baselineXp)
-        {
-            if (allCards == null || baselineXp <= 0f) return;
-            foreach (var card in allCards)
-            {
-                if (card == null) continue;
-                if (busyIds != null && busyIds.Contains(card.id)) continue;
-                ApplyCombat(card, baselineXp * ProgressionRules.IdleCombatShare);
             }
         }
 
@@ -266,11 +265,7 @@ namespace Assets.Resources.Scripts.Progression
                 return EconomyCommandResult.Fail(err);
             }
 
-            card.EnergyRank = cost.To;
-            card.DumpStoredCombatXp();
-            card.DumpStoredProfessionXp();
-            card.EnsureProgressionDefaults();
-            card.RefreshBaseAttributes();
+            card.ApplyRankAscension(cost.To);
             card.NotifyRankAscended();
             DataUtil.Instance?.SaveCardData(CardListManager.Instance?.cardEntities);
             NexusSnackbar.Show(UiText.EnergyRankAscended(card.cardName, cost.To.ToString()));
@@ -284,11 +279,27 @@ namespace Assets.Resources.Scripts.Progression
             ShipService.EnsureReady();
             var commander = Math.Max(1, DataUtil.Instance?.currentPlayer?.level ?? 1);
             var ship = ShipService.State != null ? Math.Max(1, ShipService.State.level) : 1;
-            var chapter1 = ChapterQuestService.IsChapterComplete;
+            // Chapter clears track story Claim ids (not legacy chapterComplete, which waits for all Story).
+            QuestService.EnsureLoaded();
+            bool chapter1, chapter2, chapter3;
+            if (QuestService.UseV2)
+            {
+                var v2 = QuestServiceV2.State;
+                chapter1 = LegacyQuestBridge.IsLegacyClaimed(v2, QuestIds.ChOpenTheLock);
+                chapter2 = LegacyQuestBridge.IsLegacyClaimed(v2, QuestIds.ChLineOnline);
+                chapter3 = LegacyQuestBridge.IsLegacyClaimed(v2, QuestIds.ChSecondSignal);
+            }
+            else
+            {
+                var qs = QuestService.State;
+                chapter1 = QuestRules.IsClaimed(qs, QuestIds.ChOpenTheLock);
+                chapter2 = QuestRules.IsClaimed(qs, QuestIds.ChLineOnline);
+                chapter3 = QuestRules.IsClaimed(qs, QuestIds.ChSecondSignal);
+            }
             var dispatch = ShipService.GetModuleLevel("mod_command");
             var auto = ShipService.GetModuleLevel("mod_automation");
-            var slots = DeckUnlockTable.ComputeUnlockedSlots(commander, ship, chapter1, false, dispatch);
-            var parallel = DeckUnlockTable.ComputeMaxParallel(commander, ship, false, auto);
+            var slots = DeckUnlockTable.ComputeUnlockedSlots(commander, ship, chapter1, chapter2, dispatch);
+            var parallel = DeckUnlockTable.ComputeMaxParallel(commander, ship, chapter3, auto);
             var changed = false;
             if (slots > DeckService.State.unlockedDeckSlots)
             {
@@ -353,6 +364,9 @@ namespace Assets.Resources.Scripts.Progression
             var before = card.Level;
             var atCapBefore = card.Level >= ProgressionRules.CombatCap(card.EnergyRank);
             card.AddExperience(amount);
+            EquipmentV2Service.EnsureLoaded();
+            EquipmentXpHook.NotifyCardCombatXp(card.id, amount);
+            RefreshActiveBattleSnapshot(card);
             if (LastLog == null) return;
             if (card.Level > before)
             {
@@ -363,6 +377,25 @@ namespace Assets.Resources.Scripts.Progression
             {
                 LastLog.NotesEn.Add($"{card.cardName} combat cap {card.Level} — stored XP {card.storedCombatXp:0}");
                 LastLog.NotesZh.Add($"{card.cardName} 战斗等级已达上限 {card.Level}，已储存经验 {card.storedCombatXp:0}");
+            }
+        }
+
+        private static void RefreshActiveBattleSnapshot(CardEntity persistent)
+        {
+            if (persistent == null || !LiveBattleSession.Active || LiveBattleSession.Players == null)
+                return;
+
+            foreach (var state in LiveBattleSession.Players)
+            {
+                if (state?.entity == null) continue;
+                if (!string.IsNullOrEmpty(persistent.id)
+                    ? state.cardId != persistent.id
+                    : state.entity.id != persistent.id)
+                    continue;
+                state.entity.ApplyProgressionFrom(persistent);
+                state.maxHp = state.entity.Health;
+                if (state.currentHp > state.maxHp)
+                    state.currentHp = state.maxHp;
             }
         }
 

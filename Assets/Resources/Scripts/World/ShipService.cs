@@ -1,4 +1,5 @@
 using System;
+using Assets.Resources.Scripts.Economy;
 using Assets.Resources.Scripts.Utils;
 using Assets.Resources.Scripts.World.Domain;
 
@@ -111,12 +112,39 @@ namespace Assets.Resources.Scripts.World
             var next = current + 1;
             var scrap = ShipRules.ScrapCostForModule(moduleId, next);
             var credit = ShipRules.CreditCostForModule(moduleId, next);
+            var shards = ShipRules.NavShardCostForModule(next);
             if (!TryPay(scrap, credit, out var payError))
                 return WorldCommandResult.Fail(payError);
+            if (shards > 0
+                && !Economy.ProductionService.TryConsumeLocal(
+                    Economy.Domain.EconomyConstants.NavShardDefId, shards, 1))
+            {
+                // Refund scrap/credits if shard pay fails.
+                if (scrap > 0)
+                    Economy.ProductionService.TryAddLocal(
+                        ItemFactory.FromDef(Economy.Domain.EconomyConstants.ScrapDefId, scrap));
+                if (credit > 0)
+                    Market.CurrencyService.AddCredits(credit);
+                return WorldCommandResult.Fail($"Need {shards} nav shards.");
+            }
 
             var result = ShipRules.TryUpgradeModule(State, moduleId);
+            if (result != null && result.Success
+                && Assets.Resources.Scripts.Quest.QuestRules.ShipModuleLevelSum()
+                    >= Assets.Resources.Scripts.Quest.Domain.QuestTuning.MidModuleLevelTarget)
+            {
+                Assets.Resources.Scripts.Quest.QuestService.NotifyMidModulesPushed();
+                if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                    Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                        Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainShip);
+            }
             if (result.Success)
+            {
+                if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                    Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                        Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainShip);
                 Save();
+            }
             return result;
         }
 
@@ -141,9 +169,14 @@ namespace Assets.Resources.Scripts.World
             EnsureReady();
             if (ShipModuleCatalog.Get(moduleId) == null) return false;
             var next = GetModuleLevel(moduleId) + 1;
-            return CanAfford(
-                ShipRules.ScrapCostForModule(moduleId, next),
-                ShipRules.CreditCostForModule(moduleId, next));
+            if (!CanAfford(
+                    ShipRules.ScrapCostForModule(moduleId, next),
+                    ShipRules.CreditCostForModule(moduleId, next)))
+                return false;
+            int shards = ShipRules.NavShardCostForModule(next);
+            return shards <= 0
+                || Economy.ProductionService.CountLocal(
+                    Economy.Domain.EconomyConstants.NavShardDefId, 1) >= shards;
         }
 
         public static int CountScrap() =>

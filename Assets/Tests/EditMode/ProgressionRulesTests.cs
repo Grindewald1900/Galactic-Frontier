@@ -15,22 +15,22 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
-        public void CombatXp_BanksWhenAtCap()
+        public void CombatXp_BanksWhenAtMaxRankCap()
         {
             var state = new CombatXpState
             {
-                Level = ProgressionRules.MaxCombatLevel,
-                ExpToNext = ProgressionRules.CombatExpToNext(ProgressionRules.MaxCombatLevel)
+                Level = ProgressionRules.CombatCap(EnergyRank.S),
+                ExpToNext = ProgressionRules.CombatExpToNext(ProgressionRules.CombatCap(EnergyRank.S))
             };
             state = ProgressionRules.ApplyCombatXp(state, EnergyRank.S, 250f);
-            Assert.AreEqual(ProgressionRules.MaxCombatLevel, state.Level);
-            Assert.AreEqual(0f, state.StoredXp);
-            Assert.Greater(state.CurrentXp, 0f);
+            Assert.AreEqual(ProgressionRules.CombatCap(EnergyRank.S), state.Level);
+            Assert.AreEqual(250f, state.StoredXp);
+            Assert.AreEqual(0f, state.CurrentXp);
             Assert.IsTrue(state.AtCap);
         }
 
         [Test]
-        public void CombatXp_OverflowLevelsPastEnergyRankCap()
+        public void RankCap_StopsAtCombatCap()
         {
             var state = new CombatXpState
             {
@@ -38,13 +38,28 @@ namespace GalacticFrontier.Tests.EditMode
                 CurrentXp = 5000f,
                 ExpToNext = ProgressionRules.CombatExpToNext(10)
             };
-            state = ProgressionRules.ApplyCombatXp(state, EnergyRank.F, 0f);
-            Assert.Greater(state.Level, 10);
-            Assert.Less(state.CurrentXp, ProgressionRules.CombatExpToNext(state.Level));
+            state = ProgressionRules.ApplyCombatXp(state, EnergyRank.F, 5000f);
+            Assert.AreEqual(ProgressionRules.CombatCap(EnergyRank.F), state.Level);
+            Assert.AreEqual(0f, state.CurrentXp);
+            Assert.Greater(state.StoredXp, 0f);
+            Assert.IsTrue(state.AtCap);
         }
 
         [Test]
-        public void CombatXp_DumpsStoredOnAscend()
+        public void RankCap_StoresOverflow()
+        {
+            var combat = ProgressionRules.ApplyCombatXp(
+                new CombatXpState { Level = 10 }, EnergyRank.F, 500f);
+            var skill = ProgressionRules.ApplyProfessionXp(
+                new ProfessionXpState { Level = 5 }, EnergyRank.F, 500f);
+            Assert.AreEqual(10, combat.Level);
+            Assert.Greater(combat.StoredXp, 0f);
+            Assert.AreEqual(5, skill.Level);
+            Assert.Greater(skill.StoredXp, 0f);
+        }
+
+        [Test]
+        public void Ascend_ReleasesStoredXp()
         {
             var state = new CombatXpState
             {
@@ -56,6 +71,59 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.Greater(state.Level, 10);
             Assert.LessOrEqual(state.Level, 20);
             Assert.Greater(state.LevelsGained, 0);
+        }
+
+        [Test]
+        public void XpCurve_Monotonic_NoJumpAt41()
+        {
+            var previous = 0f;
+            for (var level = 1; level <= 100; level++)
+            {
+                var next = ProgressionRules.CombatExpToNext(level);
+                Assert.Greater(next, previous, $"curve stopped increasing at Lv{level}");
+                previous = next;
+            }
+
+            Assert.AreEqual(28840f, ProgressionRules.CombatExpToNext(39));
+            Assert.AreEqual(30830f, ProgressionRules.CombatExpToNext(40));
+            Assert.AreEqual(32940f, ProgressionRules.CombatExpToNext(41));
+            Assert.AreEqual(35160f, ProgressionRules.CombatExpToNext(42));
+            Assert.AreEqual(37500f, ProgressionRules.CombatExpToNext(43));
+        }
+
+        [Test]
+        public void XpCurve_CumulativeMatchesSpec()
+        {
+            var expected = new[]
+            {
+                new[] { 5, 840 }, new[] { 10, 5710 }, new[] { 15, 17690 },
+                new[] { 20, 40410 }, new[] { 42, 415920 }, new[] { 50, 770200 },
+                new[] { 100, 14414800 }
+            };
+            foreach (var pair in expected)
+            {
+                var total = 0f;
+                for (var level = 1; level < pair[0]; level++)
+                    total += ProgressionRules.CombatExpToNext(level);
+                Assert.AreEqual(pair[1], total, pair[1] * 0.01f, $"cumulative mismatch at Lv{pair[0]}");
+            }
+        }
+
+        [Test]
+        public void RegionXpMultiplier_AppliesToFarmAndMain()
+        {
+            Assert.AreEqual(1.0f, ProgressionRules.RegionXpMultiplier("sec01_outer_belt"));
+            Assert.AreEqual(1.3f, ProgressionRules.RegionXpMultiplier("sec01_mining_spur"));
+            Assert.AreEqual(1.6f, ProgressionRules.RegionXpMultiplier("sec01_convoy_lane"));
+            Assert.AreEqual(2.0f, ProgressionRules.RegionXpMultiplier("sec01_quantum_rift"));
+            Assert.AreEqual(2.5f, ProgressionRules.RegionXpMultiplier("sec01_abyssal_edge"));
+            Assert.AreEqual(3.0f, ProgressionRules.RegionXpMultiplier("sec01_frontier_boss"));
+        }
+
+        [Test]
+        public void IdleCards_GetNoXp()
+        {
+            Assert.AreEqual(0f, ProgressionRules.IdleCombatShare);
         }
 
         [Test]

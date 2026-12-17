@@ -1,5 +1,7 @@
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.CharacterPanel;
+using Assets.Resources.Scripts.Economy.Domain;
+using Assets.Resources.Scripts.UI.Nexus;
 using Assets.Resources.Scripts.World.Domain;
 using UnityEngine;
 
@@ -49,6 +51,7 @@ namespace Assets.Resources.Scripts.Battle
                 card.baseColorImage.color = tint;
             if (card.healthBar != null)
                 card.healthBar.fillAmount = 1f;
+            BattleCardReadability.RefreshHp(card);
 
             Debug.Log(
                 $"[BOSS PHASE] {profile.profileId} {current + 1}->{nextIndex + 1} " +
@@ -63,6 +66,11 @@ namespace Assets.Resources.Scripts.Battle
 
             if (BattleInfo.Instance != null && !BattleInfo.Instance.isBattleInfoActive)
                 BattleInfo.Instance.PlayBattleInfoAnimation(next.displayNameEn);
+
+            // Boss phase change = warning flash (feel-pass vocabulary).
+            card.PlayBossWarning();
+            GfUiVfx.PlayFeedbackBurst(card.transform.parent, card.RestLocalPosition,
+                UiFeedbackRules.Kind.BossWarning);
 
             return true;
         }

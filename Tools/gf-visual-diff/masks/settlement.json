@@ -1,0 +1,7 @@
+{
+  "screen": "settlement",
+  "description": "Battle report — ignore reward particle flashes if any.",
+  "threshold": 0.1,
+  "maxDiffPercent": 1.5,
+  "ignoreRects": []
+}

@@ -1,0 +1,6 @@
+[
+  {"key": "card_attack", "subject": "attack archetype warrior with pulse rifle upper half, dark navy lower half empty for card text, gold cyan accents", "seed": 46001, "engine": "illustrious"},
+  {"key": "card_defense", "subject": "defense archetype armored guard with shield vest upper half, dark navy lower half empty for card text", "seed": 46002, "engine": "illustrious"},
+  {"key": "card_skill", "subject": "skill archetype magician caster with energy glyphs upper half, dark navy lower half empty for card text, cyan glow", "seed": 46003, "engine": "illustrious"},
+  {"key": "card_tech", "subject": "tech archetype mechanician engineer with coil tools upper half, dark navy lower half empty for card text, gold accents", "seed": 46004, "engine": "illustrious"}
+]

@@ -1,0 +1,455 @@
+{
+  "version": 1,
+  "note": "Mirror of EquipmentV2Catalog.cs (spec 31 §8.6). C# catalog is authoritative until a loader is wired.",
+  "items": [
+    {
+      "itemDefId": "eq_pulse_rifle",
+      "category": "Equipment",
+      "equipSlot": "Weapon",
+      "weaponClass": "rifle",
+      "archetypeAffinity": [
+        "Assassin",
+        "Mechanician"
+      ],
+      "baseStats": {
+        "attack": 4
+      },
+      "rarityRange": [
+        "TierE",
+        "TierC"
+      ],
+      "blueprintId": "bp_pulse_rifle",
+      "ascensionTableId": "asc_rifle",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_plasma_blade",
+      "category": "Equipment",
+      "equipSlot": "Weapon",
+      "weaponClass": "blade",
+      "archetypeAffinity": [
+        "Assassin",
+        "Warrior"
+      ],
+      "baseStats": {
+        "attack": 5
+      },
+      "rarityRange": [
+        "TierE",
+        "TierC"
+      ],
+      "blueprintId": "bp_plasma_blade",
+      "ascensionTableId": "asc_blade",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_composite_armor",
+      "category": "Equipment",
+      "equipSlot": "Armor",
+      "weaponClass": "",
+      "archetypeAffinity": [],
+      "baseStats": {
+        "defense": 4
+      },
+      "rarityRange": [
+        "TierE",
+        "TierC"
+      ],
+      "blueprintId": "bp_composite_armor",
+      "ascensionTableId": "asc_gear",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_shield_vest",
+      "category": "Equipment",
+      "equipSlot": "Armor",
+      "weaponClass": "",
+      "archetypeAffinity": [],
+      "baseStats": {
+        "defense": 3
+      },
+      "rarityRange": [
+        "TierE",
+        "TierC"
+      ],
+      "blueprintId": "bp_shield_vest",
+      "ascensionTableId": "asc_gear",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_scope",
+      "category": "Equipment",
+      "equipSlot": "Accessory",
+      "weaponClass": "",
+      "archetypeAffinity": [],
+      "baseStats": {
+        "accuracy": 0.06
+      },
+      "rarityRange": [
+        "TierE",
+        "TierC"
+      ],
+      "blueprintId": "bp_scope",
+      "ascensionTableId": "asc_gear",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_energy_pack",
+      "category": "Equipment",
+      "equipSlot": "Accessory",
+      "weaponClass": "",
+      "archetypeAffinity": [],
+      "baseStats": {
+        "accuracy": 0.02
+      },
+      "rarityRange": [
+        "TierE",
+        "TierC"
+      ],
+      "blueprintId": "bp_energy_pack",
+      "ascensionTableId": "asc_gear",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_synth_cloak",
+      "category": "Equipment",
+      "equipSlot": "Accessory",
+      "weaponClass": "",
+      "archetypeAffinity": [],
+      "baseStats": {
+        "dodge": 0.05
+      },
+      "rarityRange": [
+        "TierE",
+        "TierC"
+      ],
+      "blueprintId": "bp_synth_cloak",
+      "ascensionTableId": "asc_gear",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_gather_drill",
+      "category": "Equipment",
+      "equipSlot": "Tool",
+      "weaponClass": "",
+      "archetypeAffinity": [],
+      "baseStats": {
+        "gatherCycleCut": 0.15
+      },
+      "rarityRange": [
+        "TierE",
+        "TierE"
+      ],
+      "blueprintId": "",
+      "ascensionTableId": "asc_gear",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_rail_rifle",
+      "category": "Equipment",
+      "equipSlot": "Weapon",
+      "weaponClass": "rifle",
+      "archetypeAffinity": [
+        "Assassin",
+        "Mechanician"
+      ],
+      "baseStats": {
+        "attack": 6,
+        "accuracy": 0.01
+      },
+      "rarityRange": [
+        "TierC",
+        "TierA"
+      ],
+      "blueprintId": "bp_rail_rifle",
+      "ascensionTableId": "asc_rifle",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_arc_focus",
+      "category": "Equipment",
+      "equipSlot": "Weapon",
+      "weaponClass": "focus",
+      "archetypeAffinity": [
+        "Magician"
+      ],
+      "baseStats": {
+        "attack": 6
+      },
+      "rarityRange": [
+        "TierE",
+        "TierB"
+      ],
+      "blueprintId": "bp_arc_focus",
+      "ascensionTableId": "asc_rifle",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_vial_launcher",
+      "category": "Equipment",
+      "equipSlot": "Weapon",
+      "weaponClass": "launcher",
+      "archetypeAffinity": [
+        "Potioneer"
+      ],
+      "baseStats": {
+        "attack": 6
+      },
+      "rarityRange": [
+        "TierE",
+        "TierB"
+      ],
+      "blueprintId": "bp_vial_launcher",
+      "ascensionTableId": "asc_rifle",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_grav_hammer",
+      "category": "Equipment",
+      "equipSlot": "Weapon",
+      "weaponClass": "hammer",
+      "archetypeAffinity": [
+        "Warrior",
+        "Monster"
+      ],
+      "baseStats": {
+        "attack": 6
+      },
+      "rarityRange": [
+        "TierE",
+        "TierB"
+      ],
+      "blueprintId": "bp_grav_hammer",
+      "ascensionTableId": "asc_rifle",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_plated_suit",
+      "category": "Equipment",
+      "equipSlot": "Armor",
+      "weaponClass": "",
+      "archetypeAffinity": [],
+      "baseStats": {
+        "defense": 6,
+        "hp": 40
+      },
+      "rarityRange": [
+        "TierE",
+        "TierB"
+      ],
+      "blueprintId": "bp_plated_suit",
+      "ascensionTableId": "asc_gear",
+      "baseMaxDurability": 100
+    },
+    {
+      "itemDefId": "eq_crit_chip",
+      "category": "Equipment",
+      "equipSlot": "Accessory",
+      "weaponClass": "",
+      "archetypeAffinity": [],
+      "baseStats": {
+        "critical": 0.02,
+        "accuracy": 0.02
+      },
+      "rarityRange": [
+        "TierE",
+        "TierB"
+      ],
+      "blueprintId": "bp_crit_chip",
+      "ascensionTableId": "asc_gear",
+      "baseMaxDurability": 100
+    }
+  ],
+  "ascensionTables": [
+    {
+      "ascensionTableId": "asc_rifle",
+      "steps": [
+        {
+          "to": 1,
+          "levelCap": 20,
+          "items": [
+            [
+              "int_reactor_coil",
+              2
+            ],
+            [
+              "mat_alloy_plate",
+              5
+            ]
+          ],
+          "credits": 300,
+          "unlockNpcId": "npc_rivet"
+        },
+        {
+          "to": 2,
+          "levelCap": 35,
+          "items": [
+            [
+              "int_cobalt_cell",
+              4
+            ],
+            [
+              "mat_titanium_alloy",
+              4
+            ]
+          ],
+          "credits": 1200,
+          "unlockNpcId": "npc_cobalt_claw"
+        }
+      ]
+    },
+    {
+      "ascensionTableId": "asc_blade",
+      "steps": [
+        {
+          "to": 1,
+          "levelCap": 20,
+          "items": [
+            [
+              "int_reactor_coil",
+              2
+            ],
+            [
+              "mat_titanium_alloy",
+              2
+            ]
+          ],
+          "credits": 300,
+          "unlockNpcId": "npc_rivet"
+        },
+        {
+          "to": 2,
+          "levelCap": 35,
+          "items": [
+            [
+              "int_cobalt_cell",
+              3
+            ],
+            [
+              "int_edge_crystal",
+              2
+            ]
+          ],
+          "credits": 1200,
+          "unlockNpcId": "npc_cobalt_claw"
+        }
+      ]
+    },
+    {
+      "ascensionTableId": "asc_gear",
+      "steps": [
+        {
+          "to": 1,
+          "levelCap": 20,
+          "items": [
+            [
+              "int_weave_fiber",
+              2
+            ],
+            [
+              "mat_alloy_plate",
+              4
+            ]
+          ],
+          "credits": 240,
+          "unlockNpcId": "npc_rivet"
+        },
+        {
+          "to": 2,
+          "levelCap": 35,
+          "items": [
+            [
+              "int_cobalt_cell",
+              2
+            ],
+            [
+              "mat_titanium_alloy",
+              4
+            ]
+          ],
+          "credits": 960,
+          "unlockNpcId": "npc_cobalt_claw"
+        }
+      ]
+    }
+  ],
+  "blueprintRule": {
+    "fragmentItemId": "bpf_<blueprint suffix>",
+    "fragmentsToCombine": 10,
+    "recipeId": "rc_<itemDefId>"
+  },
+  "sources": [
+    {
+      "itemOrBlueprintId": "bpf_pulse_rifle",
+      "kind": "Drop",
+      "sourceRef": "idle_cycle",
+      "note": "5% fragment per idle cycle"
+    },
+    {
+      "itemOrBlueprintId": "eq_pulse_rifle",
+      "kind": "Drop",
+      "sourceRef": "idle_cycle",
+      "note": "1.5% equipment (E–C) per idle cycle"
+    },
+    {
+      "itemOrBlueprintId": "bp_rail_rifle",
+      "kind": "Quest",
+      "sourceRef": "weekly_blueprint",
+      "note": "weekly quest blueprint"
+    },
+    {
+      "itemOrBlueprintId": "eq_plated_suit",
+      "kind": "Quest",
+      "sourceRef": "ch1_outer_cleanup",
+      "note": "chapter key node"
+    },
+    {
+      "itemOrBlueprintId": "eq_shield_vest",
+      "kind": "NpcShop",
+      "sourceRef": "npc_starport_merchant",
+      "note": "E–D finished goods"
+    },
+    {
+      "itemOrBlueprintId": "bp_plated_suit",
+      "kind": "NpcShop",
+      "sourceRef": "npc_rivet",
+      "note": "unlocked by first ★1"
+    },
+    {
+      "itemOrBlueprintId": "bp_rail_rifle",
+      "kind": "NpcShop",
+      "sourceRef": "npc_cobalt_claw",
+      "note": "unlocked by first ★2"
+    },
+    {
+      "itemOrBlueprintId": "eq_rail_rifle",
+      "kind": "Craft",
+      "sourceRef": "rc_eq_rail_rifle",
+      "note": "needs bp_rail_rifle"
+    },
+    {
+      "itemOrBlueprintId": "int_cobalt_cell",
+      "kind": "NpcShop",
+      "sourceRef": "npc_cobalt_claw",
+      "note": "advanced material shelf"
+    },
+    {
+      "itemOrBlueprintId": "mat_titanium_alloy",
+      "kind": "NpcShop",
+      "sourceRef": "npc_cobalt_claw",
+      "note": "advanced material shelf"
+    },
+    {
+      "itemOrBlueprintId": "int_weave_fiber",
+      "kind": "NpcShop",
+      "sourceRef": "npc_rivet",
+      "note": "advanced material shelf"
+    },
+    {
+      "itemOrBlueprintId": "int_edge_crystal",
+      "kind": "NpcShop",
+      "sourceRef": "npc_cobalt_claw",
+      "note": "advanced material shelf"
+    }
+  ]
+}

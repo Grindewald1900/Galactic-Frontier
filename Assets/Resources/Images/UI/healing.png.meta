@@ -284,7 +284,14 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      healing_0: -9063044017300439947
+      healing_1: 804843365783187477
+      healing_2: -6603208057546089686
+      healing_3: 7039563964723723646
+      healing_4: -7979118014467320807
+      healing_5: 1639234019588900898
+      healing_6: 6662603368058493822
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66d70ce5351cb8a479981e2f92f216f6, type: 3}
+  m_Name: GfUiMotionTheme
+  m_EditorClassIdentifier: 
+  HoverLiftPixels: 18
+  HoverLiftSeconds: 0.14
+  HoverScale: 1.06
+  PlayFlightSeconds: 0.28
+  PlayFlightArcPixels: 48
+  HitShakeSeconds: 0.18
+  HitShakeStrength: 10
+  HitPulseScale: 1.08
+  HitPulseSeconds: 0.12
+  DamagePopSeconds: 0.55
+  DamagePopRisePixels: 36
+  DamagePopStartScale: 1.15
+  PanelEnterSeconds: 0.22
+  PanelEnterOffsetY: 24

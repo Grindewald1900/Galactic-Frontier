@@ -31,7 +31,9 @@ namespace Assets.Resources.Scripts.Deck.Domain
         Research = 6,
         Transit = 7,
         /// <summary>Shared industry fleet powering automated production lines (economy/15 §4.10).</summary>
-        Production = 8
+        Production = 8,
+        /// <summary>Farm a deck's active members while granting selected reserve cards 30% XP.</summary>
+        Train = 9
     }
 
     public enum CardOccupationState
@@ -43,6 +45,7 @@ namespace Assets.Resources.Scripts.Deck.Domain
         Processing = 4,
         Manufacturing = 5,
         Researching = 6,
-        InTransit = 7
+        InTransit = 7,
+        Training = 8
     }
 }

@@ -25,8 +25,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         public static string DisplayName(CardEntity card)
         {
-            if (card == null) return "";
-            return string.IsNullOrEmpty(card.cardName) ? card.characterName.ToString() : card.cardName;
+            return UiText.CardDisplayName(card);
         }
 
         public static Transform CreateScroll(Transform parent, Vector2 position, Vector2 size)
@@ -128,9 +127,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var occLabel = occ == CardOccupationState.Idle
                 ? UiText.OccupationIdle
                 : UiText.OccupationBadge(occ.ToString());
-            var faction = UiText.T(
-                CharacterFactionCatalog.LabelEn(card.characterName),
-                CharacterFactionCatalog.LabelZh(card.characterName));
+            var faction = UiText.CharacterFaction(card.characterName);
             var bound = card.boundReason != CardBoundReason.None ? " · " + UiText.CardBound : "";
             var meta = NexusUiFactory.CreateText(
                 parent, "DetailMeta",
@@ -141,7 +138,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             NexusUiFactory.CreateText(
                 parent, "Stats",
-                $"Lv.{card.Level}  {UiText.EnergyRankLabel(card.EnergyRank.ToString())}  ATK {card.Attack:0}  HP {card.Health:0}  DEF {card.Defense:0}\n" +
+                $"Lv.{card.Level}  {UiText.EnergyRankLabel(card.EnergyRank.ToString())}  ATK {card.GetPanelAttack():0}  HP {card.GetPanelHealth():0}  DEF {card.GetPanelDefense():0}\n" +
                 $"POW {card.power:0}  ACC {card.Accuracy:0}  DOD {card.Dodge:0}",
                 new Vector2(origin.x + 220f, origin.y + 120f), new Vector2(size.x - 244f, 48f),
                 13f, NexusTheme.Cyan);

@@ -82,11 +82,17 @@ namespace Assets.Resources.Scripts.Cards
         /// <summary>Loads the active player's cards and builds enough Card views to display them.</summary>
         public void InitCardList()
         {
+            if (DataUtil.Instance == null)
+            {
+                cardEntities = new List<CardEntity>();
+                UpdateCardObjects(0);
+                return;
+            }
+
             cardEntities = DataUtil.Instance.LoadCardData() ?? new List<CardEntity>();
             foreach (var card in cardEntities)
                 card?.EnsureProgressionDefaults();
-            if (DataUtil.Instance != null)
-                DeckService.EnsureLoaded(DataUtil.Instance, cardEntities);
+            DeckService.EnsureLoaded(DataUtil.Instance, cardEntities);
             UpdateCardObjects(cardEntities.Count);
             SortCards(Order);
         }

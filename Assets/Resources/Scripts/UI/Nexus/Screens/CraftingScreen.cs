@@ -229,7 +229,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             });
 
             var iconName = ItemFactory.ResolveIcon(def?.icon);
-            var sprite = ImageUtil.GetSpriteByName(ImageUtil.itemImagePath, iconName ?? "Steel");
+            var sprite = PlaceholderIcons.ItemSprite(iconName ?? "Steel");
             NexusUiFactory.CreateIcon(
                 box.transform, "Icon", sprite,
                 new Vector2(8f, 9f), new Vector2(40f, 40f), Color.white);
@@ -276,7 +276,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var quality = ProductionService.PreviewQualityFloor(recipe.recipeId);
 
             var iconName = ItemFactory.ResolveIcon(outDef?.icon);
-            var sprite = ImageUtil.GetSpriteByName(ImageUtil.itemImagePath, iconName ?? "Steel");
+            var sprite = PlaceholderIcons.ItemSprite(iconName ?? "Steel");
             NexusUiFactory.CreateIcon(
                 detailHost, "Icon", sprite,
                 new Vector2(24f, 20f), new Vector2(56f, 56f), Color.white);
@@ -332,8 +332,18 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var job = ProductionService.ActiveManualJob;
             var busy = job != null;
             var viewingActive = busy && job.recipeId == recipe.recipeId;
-            var startEnabled = !busy;
+            EquipmentV2RuntimeLoader.EnsureLoaded();
+            EquipmentV2Service.EnsureLoaded();
+            var blueprintReady = EquipmentV2Rules.CanCraft(recipe.outputDefId, EquipmentV2Service.State);
+            var startEnabled = !busy && blueprintReady;
             var stopEnabled = viewingActive;
+
+            if (!blueprintReady)
+            {
+                NexusUiFactory.CreateText(
+                    detailHost, "BlueprintHint", UiText.EquipmentBlueprintRequired,
+                    new Vector2(24f, 390f), new Vector2(1070f, 28f), 13f, NexusTheme.Gold);
+            }
 
             var start = NexusUiFactory.CreateRoleButton(
                 detailHost, "Start", UiText.CraftingStart,

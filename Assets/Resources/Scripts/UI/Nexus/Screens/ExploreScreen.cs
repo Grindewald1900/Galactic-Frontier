@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using Assets.Resources.Scripts.Battle;
 using Assets.Resources.Scripts.Cards;
@@ -5,9 +6,12 @@ using Assets.Resources.Scripts.ChapterQuest;
 using Assets.Resources.Scripts.ChapterQuest.Domain;
 using Assets.Resources.Scripts.Deck;
 using Assets.Resources.Scripts.Deck.Domain;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Progression;
 using Assets.Resources.Scripts.Progression.Domain;
 using Assets.Resources.Scripts.Quest;
+using Assets.Resources.Scripts.Quest.Domain;
+using Assets.Resources.Scripts.Quest.Domain.Ui;
 using Assets.Resources.Scripts.Scene;
 using Assets.Resources.Scripts.UI.Nexus.Tutorial;
 using Assets.Resources.Scripts.Utils;
@@ -25,12 +29,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
     /// </summary>
     internal sealed class ExploreScreen
     {
-        private const float MapX = 28f;
-        private const float MapY = 140f;
+        private const float MapX = NexusTheme.PagePad;
+        private const float MapY = 112f;
+        private const float StatusRowY = 80f;
         private const float MapW = 1252f;
         private const float MapH = 640f;
         private const float MapPad = 28f;
-        private const float SideX = 1296f;
+        private const float SideX = 1300f;
 
         private readonly Transform root;
         private readonly System.Action openFormation;
@@ -70,7 +75,17 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 Vector2.zero);
             var screen = new ExploreScreen(panel.transform, openFormation, openShip, openMarket);
             screen.Rebuild();
+            QuestBoardUi.Bind(panel, screen.RefreshTrackedMarkers);
             return screen;
+        }
+
+        private void RefreshTrackedMarkers()
+        {
+            // Tracking changes only affect map pins.  The current map rig keeps the
+            // marker content in the map content transform, so rebuild that content
+            // without rebuilding the shell/dock panels.
+            if (mapRig != null)
+                RefreshMapContent();
         }
 
         public void OnMapLodChanged(bool universe)
@@ -104,36 +119,41 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (!GridService.IsBodyOnMap(selectedBodyId))
                 selectedBodyId = WorldConstants.OuterHavenBodyId;
 
+            GfUiScreenMotion.PlayPanelEnter(root);
+
             NexusUiFactory.CreateText(
                 root, "Title", UiText.ExploreTitle,
-                new Vector2(28f, 20f), new Vector2(720f, 40f), 22f, NexusTheme.Text,
+                new Vector2(NexusTheme.PagePad, NexusTheme.SpaceLg), new Vector2(720f, 32f), 22f, NexusTheme.Text,
                 TextAlignmentOptions.Left, FontStyles.Bold);
 
+            // Header rows (Page a3e0a58f item 1): title 16-48, hint 52-72, status row 80-100, map from 112.
             var hint = NexusUiFactory.CreateText(
                 root, "Hint", UiText.ExploreHint,
-                new Vector2(28f, 64f), new Vector2(1500f, 40f), 13f, NexusTheme.MutedText);
-            hint.textWrappingMode = TextWrappingModes.Normal;
-            OnboardingBanner.TryDraw(root, AppScreen.Battle, new Vector2(28f, 100f));
+                new Vector2(NexusTheme.PagePad, 52f), new Vector2(1740f, 20f), 13f, NexusTheme.MutedText);
+            hint.textWrappingMode = TextWrappingModes.NoWrap;
+            hint.overflowMode = TextOverflowModes.Ellipsis;
 
             int inLine = CardListManager.Instance?.GetInLineCardEntities()?.Count ?? 0;
             NexusUiFactory.CreateText(
                 root, "FleetReady", UiText.ExploreFleetReady(inLine),
-                new Vector2(28f, 110f), new Vector2(600f, 24f), 13f,
+                new Vector2(NexusTheme.PagePad, StatusRowY), new Vector2(280f, 20f), 13f,
                 inLine > 0 ? NexusTheme.Green : NexusTheme.Red);
 
             int gridPct = WorldService.State?.explorationProgress ?? 0;
             NexusUiFactory.CreateText(
                 root, "GridProgress",
                 UiText.ExploreGridProgress(gridPct),
-                new Vector2(640f, 110f), new Vector2(420f, 24f), 13f, NexusTheme.Cyan);
+                new Vector2(NexusTheme.PagePad + 296f, StatusRowY), new Vector2(260f, 20f), 13f, NexusTheme.Cyan);
 
             if (WorldService.IsSectorComplete())
             {
                 NexusUiFactory.CreateText(
                     root, "SectorComplete", UiText.SectorComplete,
-                    new Vector2(1240f, 110f), new Vector2(420f, 24f), 13f, NexusTheme.Gold,
+                    new Vector2(NexusTheme.PagePad + 572f, StatusRowY), new Vector2(260f, 20f), 13f, NexusTheme.Gold,
                     TextAlignmentOptions.Left, FontStyles.Bold);
             }
+            // Onboarding banner sits at the right end of the status row instead of over the status lines.
+            OnboardingBanner.TryDraw(root, AppScreen.Battle, new Vector2(880f, StatusRowY), new Vector2(880f, 20f));
 
             EnsureMapHost();
             RefreshMapContent();
@@ -227,14 +247,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var image = backdropGo.GetComponent<Image>();
             image.color = NexusTheme.Surface;
             image.raycastTarget = false;
+            ApplyRegionBackdrop(image, null);
 
-            float ringW = MapW * 0.72f;
-            float ringH = MapH * 0.72f;
-            NexusUiFactory.CreateBox(
-                backdropGo.transform, "ClusterRing",
-                new Vector2((MapW - ringW) * 0.5f, (MapH - ringH) * 0.5f),
-                new Vector2(ringW, ringH),
-                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.05f));
 
             var random = new System.Random(1900);
             for (int i = 0; i < 36; i++)
@@ -248,6 +262,25 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     new Vector2(x, y),
                     new Vector2(size, size),
                     NexusTheme.WithAlpha(NexusTheme.Text, 0.12f + (float)random.NextDouble() * 0.22f));
+            }
+        }
+
+        private void ApplyRegionBackdrop(Image image, string regionId)
+        {
+            if (image == null)
+                return;
+            var key = string.IsNullOrEmpty(regionId)
+                ? RegionBackgroundRules.DefaultKey
+                : RegionBackgroundRules.KeyForRegion(regionId);
+            var sprite = UnityEngine.Resources.Load<Sprite>(RegionBackgroundRules.ResourceFolder + key);
+            if (sprite == null)
+                sprite = UnityEngine.Resources.Load<Sprite>(UiChromeRules.StarfieldResourcePath);
+            if (sprite != null)
+            {
+                image.sprite = sprite;
+                image.color = Color.white;
+                image.type = Image.Type.Simple;
+                image.preserveAspect = false;
             }
         }
 
@@ -273,20 +306,40 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private void BuildSectorMap(Transform map)
         {
             DrawInnerLanes(map);
+            // P1 U2: resolve tracked pins from IQuestBoard (body/poi/region → bodyId).
+            var trackedByBody = new Dictionary<string, List<QuestCardView>>();
+            var board = QuestBoardUi.Resolve();
+            foreach (var card in board.GetTracked() ?? System.Array.Empty<QuestCardView>())
+            {
+                if (card == null) continue;
+                string bodyId = QuestTrackingRules.ResolveMapBodyId(card.Pin);
+                if (string.IsNullOrEmpty(bodyId) || SectorMapCatalog.Get(bodyId) == null)
+                    continue;
+                if (!trackedByBody.TryGetValue(bodyId, out var list))
+                {
+                    list = new List<QuestCardView>();
+                    trackedByBody[bodyId] = list;
+                }
+                list.Add(card);
+            }
 
             foreach (var body in SectorMapCatalog.Bodies)
             {
-                if (body == null || !GridService.IsBodyOnMap(body.bodyId))
+                if (body == null || !QuestMapNodeRules.ShouldGenerateNode(
+                    body.bodyId, GridService.IsBodyOnMap(body.bodyId), trackedByBody.ContainsKey(body.bodyId)))
                     continue;
-                BuildBodyMarker(map, body);
+                BuildBodyMarker(map, body, trackedByBody.ContainsKey(body.bodyId),
+                    trackedByBody.TryGetValue(body.bodyId, out var t) ? t : null);
             }
 
             // Points of interest hang off restored lanes. They never affect grid scoring.
             foreach (var poi in SectorMapCatalog.PointsOfInterest)
             {
-                if (poi == null || !GridService.IsBodyOnMap(poi.bodyId))
+                if (poi == null || !QuestMapNodeRules.ShouldGenerateNode(
+                    poi.bodyId, GridService.IsBodyOnMap(poi.bodyId), trackedByBody.ContainsKey(poi.bodyId)))
                     continue;
-                BuildBodyMarker(map, poi);
+                BuildBodyMarker(map, poi, trackedByBody.ContainsKey(poi.bodyId),
+                    trackedByBody.TryGetValue(poi.bodyId, out var t) ? t : null);
             }
         }
 
@@ -369,7 +422,18 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 TextAlignmentOptions.Left, FontStyles.Bold);
             NexusUiFactory.CreateText(
                 map, "Legend", UiText.ExploreLegend,
-                new Vector2(12f, 32f), new Vector2(MapW - 220f, 18f), 10f, NexusTheme.DimText);
+                new Vector2(12f, 32f), new Vector2(MapW - 400f, 18f), 10f, NexusTheme.DimText);
+            // Star-map controls (Page a3e0a58f item 5, P1): reset view + universe-layer entry.
+            NexusUiFactory.CreateButton(
+                map, "UniverseView", UiText.ExploreUniverseView,
+                new Vector2(MapW - 372f, 6f), new Vector2(80f, 28f),
+                () => mapRig?.ShowUniverseView(),
+                NexusTheme.WithAlpha(NexusTheme.Purple, 0.18f), NexusTheme.Purple, 12f);
+            NexusUiFactory.CreateButton(
+                map, "ResetView", UiText.ExploreResetView,
+                new Vector2(MapW - 286f, 6f), new Vector2(80f, 28f),
+                () => mapRig?.ResetView(),
+                NexusTheme.SurfaceRaised, NexusTheme.Text, 12f);
             NexusUiFactory.CreateButton(
                 map, "ZoomOut", UiText.ExploreZoomOut,
                 new Vector2(MapW - 196f, 6f), new Vector2(36f, 28f),
@@ -389,7 +453,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 NexusTheme.SurfaceRaised, NexusTheme.Text, 16f);
         }
 
-        private void BuildBodyMarker(Transform map, StellarBodyDef body)
+        private void BuildBodyMarker(
+            Transform map, StellarBodyDef body, bool tracked = false, List<QuestCardView> trackedCards = null)
         {
             var local = SectorToLocal(body.x, body.y);
             bool selected = body.bodyId == selectedBodyId;
@@ -426,13 +491,56 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 ? NexusTheme.WithAlpha(NexusTheme.Purple, selected ? 0.28f : 0.16f)
                 : NexusTheme.WithAlpha(border, selected ? 0.32f : 0.14f);
 
+            string bodyId = body.bodyId;
             var marker = NexusUiFactory.CreateButton(
                 map, "Body_" + body.bodyId, "",
                 new Vector2(local.x - size * 0.5f, local.y - size * 0.5f),
                 new Vector2(size, size),
-                () => SelectBody(body.bodyId),
+                () =>
+                {
+                    if (trackedCards != null && trackedCards.Count > 1)
+                    {
+                        var sb = new StringBuilder();
+                        foreach (var card in trackedCards)
+                        {
+                            if (card == null) continue;
+                            if (sb.Length > 0) sb.Append(" · ");
+                            sb.Append(card.Title);
+                        }
+                        NexusSnackbar.Show(sb.ToString());
+                    }
+                    SelectBody(bodyId);
+                },
                 fill,
                 border, 1f);
+
+            // Per-node glow (Yi decision 4): purple fog halo for entropy-fogged silhouettes,
+            // gold halo for the selected / docked node. Two soft circle sprites behind the marker.
+            Color? glow = fogged
+                ? NexusTheme.Purple
+                : (selected || docked) ? NexusTheme.Gold : (Color?)null;
+            if (glow.HasValue)
+            {
+                Sprite circle = NexusCardVisual.UiIcon("circle");
+                int markerIndex = marker.transform.GetSiblingIndex();
+                for (int g = 0; g < 2; g++)
+                {
+                    float gs = size * (g == 0 ? 2.4f : 1.6f);
+                    var halo = NexusUiFactory.CreateIcon(
+                        map, "NodeGlow" + g, circle,
+                        new Vector2(local.x - gs * 0.5f, local.y - gs * 0.5f), new Vector2(gs, gs),
+                        NexusTheme.WithAlpha(glow.Value, g == 0 ? 0.10f : 0.20f));
+                    halo.transform.SetSiblingIndex(markerIndex + g);
+                    halo.raycastTarget = false;
+                }
+            }
+
+            // Badge sits on the node top-right so it is not confused with the name or the stage bar.
+            if (tracked)
+                NexusUiFactory.CreateText(
+                    marker.transform, "TrackMark", "◎",
+                    new Vector2(size - 12f, size - 2f), new Vector2(18f, 18f),
+                    14f, NexusTheme.Gold, TextAlignmentOptions.Center, FontStyles.Bold);
 
             var outline = marker.GetComponent<Outline>();
             if (outline != null)
@@ -480,6 +588,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             if (!fogged && view != null && view.StageCount > 1)
                 DrawMarkerProgress(map, local, size, view);
+
+            // Feel-pass: optional branch pulse / unlock pop on map nodes.
+            if (reachable && !cleared && !fogged)
+                GfUiScreenMotion.PulseAvailable(marker.transform);
+            else if (cleared)
+                GfUiScreenMotion.UnlockPop(marker.transform);
         }
 
         private static void DrawMarkerProgress(Transform map, Vector2 local, float size, RegionView view)
@@ -743,29 +857,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     new Vector2(20f, actionY), new Vector2(420f, 36f), 12f, NexusTheme.Cyan);
                 scanHint.textWrappingMode = TextWrappingModes.Normal;
                 actionY += 40f;
-            }
-
-            if (!ChapterQuestService.IsChapterComplete
-                && ChapterQuestService.ActiveStep?.stepId == ChapterQuestCatalog.StepTwoRoutes
-                && QuestRules.BothRoutesFogged()
-                && QuestService.State?.flags?.routeChoiceMade != true)
-            {
-                var routeHint = NexusUiFactory.CreateText(
-                    side, "RouteHint", UiText.QuestRouteHint,
-                    new Vector2(20f, actionY), new Vector2(420f, 40f), 11f, NexusTheme.Cyan);
-                routeHint.textWrappingMode = TextWrappingModes.Normal;
-                actionY += 44f;
-                NexusUiFactory.CreateButton(
-                    side, "RouteConvoy", UiText.QuestRouteConvoy,
-                    new Vector2(20f, actionY), new Vector2(200f, 40f),
-                    () => ChooseRoute("convoy"),
-                    NexusTheme.WithAlpha(NexusTheme.Gold, 0.18f), NexusTheme.Gold, 12f);
-                NexusUiFactory.CreateButton(
-                    side, "RouteRift", UiText.QuestRouteRift,
-                    new Vector2(232f, actionY), new Vector2(208f, 40f),
-                    () => ChooseRoute("rift"),
-                    NexusTheme.WithAlpha(NexusTheme.Purple, 0.18f), NexusTheme.Purple, 12f);
-                actionY += 48f;
             }
 
             if (fogged)
@@ -1078,17 +1169,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
             Rebuild();
         }
 
-        private void ChooseRoute(string route)
-        {
-            if (!QuestService.TryChooseRoute(route))
-            {
-                NexusSnackbar.Show(UiText.QuestRouteNeedProbe);
-                return;
-            }
-
-            Rebuild();
-        }
-
         private void StabilizeBody(string bodyId)
         {
             var check = GridService.InspectStabilize(bodyId);
@@ -1239,12 +1319,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
                         complete ? NexusTheme.Gold : NexusTheme.WithAlpha(NexusTheme.DimText, 0.45f));
                 }
 
-                NexusUiFactory.CreateBox(
+                var dot = NexusUiFactory.CreateBox(
                     side, "CampDot" + i,
                     new Vector2(x, y + (18f - size) * 0.5f),
                     new Vector2(size, size),
                     fill,
                     outline);
+                if (current)
+                    GfUiScreenMotion.PulseAvailable(dot.transform);
+                else if (complete && i == done - 1)
+                    GfUiScreenMotion.UnlockPop(dot.transform);
                 x += size + 12f;
             }
 
@@ -1585,6 +1669,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private static void LaunchBattle(string regionId, string encounterId)
         {
+            // Jump fade before scene load (feel-pass vocabulary).
+            if (AppShell.Instance != null)
+            {
+                var group = AppShell.Instance.GetComponent<CanvasGroup>();
+                if (group == null)
+                    group = AppShell.Instance.gameObject.AddComponent<CanvasGroup>();
+                GfUiFeedback.JumpFade(group, fadeOut: true);
+            }
             BattleController.LaunchEncounter(regionId, encounterId);
         }
 

@@ -21,7 +21,13 @@ namespace Assets.Resources.Scripts.Economy
         /// <summary>Fired after the local warehouse list changes so open inventory UI can refresh live.</summary>
         public static event Action WarehouseChanged;
 
-        public static void NotifyWarehouseChanged() => WarehouseChanged?.Invoke();
+        public static void NotifyWarehouseChanged()
+        {
+            WarehouseChanged?.Invoke();
+            if (Assets.Resources.Scripts.Quest.QuestService.UseV2)
+                Assets.Resources.Scripts.Quest.QuestEvents.MarkDirty(
+                    Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainInventory);
+        }
 
         public static EconomyCommandResult TryStartGather(string nodeId, IList<CardEntity> cards)
         {
@@ -73,6 +79,10 @@ namespace Assets.Resources.Scripts.Economy
                 return EconomyCommandResult.Fail("Unknown recipe.");
             if (!IsManualRecipeUnlocked(recipe))
                 return EconomyCommandResult.Fail("Recipe is locked.");
+            EquipmentV2RuntimeLoader.EnsureLoaded();
+            EquipmentV2Service.EnsureLoaded();
+            if (!EquipmentV2Rules.CanCraft(recipe.outputDefId, EquipmentV2Service.State))
+                return EconomyCommandResult.Fail(Assets.Resources.Scripts.UI.Nexus.UiText.EquipmentBlueprintRequired);
             if (IsManualCrafting)
                 return EconomyCommandResult.Fail("Already crafting another item.");
             if (!WarehouseHasRoom())
@@ -174,8 +184,9 @@ namespace Assets.Resources.Scripts.Economy
             {
                 var node = GatherNodeCatalog.Get(deck.action.targetId);
                 var baseCycle = node != null ? node.cycleSeconds : EconomyConstants.GatherCycleSeconds;
-                return ProgressionService.AdjustedCycleSeconds(
+                var adjusted = ProgressionService.AdjustedCycleSeconds(
                     baseCycle, members, ProfessionSkill.Gather, 0);
+                return adjusted * GatherDrillCycleMul(members);
             }
 
             if (deck.action.actionType == DeckActionType.Process
@@ -551,6 +562,22 @@ namespace Assets.Resources.Scripts.Economy
             return 0;
         }
 
+        /// <summary>Best equipped gather-drill multiplier across the deck (1 = no drill).</summary>
+        private static float GatherDrillCycleMul(IList<CardEntity> members)
+        {
+            if (members == null || members.Count == 0) return 1f;
+            var items = ItemFactory.ToStacks(GetLocalItems());
+            float best = 1f;
+            foreach (var card in members)
+            {
+                if (card == null) continue;
+                float mul = EquipmentCombatRules.ForCard(card.id, items).gatherCycleMul;
+                if (mul < best) best = mul;
+            }
+
+            return best <= 0f ? 1f : best;
+        }
+
         public static List<ItemEntity> GetLocalItems()
         {
             if (ItemManager.Instance != null && ItemManager.Instance.HasLoaded)
@@ -611,6 +638,21 @@ namespace Assets.Resources.Scripts.Economy
                 ItemFactory.NormalizeLegacy(item);
             var stacks = ItemFactory.ToStacks(items);
             if (!InventoryRules.TryConsume(stacks, itemDefId, quantity, minQuality))
+                return false;
+            ReplaceLocalFromStacks(stacks);
+            return true;
+        }
+
+        /// <summary>Quest turn-in: consume lowest quality first. Leaves <see cref="TryConsumeLocal"/> unchanged.</summary>
+        public static bool TryConsumeLocalLowestQuality(string itemDefId, int quantity, int minQuality = 1)
+        {
+            if (string.IsNullOrEmpty(itemDefId) || quantity <= 0) return false;
+            var items = GetLocalItems();
+            if (items == null) return false;
+            foreach (var item in items)
+                ItemFactory.NormalizeLegacy(item);
+            var stacks = ItemFactory.ToStacks(items);
+            if (!InventoryRules.TryConsumeLowestQuality(stacks, itemDefId, quantity, minQuality))
                 return false;
             ReplaceLocalFromStacks(stacks);
             return true;

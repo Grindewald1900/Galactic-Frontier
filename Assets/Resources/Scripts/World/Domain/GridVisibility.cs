@@ -151,6 +151,10 @@ namespace Assets.Resources.Scripts.World.Domain
                 if (current >= GridNodeState.Stable
                     && HasNeighborAtLeast(world, body.bodyId, GridNodeState.Located))
                     return GridNodeState.Stable;
+                // Orphan Stable (or higher) without a Located neighbor must not stay Stable —
+                // returning `current` here would leave over-seeded saves unrepaired.
+                if (current >= GridNodeState.Stable)
+                    return GridNodeState.Located;
                 return current >= GridNodeState.Located ? current : GridNodeState.Located;
             }
 

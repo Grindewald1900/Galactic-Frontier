@@ -1,0 +1,45 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "polish",
+    "recompile":  {
+                      "skipped":  true
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"4160b8cd-1fed-4584-ac4c-a262b703327e\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "quest:CH-07",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\polish\\01-quest-ch1_hull_leak.png",
+                       "questId":  "ch1_hull_leak",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch1_hull_leak\",\"titleEn\":\"Hull Still Leaking\",\"titleZh\":\"舰体仍在漏气\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch1_hull_leak\",\"activeOnboardingId\":\"ob_craft\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\4160b8cd-1fed-4584-ac4c-a262b703327e\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261115-012826-650.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "screen:ship",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\polish\\02-screen-ship.png"
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\polish\\01-quest-ch1_hull_leak.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\polish\\02-screen-ship.png"
+              ],
+    "ok":  true
+}

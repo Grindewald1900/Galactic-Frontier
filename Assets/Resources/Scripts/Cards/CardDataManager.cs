@@ -131,9 +131,9 @@ namespace Assets.Resources.Scripts.Cards
             if (list.Count == 0)
                 return CharacterTier.TierA;
 
-            int total = list.Sum(e => e.Value);
-            int rollCap = Math.Max(1, Math.Min(10000, total));
-            int roll = rng != null ? rng.Next(1, rollCap + 1) : UnityEngine.Random.Range(1, rollCap + 1);
+            // Use full weight sum — do not truncate to 10000 (that halved E and inflated A+).
+            int total = Math.Max(1, list.Sum(e => e.Value));
+            int roll = rng != null ? rng.Next(1, total + 1) : UnityEngine.Random.Range(1, total + 1);
             int acc = 0;
             foreach (var entry in list)
             {
@@ -228,7 +228,10 @@ namespace Assets.Resources.Scripts.Cards
             return best ?? baseAttrEntities[0];
         }
 
-        /// <summary>Returns all expertise definitions for a character.</summary>
+        /// <summary>
+        /// Returns character-kit expertises using deterministic midpoints from
+        /// <see cref="Assets.Resources.Scripts.Battle.Domain.CardBalanceRules"/> (not Random).
+        /// </summary>
         public List<ExpertiseEntity> GetCharacterExpertises(CharacterName name)
         {
             var ret = new List<ExpertiseEntity>();
@@ -236,24 +239,30 @@ namespace Assets.Resources.Scripts.Cards
             switch (arch)
             {
                 case Archetype.Magician:
-                    ret.Add(new ExpertiseEntity(AttributeType.Attack, GetExpertiseValue(CharacterTier.TierB), CharacterTier.TierB));
-                    ret.Add(new ExpertiseEntity(AttributeType.Critical, GetExpertiseValue(CharacterTier.TierC), CharacterTier.TierC));
-                    ret.Add(new ExpertiseEntity(AttributeType.CriticalDamage, GetExpertiseValue(CharacterTier.TierE), CharacterTier.TierE));
+                    ret.Add(KitExpertise(AttributeType.Attack, CharacterTier.TierB));
+                    ret.Add(KitExpertise(AttributeType.Critical, CharacterTier.TierC));
+                    ret.Add(KitExpertise(AttributeType.CriticalDamage, CharacterTier.TierE));
                     break;
                 case Archetype.Warrior:
                 case Archetype.Monster:
-                    ret.Add(new ExpertiseEntity(AttributeType.Health, GetExpertiseValue(CharacterTier.TierB), CharacterTier.TierB));
-                    ret.Add(new ExpertiseEntity(AttributeType.Defense, GetExpertiseValue(CharacterTier.TierC), CharacterTier.TierC));
-                    ret.Add(new ExpertiseEntity(AttributeType.DamageReduction, GetExpertiseValue(CharacterTier.TierE), CharacterTier.TierE));
+                    ret.Add(KitExpertise(AttributeType.Health, CharacterTier.TierB));
+                    ret.Add(KitExpertise(AttributeType.Defense, CharacterTier.TierC));
+                    ret.Add(KitExpertise(AttributeType.DamageReduction, CharacterTier.TierE));
                     break;
                 default:
-                    ret.Add(new ExpertiseEntity(AttributeType.EnergyGenerateRate, GetExpertiseValue(CharacterTier.TierA), CharacterTier.TierA));
-                    ret.Add(new ExpertiseEntity(AttributeType.Accuracy, GetExpertiseValue(CharacterTier.TierC), CharacterTier.TierC));
-                    ret.Add(new ExpertiseEntity(AttributeType.Health, GetExpertiseValue(CharacterTier.TierE), CharacterTier.TierE));
+                    ret.Add(KitExpertise(AttributeType.EnergyGenerateRate, CharacterTier.TierA));
+                    ret.Add(KitExpertise(AttributeType.Accuracy, CharacterTier.TierC));
+                    ret.Add(KitExpertise(AttributeType.Health, CharacterTier.TierE));
                     break;
             }
             return ret;
         }
+
+        private static ExpertiseEntity KitExpertise(AttributeType attr, CharacterTier tier) =>
+            new ExpertiseEntity(
+                attr,
+                Assets.Resources.Scripts.Battle.Domain.CardBalanceRules.ExpertiseMidpoint(tier.ToString()),
+                tier);
 
         /// <summary>Returns all stored cards.</summary>
         public List<CardEntity> GetAllCards() => dataContainer?.cardEntities;

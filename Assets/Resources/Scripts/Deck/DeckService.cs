@@ -331,8 +331,8 @@ namespace Assets.Resources.Scripts.Deck
 #endif
                 SyncLegacyLineupPositions(allCards);
                 Save();
-                if (slotIndex < 2 && !string.IsNullOrEmpty(cardId))
-                    QuestService.NotifyColePlacedInFront(cardId, allCards);
+                if (slotIndex >= 2 && !string.IsNullOrEmpty(cardId))
+                    QuestService.NotifyColePlacedInBack(cardId, allCards);
                 if (GetDecks() != null)
                 {
                     foreach (var d in GetDecks())
@@ -366,6 +366,51 @@ namespace Assets.Resources.Scripts.Deck
             return TryAssignToDeck(deck.deckId, slotIndex, cardId, allCards);
         }
 
+        /// <summary>Swap two slots on a deck; persists lineup via <see cref="SyncLegacyLineupPositions"/>.</summary>
+        public static DeckCommandResult TrySwapSlots(string deckId, int slotA, int slotB, IList<CardEntity> allCards)
+        {
+            EnsureState();
+            var result = DeckRules.TrySwapSlots(State, deckId, slotA, slotB);
+            if (result.Success)
+            {
+#if UNITY_EDITOR
+                Debug.Log($"[GF-EVENT] formation_swapped deck={deckId} a={slotA} b={slotB}");
+#endif
+                SyncLegacyLineupPositions(allCards);
+                Save();
+                if (GetDecks() != null)
+                {
+                    foreach (var d in GetDecks())
+                    {
+                        if (d != null && d.unlocked && d.MemberCount >= 1)
+                        {
+                            Assets.Resources.Scripts.Onboarding.OnboardingService.NotifyFormationReady();
+                            ChapterQuestService.Evaluate();
+                            break;
+                        }
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        public static DeckCommandResult TrySwapEditing(int slotA, int slotB, IList<CardEntity> allCards)
+        {
+            var deck = GetEditingDeck();
+            if (deck == null)
+                return DeckCommandResult.Fail(DeckCommandError.DeckNotFound, "No deck selected.");
+            return TrySwapSlots(deck.deckId, slotA, slotB, allCards);
+        }
+
+        public static DeckCommandResult TrySwapActiveCombat(int slotA, int slotB, IList<CardEntity> allCards)
+        {
+            var deck = GetActiveCombatDeck();
+            if (deck == null)
+                return DeckCommandResult.Fail(DeckCommandError.DeckNotFound, "No active combat deck.");
+            return TrySwapSlots(deck.deckId, slotA, slotB, allCards);
+        }
+
         public static DeckCommandResult TryRename(string deckId, string displayName)
         {
             EnsureState();
@@ -396,6 +441,15 @@ namespace Assets.Resources.Scripts.Deck
             Save();
             ChapterQuestService.Evaluate();
             return DeckCommandResult.Ok();
+        }
+
+        public static DeckCommandResult TrySetTrainingCards(string deckId, IEnumerable<string> cardIds)
+        {
+            EnsureState();
+            var result = DeckRules.TrySetTrainingCards(State, deckId, cardIds);
+            if (result.Success)
+                Save();
+            return result;
         }
 
         public static DeckCommandResult TryStart(
@@ -536,6 +590,7 @@ namespace Assets.Resources.Scripts.Deck
                 if (deck == null) continue;
                 if (deck.slotCardIds == null || deck.slotCardIds.Length != DeckConstants.SlotsPerDeck)
                     deck.slotCardIds = DeckEntity.CreateEmptySlots();
+                deck.trainingCardIds ??= new List<string>();
                 deck.action ??= new DeckActionState();
                 deck.unlocked = i < state.unlockedDeckSlots;
             }

@@ -39,6 +39,16 @@ namespace Assets.Resources.Scripts.Main
             loadPanel.SetActive(false);
         }
 
+        void Update()
+        {
+            if (!Input.GetKeyDown(KeyCode.Escape))
+                return;
+            if (UI.Nexus.SystemSettingsOverlay.IsOpen)
+                return; // the settings overlay handles Esc itself
+            if (loadPanel != null && loadPanel.activeSelf)
+                loadPanel.SetActive(false);
+        }
+
         void OnLoadButtonClick()
         {
             loadPanel.SetActive(true);

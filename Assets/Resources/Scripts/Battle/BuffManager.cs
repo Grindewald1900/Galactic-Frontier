@@ -3,7 +3,6 @@ using UnityEngine.UI;
 using System.Collections.Generic;
 using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.Props;
-using Assets.Resources.Scripts.Utils;
 
 namespace Assets.Resources.Scripts.Battle
 {
@@ -15,16 +14,13 @@ namespace Assets.Resources.Scripts.Battle
 
         void Start()
         {
-            foreach (Image image in buffImages)
-            {
-                image.gameObject.SetActive(false);
-            }
-            background.gameObject.SetActive(false);
+            HideAllSlots();
         }
 
         public void AddBuff(BuffEntity newBuff)
         {
-            // 检查是否已存在相同类型的 buff
+            if (newBuff == null) return;
+
             BuffEntity existing = currentBuffs.Find(b => b.name == newBuff.name);
             if (existing != null)
             {
@@ -48,7 +44,6 @@ namespace Assets.Resources.Scripts.Battle
 
         public void UpdateBuffs()
         {
-            // 遍历当前 buff 列表（倒序处理删除）
             for (int i = currentBuffs.Count - 1; i >= 0; i--)
             {
                 currentBuffs[i].roundsRemaining--;
@@ -64,22 +59,36 @@ namespace Assets.Resources.Scripts.Battle
         {
             Debug.Log("UpdateBuffUI");
             Debug.Log("currentBuffs.Count: " + currentBuffs.Count);
-            background.gameObject.SetActive(currentBuffs.Count > 0);
-            for (int i = 0; i < buffImages.Length; i++)
-            {
-                buffImages[i].sprite = null;
-                buffImages[i].gameObject.SetActive(false);
-            }
+            if (background != null)
+                background.gameObject.SetActive(currentBuffs.Count > 0);
+
+            HideAllSlots();
+
+            if (buffImages == null || buffImages.Length == 0) return;
+
             for (int i = 0; i < currentBuffs.Count && i < buffImages.Length; i++)
             {
-                buffImages[i].gameObject.SetActive(true);
-                buffImages[i].sprite = currentBuffs[i].icon;
-                if (buffImages[i].sprite.name.Contains("Default"))
-                {
-                    Debug.Log("Replace Default Sprite with Question Sprite");
-                    buffImages[i].sprite = ImageUtil.GetSpriteByName(ImageUtil.statusImagePath, "Question");
-                }
+                var slot = buffImages[i];
+                if (slot == null) continue;
+
+                slot.gameObject.SetActive(true);
+                slot.sprite = StatusIconResolver.ResolveBuffSprite(currentBuffs[i]);
             }
+        }
+
+        private void HideAllSlots()
+        {
+            if (buffImages == null) return;
+            for (int i = 0; i < buffImages.Length; i++)
+            {
+                var slot = buffImages[i];
+                if (slot == null) continue;
+                slot.sprite = null;
+                slot.gameObject.SetActive(false);
+            }
+
+            if (background != null && (currentBuffs == null || currentBuffs.Count == 0))
+                background.gameObject.SetActive(false);
         }
     }
 }

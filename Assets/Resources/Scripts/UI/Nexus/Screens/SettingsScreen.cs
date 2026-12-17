@@ -3,6 +3,7 @@ using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.CharacterPanel;
 using Assets.Resources.Scripts.Cosmetics;
 using Assets.Resources.Scripts.Cosmetics.Domain;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Scene;
 using Assets.Resources.Scripts.Utils;
 using Assets.Resources.Scripts.Utils.DebugTools;
@@ -15,7 +16,7 @@ using UnityEngine.UI;
 namespace Assets.Resources.Scripts.UI.Nexus
 {
     /// <summary>
-    /// Settings: language, save/clear, gift-code rewards, and Debug Mode toggle.
+    /// Settings: language, save/clear, gift-code rewards, Debug Mode toggle, and 战斗画面 (battle backdrop).
     /// </summary>
     internal static class SettingsScreen
     {
@@ -66,7 +67,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             bool isZh = LocalizationUtil.IsSimplifiedChinese;
             CreateLanguageButton(root.transform, UiText.LanguageEnglish, new Vector2(28f, 492f), !isZh,
                 () => LocalizationUtil.SetLanguage(SystemLanguage.English));
-            CreateLanguageButton(root.transform, UiText.LanguageChinese, new Vector2(320f, 492f), isZh,
+            // 150 wide: the old 280 pair ran under the developer section at x=360.
+            CreateLanguageButton(root.transform, UiText.LanguageChinese, new Vector2(186f, 492f), isZh,
                 () => LocalizationUtil.SetLanguage(SystemLanguage.ChineseSimplified));
 
             BuildAutosaveSection(root.transform);
@@ -108,8 +110,22 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 NexusTheme.Text,
                 14f);
 
+            // System settings (display / audio / gameplay / motion): same overlay as the main menu.
+            var sysButton = NexusUiFactory.CreateButton(
+                root.transform,
+                "System Settings",
+                UiText.SystemSettingsOpen,
+                new Vector2(1264f, 24f),
+                new Vector2(240f, 44f),
+                () => SystemSettingsOverlay.Open(root.transform),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.14f),
+                NexusTheme.Cyan,
+                13f);
+
             BuildGiftCodeSection(root.transform);
             BuildDebugToggleSection(root.transform);
+            BuildBattleVisualSection(root.transform);
+            BuildFontScaleSection(root.transform);
 
             return root;
         }
@@ -293,7 +309,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     continue;
                 if (!seen.Add(card.characterName))
                     continue;
-                names.Add(card.characterName.ToString());
+                names.Add(UiText.CharacterDisplayName(card.characterName));
             }
 
             names.Sort(string.CompareOrdinal);
@@ -528,13 +544,237 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 14f);
         }
 
+        const float BattleX = 960f;
+        const float BattleY = 112f;
+        const float BattleW = 520f;
+
+        /// <summary>
+        /// 战斗画面: background blur (关/轻/中/强), dim slider 30–80% in 5% steps, a live preview thumbnail,
+        /// and 恢复默认. Values live in PlayerPrefs (<see cref="BattleVisualSettings"/>); a running battle
+        /// picks changes up through <see cref="BattleVisualSettings.Changed"/>.
+        /// </summary>
+        private static void BuildBattleVisualSection(Transform parent)
+        {
+            var section = NexusUiFactory.CreateBox(
+                parent, "Battle Visual Section", new Vector2(BattleX - 16f, BattleY - 8f), new Vector2(BattleW + 32f, 560f),
+                NexusTheme.Surface, NexusTheme.Border).transform;
+
+            NexusUiFactory.CreateText(
+                section, "Battle Visual Label", UiText.BattleVisualSection,
+                new Vector2(16f, 8f), new Vector2(BattleW, 24f), 14f, NexusTheme.MutedText,
+                TextAlignmentOptions.Left, FontStyles.Bold);
+            NexusUiFactory.CreateText(
+                section, "Battle Visual Hint", UiText.BattleVisualHint,
+                new Vector2(16f, 34f), new Vector2(BattleW, 20f), 12f, NexusTheme.DimText);
+
+            // Preview: the outer-belt backdrop with the current blur + dim, two card outlines for contrast.
+            var choice = BattleBackdrop.Resolve("enc_outer_main", "", false);
+            var frame = NexusUiFactory.CreateBox(
+                section, "Battle Preview", new Vector2(16f, 64f), new Vector2(BattleW, 292f),
+                Color.black, NexusTheme.Border);
+            // No RectMask2D here: UIEffect blur under a 2D mask renders as a flat colour. The art fits the frame.
+            var art = NexusUiFactory.CreateBox(frame.transform, "Art", Vector2.zero, new Vector2(BattleW, 292f), Color.white)
+                .GetComponent<Image>();
+            art.sprite = choice.Art;
+            art.preserveAspect = false;
+            GfUiEffect.ApplyBattleBlur(art, BattleVisualSettings.Blur);
+            var dim = NexusUiFactory.CreateBox(frame.transform, "Dim", Vector2.zero, new Vector2(BattleW, 292f),
+                new Color(0f, 0f, 0f, BattleVisualSettingsRules.EffectiveDim(choice.Rule.DimOverride, BattleVisualSettings.DimPercent)))
+                .GetComponent<Image>();
+            PreviewCard(frame.transform, new Vector2(BattleW * 0.5f - 112f, 92f), NexusTheme.Cyan);
+            PreviewCard(frame.transform, new Vector2(BattleW * 0.5f + 40f, 92f), NexusTheme.Red);
+            NexusUiFactory.CreateText(
+                frame.transform, "Preview Caption", UiText.BattleVisualPreview,
+                new Vector2(10f, 266f), new Vector2(240f, 20f), 11f, NexusTheme.DimText);
+
+            // Blur: four-step segmented control.
+            NexusUiFactory.CreateText(
+                section, "Blur Label", UiText.BattleBlurLabel,
+                new Vector2(16f, 370f), new Vector2(160f, 32f), 13f, NexusTheme.Text,
+                TextAlignmentOptions.Left, FontStyles.Bold);
+            var currentBlur = BattleVisualSettings.Blur;
+            string[] blurNames = { UiText.BattleBlurOff, UiText.BattleBlurLight, UiText.BattleBlurMedium, UiText.BattleBlurStrong };
+            float segW = 84f;
+            NexusUiFactory.CreateBox(
+                section, "Blur Track", new Vector2(176f, 368f), new Vector2(segW * 4f + 4f, 36f),
+                NexusTheme.WithAlpha(NexusTheme.Background, 0.85f), NexusTheme.Border);
+            for (int i = 0; i < BattleVisualSettingsRules.BlurLevels.Length; i++)
+            {
+                var level = BattleVisualSettingsRules.BlurLevels[i];
+                bool on = level == currentBlur;
+                NexusUiFactory.CreateButton(
+                    section, "Blur " + level, blurNames[i],
+                    new Vector2(178f + i * segW, 370f), new Vector2(segW, 32f),
+                    () =>
+                    {
+                        BattleVisualSettings.Blur = level;
+                        AppShell.Instance?.RebuildSettingsIfActive();
+                    },
+                    on ? NexusTheme.WithAlpha(NexusTheme.Cyan, 0.2f) : new Color(0f, 0f, 0f, 0f),
+                    on ? NexusTheme.Cyan : NexusTheme.DimText,
+                    13f);
+            }
+
+            // Dim: slider 30–80% (5% steps) with the live value.
+            NexusUiFactory.CreateText(
+                section, "Dim Label", UiText.BattleDimLabel,
+                new Vector2(16f, 420f), new Vector2(160f, 32f), 13f, NexusTheme.Text,
+                TextAlignmentOptions.Left, FontStyles.Bold);
+            var value = NexusUiFactory.CreateText(
+                section, "Dim Value", BattleVisualSettingsRules.DimLabel(BattleVisualSettings.DimPercent),
+                new Vector2(BattleW - 50f, 420f), new Vector2(66f, 32f), 14f, NexusTheme.Gold,
+                TextAlignmentOptions.Right, FontStyles.Bold);
+            var slider = CreateStepSlider(section, new Vector2(178f, 428f), new Vector2(BattleW - 250f, 16f));
+            int steps = (BattleVisualSettingsRules.MaxDimPercent - BattleVisualSettingsRules.MinDimPercent)
+                        / BattleVisualSettingsRules.DimStepPercent;
+            slider.minValue = 0;
+            slider.maxValue = steps;
+            slider.wholeNumbers = true;
+            slider.SetValueWithoutNotify(
+                (BattleVisualSettings.DimPercent - BattleVisualSettingsRules.MinDimPercent) / BattleVisualSettingsRules.DimStepPercent);
+            slider.onValueChanged.AddListener(v =>
+            {
+                int percent = BattleVisualSettingsRules.MinDimPercent + Mathf.RoundToInt(v) * BattleVisualSettingsRules.DimStepPercent;
+                BattleVisualSettings.DimPercent = percent;
+                value.text = BattleVisualSettingsRules.DimLabel(percent);
+                dim.color = new Color(0f, 0f, 0f,
+                    BattleVisualSettingsRules.EffectiveDim(choice.Rule.DimOverride, BattleVisualSettings.DimPercent));
+            });
+            NexusUiFactory.CreateText(
+                section, "Dim Range", BattleVisualSettingsRules.MinDimPercent + "%",
+                new Vector2(178f, 446f), new Vector2(60f, 16f), 10f, NexusTheme.MutedText);
+            NexusUiFactory.CreateText(
+                section, "Dim Range Max", BattleVisualSettingsRules.MaxDimPercent + "%",
+                new Vector2(178f + BattleW - 250f - 60f, 446f), new Vector2(60f, 16f), 10f, NexusTheme.MutedText,
+                TextAlignmentOptions.Right);
+
+            NexusUiFactory.CreateButton(
+                section, "Battle Visual Reset", UiText.BattleVisualReset,
+                new Vector2(16f, 490f), new Vector2(160f, 40f),
+                () =>
+                {
+                    BattleVisualSettings.ResetDefaults();
+                    AppShell.Instance?.RebuildSettingsIfActive();
+                },
+                NexusTheme.SurfaceRaised, NexusTheme.Text, 13f);
+            NexusUiFactory.CreateText(
+                section, "Battle Visual Default", UiText.BattleVisualDefaults(
+                    UiText.BattleBlurMedium, BattleVisualSettingsRules.DefaultDimPercent),
+                new Vector2(190f, 490f), new Vector2(BattleW - 180f, 40f), 11f, NexusTheme.MutedText);
+        }
+
+        private static void PreviewCard(Transform parent, Vector2 position, Color side)
+        {
+            var card = NexusUiFactory.CreateBox(parent, "Preview Card", position, new Vector2(72f, 104f),
+                NexusTheme.SurfaceRaised, NexusTheme.WithAlpha(side, 0.9f));
+            NexusUiFactory.CreateBox(card.transform, "Bar", new Vector2(6f, 88f), new Vector2(60f, 6f), side);
+        }
+
+        /// <summary>Plain uGUI slider: track, fill, round-ish handle (no sprites needed).</summary>
+        private static Slider CreateStepSlider(Transform parent, Vector2 position, Vector2 size)
+        {
+            var root = NexusUiFactory.CreateBox(parent, "Dim Slider", position, size, new Color(0f, 0f, 0f, 0f));
+            var track = NexusUiFactory.CreateBox(root.transform, "Track", new Vector2(0f, size.y * 0.5f - 3f),
+                new Vector2(size.x, 6f), NexusTheme.WithAlpha(NexusTheme.Border, 0.9f));
+            var trackRt = (RectTransform)track.transform;
+            trackRt.anchorMin = new Vector2(0f, 0.5f);
+            trackRt.anchorMax = new Vector2(1f, 0.5f);
+            trackRt.pivot = new Vector2(0.5f, 0.5f);
+            trackRt.anchoredPosition = Vector2.zero;
+            trackRt.sizeDelta = new Vector2(0f, 6f);
+
+            var fillArea = new GameObject("Fill Area", typeof(RectTransform));
+            fillArea.transform.SetParent(root.transform, false);
+            var faRt = (RectTransform)fillArea.transform;
+            faRt.anchorMin = new Vector2(0f, 0.5f);
+            faRt.anchorMax = new Vector2(1f, 0.5f);
+            faRt.sizeDelta = new Vector2(0f, 6f);
+            var fill = NexusUiFactory.CreateBox(fillArea.transform, "Fill", Vector2.zero, Vector2.zero, NexusTheme.Gold);
+            var fillRt = (RectTransform)fill.transform;
+            fillRt.anchorMin = Vector2.zero;
+            fillRt.anchorMax = new Vector2(0f, 1f);
+            fillRt.pivot = new Vector2(0.5f, 0.5f);
+            fillRt.sizeDelta = Vector2.zero;
+
+            var handleArea = new GameObject("Handle Slide Area", typeof(RectTransform));
+            handleArea.transform.SetParent(root.transform, false);
+            var haRt = (RectTransform)handleArea.transform;
+            haRt.anchorMin = Vector2.zero;
+            haRt.anchorMax = Vector2.one;
+            haRt.offsetMin = new Vector2(8f, 0f);
+            haRt.offsetMax = new Vector2(-8f, 0f);
+            var handle = NexusUiFactory.CreateBox(handleArea.transform, "Handle", Vector2.zero, new Vector2(16f, 0f),
+                NexusTheme.Text, NexusTheme.Gold);
+            var hRt = (RectTransform)handle.transform;
+            hRt.anchorMin = new Vector2(0f, 0f);
+            hRt.anchorMax = new Vector2(0f, 1f);
+            hRt.pivot = new Vector2(0.5f, 0.5f);
+            hRt.sizeDelta = new Vector2(16f, 6f);
+            var handleImage = handle.GetComponent<Image>();
+            handleImage.raycastTarget = true;
+
+            var hit = root.GetComponent<Image>();
+            hit.raycastTarget = true;
+            var slider = root.AddComponent<Slider>();
+            slider.fillRect = fillRt;
+            slider.handleRect = hRt;
+            slider.targetGraphic = handleImage;
+            slider.direction = Slider.Direction.LeftToRight;
+            var colors = slider.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 0.92f, 0.75f, 1f);
+            colors.pressedColor = NexusTheme.Gold;
+            colors.fadeDuration = GfUiMotion.Theme != null ? GfUiMotion.Theme.HoverLiftSeconds : 0.1f;
+            slider.colors = colors;
+            return slider;
+        }
+
+        /// <summary>Text size: 100% / 125% / 140%, applied live to every factory label (UiFontScale).</summary>
+        private static void BuildFontScaleSection(Transform parent)
+        {
+            const float y = BattleY + 568f;
+            var section = NexusUiFactory.CreateBox(
+                parent, "Font Scale Section", new Vector2(BattleX - 16f, y), new Vector2(BattleW + 32f, 120f),
+                NexusTheme.Surface, NexusTheme.Border).transform;
+            NexusUiFactory.CreateText(
+                section, "Font Scale Label", UiText.SettingsFontScale,
+                new Vector2(16f, 8f), new Vector2(BattleW, 24f), 14f, NexusTheme.MutedText,
+                TextAlignmentOptions.Left, FontStyles.Bold);
+            NexusUiFactory.CreateText(
+                section, "Font Scale Hint", UiText.SettingsFontScaleHint,
+                new Vector2(16f, 34f), new Vector2(BattleW, 20f), 12f, NexusTheme.DimText);
+
+            float current = UiFontScale.Current;
+            var options = UiFontScaleRules.Options;
+            float chipW = 132f;
+            for (int i = 0; i < options.Length; i++)
+            {
+                float value = options[i];
+                bool on = Mathf.Approximately(value, current);
+                string label = UiFontScaleRules.Percent(value);
+                if (Mathf.Approximately(value, UiFontScaleRules.Default))
+                    label += " " + UiText.SettingsFontScaleDefault;
+                NexusUiFactory.CreateButton(
+                    section, "Font Scale " + UiFontScaleRules.Percent(value), label,
+                    new Vector2(16f + i * (chipW + 8f), 66f), new Vector2(chipW, 40f),
+                    () =>
+                    {
+                        UiFontScale.Set(value);
+                        AppShell.Instance?.RebuildSettingsIfActive();
+                    },
+                    on ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.22f) : NexusTheme.SurfaceRaised,
+                    on ? NexusTheme.Gold : NexusTheme.Text,
+                    13f);
+            }
+        }
+
         private static void CreateLanguageButton(Transform parent, string label, Vector2 position, bool active, UnityEngine.Events.UnityAction onClick)
         {
             Color bg = active
                 ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.18f)
                 : NexusTheme.SurfaceRaised;
             Color fg = active ? NexusTheme.Gold : NexusTheme.Text;
-            NexusUiFactory.CreateButton(parent, $"Lang {label}", label, position, new Vector2(280f, 44f), onClick, bg, fg, 14f);
+            NexusUiFactory.CreateButton(parent, $"Lang {label}", label, position, new Vector2(150f, 44f), onClick, bg, fg, 14f);
         }
 
         private static void BuildAutosaveSection(Transform parent)

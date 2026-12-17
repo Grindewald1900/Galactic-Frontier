@@ -31,6 +31,7 @@ namespace Assets.Resources.Scripts.Utils
                     WorldService.Save(dataUtil);
                     ShipService.Save(dataUtil);
                     IdleSettlementService.Save(dataUtil);
+                    OutfitService.Save(dataUtil);
                     FeatureUnlockService.Save(dataUtil);
                 }
                 catch (System.Exception ex)
@@ -56,6 +57,7 @@ namespace Assets.Resources.Scripts.Utils
             WorldService.Clear();
             ShipService.Clear();
             IdleSettlementService.Clear();
+            OutfitService.Clear();
             FeatureUnlockService.Clear();
             LiveBattleSession.Clear();
             if (BackgroundBattleHost.Instance != null)

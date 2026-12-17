@@ -17,6 +17,7 @@ namespace Assets.Resources.Scripts.Utils
         public static string itemImagePath = "Images/Items/";
         public static string eventImagePath = "Images/Events/";
         public static string characterImagePath = "Images/Cards/Characters/";
+        public static string cardArtImagePath = "Images/Cards/Art/";
         public static string cardBkImagePath = "Images/Cards/Background/";
         public static string debuffImagePath = "Images/Debuffs/";
         public static string effectImagePath = "Prefabs/Effect/";

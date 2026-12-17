@@ -1,0 +1,274 @@
+{
+  "tool": "gf-visual-diff",
+  "supportedScreens": [
+    "battle",
+    "cards",
+    "explore",
+    "missions",
+    "mainmenu",
+    "settlement"
+  ],
+  "runLabel": "late-content-vdiff",
+  "timestamp": "2026-11-15T20:33:30.094Z",
+  "baselineDir": "Screenshots/baseline",
+  "currentDir": "Screenshots/late-content-vdiff",
+  "outDir": "Screenshots/diff/late-content-vdiff",
+  "masksDir": "Tools/gf-visual-diff/masks",
+  "defaultThreshold": 0.1,
+  "defaultMaxDiffPercent": 0.5,
+  "summary": {
+    "totalCompared": 6,
+    "passed": 3,
+    "failed": 3,
+    "sizeMismatch": 0,
+    "missingInCurrent": 4,
+    "unmatchedInCurrent": 2
+  },
+  "results": [
+    {
+      "screen": "battle",
+      "matchType": "screen",
+      "baselineFile": "battle-enc_prologue_sweep.png",
+      "currentFile": "03-battle-enc_mid_static.png",
+      "diffImage": "Screenshots/diff/late-content-vdiff/battle-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 260980,
+      "maskedPercent": 18.1236,
+      "comparedPixels": 1179020,
+      "diffPixels": 51634,
+      "diffPercent": 4.3794,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "fail",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/battle.json",
+        "description": "Sample mask for battle screen (1600x900). Ignores dynamic bottom HP bars and right-side live combat log while keeping arena, ship, character cards, and top HUD verified.",
+        "appliedRects": [
+          {
+            "x": 0,
+            "y": 842,
+            "width": 1410,
+            "height": 58,
+            "reason": "Bottom ally/enemy HP bars and status footer"
+          },
+          {
+            "x": 1310,
+            "y": 140,
+            "width": 280,
+            "height": 640,
+            "reason": "Live battle log panel whose entries vary per combat tick"
+          }
+        ]
+      }
+    },
+    {
+      "screen": "battle",
+      "matchType": "screen",
+      "baselineFile": "battle.png",
+      "currentFile": "04-battle-enc_mid_signal.png",
+      "diffImage": "Screenshots/diff/late-content-vdiff/battle-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 260980,
+      "maskedPercent": 18.1236,
+      "comparedPixels": 1179020,
+      "diffPixels": 758932,
+      "diffPercent": 64.369731,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "fail",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/battle.json",
+        "description": "Sample mask for battle screen (1600x900). Ignores dynamic bottom HP bars and right-side live combat log while keeping arena, ship, character cards, and top HUD verified.",
+        "appliedRects": [
+          {
+            "x": 0,
+            "y": 842,
+            "width": 1410,
+            "height": 58,
+            "reason": "Bottom ally/enemy HP bars and status footer"
+          },
+          {
+            "x": 1310,
+            "y": 140,
+            "width": 280,
+            "height": 640,
+            "reason": "Live battle log panel whose entries vary per combat tick"
+          }
+        ]
+      }
+    },
+    {
+      "screen": "cards",
+      "matchType": "screen",
+      "baselineFile": "cards.png",
+      "currentFile": "06-screen-formation.png",
+      "diffImage": "Screenshots/diff/late-content-vdiff/cards-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 0,
+      "maskedPercent": 0,
+      "comparedPixels": 1440000,
+      "diffPixels": 8516,
+      "diffPercent": 0.591389,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/cards.json",
+        "description": "Formation deck — ignore subtle portrait VFX only.",
+        "appliedRects": []
+      }
+    },
+    {
+      "screen": "explore",
+      "matchType": "screen",
+      "baselineFile": "explore.png",
+      "currentFile": "07-screen-explore.png",
+      "diffImage": "Screenshots/diff/late-content-vdiff/explore-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 768000,
+      "maskedPercent": 53.3333,
+      "comparedPixels": 672000,
+      "diffPixels": 988,
+      "diffPercent": 0.147024,
+      "threshold": 0.12,
+      "maxDiffPercent": 2,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/explore.json",
+        "description": "Ignore animated star map filler; keep POI/chrome.",
+        "appliedRects": [
+          {
+            "x": 80,
+            "y": 120,
+            "width": 1200,
+            "height": 640,
+            "reason": "Procedural starfield / map glitter"
+          }
+        ]
+      }
+    },
+    {
+      "screen": "mainmenu",
+      "matchType": "screen",
+      "baselineFile": "mainmenu.png",
+      "currentFile": "08-screen-mainmenu.png",
+      "diffImage": "Screenshots/diff/late-content-vdiff/mainmenu-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 1092800,
+      "maskedPercent": 75.8889,
+      "comparedPixels": 347200,
+      "diffPixels": 0,
+      "diffPercent": 0,
+      "threshold": 0.12,
+      "maxDiffPercent": 2.5,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/mainmenu.json",
+        "description": "Ignore upper/side starfield; keep brand + menu button column compared.",
+        "appliedRects": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1600,
+            "height": 140,
+            "reason": "Top starfield band"
+          },
+          {
+            "x": 0,
+            "y": 140,
+            "width": 520,
+            "height": 620,
+            "reason": "Left starfield beside brand/menu"
+          },
+          {
+            "x": 1080,
+            "y": 140,
+            "width": 520,
+            "height": 620,
+            "reason": "Right starfield beside menu column"
+          },
+          {
+            "x": 0,
+            "y": 760,
+            "width": 1600,
+            "height": 140,
+            "reason": "Bottom starfield band"
+          }
+        ]
+      }
+    },
+    {
+      "screen": "missions",
+      "matchType": "screen",
+      "baselineFile": "missions.png",
+      "currentFile": "05-screen-missions.png",
+      "diffImage": "Screenshots/diff/late-content-vdiff/missions-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 0,
+      "maskedPercent": 0,
+      "comparedPixels": 1440000,
+      "diffPixels": 182873,
+      "diffPercent": 12.699514,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "fail",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/missions.json",
+        "description": "Missions list — tolerate minor scroll/progress flicker.",
+        "appliedRects": []
+      }
+    }
+  ],
+  "missingInCurrent": [
+    {
+      "file": "screen-explore.png",
+      "screen": "explore"
+    },
+    {
+      "file": "screen-formation.png",
+      "screen": "cards"
+    },
+    {
+      "file": "screen-inventory.png",
+      "screen": "screen-inventory"
+    },
+    {
+      "file": "settlement.png",
+      "screen": "settlement"
+    }
+  ],
+  "unmatchedInCurrent": [
+    {
+      "file": "01-quest-ch5_static_clear.png",
+      "screen": "missions"
+    },
+    {
+      "file": "02-quest-ch6_second_signal.png",
+      "screen": "missions"
+    }
+  ]
+}

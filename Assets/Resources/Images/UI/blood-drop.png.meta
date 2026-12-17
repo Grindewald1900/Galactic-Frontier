@@ -134,7 +134,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      blood-drop_0: 469912909605235351
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

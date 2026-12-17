@@ -5,6 +5,9 @@ namespace GalacticFrontier.Tests.EditMode
 {
     public class GridVisibilityTests
     {
+        [SetUp]
+        public void SetUp() => SectorMapCatalog.ResetCache();
+
         [Test]
         public void NewSave_ShowsOnlySpawnNode()
         {

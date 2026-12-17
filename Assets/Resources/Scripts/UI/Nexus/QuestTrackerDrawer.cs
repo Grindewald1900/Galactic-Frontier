@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.ChapterQuest;
 using Assets.Resources.Scripts.Deck;
@@ -11,13 +12,14 @@ using UnityEngine.UI;
 
 namespace Assets.Resources.Scripts.UI.Nexus
 {
-    /// <summary>Right-edge quest tracker (doc 25 §10): story / expedition-or-ship / onboarding / loops.</summary>
+    /// <summary>P1 U2 right-edge tracker: max 3 rows from <see cref="IQuestBoard.GetTracked"/> (§5.3).</summary>
     internal sealed class QuestTrackerDrawer
     {
         private Transform host;
         private RectTransform panel;
         private Transform content;
         private bool open;
+        private bool quietBoard;
         private System.Action<AppScreen> navigate;
 
         public bool IsOpen => open;
@@ -28,6 +30,15 @@ namespace Assets.Resources.Scripts.UI.Nexus
             host = chromeRoot;
             BuildShell();
             SetOpen(false);
+            if (panel != null)
+            {
+                QuestBoardUi.Bind(panel.gameObject, () =>
+                {
+                    if (quietBoard || !open)
+                        return;
+                    Rebuild();
+                });
+            }
         }
 
         public void Toggle() => SetOpen(!open);
@@ -44,6 +55,19 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public void Rebuild()
         {
             if (content == null) return;
+            quietBoard = true;
+            try
+            {
+                RebuildInner();
+            }
+            finally
+            {
+                quietBoard = false;
+            }
+        }
+
+        private void RebuildInner()
+        {
             for (int i = content.childCount - 1; i >= 0; i--)
                 Object.DestroyImmediate(content.GetChild(i).gameObject);
 
@@ -54,6 +78,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 QuestService.EnsureLoaded(DataUtil.Instance);
             }
 
+            var board = QuestBoardUi.Resolve();
+            board.RefreshAll();
+
             float y = 8f;
             NexusUiFactory.CreateText(
                 content, "Title", UiText.QuestTrackerTitle,
@@ -61,142 +88,128 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 TextAlignmentOptions.Left, FontStyles.Bold);
             y += 32f;
 
-            var views = QuestService.GetTrackerViews();
-            if (views.Count == 0)
+            var tracked = board.GetTracked() ?? (IReadOnlyList<QuestCardView>)System.Array.Empty<QuestCardView>();
+            if (tracked.Count == 0)
             {
                 NexusUiFactory.CreateText(
-                    content, "Empty", UiText.QuestTrackerEmpty,
+                    content, "Empty", UiText.QuestTrackerHint,
                     new Vector2(12f, y), new Vector2(320f, 48f), 11f, NexusTheme.MutedText);
                 y += 56f;
             }
             else
             {
-                QuestType? lastType = null;
-                foreach (var view in views)
+                int shown = 0;
+                foreach (var card in tracked)
                 {
-                    if (view?.Def == null) continue;
-                    if (lastType != view.Def.type)
-                    {
-                        NexusUiFactory.CreateText(
-                            content, "Head_" + view.Def.type, LayerTitle(view.Def.type),
-                            new Vector2(12f, y), new Vector2(320f, 18f), 11f, LayerColor(view.Def.type),
-                            TextAlignmentOptions.Left, FontStyles.Bold);
-                        y += 22f;
-                        lastType = view.Def.type;
-                    }
-
-                    DrawQuest(view, ref y);
+                    if (card == null || shown >= QuestTrackingRules.MaxTracked)
+                        continue;
+                    DrawRow(board, card, ref y);
+                    shown++;
                 }
             }
 
             panel.sizeDelta = new Vector2(360f, Mathf.Min(720f, y + 16f));
         }
 
-        private void DrawQuest(QuestView view, ref float y)
+        private void DrawRow(IQuestBoard board, QuestCardView card, ref float y)
         {
-            bool ready = view.Status == QuestStatus.Ready;
-            bool active = view.Status == QuestStatus.Active || ready;
-            bool claimable = view.CanClaim;
-            bool showGo = active && !claimable && view.Def.type != QuestType.Loop
-                && view.Status != QuestStatus.Claimed
-                && !string.IsNullOrEmpty(view.Def.targetScreen);
-            float height = claimable || showGo || view.Def.type == QuestType.Loop ? 88f : 64f;
-
-            Color row = ready
-                ? NexusTheme.WithAlpha(NexusTheme.Green, 0.18f)
-                : active
-                    ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.16f)
-                    : NexusTheme.SurfaceRaised;
-
+            int progressCount = card.Progress != null ? card.Progress.Count : 0;
+            float height = progressCount > 1 ? Mathf.Max(92f, 72f + progressCount * 16f) : 92f;
+            var catColor = NexusTheme.QuestCategoryColor(card.Category);
             NexusUiFactory.CreateBox(
-                content, "Q_" + view.Def.questId,
+                content, "Q_" + card.Id,
                 new Vector2(8f, y), new Vector2(344f, height),
-                row, NexusTheme.BorderSoft);
+                NexusTheme.SurfaceRaised, NexusTheme.BorderSoft);
 
-            string title = UiText.T(view.Def.titleEn, view.Def.titleZh);
+            // Category colour bar on the left edge.
+            var barGo = new GameObject("CatBar", typeof(RectTransform), typeof(Image));
+            barGo.transform.SetParent(content, false);
+            var barRt = (RectTransform)barGo.transform;
+            barRt.anchorMin = barRt.anchorMax = new Vector2(0f, 1f);
+            barRt.pivot = new Vector2(0f, 1f);
+            barRt.anchoredPosition = new Vector2(8f, -y);
+            barRt.sizeDelta = new Vector2(4f, height);
+            barGo.GetComponent<Image>().color = catColor;
+            barGo.GetComponent<Image>().raycastTarget = false;
+
             NexusUiFactory.CreateText(
-                content, "QT_" + view.Def.questId, title,
-                new Vector2(16f, y + 8f), new Vector2(320f, 20f), 11f,
-                active ? NexusTheme.Text : NexusTheme.MutedText,
+                content, "QT_" + card.Id, card.Title,
+                new Vector2(20f, y + 8f), new Vector2(300f, 20f), 12f, NexusTheme.Text,
                 TextAlignmentOptions.Left, FontStyles.Bold);
 
-            string status = ready
-                ? UiText.QuestStepReady
-                : active
-                    ? LoopStatus(view)
-                    : UiText.QuestStepLocked;
-            NexusUiFactory.CreateText(
-                content, "QS_" + view.Def.questId, status,
-                new Vector2(16f, y + 30f), new Vector2(320f, 18f), 10f, NexusTheme.DimText);
+            QuestBoardUi.DrawProgressRows(
+                content, card,
+                new Vector2(20f, y + 30f), 300f,
+                10f, NexusTheme.DimText, 16f);
 
-            if (claimable)
+            string bodyId = QuestTrackingRules.ResolveMapBodyId(card.Pin);
+            bool onMap = !string.IsNullOrEmpty(bodyId) && GridService.IsBodyOnMap(bodyId);
+            if (!onMap && card.Pin != null && !string.IsNullOrEmpty(card.Pin.kind))
             {
-                NexusUiFactory.CreateButton(
-                    content, "QC_" + view.Def.questId, UiText.QuestClaim,
-                    new Vector2(16f, y + 50f), new Vector2(120f, 28f),
-                    () =>
-                    {
-                        QuestService.TryClaim(view.Def.questId);
-                        Rebuild();
-                    },
-                    NexusTheme.WithAlpha(NexusTheme.Green, 0.2f), NexusTheme.Green, 11f);
+                float pinY = y + 30f + Mathf.Max(1, progressCount) * 16f;
+                NexusUiFactory.CreateText(
+                    content, "QP_pin_" + card.Id, UiText.QuestPinOffMap,
+                    new Vector2(20f, pinY), new Vector2(300f, 16f), 10f, NexusTheme.DimText);
             }
-            else if (showGo)
-            {
-                var target = MapTarget(QuestService.TargetScreen(view.Def));
-                NexusUiFactory.CreateButton(
-                    content, "QG_" + view.Def.questId, UiText.QuestGo,
-                    new Vector2(16f, y + 50f), new Vector2(120f, 28f),
-                    () =>
-                    {
-                        SetOpen(false);
-                        if (view.Def.questId == QuestIds.ChPrologue)
-                            ChapterQuestService.StartPrologueBattle();
-                        else
-                            navigate?.Invoke(target);
-                    },
-                    NexusTheme.WithAlpha(NexusTheme.Cyan, 0.14f), NexusTheme.Cyan, 11f);
-            }
+
+            float btnY = y + height - 36f;
+            string label = QuestBoardUi.PrimaryActionLabel(card);
+            NexusUiFactory.CreateButton(
+                content, "QA_" + card.Id, label,
+                new Vector2(20f, btnY), new Vector2(120f, 28f),
+                () => RunAction(board, card),
+                NexusTheme.WithAlpha(catColor, 0.2f), catColor, 11f);
+
+            NexusUiFactory.CreateButton(
+                content, "QU_" + card.Id, UiText.QuestUntrack,
+                new Vector2(150f, btnY), new Vector2(120f, 28f),
+                () =>
+                {
+                    board.SetTracked(card.Id, false);
+                    Rebuild();
+                },
+                NexusTheme.WithAlpha(NexusTheme.Surface, 0.8f), NexusTheme.DimText, 11f);
 
             y += height + 8f;
         }
 
-        private static string LoopStatus(QuestView view)
+        private void RunAction(IQuestBoard board, QuestCardView card)
         {
-            if (view.Def.type == QuestType.Loop && view.LoopTarget > 0)
-                return UiText.QuestLoopProgress(view.LoopCount, view.LoopTarget);
-            return UiText.QuestStepActive;
+            if (card == null) return;
+            if (card.Lifecycle == QuestLifecycle.Completable && card.CanClaim)
+            {
+                var r = board.TryClaim(card.Id);
+                QuestBoardUi.ShowClaimFeedback(r, card);
+                Rebuild();
+                return;
+            }
+
+            var type = card.Action?.type ?? "";
+            if (type == "startPrologue")
+            {
+                SetOpen(false);
+                ChapterQuestService.StartPrologueBattle();
+                return;
+            }
+            if (type == "launchEncounter")
+            {
+                NexusDialog.Show(
+                    UiText.QuestLaunch,
+                    card.Title,
+                    UiText.QuestLaunch,
+                    () =>
+                    {
+                        SetOpen(false);
+                        if (!QuestServiceV2.TryLaunchQuestEncounter(card.Id))
+                            NexusSnackbar.Show(UiText.SnackbarRegionUnavailable);
+                    },
+                    UiText.Back);
+                return;
+            }
+
+            SetOpen(false);
+            navigate?.Invoke(AppScreen.Battle);
         }
-
-        private static string LayerTitle(QuestType type) => type switch
-        {
-            QuestType.Story => UiText.QuestChapterTitle,
-            QuestType.Expedition => UiText.QuestExpeditionTitle,
-            QuestType.Ship => UiText.QuestShipTitle,
-            QuestType.Onboarding => UiText.QuestOnboardingTitle,
-            QuestType.Loop => UiText.QuestLoopTitle,
-            _ => ""
-        };
-
-        private static Color LayerColor(QuestType type) => type switch
-        {
-            QuestType.Story => NexusTheme.Cyan,
-            QuestType.Expedition => NexusTheme.Gold,
-            QuestType.Ship => NexusTheme.Purple,
-            _ => NexusTheme.MutedText
-        };
-
-        private static AppScreen MapTarget(string targetScreen) => targetScreen switch
-        {
-            "Formation" => AppScreen.Formation,
-            "Battle" => AppScreen.Battle,
-            "Recruit" => AppScreen.Recruit,
-            "Crafting" => AppScreen.Crafting,
-            "Market" => AppScreen.Market,
-            "Ship" => AppScreen.Ship,
-            "Inventory" => AppScreen.Inventory,
-            _ => AppScreen.Bridge
-        };
 
         private void BuildShell()
         {

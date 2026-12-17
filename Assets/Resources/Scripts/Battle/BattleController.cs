@@ -19,6 +19,8 @@ using Assets.Resources.Scripts.ChapterQuest;
 using Assets.Resources.Scripts.Progression;
 using Assets.Resources.Scripts.Progression.Domain;
 using Assets.Resources.Scripts.Quest;
+using Assets.Resources.Scripts.Economy;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.World.Domain;
 using Assets.Resources.Scripts.Scene;
 using TMPro;
@@ -69,6 +71,9 @@ namespace Assets.Resources.Scripts.Battle
         /// <summary>Seed used for this battle's hit/crit rolls.</summary>
         public long BattleSeed { get; private set; }
 
+        /// <summary>Field-ration sortie prep ATK bonus for this fight (fraction, e.g. 0.12).</summary>
+        public float SortiePrepAtkBonus { get; private set; }
+
         /// <summary>Optional seed set before loading BattleScene (e.g. Explore / AFK).</summary>
         public static long? PendingBattleSeed { get; set; }
 
@@ -84,11 +89,21 @@ namespace Assets.Resources.Scripts.Battle
         /// <summary>Encounter id for enemy party load (P2.3).</summary>
         public static string PendingEncounterId { get; set; }
 
+        /// <summary>
+        /// When true, victory still notifies encounter/quest progress and combat wear,
+        /// but skips region-clear registration, region quest notifies, and region rewards (R7).
+        /// </summary>
+        public static bool PendingSuppressRegionProgression { get; set; }
+
+        /// <summary>Optional quest id for quest-launched mid-encounters (logging).</summary>
+        public static string PendingQuestId { get; set; }
+
         /// <summary>Shared battle entry used by Explore and debug tools.</summary>
-        public static void LaunchEncounter(string regionId, string encounterId)
+        public static void LaunchEncounter(string regionId, string encounterId, bool suppressRegionProgression = false)
         {
             PendingBattleTargetId = regionId;
             PendingEncounterId = encounterId;
+            PendingSuppressRegionProgression = suppressRegionProgression;
             PendingSpectateAutoCombat = false;
             PendingResumeLiveSession = false;
             PendingBattleSeed =
@@ -98,7 +113,8 @@ namespace Assets.Resources.Scripts.Battle
             var deck = DeckService.GetActiveCombatDeck();
             Debug.Log(
                 $"[BATTLE] Launch deck={deck?.deckId ?? ""} " +
-                $"slots=[{string.Join(",", DeckRules.BattleStations(deck))}]");
+                $"slots=[{string.Join(",", DeckRules.BattleStations(deck))}]" +
+                $" suppressRegion={suppressRegionProgression}");
             LoadingOverlay.LoadScene(nameof(SceneLoader.SceneName.BattleScene));
         }
 
@@ -376,18 +392,28 @@ namespace Assets.Resources.Scripts.Battle
             EnsureBattleRng();
             var pEntity = playerCard.cardEntity;
             var eEntity = enemyCard.cardEntity;
+            var items = ItemFactory.ToStacks(ProductionService.GetLocalItems());
+            var atkGear = EquipmentCombatRules.ForCard(pEntity.id, items);
+            var defGear = EquipmentCombatRules.ForCard(eEntity.id, items);
+            var mult = attackMultiplier;
+            if (SortiePrepAtkBonus > 0f && playerCards != null && playerCards.Contains(playerCard))
+                mult *= 1f + SortiePrepAtkBonus;
             var roll = CombatMath.ResolveAttack(
-                attackerAccuracy: pEntity.Accuracy,
-                defenderDodge: eEntity.Dodge,
-                criticalChance: pEntity.Critical,
-                criticalDamageMultiplier: pEntity.CriticalDamage,
-                battleAttack: pEntity.GetBattleAttack(),
-                battleDefense: eEntity.GetBattleDefense(),
-                fixedDamageReduction: eEntity.DamageReduction,
-                attackMultiplier: attackMultiplier,
+                attackerAccuracy: pEntity.Accuracy + atkGear.accuracy,
+                defenderDodge: eEntity.Dodge + defGear.dodge,
+                criticalChance: pEntity.Critical + atkGear.critical,
+                criticalDamageMultiplier: pEntity.CriticalDamage + atkGear.criticalDamage,
+                battleAttack: pEntity.GetBattleAttack() + atkGear.attack,
+                battleDefense: eEntity.GetBattleDefense() + defGear.defense,
+                fixedDamageReduction: eEntity.DamageReduction + defGear.damageReduction,
+                attackMultiplier: mult,
                 rng: battleRng);
 
-            return new DamageEntity(roll.Damage, DamageType.DAMAGE, roll.CriticalMultiplier) { missed = !roll.Hit };
+            return new DamageEntity(roll.Damage, DamageType.DAMAGE, roll.CriticalMultiplier)
+            {
+                missed = !roll.Hit,
+                blocked = roll.Hit && roll.Damage <= 0f
+            };
         }
 
         /// <summary>
@@ -409,6 +435,7 @@ namespace Assets.Resources.Scripts.Battle
             if (target == null || index < 0 || index >= target.Count || target[index] == null || cardEntity == null) return;
             var card = target[index];
             card.gameObject.SetActive(true);
+            card.InBattleRoster = true;
             card.isPlayerCard = isPlayer;
             card.position = index + 1;
             card.InitCard(cardEntity);
@@ -420,7 +447,10 @@ namespace Assets.Resources.Scripts.Battle
             foreach (var card in cards)
             {
                 if (card != null && card.gameObject != null)
+                {
+                    card.InBattleRoster = false;
                     card.gameObject.SetActive(false);
+                }
             }
         }
 
@@ -449,14 +479,18 @@ namespace Assets.Resources.Scripts.Battle
             currentRound = 0;
             LastOutcome = BattleOutcome.None;
             progressApplied = false;
+            SortiePrepAtkBonus = ConsumableService.BeginBattleSortiePrep();
             // Idle-spectate loops keep the previous fight's lines (and result) above the new one.
             if (!continuingSpectate)
                 BattleLog.Clear();
             continuingSpectate = false;
+            if (SortiePrepAtkBonus > 0f)
+                BattleLog.Add("Sortie prep active (+" + (int)(SortiePrepAtkBonus * 100f) + "% ATK).");
             BattleLog.BattleStarted(EncounterDisplayName(), CountAlive(playerCards), CountAlive(enemyCards));
             BeginSeededBattle();
             EnsureMainCombatOccupation();
             CaptureLiveSession(starting: true);
+            BattleWinRateTracker.Ensure(gameObject).NotifyBattleStarted(WinRateSide(playerCards), WinRateSide(enemyCards), BattleSeed, 0);
             BackgroundBattleHost.Ensure().AttachPresentation();
             StartCoroutine(BattleRoutine());
         }
@@ -469,6 +503,24 @@ namespace Assets.Resources.Scripts.Battle
             Debug.Log($"[GF-EVENT] enter_boss encounter={encounter.encounterId} region={PendingBattleTargetId}");
         }
 #endif
+
+        /// <summary>Feel-pass boss entrance warning on enemy cards (presentation only).</summary>
+        void PlayBossWarningFeedback()
+        {
+            if (enemyCards == null) return;
+            for (int i = 0; i < enemyCards.Count; i++)
+            {
+                var card = enemyCards[i];
+                if (card == null || !card.gameObject.activeInHierarchy) continue;
+                // Shake around the card's post-layout rest pose (slot centre), never a pre-layout snapshot.
+                card.PlayBossWarning();
+            }
+            if (enemyCards.Count > 0 && enemyCards[0] != null)
+            {
+                GfUiVfx.PlayFeedbackBurst(enemyCards[0].transform.parent,
+                    enemyCards[0].RestLocalPosition, UiFeedbackRules.Kind.BossWarning);
+            }
+        }
 
         private void StartBattleResumed()
         {
@@ -595,6 +647,10 @@ namespace Assets.Resources.Scripts.Battle
             }
             else
                 BattleSeed = DateTime.UtcNow.Ticks;
+            // Screenshot/verify mode only: per-encounter constant seed (normal play keeps the seed above).
+            if (battleSeedOverride == 0)
+                BattleSeed = CaptureDeterminismRules.ResolveBattleSeed(
+                    CaptureDeterminism.Active, PendingEncounterId, BattleSeed);
 
             battleRng = new BattleRng(BattleSeed);
             Debug.Log($"[BATTLE] Seed={BattleSeed}");
@@ -632,12 +688,14 @@ namespace Assets.Resources.Scripts.Battle
                 }
                 yield return new WaitForSeconds(0.5f);
                 LiveBattleSession.MarkFinished(LastOutcome);
+                BattleWinRateTracker.Ensure(gameObject).NotifyBattleEnded(LastOutcome, currentRound);
                 ShowBattleReport();
                 yield break;
             }
 
             while (currentRound < MaxRound && GameStatusManager.Instance.IsBattle)
             {
+                bool startedNewRound = !resume;
                 if (!resume)
                     currentRound++;
                 else
@@ -651,6 +709,13 @@ namespace Assets.Resources.Scripts.Battle
 
                 if (currentRound == 1 && !fromResume && BattleInfo.Instance != null)
                 {
+                    var enc = EncounterCatalog.Get(PendingEncounterId);
+                    if (enc != null && enc.isBoss)
+                    {
+                        BattleInfo.Instance.PlayBattleInfoAnimation("BOSS");
+                        PlayBossWarningFeedback();
+                        yield return new WaitUntil(() => !BattleInfo.Instance.isBattleInfoActive);
+                    }
                     BattleInfo.Instance.PlayBattleInfoAnimation("Battle Start");
                     yield return new WaitUntil(() => !BattleInfo.Instance.isBattleInfoActive);
                 }
@@ -661,6 +726,17 @@ namespace Assets.Resources.Scripts.Battle
                 {
                     BattleInfo.Instance.PlayBattleInfoAnimation($"Round {currentRound}");
                     yield return new WaitUntil(() => !BattleInfo.Instance.isBattleInfoActive);
+                }
+                // Screenshot/verify mode only: hold before the first action so every capture shows the same frame.
+                if (CaptureDeterminismRules.HoldBeforeFirstAction(CaptureDeterminism.Active, currentRound))
+                    yield return new WaitWhile(() => CaptureDeterminism.Active);
+
+                // Tick statuses once per newly begun round so burn/stun expire naturally.
+                // UpdateDebuffs already SyncStatusVfx (1cff50e); skip the in-progress resumed round.
+                if (startedNewRound)
+                {
+                    TickRoundDebuffs(playerCards);
+                    TickRoundDebuffs(enemyCards);
                 }
 
                 var allCards = playerCards.Concat(enemyCards)
@@ -692,7 +768,7 @@ namespace Assets.Resources.Scripts.Battle
                         continue;
                     }
 
-                    card.Highlight(DefaultProperty.highlightCardScale);
+                    card.Highlight(BattleLayoutRules.ActiveCardScale);
 
                     if (card.IsMaxEnergy())
                     {
@@ -710,8 +786,9 @@ namespace Assets.Resources.Scripts.Battle
                     }
 
                     BattleLog.EndAction();
-                    card.Unhighlight(DefaultProperty.defaultCardScale);
+                    card.Unhighlight(BattleLayoutRules.RestCardScale);
                     CaptureLiveSession();
+                    BattleWinRateTracker.Ensure(gameObject).NotifyActionSettled(WinRateSide(playerCards), WinRateSide(enemyCards), BattleSeed, currentRound);
 
                     if (!HasAliveCards(playerCards) || !HasAliveCards(enemyCards))
                     {
@@ -751,7 +828,28 @@ namespace Assets.Resources.Scripts.Battle
 
             // Keep accrued XP on the session until settlement tops up / clears.
             LiveBattleSession.MarkFinished(LastOutcome);
+            BattleWinRateTracker.Ensure(gameObject).NotifyBattleEnded(LastOutcome, currentRound);
             ShowBattleReport();
+        }
+
+        private static List<BattleSimulator.Fighter> WinRateSide(List<Card> cards)
+        {
+            var result = new List<BattleSimulator.Fighter>();
+            if (cards == null) return result;
+            for (var i = 0; i < cards.Count; i++) { var f = BattleWinRateTracker.Snapshot(cards[i], i); if (f != null) result.Add(f); }
+            return result;
+        }
+
+        /// <summary>Advance each card's DebuffManager by one round (expiry + CardStatusVfx sync).</summary>
+        private static void TickRoundDebuffs(List<Card> cards)
+        {
+            if (cards == null) return;
+            for (int i = 0; i < cards.Count; i++)
+            {
+                var card = cards[i];
+                if (card == null || card.debuffManager == null) continue;
+                card.debuffManager.UpdateDebuffs();
+            }
         }
 
         /// <summary>
@@ -824,7 +922,10 @@ namespace Assets.Resources.Scripts.Battle
                 BattleReportManager.Instance.RefreshChart(ChartType.pInjuryChart, playerCards);
                 BattleReportManager.Instance.RefreshChart(ChartType.pHealChart, playerCards);
                 BattleReportManager.Instance.ShowSummary(BuildReportSummary());
+                BattleReportManager.Instance.ShowBreakdown(playerCards);
             }
+
+            BattleReportSkin.Apply(reportPanel, LastOutcome);
 
             // Idle spectate: keep looping farm fights. Show the report briefly, then auto-start the
             // next battle in-scene. The loop ends only when the player flees or stops the AutoCombat
@@ -886,17 +987,20 @@ namespace Assets.Resources.Scripts.Battle
             if (progressApplied)
                 return;
             lastGrant = null;
+            bool suppressRegion = PendingSuppressRegionProgression;
 
             if (PendingSpectateAutoCombat)
             {
                 progressApplied = true;
                 ApplyAutoCombatSpectateSettlement(LastOutcome == BattleOutcome.Victory);
+                ClearPendingSuppressFlags();
                 LiveBattleSession.Clear();
                 return;
             }
 
             if (LastOutcome != BattleOutcome.Victory)
             {
+                ClearPendingSuppressFlags();
                 LiveBattleSession.Clear();
                 return;
             }
@@ -909,6 +1013,7 @@ namespace Assets.Resources.Scripts.Battle
                 PendingIsChapterPrologue = false;
                 PendingBattleTargetId = null;
                 PendingEncounterId = null;
+                ClearPendingSuppressFlags();
                 LiveBattleSession.Clear();
                 return;
             }
@@ -917,6 +1022,7 @@ namespace Assets.Resources.Scripts.Battle
             var encounterId = PendingEncounterId;
             if (string.IsNullOrEmpty(regionId))
             {
+                ClearPendingSuppressFlags();
                 LiveBattleSession.Clear();
                 return;
             }
@@ -933,20 +1039,37 @@ namespace Assets.Resources.Scripts.Battle
                 encounterId = cfg?.mainEncounterId;
             }
 
-            var result = WorldService.RegisterBattleVictory(regionId, encounterId);
-            Debug.Log($"[WORLD] Victory registered region={regionId} enc={encounterId} ok={result.Success} first={result.WasFirstClear} {result.Message}");
-            if (result.Success)
+            if (suppressRegion)
             {
-                QuestService.NotifyRegionVictory(regionId);
-                lastGrant = RewardService.GrantForRegionVictory(regionId, result);
-                if (regionId == WorldConstants.OuterBeltId)
-                    ChapterQuestService.NotifyOuterCleanupWon();
-                else if (regionId == WorldConstants.MiningSpurId)
-                    ChapterQuestService.NotifyMiningSpurWon();
+                // R7: quest mid-encounters — encounter notify + wear only; no region clear / region rewards.
+                QuestService.NotifyEncounterVictory(encounterId);
+                Debug.Log($"[WORLD] Quest encounter victory enc={encounterId} (region progression suppressed)");
+            }
+            else
+            {
+                var result = WorldService.RegisterBattleVictory(regionId, encounterId);
+                Debug.Log($"[WORLD] Victory registered region={regionId} enc={encounterId} ok={result.Success} first={result.WasFirstClear} {result.Message}");
+                if (result.Success)
+                {
+                    QuestService.NotifyRegionVictory(regionId);
+                    QuestService.NotifyEncounterVictory(encounterId);
+                    lastGrant = RewardService.GrantForRegionVictory(regionId, result);
+                    if (regionId == WorldConstants.OuterBeltId)
+                        ChapterQuestService.NotifyOuterCleanupWon();
+                    else if (regionId == WorldConstants.MiningSpurId)
+                        ChapterQuestService.NotifyMiningSpurWon();
+                }
             }
             Assets.Resources.Scripts.Economy.DurabilityService.ApplyCombatWearToEquipped(
                 CardListManager.Instance?.cardEntities);
+            ClearPendingSuppressFlags();
             LiveBattleSession.Clear();
+        }
+
+        private static void ClearPendingSuppressFlags()
+        {
+            PendingSuppressRegionProgression = false;
+            PendingQuestId = null;
         }
 
         /// <summary>
@@ -1009,9 +1132,10 @@ namespace Assets.Resources.Scripts.Battle
 
             ProgressionService.BeginGrant();
             ProgressionService.GrantCombatToParty(
-                grantMembers, ko, ProgressionCatalog.FarmCombatXpPerCycle);
+                grantMembers, ko, ProgressionCatalog.FarmCombatXpPerCycle, regionId);
             ProgressionService.GrantCommander(ProgressionCatalog.CommanderFarmXp);
             ProgressionService.EndGrant(presentUi: true);
+            RefreshLivePlayerSnapshots(cards);
 
             if (deck?.action != null)
             {
@@ -1058,11 +1182,35 @@ namespace Assets.Resources.Scripts.Battle
 
             ProgressionService.BeginGrant();
             if (combatLeft > 0f)
-                ProgressionService.GrantCombatToParty(members, ko, combatLeft);
+                ProgressionService.GrantCombatToParty(members, ko, combatLeft, PendingBattleTargetId);
             if (cmdLeft > 0f)
                 ProgressionService.GrantCommander(cmdLeft);
             ProgressionService.EndGrant(presentUi: true);
+            RefreshLivePlayerSnapshots(originals);
             LiveBattleSession.AddXpGranted(cmdLeft, combatLeft);
+        }
+
+        private void RefreshLivePlayerSnapshots(IList<CardEntity> originals)
+        {
+            if (playerCards == null || originals == null) return;
+            foreach (var view in playerCards)
+            {
+                if (view?.cardEntity == null) continue;
+                CardEntity persistent = null;
+                foreach (var card in originals)
+                {
+                    if (card != null && card.id == view.cardEntity.id)
+                    {
+                        persistent = card;
+                        break;
+                    }
+                }
+
+                if (persistent == null) continue;
+                var hp = view.currentHealth;
+                view.cardEntity.ApplyProgressionFrom(persistent);
+                view.ApplyBattleRuntime(hp, view.currentEnergy);
+            }
         }
 
         private void WireReportConfirm()
@@ -1093,16 +1241,28 @@ namespace Assets.Resources.Scripts.Battle
             if (PendingSpectateAutoCombat)
                 return UiText.T("Idle combat cycle settled.", "挂机战斗本轮已结算。");
 
+            string xpLine = FormatXpLine();
+
             if (LastOutcome != BattleOutcome.Victory)
+            {
                 return UiText.T(
-                    "No rewards; stage progress unchanged.\nNext: fill empty slots or level up cards in Adjust Fleet, then press Continue Campaign on the star map to retry.",
-                    "未获得奖励，攻略进度不变。\n下一步：在「调整舰队」补满阵位或升级卡牌，再回星图点「继续攻略」重试。");
+                    "Outcome: Defeat\nRewards: none — stage progress unchanged.\n",
+                    "结果：失败\n奖励：无 — 攻略进度不变。\n")
+                    + xpLine + "\n"
+                    + UiText.T(
+                        "Next: fill empty slots or level up cards in Adjust Fleet, then press Continue Campaign on the star map to retry.",
+                        "下一步：在「调整舰队」补满阵位或升级卡牌，再回星图点「继续攻略」重试。");
+            }
 
             var regionId = PendingBattleTargetId;
             if (string.IsNullOrEmpty(regionId))
-                return UiText.T(
-                    "Victory.\nRewards: none.\nNext: confirm to return, then follow the quest on the bridge.",
-                    "战斗胜利。\n奖励：无。\n下一步：确认返回，再按舰桥上的任务继续。");
+            {
+                return UiText.T("Outcome: Victory\nRewards: none.\n", "结果：胜利\n奖励：无。\n")
+                    + xpLine + "\n"
+                    + UiText.T(
+                        "Next: confirm to return, then follow the quest on the bridge.",
+                        "下一步：确认返回，再按舰桥上的任务继续。");
+            }
 
             string rewards = lastGrant == null || !lastGrant.Success
                 ? UiText.T("Rewards: none", "奖励：无")
@@ -1121,7 +1281,23 @@ namespace Assets.Resources.Scripts.Battle
                 : view.HighestClearedStage >= view.StageCount
                     ? UiText.T("Next: region cleared — deploy idle to farm it.", "下一步：区域已全部攻略，可部署挂机刷取。")
                     : UiText.T("Next: ", "下一步：") + UiText.ExploreContinueCampaign(view.CurrentStage, view.StageCount);
-            return string.IsNullOrEmpty(next) ? rewards : rewards + "\n" + next;
+
+            return UiText.T("Outcome: Victory\n", "结果：胜利\n")
+                   + rewards + "\n" + xpLine
+                   + (string.IsNullOrEmpty(next) ? "" : "\n" + next);
+        }
+
+        private static string FormatXpLine()
+        {
+            float combat = LiveBattleSession.CombatXpGranted > 0f
+                ? LiveBattleSession.CombatXpGranted
+                : ProgressionCatalog.MainBattleCombatXp;
+            float cmd = LiveBattleSession.CommanderXpGranted > 0f
+                ? LiveBattleSession.CommanderXpGranted
+                : ProgressionCatalog.CommanderBattleXp;
+            return UiText.T(
+                $"XP: commander +{cmd:0} · combat +{combat:0}",
+                $"经验：指挥官 +{cmd:0} · 战斗 +{combat:0}");
         }
 
         private void ApplyReportTitle()

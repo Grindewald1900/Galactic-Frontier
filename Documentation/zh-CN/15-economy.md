@@ -1,10 +1,88 @@
 # 经济：生产、品质、资源表与耐久
-> 文档版本：v1.1
+> 文档版本：v1.3
 > 文档类型：**规则 / 内容契约**
 > 由原 `18-production-and-quality` + `22-resources-and-warehouse` + `19-durability-and-repair` 合并。
 > 状态见 [PRODUCT-STATUS.md](PRODUCT-STATUS.md)。
 > 世界观解释见 `03-worldbuilding.md` §8。
-> 变更：v1.1 对齐 `19` 专业技能——**领队门槛** + **团队能力**；效率与里程碑品质分轨。
+> 变更：v1.1 对齐 `19` 专业技能——**领队门槛** + **团队能力**；效率与里程碑品质分轨。  
+> 变更：v1.2（2026-11-14 quest-economy）锁定资源分层、源/沉表、前 3 章小时预算；删除无实现战剂/纳米膏；合金板/零件可自制；采集周期拍板 30s（第 1–3 章）。  
+> 变更：v1.3（2026-11-15 midgame）第 4–6 章大纲预算与稀有汇点；完整数值表随实现用 `gf simulate_economy` 回填 §0.2。
+
+校验与模拟：`unity command gf validate_economy` / `gf simulate_economy -- --hours 6`（`EconomyIntegrityValidator` / `EconomySimulator`）。中后期模拟：`--hours 18`（约到第 6 章）。
+
+---
+
+## 0. 资源分层与源/沉（v1.3 权威）
+
+| 层 | `ResourceTier` | 代表 Id | 主要来源 | 主要去向（沉） |
+| --- | --- | --- | --- | --- |
+| 基础矿物 | `Raw` | `mat_scrap` / `mat_iron_ore` / `mat_crystal_sand` / `mat_fungal` / `mat_energy_cell` / `mat_biofiber` | 采集节点、战斗、商店 | 精炼配方输入 |
+| 精炼材料 | `Refined` | `mat_alloy_plate` / `mat_repair_parts` / `int_refined_ingot` / `int_charged_core` / `int_synth_mesh` | **自制**（`rcp_stamp_alloy` / `rcp_salvage_parts` / 精炼）、商店、掉落 | 组件 / 维修包 / 装甲框架 |
+| 组件 | `Component` | `int_armor_frame` / `int_reactor_coil` / `int_nano_thread` | 工坊加工 | 装备制造 |
+| 装备/补给 | `Gear` | `con_repair_kit` / `con_field_ration` / 装备 / 设施模块 | 制造、商店、任务 | 耐久维修、卖出、装备位、抽卡 |
+
+**拍板：**
+
+- 采集周期第 1–3 章 = **30s**（`EconomyConstants.GatherCycleSeconds`）。
+- 已删除目录项：`con_stim`、`con_nano_paste`（无商店、无配方、无效果）。
+- `eq_plasma_blade`：新增 `rcp_make_plasma_blade`（线圈+合金）。
+- 星港维修包买价 **35**；自制路径（废料+零件）明显更优。
+
+### 0.1 前 3 章每小时产出/消耗预算
+
+| 章 | 铁矿/h | 废料/h | 晶砂/h | 菌毯/h | 能量芯/h | 零件产能/h | 维修包产能/h | 维修包战斗沉/h | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 起航 | 240 | ~24 | 0 | 0 | 0 | 180 | 80 | 2 | 单采外缘铁矿 |
+| 2 工坊 | 240 | ~30 | 240 | 240 | 0 | 180 | 80 | 3 | 矿脉双采 |
+| 3 裂隙 | 240 | ~36 | 240 | 240 | 120 | 180 | 80 | 4 | 裂隙采能 |
+
+数值来自 `EconomyBudgetRules.ChapterBudgets()`；曲线可用 `EconomySimulator.Run(N)` 导出 CSV。
+
+### 0.2 第 4–6 章中后期经济大纲（midgame）
+
+**设计目标：** 避免通胀与原料溢出——产出略升，但**沉**（产线升级、舰船模块高等级、稀有合成）同步抬升；稀有物资不开无限商店。
+
+| 层 | 代表 | 主要来源（Ch4–6） | 主要沉 |
+| --- | --- | --- | --- |
+| 基础矿物 | 铁矿 / 废料 / 能量 / 纤维 | 既有采集 + 深渊废料挂机 | 精炼、产线建造/升级 |
+| 精炼 | 合金 / 零件 / 锭 / 芯 | 自制产能（设施高等级略加速） | 组件、舰装、产线 T2+ |
+| **稀有** | `mat_nav_shard` 航网残片 | 深渊/锚点精英与 Boss、CH-13/15 种子；**无星港无限购** | 产线 T2→T3、舰船高等级附加费、CH-17 囤积门槛 |
+| 装备/补给 | 维修包 / 口粮 | 制造 + 循环 | 战斗耐久、出航 prep |
+
+#### 章节小时预算（名义目标；实现后以模拟表为准）
+
+| 章 | 铁矿/h | 废料/h | 能量/h | 零件产能/h | 合金产能/h | 包沉/h | 残片净流入/h | 备注 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 4 汇合 | 240 | ~48 | 120 | 180 | 120 | 5 | ~0.5（任务+精英） | 深渊开废料；产线建造一次性沉原料 |
+| 5 工业 | 240 | ~54 | 120 | 200* | 140* | 6 | ~0.3 | *设施/产线 T2 加速；模块升级陡峭沉废料+信用+残片 |
+| 6 信号 | 240 | ~60 | 140 | 200 | 140 | 7 | ≤0.2 | 残片囤积门槛；防止库存无限爬升 |
+
+#### 升级曲线原则
+
+| 系统 | 规则 |
+| --- | --- |
+| 产线升级 | T1→T2：建造费 ×2 + 残片 ×1；T2→T3：建造费 ×3 + 残片 ×2（或等价稀有） |
+| 舰船模块 | `scrapCostPerLevel * nextLevel` 保留；**等级 ≥4** 额外扣残片（中后期加压） |
+| 舰船整级 | 信用/废料随等级线性；高等级不靠任务白送满级材料 |
+| 反通胀 | 商店不卖残片；多余铁矿/废料通过产线与模块升级消化，不靠无限卖店赚钱 |
+
+任务层挂钩见 [25-mvp-quest-flow.md](25-mvp-quest-flow.md) §1.2。
+
+#### 0.2 附录：18h 模拟样本（`gf simulate_economy --hours 18`）
+
+权威文件：`Screenshots/midgame/economy-sim-18h.csv` / `.md`。摘要：
+
+| Hour | Ch | Iron | Scrap | Parts | Alloy | Kits | Nav | Credits |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 238 | 0 | 8 | 1 | 0 | 0 | 130 |
+| 6 | 3 | 1434 | 0 | 49 | 3 | 0 | 0 | 25 |
+| 10 | 4 | 2194 | 0 | 97 | 3 | 0 | 4 | 30 |
+| 14 | 5 | 2746 | 0 | 149 | 7 | 0 | 8 | 40 |
+| 18 | 6 | 3306 | 0 | 209 | 7 | 0 | 8 | 50 |
+
+观察：废料被模块/产线沉打到 ~0；维修包战斗沉打到 ~0；航网残片在中后期稳定在个位数（未通胀）；铁矿有软卖出上限防溢出。实现：`MidgameEconomyRules`、`ShipRules` Lv≥4 残片税、产线升级附加残片。
+
+第 5–6 章补充：`con_field_ration` 军粮在模拟器中按章流入并消耗（出击准备 ATK，对齐 `CH-18`）；舰船模块新增 `mod_nav_mesh` / `mod_capacitor` 加深扫瞄与能源加压沉。
 
 ---
 
@@ -338,7 +416,7 @@ MVP **仅实现**本形态；自动化为后 MVP 切片。
 
 | 层级 | 职责 |
 | --- | --- |
-| **舰船模块**（`mod_armor` 等） | 解锁手动配方、提供全局速度/品质加成；**不替代**流水线实体 |
+| **舰船模块**（`mod_armor` / `mod_synth` 等） | 解锁手动配方、提供全局速度/品质加成；**不替代**流水线实体。库存里的工坊组件用 `fac_*`，勿与舰船模块混用 |
 | **流水线实例** | 独立槽位（港口 `dockWorkshopSlots`）；一条实例 = 一个品类 |
 | **并行** | 多线可同时 Running；受工位数量与电力/维护（可选后 MVP）限制 |
 
@@ -672,7 +750,7 @@ Wave 1 **不做**：自动采购、库存目标、持续生产实体。规则实
 | itemDefId | 中文 | 英文 | baseCost | 用途 |
 | --- | --- | --- | ---: | --- |
 | `con_repair_kit` | 维修包 | Repair Kit | 15 | 装备维修主耗材（`06`） |
-| `con_field_ration` | 军粮 | Field Ration | 4 | 预留消耗 / 任务 |
+| `con_field_ration` | 军粮 | Field Ration | 4 | **战前补给**：使用后下场战斗 +12% 攻击（最多 3 层）；亦可星港出售 |
 | `con_stim` | 战剂 | Combat Stim | 12 | 预留战斗增益 |
 | `con_nano_paste` | 纳米膏 | Nano Paste | 10 | 预留再加工试剂（`05` §4.6） |
 | `con_recruit_ticket` | 招募券 | Recruit Ticket | 40 | 抽卡消耗（`15`）；星港可购 |
@@ -696,7 +774,7 @@ MVP 验收：**至少 3 件**可由制造产出（步枪 / 复合装甲 / 合成
 
 | itemDefId | 中文 | 英文 | baseMaxDurability | 说明 |
 | --- | --- | --- | ---: | --- |
-| `mod_armor` | 装甲模块 | Armor Module | 120 | 与设施 Id 同名；物品实例 ≠ 舰船已装模块等级 |
+| `fac_armor` | 装甲舱组件 | Armor Bay Kit | 120 | 库存物品；舰船升级仍为 `mod_armor` |
 | `mod_reactor` | 反应堆模块 | Reactor Module | 130 | 同上 |
 | `mod_cargo` | 货仓模块 | Cargo Module | 110 | 同上 |
 | `mod_synth` | 合成舱 | Synth Bay | 125 | 合成链设施对应物 |
@@ -724,7 +802,7 @@ MVP 验收：**至少 3 件**可由制造产出（步枪 / 复合装甲 / 合成
 | `int_reactor_coil` | 将充能核心的能量导入舰船系统或武器的绕制线圈。 | Wound coil that meters power from charged cores into ship systems or weapons. |
 | `int_nano_thread` | 抽丝得到的超细合成丝线，用于斗篷、密封与精密装配。 | Ultra-fine synth filament spun for cloaks, seals, and precision fittings. |
 | `con_repair_kit` | 恢复装备耐久的野外维修包。开拓局发给舰长编制的标准补给。 | Field kit that restores equipment durability. Standard Bureau issue for pioneer crews. |
-| `con_field_ration` | 适合长途出动的压缩口粮。厨房停摆时维持编制运转。 | Compressed rations for long sorties. Keeps crews working when the galley is offline. |
+| `con_field_ration` | 压缩口粮。仓库点击「使用」获得下场战斗 +12% 攻击（叠层上限 3）。亦可星港出售。 | Compressed rations. Use in warehouse for +12% ATK next battle (max 3 charges). Also sells at starports. |
 | `con_stim` | 抗熵雾封装的短时战剂。预留给后续战斗增益效果。 | Short-burst combat stimulant sealed against entropy fog. Reserved for future battle buffs. |
 | `con_nano_paste` | 可自结合的纳米膏体，用作高阶再加工配方的试剂。 | Self-binding paste used as a rework reagent in advanced crafting recipes. |
 | `con_recruit_ticket` | 开拓局签发的招募凭证，可兑换一次边境征募抽取。 | Bureau voucher authorizing one pull from the Frontier recruit pool. |

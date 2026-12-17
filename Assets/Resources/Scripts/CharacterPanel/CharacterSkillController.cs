@@ -46,8 +46,10 @@ namespace Assets.Resources.Scripts.CharacterPanel
                 new Nyx(),
                 new Orin(),
                 new Rynn(),
+                new Luna(),
             };
             list.AddRange(Batch2Characters.CreateAll());
+            list.AddRange(Batch3Characters.CreateAll());
             return list;
         }
     }
@@ -92,5 +94,12 @@ namespace Assets.Resources.Scripts.CharacterPanel
         Ash,
         Korin,
         Vega,
+        // Late-content midgame batch (lower spawn weight)
+        Pax,
+        Ion,
+        Seraph,
+        Flint,
+        // Pullable starport guide (spec 31 §9.4); appended to keep persisted enum values stable.
+        Luna,
     }
 }

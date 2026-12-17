@@ -184,7 +184,10 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Speedometer_0: -7036921889953480970
+      Speedometer_1: -302599298842091651
+      Speedometer_2: -1004017853222105577
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

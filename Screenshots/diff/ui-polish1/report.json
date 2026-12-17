@@ -1,0 +1,231 @@
+{
+  "tool": "gf-visual-diff",
+  "supportedScreens": [
+    "battle",
+    "cards",
+    "explore",
+    "missions",
+    "mainmenu",
+    "settlement"
+  ],
+  "runLabel": "ui-polish1",
+  "timestamp": "2026-11-16T04:09:48.281Z",
+  "baselineDir": "Screenshots/baseline",
+  "currentDir": "Screenshots/ui-polish1",
+  "outDir": "Screenshots/diff/ui-polish1",
+  "masksDir": "Tools/gf-visual-diff/masks",
+  "baselineSets": [],
+  "defaultThreshold": 0.1,
+  "defaultMaxDiffPercent": 0.5,
+  "summary": {
+    "totalCompared": 5,
+    "passed": 3,
+    "failed": 2,
+    "sizeMismatch": 0,
+    "missingInCurrent": 7,
+    "unmatchedInCurrent": 1,
+    "subjectNotCaptured": 7
+  },
+  "results": [
+    {
+      "screen": "battle-enc_mid_static",
+      "matchType": "subject",
+      "baselineFile": "battle-enc_mid_static.png",
+      "currentFile": "03-battle-enc_mid_static.png",
+      "diffImage": "Screenshots/diff/ui-polish1/battle-enc_mid_static-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 260980,
+      "maskedPercent": 18.1236,
+      "comparedPixels": 1179020,
+      "diffPixels": 68002,
+      "diffPercent": 5.767671,
+      "threshold": 0.2,
+      "maxDiffPercent": 6,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/battle-enc_mid_static.json",
+        "description": "Ch5-6 subject baseline battle-enc_mid_static: inherits battle.json ignore rects; looser color threshold for hit VFX and sub-pixel card motion on hand-made card art. Captures are taken mid-combat (run-to-run noise 0.2-3.8% at threshold 0.2); a content or layout swap measures 60%+.",
+        "appliedRects": [
+          {
+            "x": 0,
+            "y": 842,
+            "width": 1410,
+            "height": 58,
+            "reason": "Bottom ally/enemy HP bars and status footer"
+          },
+          {
+            "x": 1310,
+            "y": 140,
+            "width": 280,
+            "height": 640,
+            "reason": "Live battle log panel whose entries vary per combat tick"
+          }
+        ]
+      }
+    },
+    {
+      "screen": "battle-enc_prologue_sweep",
+      "matchType": "subject",
+      "baselineFile": "battle-enc_prologue_sweep.png",
+      "currentFile": "02-battle-enc_prologue_sweep.png",
+      "diffImage": "Screenshots/diff/ui-polish1/battle-enc_prologue_sweep-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 260980,
+      "maskedPercent": 18.1236,
+      "comparedPixels": 1179020,
+      "diffPixels": 61363,
+      "diffPercent": 5.204577,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "fail",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/battle.json",
+        "description": "Sample mask for battle screen (1600x900). Ignores dynamic bottom HP bars and right-side live combat log while keeping arena, ship, character cards, and top HUD verified.",
+        "appliedRects": [
+          {
+            "x": 0,
+            "y": 842,
+            "width": 1410,
+            "height": 58,
+            "reason": "Bottom ally/enemy HP bars and status footer"
+          },
+          {
+            "x": 1310,
+            "y": 140,
+            "width": 280,
+            "height": 640,
+            "reason": "Live battle log panel whose entries vary per combat tick"
+          }
+        ]
+      }
+    },
+    {
+      "screen": "quest-ch5_static_clear",
+      "matchType": "subject",
+      "baselineFile": "quest-ch5_static_clear.png",
+      "currentFile": "01-quest-ch5_static_clear.png",
+      "diffImage": "Screenshots/diff/ui-polish1/quest-ch5_static_clear-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 0,
+      "maskedPercent": 0,
+      "comparedPixels": 1440000,
+      "diffPixels": 0,
+      "diffPercent": 0,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/missions.json",
+        "description": "Missions list — tolerate minor scroll/progress flicker.",
+        "appliedRects": []
+      }
+    },
+    {
+      "screen": "cards",
+      "matchType": "screen",
+      "baselineFile": "cards.png",
+      "currentFile": "05-screen-cards.png",
+      "diffImage": "Screenshots/diff/ui-polish1/cards-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 0,
+      "maskedPercent": 0,
+      "comparedPixels": 1440000,
+      "diffPixels": 244124,
+      "diffPercent": 16.953056,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "fail",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/cards.json",
+        "description": "Formation deck — ignore subtle portrait VFX only.",
+        "appliedRects": []
+      }
+    },
+    {
+      "screen": "cards",
+      "matchType": "screen",
+      "baselineFile": "screen-formation.png",
+      "currentFile": "06-screen-formation.png",
+      "diffImage": "Screenshots/diff/ui-polish1/screen-formation-diff.png",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "totalPixels": 1440000,
+      "maskedPixels": 0,
+      "maskedPercent": 0,
+      "comparedPixels": 1440000,
+      "diffPixels": 13220,
+      "diffPercent": 0.918056,
+      "threshold": 0.1,
+      "maxDiffPercent": 1,
+      "status": "pass",
+      "mask": {
+        "maskFile": "Tools/gf-visual-diff/masks/cards.json",
+        "description": "Formation deck — ignore subtle portrait VFX only.",
+        "appliedRects": []
+      }
+    }
+  ],
+  "missingInCurrent": [
+    {
+      "file": "battle.png",
+      "screen": "battle"
+    },
+    {
+      "file": "explore.png",
+      "screen": "explore"
+    },
+    {
+      "file": "mainmenu.png",
+      "screen": "mainmenu"
+    },
+    {
+      "file": "missions.png",
+      "screen": "missions"
+    },
+    {
+      "file": "screen-explore.png",
+      "screen": "explore"
+    },
+    {
+      "file": "screen-inventory.png",
+      "screen": "screen-inventory"
+    },
+    {
+      "file": "settlement.png",
+      "screen": "settlement"
+    }
+  ],
+  "unmatchedInCurrent": [
+    {
+      "file": "04-screen-characters.png",
+      "screen": "characters"
+    }
+  ],
+  "subjectNotCaptured": [
+    "battle-enc_mid_echo.png",
+    "battle-enc_mid_overcharge.png",
+    "battle-enc_mid_patrol.png",
+    "battle-enc_mid_signal.png",
+    "quest-ch5_ration_prep.png",
+    "quest-ch6_overcharge_clear.png",
+    "quest-ch6_second_signal.png"
+  ]
+}

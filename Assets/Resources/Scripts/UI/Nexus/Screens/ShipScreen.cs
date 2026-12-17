@@ -17,12 +17,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
     /// </summary>
     internal sealed class ShipScreen
     {
-        private const float LeftColumnX = 28f;
+        private const float LeftColumnX = NexusTheme.PagePad;
         private const float LeftColumnWidth = 520f;
-        private const float RightColumnX = 576f;
+        private const float RightColumnX = 580f;
         private const float RightColumnWidth = 1080f;
         private const float AppearanceHeight = 360f;
-        private const float MascotTop = 396f;
+        private const float MascotTop = 392f;
         private const float MascotHeight = 500f;
 
         private readonly Transform root;
@@ -70,13 +70,6 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
             var ship = ShipService.State ?? ShipRules.CreateStarterShip();
 
-            NexusUiFactory.CreateBox(
-                root, "ExpeditionBottleneck",
-                new Vector2(LeftColumnX, 8f), new Vector2(RightColumnX + RightColumnWidth - LeftColumnX, 36f),
-                NexusTheme.WithAlpha(NexusTheme.Gold, 0.1f), NexusTheme.Gold);
-            NexusUiFactory.CreateText(
-                root, "BottleneckText", UiText.ShipExpeditionBottleneck,
-                new Vector2(LeftColumnX + 12f, 14f), new Vector2(900f, 24f), 12f, NexusTheme.Gold);
 
             BuildAppearance(ship);
             BuildMascot(ship);
@@ -89,7 +82,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
         {
             GameObject box = NexusUiFactory.CreateBox(
                 root, "Appearance",
-                new Vector2(LeftColumnX, 52f), new Vector2(LeftColumnWidth, AppearanceHeight),
+                new Vector2(LeftColumnX, NexusTheme.SpaceLg), new Vector2(LeftColumnWidth, AppearanceHeight),
                 NexusTheme.Surface, NexusTheme.BorderSoft);
 
             NexusUiFactory.CreateText(
@@ -332,8 +325,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private static string DisplayName(CardEntity card)
         {
-            if (card == null) return "";
-            return string.IsNullOrEmpty(card.cardName) ? card.characterName.ToString() : card.cardName;
+            return UiText.CardDisplayName(card);
         }
 
         private void CloseMascotPicker()

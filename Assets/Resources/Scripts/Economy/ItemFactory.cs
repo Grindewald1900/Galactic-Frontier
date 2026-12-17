@@ -26,6 +26,7 @@ namespace Assets.Resources.Scripts.Economy
                 ItemCategory.Equipment => ItemType.Equipment,
                 ItemCategory.ShipModule => ItemType.Equipment,
                 ItemCategory.Consumable => ItemType.Food,
+                ItemCategory.Outfit => ItemType.Material,
                 _ => ItemType.Material
             };
 
@@ -38,7 +39,7 @@ namespace Assets.Resources.Scripts.Economy
                 itemDescription = def.descriptionEn
             };
 
-            if (!def.stackable || def.category == ItemCategory.Equipment || def.category == ItemCategory.ShipModule)
+            if (!def.stackable || def.category == ItemCategory.Equipment || def.category == ItemCategory.ShipModule || def.category == ItemCategory.Outfit)
             {
                 entity.quantity = 1;
                 entity.itemInstanceId = Guid.NewGuid().ToString("N");
@@ -113,7 +114,7 @@ namespace Assets.Resources.Scripts.Economy
         public static void NormalizeLegacy(ItemEntity e)
         {
             if (e == null) return;
-            e.itemDefId = ResolveDefId(e);
+            e.itemDefId = FacilityItemIds.Migrate(ResolveDefId(e));
             if (e.quality < 1 || e.quality > 5)
                 e.quality = EconomyConstants.DefaultQuality;
 
@@ -131,6 +132,7 @@ namespace Assets.Resources.Scripts.Economy
                     ItemCategory.Equipment => ItemType.Equipment,
                     ItemCategory.ShipModule => ItemType.Equipment,
                     ItemCategory.Consumable => ItemType.Food,
+                    ItemCategory.Outfit => ItemType.Material,
                     _ => ItemType.Material
                 };
                 if (!def.stackable && string.IsNullOrEmpty(e.itemInstanceId))
@@ -150,12 +152,9 @@ namespace Assets.Resources.Scripts.Economy
         public static string ResolveIcon(string icon)
         {
             if (string.IsNullOrEmpty(icon)) return "Steel";
-            return icon switch
-            {
-                "Crystal" => "SteelBar",
-                "Organic" => "Wood",
-                _ => icon
-            };
+            // Keep legacy Resources/Images/Items names for existing PNGs;
+            // PlaceholderIcons maps Crystal/Organic when those files are missing.
+            return icon;
         }
 
         public static List<InventoryStack> ToStacks(IList<ItemEntity> items)

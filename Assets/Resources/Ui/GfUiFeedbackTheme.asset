@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bfbe9d8d5a4bbe40b0afd0ffff19687, type: 3}
+  m_Name: GfUiFeedbackTheme
+  m_EditorClassIdentifier: 
+  NormalAttack:
+    Color: {r: 0.8862745, g: 0.9098039, b: 0.9411765, a: 1}
+    DurationSeconds: 0.28
+    PeakScale: 1.06
+    ParticleDensity: 0.35
+    ShakeStrength: 8
+  CriticalHit:
+    Color: {r: 0.972549, g: 0.44313726, b: 0.44313726, a: 1}
+    DurationSeconds: 0.42
+    PeakScale: 1.22
+    ParticleDensity: 0.85
+    ShakeStrength: 16
+  ShieldAbsorb:
+    Color: {r: 0.21960784, g: 0.7411765, b: 0.972549, a: 1}
+    DurationSeconds: 0.32
+    PeakScale: 1.1
+    ParticleDensity: 0.45
+    ShakeStrength: 4
+  DebuffApply:
+    Color: {r: 0.654902, g: 0.54509807, b: 0.98039216, a: 1}
+    DurationSeconds: 0.36
+    PeakScale: 1.14
+    ParticleDensity: 0.55
+    ShakeStrength: 6
+  ResourceGain:
+    Color: {r: 0.9098039, g: 0.65882355, b: 0.19607843, a: 1}
+    DurationSeconds: 0.55
+    PeakScale: 1.08
+    ParticleDensity: 0.7
+    ShakeStrength: 0
+  CardUpgrade:
+    Color: {r: 0.20392157, g: 0.827451, b: 0.6, a: 1}
+    DurationSeconds: 0.48
+    PeakScale: 1.16
+    ParticleDensity: 0.6
+    ShakeStrength: 0
+  BossWarning:
+    Color: {r: 0.972549, g: 0.44313726, b: 0.44313726, a: 1}
+    DurationSeconds: 0.9
+    PeakScale: 1.05
+    ParticleDensity: 0.4
+    ShakeStrength: 12
+  RegionUnlock:
+    Color: {r: 0.21960784, g: 0.7411765, b: 0.972549, a: 1}
+    DurationSeconds: 0.7
+    PeakScale: 1.12
+    ParticleDensity: 0.65
+    ShakeStrength: 0
+  QuestComplete:
+    Color: {r: 0.9098039, g: 0.65882355, b: 0.19607843, a: 1}
+    DurationSeconds: 0.6
+    PeakScale: 1.1
+    ParticleDensity: 0.75
+    ShakeStrength: 0
+  ListStaggerSeconds: 0.045
+  ListItemEnterSeconds: 0.18
+  ListItemOffsetY: 16
+  ButtonPressScale: 0.94
+  ButtonPressSeconds: 0.06
+  ButtonHoverScale: 1.03
+  ButtonHoverSeconds: 0.1
+  JumpFadeSeconds: 0.35
+  NodeUnlockSeconds: 0.4
+  BranchPulseSeconds: 0.8
+  OutcomeBannerSeconds: 0.55
+  ResourceFlySeconds: 0.5

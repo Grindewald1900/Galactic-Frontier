@@ -8,28 +8,49 @@ namespace GalacticFrontier.Tests.EditMode
     public class QuestCatalogTests
     {
         [Test]
-        public void Catalog_HasFiftyOneDefs()
+        public void Catalog_HasSixtyThreeDefs()
         {
-            Assert.AreEqual(51, QuestCatalog.All.Count);
+            Assert.AreEqual(63, QuestCatalog.All.Count);
         }
 
         [Test]
         public void Catalog_CountsByType()
         {
             Assert.AreEqual(5, Count(QuestType.Onboarding));
-            Assert.AreEqual(11, Count(QuestType.Story));
+            Assert.AreEqual(23, Count(QuestType.Story));
             Assert.AreEqual(18, Count(QuestType.Expedition));
             Assert.AreEqual(4, Count(QuestType.Ship));
             Assert.AreEqual(13, Count(QuestType.Loop));
         }
 
         [Test]
-        public void Story_OpenTheLock_DependsOnConvoyBeaconRing()
+        public void MidgameStory_DependsChain_FromOpenLock()
+        {
+            Assert.IsTrue(DependsOn(QuestIds.ChSecondSpur, QuestIds.ChOpenTheLock));
+            Assert.IsTrue(DependsOn(QuestIds.ChAbyssEdge, QuestIds.ChSecondSpur));
+            Assert.IsTrue(DependsOn(QuestIds.ChAbyssBeacon, QuestIds.ChAbyssEdge));
+            Assert.IsTrue(DependsOn(QuestIds.ChLineOnline, QuestIds.ChAbyssBeacon));
+            Assert.IsTrue(DependsOn(QuestIds.ChLineTier, QuestIds.ChLineOnline));
+            Assert.IsTrue(DependsOn(QuestIds.ChStaticClear, QuestIds.ChLineTier));
+            Assert.IsTrue(DependsOn(QuestIds.ChModulePush, QuestIds.ChStaticClear));
+            Assert.IsTrue(DependsOn(QuestIds.ChRationPrep, QuestIds.ChModulePush));
+            Assert.IsTrue(DependsOn(QuestIds.ChRareStock, QuestIds.ChRationPrep));
+            Assert.IsTrue(DependsOn(QuestIds.ChOverchargeClear, QuestIds.ChRareStock));
+            Assert.IsTrue(DependsOn(QuestIds.ChEchoScout, QuestIds.ChOverchargeClear));
+            Assert.IsTrue(DependsOn(QuestIds.ChSecondSignal, QuestIds.ChEchoScout));
+            Assert.AreEqual(4, QuestCatalog.Get(QuestIds.ChSecondSpur).chapterGroup);
+            Assert.AreEqual(5, QuestCatalog.Get(QuestIds.ChLineTier).chapterGroup);
+            Assert.AreEqual(5, QuestCatalog.Get(QuestIds.ChRationPrep).chapterGroup);
+            Assert.AreEqual(6, QuestCatalog.Get(QuestIds.ChSecondSignal).chapterGroup);
+        }
+
+        [Test]
+        public void Story_OpenTheLock_DependsOnRiftBeaconRing()
         {
             var def = QuestCatalog.Get(QuestIds.ChOpenTheLock);
             Assert.NotNull(def);
             CollectionAssert.Contains(def.dependsOn, QuestIds.ChExpeditionPrep);
-            CollectionAssert.Contains(def.dependsOn, QuestIds.ExConvoyR3);
+            CollectionAssert.DoesNotContain(def.dependsOn, QuestIds.ExRiftR3);
         }
 
         [Test]
@@ -75,12 +96,34 @@ namespace GalacticFrontier.Tests.EditMode
             flags.craftedOnce = true;
             flags.heldRepairKit = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChHullLeak));
-            flags.routeChoiceMade = true;
+            flags.riftBeaconRestored = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChTwoRoutes));
             flags.pendingLootClaimed = true;
+            Assert.IsFalse(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChExpeditionPrep));
+            flags.shopTradedOnce = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChExpeditionPrep));
             flags.frontierBossWon = true;
             Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChOpenTheLock));
+            flags.abyssEdgeWon = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChAbyssEdge));
+            flags.productionLineBuilt = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChLineOnline));
+            flags.midLineTierUpgraded = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChLineTier));
+            flags.midStaticCleared = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChStaticClear));
+            flags.midModulesPushed = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChModulePush));
+            flags.midRationPrepped = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChRationPrep));
+            flags.rareStocked = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChRareStock));
+            flags.midOverchargeCleared = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChOverchargeClear));
+            flags.midEchoCleared = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChEchoScout));
+            flags.secondSignalHeard = true;
+            Assert.IsTrue(QuestFlagRules.IsStoryFlagMet(flags, QuestIds.ChSecondSignal));
         }
 
         [Test]

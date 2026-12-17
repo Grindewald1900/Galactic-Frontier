@@ -15,6 +15,7 @@ using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.Scene;
 using Assets.Resources.Scripts.Battle;
+using Assets.Resources.Scripts.Battle.Domain;
 using Assets.Resources.Scripts.Unlock;
 using Assets.Resources.Scripts.Unlock.Domain;
 using Assets.Resources.Scripts.Utils;
@@ -160,7 +161,13 @@ namespace GalacticFrontier.DebugTools
                 return GfDebugResult.Fail(error);
 
             QuestService.EnsureLoaded(data);
-            var target = QuestCatalog.Get(questId.Trim());
+            var target = ResolveCatalogQuest(questId.Trim());
+            if (target == null && QuestService.UseV2 && QuestServiceV2.IsLoaded)
+            {
+                var v2Target = QuestJumpPlanner.Resolve(QuestServiceV2.Catalog, questId);
+                if (v2Target != null)
+                    return JumpToQuestV2(v2Target);
+            }
             if (target == null)
                 return GfDebugResult.Fail("Unknown quest id: " + questId);
             if (target.type != QuestType.Loop && Claimed(target.questId))
@@ -177,8 +184,31 @@ namespace GalacticFrontier.DebugTools
             if (target.type != QuestType.Loop && Claimed(target.questId))
                 return GfDebugResult.Fail("Target quest was claimed while preparing prerequisites.");
 
+            // When the target itself is the formation lesson, place Asra/Cole so the sandbox
+            // screenshot and completion check match the official layout without a live fight.
+            if (target.questId == QuestIds.ChFormation)
+                SatisfyFormationLayout();
+
+            // v1 claims land only in the in-memory v1 state while the v2 board is live, and feature unlocks
+            // read v2 legacy ids, so mirror them (and the v2 equivalent's chain) into the v2 state.
+            List<string> mirroredV2 = null;
+            string v2Equivalent = "";
+            if (QuestService.UseV2 && QuestServiceV2.IsLoaded)
+            {
+                mirroredV2 = QuestJumpPlanner.MirrorLegacyClaims(
+                    QuestServiceV2.Catalog, QuestServiceV2.State, QuestService.State?.claimedIds);
+                var equivalent = QuestJumpPlanner.FindByLegacyId(QuestServiceV2.Catalog, target.questId);
+                if (equivalent != null && !V2Claimed(equivalent))
+                {
+                    v2Equivalent = equivalent.id;
+                    ApplyV2Plan(QuestJumpPlanner.Plan(QuestServiceV2.Catalog, equivalent.id, FeatureRequiredStep));
+                }
+            }
+
             QuestService.Evaluate(true);
             FeatureUnlockService.Evaluate();
+            if (mirroredV2 != null)
+                Assets.Resources.Scripts.Progression.ProgressionService.RefreshDeckScaleUnlocks();
             var view = FindView(target);
             bool current = IsCurrent(target, view);
             var payload = new Dictionary<string, object>
@@ -192,11 +222,98 @@ namespace GalacticFrontier.DebugTools
                 ["isCurrentTarget"] = current,
                 ["activeStoryId"] = QuestService.State?.activeStoryId ?? "",
                 ["activeOnboardingId"] = QuestService.State?.activeOnboardingId ?? "",
-                ["claimedPrerequisites"] = ClaimedIds(ancestors)
+                ["claimedPrerequisites"] = ClaimedIds(ancestors),
+                ["v2Equivalent"] = v2Equivalent,
+                ["v2MirroredClaims"] = mirroredV2 ?? new List<string>(),
+                ["exploreUnlocked"] = FeatureUnlockService.IsScreenUnlocked("Battle")
             };
             if (!current)
                 return GfDebugResult.Fail("Quest did not become the current target.", payload);
             return GfDebugResult.Ok("Quest is the current target.", payload);
+        }
+
+        /// <summary>v2 id (Quests.json): claim the trigger chain, set flags / legacy gates, open the target on the board.</summary>
+        private static GfDebugResult JumpToQuestV2(QuestDefV2 target)
+        {
+            if (!QuestBoardRules.IsRepeatable(target) && V2Claimed(target))
+                return GfDebugResult.Fail("Target quest is already claimed: " + target.id);
+
+            var plan = QuestJumpPlanner.Plan(QuestServiceV2.Catalog, target.id, FeatureRequiredStep);
+            ApplyV2Plan(plan);
+            QuestService.Evaluate(true);
+            FeatureUnlockService.Evaluate();
+            Assets.Resources.Scripts.Progression.ProgressionService.RefreshDeckScaleUnlocks();
+
+            QuestCardView card = null;
+            var board = QuestServiceV2.Board;
+            var category = board.GetCategory(target.Category);
+            if (category?.Cards != null)
+            {
+                foreach (var c in category.Cards)
+                    if (c != null && c.Id == target.id) card = c;
+            }
+
+            var lifecycle = card != null ? card.Lifecycle : QuestLifecycle.Hidden;
+            bool onBoard = card != null && (lifecycle == QuestLifecycle.Available
+                || lifecycle == QuestLifecycle.Active || lifecycle == QuestLifecycle.Completable);
+            var payload = new Dictionary<string, object>
+            {
+                ["questId"] = target.id,
+                ["displayId"] = target.displayId,
+                ["board"] = "v2",
+                ["category"] = target.Category.ToString(),
+                ["chapter"] = plan.Chapter,
+                ["status"] = lifecycle.ToString(),
+                ["onBoard"] = onBoard,
+                ["claimedPrerequisites"] = plan.ClaimIds,
+                ["legacyClaims"] = plan.LegacyClaimIds,
+                ["legacyGates"] = plan.LegacyGateIds,
+                ["flags"] = plan.FlagNames,
+                ["unresolvedTriggerTerms"] = plan.UnresolvedTriggerTerms,
+                ["actionType"] = target.action?.type ?? "",
+                ["regionId"] = target.action?.regionId ?? "",
+                ["encounterId"] = target.action?.encounterId ?? "",
+                ["exploreUnlocked"] = FeatureUnlockService.IsScreenUnlocked("Battle")
+            };
+            if (!onBoard)
+                return GfDebugResult.Fail("Quest did not land on the v2 board.", payload);
+            return GfDebugResult.Ok("Quest is on the v2 board (" + lifecycle + ").", payload);
+        }
+
+        private static void ApplyV2Plan(QuestJumpPlan plan)
+        {
+            QuestJumpPlanner.Apply(QuestServiceV2.Catalog, QuestServiceV2.State, plan);
+            // QuestService.Evaluate copies v1 flags over v2 flags; keep both in step.
+            if (QuestService.State?.flags != null)
+                QuestJumpPlanner.ApplyFlags(QuestService.State.flags, plan);
+        }
+
+        private static string FeatureRequiredStep(string featureId) =>
+            FeatureUnlockCatalog.Get(featureId)?.requiredStepId ?? "";
+
+        private static bool V2Claimed(QuestDefV2 def)
+        {
+            var record = QuestBoardRules.FindRecord(QuestServiceV2.State, def?.id);
+            return record != null && (QuestLifecycle)record.status == QuestLifecycle.Claimed;
+        }
+
+        /// <summary>
+        /// Screenshot / verify determinism: fixed starter tiers, per-encounter battle seed, combat held after
+        /// the Round 1 banner. Off by default and reset on Play Mode start; normal play never turns it on.
+        /// </summary>
+        public static GfDebugResult SetCaptureDeterminism(string enabled)
+        {
+            var v = (enabled ?? "").Trim().ToLowerInvariant();
+            bool on = v == "" || v == "true" || v == "1" || v == "on";
+            if (!on && v != "false" && v != "0" && v != "off")
+                return GfDebugResult.Fail("enabled must be true or false.");
+            CaptureDeterminism.Active = on;
+            return GfDebugResult.Ok("Capture determinism " + (on ? "on" : "off") + ".", new Dictionary<string, object>
+            {
+                ["active"] = on,
+                ["starterTierSeed"] = CaptureDeterminismRules.StarterTierSeed,
+                ["note"] = "Applies to starters granted and battles launched after this call. Create the sandbox player afterwards."
+            });
         }
 
         public static GfDebugResult JumpToBattle(string encounterId, string regionId)
@@ -215,11 +332,40 @@ namespace GalacticFrontier.DebugTools
 
             if (encounterId == ChapterQuestService.PrologueEncounterId)
             {
-                ChapterQuestService.StartPrologueBattle();
+                // The starter fleet needs MainScene's card managers. Chained from another battle, leave it
+                // cleanly (Bridge) and wait for MainScene before starting the prologue.
+                bool returnedToMain = false;
+                if (CardListManager.Instance == null || CardDataManager.Instance == null)
+                {
+                    if (SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.BattleScene))
+                    {
+                        BattleSceneExit.ReturnToBridge();
+                        returnedToMain = true;
+                        var back = Pump(SceneChangeSteps, () =>
+                            SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.MainScene)
+                            && CardListManager.Instance != null && CardDataManager.Instance != null
+                            && !LoadingCoverVisible());
+                        if (back != null)
+                            return GfDebugResult.Fail(
+                                "Prologue needs MainScene card managers; returning from BattleScene failed: " + back);
+                        Advance(30);
+                    }
+                }
+
+                if (!ChapterQuestService.TryStartPrologueBattle(out var reason))
+                    return GfDebugResult.Fail(reason, new Dictionary<string, object>
+                    {
+                        ["encounterId"] = encounterId,
+                        ["started"] = false,
+                        ["returnedToMainScene"] = returnedToMain,
+                        ["scene"] = SceneManager.GetActiveScene().name
+                    });
                 return GfDebugResult.Ok("Started the prologue battle.", new Dictionary<string, object>
                 {
                     ["encounterId"] = encounterId,
                     ["regionId"] = ChapterQuestService.PrologueRegionId,
+                    ["started"] = true,
+                    ["returnedToMainScene"] = returnedToMain,
                     ["scene"] = nameof(SceneLoader.SceneName.BattleScene)
                 });
             }
@@ -236,19 +382,32 @@ namespace GalacticFrontier.DebugTools
             if (deck == null || deck.MemberCount < 1)
                 return GfDebugResult.Fail("Combat deck has no members.");
 
+            // Chain midgame residual jumps: leave any in-flight MainCombat / BattleScene first.
             bool stopped = false;
-            var start = DeckService.TryStart(deck.deckId, DeckActionType.MainCombat, regionId, cards);
-            if (!start.Success && start.Error == DeckCommandError.DeckBusy)
-            {
-                var stop = DeckService.TryStop(deck.deckId);
-                if (!stop.Success)
-                    return GfDebugResult.Fail(stop.Message);
+            var stop = DeckService.TryStop(deck.deckId);
+            if (stop.Success)
                 stopped = true;
-                start = DeckService.TryStart(deck.deckId, DeckActionType.MainCombat, regionId, cards);
-            }
+            LiveBattleSession.Clear();
 
-            if (!start.Success)
-                return GfDebugResult.Fail(string.IsNullOrEmpty(start.Message) ? "Could not start combat." : start.Message);
+            bool alreadyInBattle =
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+                == nameof(SceneLoader.SceneName.BattleScene);
+
+            if (!alreadyInBattle)
+            {
+                var start = DeckService.TryStart(deck.deckId, DeckActionType.MainCombat, regionId, cards);
+                if (!start.Success && start.Error == DeckCommandError.DeckBusy)
+                {
+                    stop = DeckService.TryStop(deck.deckId);
+                    if (!stop.Success)
+                        return GfDebugResult.Fail(stop.Message);
+                    stopped = true;
+                    start = DeckService.TryStart(deck.deckId, DeckActionType.MainCombat, regionId, cards);
+                }
+
+                if (!start.Success)
+                    return GfDebugResult.Fail(string.IsNullOrEmpty(start.Message) ? "Could not start combat." : start.Message);
+            }
 
             BattleController.LaunchEncounter(regionId, encounterId);
             return GfDebugResult.Ok("Launching battle.", new Dictionary<string, object>
@@ -256,6 +415,7 @@ namespace GalacticFrontier.DebugTools
                 ["encounterId"] = encounterId,
                 ["regionId"] = regionId,
                 ["stoppedPreviousAction"] = stopped,
+                ["relaunchedFromBattle"] = alreadyInBattle,
                 ["scene"] = nameof(SceneLoader.SceneName.BattleScene)
             });
         }
@@ -431,13 +591,14 @@ namespace GalacticFrontier.DebugTools
                     QuestService.NotifyPrologueWon();
                     return null;
                 case QuestIds.ChRecruitCole:
+                    GrantCharacterIfMissing(CharacterName.Cole);
                     QuestService.NotifyEmergencyRecruit();
                     return null;
                 case QuestIds.ChFormation:
                     SatisfyFormationLayout();
                     return QuestRules.IsCompleteWhen(QuestService.State, def, Cards())
                         ? null
-                        : "Formation lesson is not met (Cole must be moved to the front row after the battle hint).";
+                        : "Formation lesson is not met (Asra front + Cole back after the battle hint).";
                 case QuestIds.ChOuterCleanup:
                     QuestService.NotifyOuterCleanupWon();
                     return null;
@@ -460,14 +621,87 @@ namespace GalacticFrontier.DebugTools
                     QuestService.NotifyCraftedOnce(EconomyConstants.RepairKitDefId);
                     return null;
                 case QuestIds.ChTwoRoutes:
-                    return QuestService.TryChooseRoute("convoy")
-                        ? null
-                        : "Route choice is not available until both routes are fogged.";
+                {
+                    var rift = NodeCampaignCatalog.Get(WorldConstants.QuantumRiftId);
+                    int stages = rift != null ? rift.StageCount : 0;
+                    return stages > 0
+                        ? AdvanceRegion(WorldConstants.QuantumRiftId, stages)
+                        : "Quantum Rift campaign is missing.";
+                }
                 case QuestIds.ChExpeditionPrep:
+                    if (!QuestRules.HasExpeditionSupplies())
+                    {
+                        int need = QuestRules.ExpeditionPrepRepairKitMin
+                            - QuestRules.CountItem(EconomyConstants.RepairKitDefId);
+                        if (need > 0
+                            && !ProductionService.TryAddLocal(
+                                ItemFactory.FromDef(EconomyConstants.RepairKitDefId, need)))
+                            return "Could not stock repair kits for expedition prep.";
+                    }
                     QuestService.NotifyPendingLootClaimed();
+                    QuestService.NotifyShopTraded();
                     return null;
                 case QuestIds.ChOpenTheLock:
                     QuestService.NotifyRegionVictory(WorldConstants.FrontierBossId);
+                    return null;
+                case QuestIds.ChSecondSpur:
+                {
+                    // Ensure a second mid-lane beacon beyond the rift restored for CH-08.
+                    if (QuestRules.MidLaneBeaconCount() >= 2)
+                        return null;
+                    string second = WorldConstants.MiningSpurId;
+                    if (QuestRules.BeaconRestored(WorldConstants.MiningSpurId))
+                        second = WorldConstants.ConvoyLaneId;
+                    var camp = NodeCampaignCatalog.Get(second);
+                    int stages = camp != null ? camp.StageCount : 0;
+                    return stages > 0
+                        ? AdvanceRegion(second, stages)
+                        : "Second mid-lane campaign is missing.";
+                }
+                case QuestIds.ChAbyssEdge:
+                    return AdvanceRegion(WorldConstants.AbyssalEdgeId, 1);
+                case QuestIds.ChAbyssBeacon:
+                {
+                    var abyss = NodeCampaignCatalog.Get(WorldConstants.AbyssalEdgeId);
+                    int stages = abyss != null ? abyss.StageCount : 0;
+                    return stages > 0
+                        ? AdvanceRegion(WorldConstants.AbyssalEdgeId, stages)
+                        : "Abyssal Edge campaign is missing.";
+                }
+                case QuestIds.ChLineOnline:
+                    QuestService.NotifyProductionLineBuilt();
+                    return null;
+                case QuestIds.ChLineTier:
+                    QuestService.NotifyMidLineTierUpgraded();
+                    return null;
+                case QuestIds.ChStaticClear:
+                    QuestService.NotifyMidStaticCleared();
+                    return null;
+                case QuestIds.ChModulePush:
+                    QuestService.NotifyMidModulesPushed();
+                    return null;
+                case QuestIds.ChRationPrep:
+                    QuestService.NotifyMidRationPrepped();
+                    return null;
+                case QuestIds.ChRareStock:
+                {
+                    int have = QuestRules.CountItem(EconomyConstants.NavShardDefId);
+                    int need = QuestRules.RareStockMin - have;
+                    if (need > 0
+                        && !ProductionService.TryAddLocal(
+                            ItemFactory.FromDef(EconomyConstants.NavShardDefId, need)))
+                        return "Could not grant nav shards for rare stockpile.";
+                    QuestService.NotifyRareStocked();
+                    return null;
+                }
+                case QuestIds.ChOverchargeClear:
+                    QuestService.NotifyMidOverchargeCleared();
+                    return null;
+                case QuestIds.ChEchoScout:
+                    QuestService.NotifyMidEchoCleared();
+                    return null;
+                case QuestIds.ChSecondSignal:
+                    QuestService.NotifySecondSignalHeard();
                     return null;
             }
 
@@ -495,22 +729,63 @@ namespace GalacticFrontier.DebugTools
             var cards = Cards();
             if (cards == null || QuestRules.IsCompleteWhen(QuestService.State, QuestCatalog.Get(QuestIds.ChFormation), cards))
                 return;
-            if (QuestService.State?.flags != null && !QuestService.State.flags.formationLessonSeen)
+
+            GrantCharacterIfMissing(CharacterName.Cole);
+            cards = Cards();
+            if (QuestService.State?.flags != null)
             {
                 QuestService.State.flags.formationLessonSeen = true;
                 QuestService.Save();
             }
+
             string cole = null;
+            string asra = null;
             foreach (var card in cards)
             {
                 if (card == null) continue;
                 if (cole == null && card.characterName == CharacterName.Cole)
                     cole = card.id;
+                if (asra == null && card.characterName == CharacterName.Asra)
+                    asra = card.id;
             }
 
             if (string.IsNullOrEmpty(cole))
                 return;
-            Place(cards, cole, 0);
+
+            if (!string.IsNullOrEmpty(asra))
+                Place(cards, asra, 0);
+            Place(cards, cole, 3);
+
+            // Official play sets these via NotifyColePlacedInBack after a formation battle hint.
+            // Sandbox jump skips that fight, so stamp the same flags once the layout matches.
+            if (QuestRules.MeetsFormationLayout(cards) && QuestService.State?.flags != null)
+            {
+                QuestService.State.flags.coleFrontAdjusted = true;
+                QuestService.State.flags.chapterFormationReady = true;
+                QuestService.Save();
+            }
+        }
+
+        private static void GrantCharacterIfMissing(CharacterName name)
+        {
+            var cards = Cards();
+            if (cards != null)
+            {
+                foreach (var card in cards)
+                {
+                    if (card != null && card.characterName == name)
+                        return;
+                }
+            }
+
+            var character = CharacterSkillController.GetCharacter(name);
+            if (character == null || CardDataManager.Instance == null || CardListManager.Instance == null)
+                return;
+            var entity = CardDataManager.Instance.GetGachaCardEntity(
+                character, false, CaptureDeterminism.StarterTierRng(name.ToString()));
+            if (entity == null)
+                return;
+            CardListManager.Instance.AddCardEntity(entity);
         }
 
         private static void Place(IList<CardEntity> cards, string cardId, int slot)
@@ -595,6 +870,25 @@ namespace GalacticFrontier.DebugTools
                     if (stage != null && stage.encounterId == encounterId)
                         return region.regionId;
                 }
+            }
+
+            // Midgame residual fights are not stage-bound; host under the frontier anchor.
+            if (!string.IsNullOrEmpty(encounterId) && encounterId.Contains("mid_"))
+                return WorldConstants.FrontierBossId;
+
+            return null;
+        }
+
+        /// <summary>Resolve by questId or displayId (e.g. CH-11).</summary>
+        private static QuestDef ResolveCatalogQuest(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return null;
+            var byId = QuestCatalog.Get(raw);
+            if (byId != null) return byId;
+            foreach (var def in QuestCatalog.All)
+            {
+                if (def != null && string.Equals(def.displayId, raw, System.StringComparison.OrdinalIgnoreCase))
+                    return def;
             }
 
             return null;
@@ -837,6 +1131,251 @@ namespace GalacticFrontier.DebugTools
             if (string.IsNullOrWhiteSpace(path)) return false;
             return path.IndexOf(SandboxFolderName, StringComparison.OrdinalIgnoreCase) >= 0
                 && !IsOfficialSave(path);
+        }
+
+        /// <summary>EditMode-safe: validate quest catalog refs, DAG, and reward reachability.</summary>
+        public static GfDebugResult ValidateQuests()
+        {
+            var report = QuestCatalogValidator.Validate();
+            var issues = new List<object>();
+            foreach (var issue in report.Issues)
+            {
+                issues.Add(new Dictionary<string, object>
+                {
+                    ["code"] = issue.Code,
+                    ["questId"] = issue.QuestId ?? "",
+                    ["message"] = issue.Message
+                });
+            }
+
+            var data = new Dictionary<string, object>
+            {
+                ["ok"] = report.Ok,
+                ["issueCount"] = report.Issues.Count,
+                ["issues"] = issues,
+                ["markdown"] = report.ToMarkdown()
+            };
+            return report.Ok
+                ? GfDebugResult.Ok("QuestCatalog validation passed.", data)
+                : GfDebugResult.Fail("QuestCatalog validation failed (" + report.Issues.Count + ").", data);
+        }
+
+        /// <summary>EditMode-safe: validate economy sources/sinks and acquire tips.</summary>
+        public static GfDebugResult ValidateEconomy()
+        {
+            var report = EconomyIntegrityValidator.Validate();
+            var issues = new List<object>();
+            foreach (var issue in report.Issues)
+            {
+                issues.Add(new Dictionary<string, object>
+                {
+                    ["code"] = issue.Code,
+                    ["itemId"] = issue.ItemId ?? "",
+                    ["message"] = issue.Message
+                });
+            }
+
+            var data = new Dictionary<string, object>
+            {
+                ["ok"] = report.Ok,
+                ["issueCount"] = report.Issues.Count,
+                ["issues"] = issues,
+                ["markdown"] = report.ToMarkdown()
+            };
+            return report.Ok
+                ? GfDebugResult.Ok("Economy integrity passed.", data)
+                : GfDebugResult.Fail("Economy integrity failed (" + report.Issues.Count + ").", data);
+        }
+
+        /// <summary>EditMode-safe: report catalog items that share the same icon key.</summary>
+        public static GfDebugResult ValidateIcons()
+        {
+            var report = ItemIconShareRules.Analyze();
+            var shared = new List<object>();
+            foreach (var g in report.Shared)
+            {
+                shared.Add(new Dictionary<string, object>
+                {
+                    ["icon"] = g.IconKey,
+                    ["itemIds"] = g.ItemIds,
+                    ["count"] = g.ItemIds.Count
+                });
+            }
+
+            var data = new Dictionary<string, object>
+            {
+                ["ok"] = report.Ok,
+                ["itemCount"] = report.ItemCount,
+                ["uniqueIconCount"] = report.UniqueIconCount,
+                ["sharedGroupCount"] = report.Shared.Count,
+                ["shared"] = shared,
+                ["markdown"] = report.ToMarkdown()
+            };
+            return report.Ok
+                ? GfDebugResult.Ok("Item icon share check passed.", data)
+                : GfDebugResult.Fail("Shared icons detected (" + report.Shared.Count + " groups).", data);
+        }
+
+        /// <summary>EditMode-safe: ensure Locale assets cover project locale (no "No Locale" startup error).</summary>
+        public static GfDebugResult ValidateLocales()
+        {
+            var report = LocaleIntegrityValidator.Validate();
+            var issues = new List<object>();
+            foreach (var issue in report.Issues)
+            {
+                issues.Add(new Dictionary<string, object>
+                {
+                    ["code"] = issue.Code,
+                    ["message"] = issue.Message
+                });
+            }
+
+            var data = new Dictionary<string, object>
+            {
+                ["ok"] = report.Ok,
+                ["issueCount"] = report.Issues.Count,
+                ["issues"] = issues,
+                ["projectLocale"] = report.ProjectLocaleCode,
+                ["selectedLocale"] = report.SelectedLocaleCode,
+                ["locales"] = report.LocaleCodes,
+                ["markdown"] = report.ToMarkdown()
+            };
+            return report.Ok
+                ? GfDebugResult.Ok("Locale integrity passed.", data)
+                : GfDebugResult.Fail("Locale integrity failed (" + report.Issues.Count + ").", data);
+        }
+
+        /// <summary>EditMode-safe: simulate early resource curve for N hours; writes CSV under Temp/gf-economy.</summary>
+        public static GfDebugResult SimulateEconomy(int hours = 6)
+        {
+            var report = EconomySimulator.Run(hours);
+            var dir = Path.Combine(Application.dataPath, "..", "Temp", "gf-economy");
+            Directory.CreateDirectory(dir);
+            var stamp = System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
+            var csvPath = Path.GetFullPath(Path.Combine(dir, "sim-" + stamp + ".csv"));
+            var mdPath = Path.GetFullPath(Path.Combine(dir, "sim-" + stamp + ".md"));
+            File.WriteAllText(csvPath, report.Csv);
+            File.WriteAllText(mdPath, report.Markdown);
+            return GfDebugResult.Ok("Economy simulation for " + hours + "h.", new Dictionary<string, object>
+            {
+                ["hours"] = hours,
+                ["csvPath"] = csvPath,
+                ["markdownPath"] = mdPath,
+                ["markdown"] = report.Markdown,
+                ["last"] = report.Samples.Count > 0 ? report.Samples[report.Samples.Count - 1] : null
+            });
+        }
+
+        /// <summary>EditMode-safe: validate universe + Frontier VII map design contracts.</summary>
+        public static GfDebugResult ValidateMap(int seed = 0)
+        {
+            var report = MapDesignValidator.Validate(seed);
+            var issues = new List<object>();
+            foreach (var issue in report.Issues)
+            {
+                issues.Add(new Dictionary<string, object>
+                {
+                    ["code"] = issue.Code,
+                    ["targetId"] = issue.TargetId ?? "",
+                    ["message"] = issue.Message
+                });
+            }
+
+            var data = new Dictionary<string, object>
+            {
+                ["ok"] = report.Ok,
+                ["seed"] = seed,
+                ["issueCount"] = report.Issues.Count,
+                ["issues"] = issues,
+                ["markdown"] = report.ToMarkdown()
+            };
+            return report.Ok
+                ? GfDebugResult.Ok("Map design validation passed.", data)
+                : GfDebugResult.Fail("Map design validation failed (" + report.Issues.Count + ").", data);
+        }
+
+        /// <summary>
+        /// EditMode-safe: write Markdown + universe/sector PNG overview under Temp/gf-map.
+        /// </summary>
+        public static GfDebugResult ReportMap(int seed = 0, int size = 900)
+        {
+            var overview = MapOverviewReport.Build(seed);
+            var dir = Path.Combine(Application.dataPath, "..", "Temp", "gf-map");
+            Directory.CreateDirectory(dir);
+            var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
+            var prefix = "map-s" + overview.Seed + "-" + stamp;
+            var mdPath = Path.GetFullPath(Path.Combine(dir, prefix + ".md"));
+            var universePng = Path.GetFullPath(Path.Combine(dir, prefix + "-universe.png"));
+            var sectorPng = Path.GetFullPath(Path.Combine(dir, prefix + "-sector.png"));
+            File.WriteAllText(mdPath, overview.Markdown);
+            MapOverviewPng.WriteUniversePng(overview, universePng, size);
+            MapOverviewPng.WriteSectorPng(overview, sectorPng, size);
+            return GfDebugResult.Ok(
+                overview.ValidationOk ? "Map overview written." : "Map overview written (validation FAIL).",
+                new Dictionary<string, object>
+                {
+                    ["ok"] = overview.ValidationOk,
+                    ["seed"] = overview.Seed,
+                    ["markdownPath"] = mdPath,
+                    ["universePng"] = universePng,
+                    ["sectorPng"] = sectorPng,
+                    ["markdown"] = overview.Markdown
+                });
+        }
+
+        /// <summary>
+        /// EditMode-safe: batch-simulate battles. Empty encounter-id runs the chapter curve table.
+        /// Writes CSV/Markdown under Temp/gf-battle.
+        /// </summary>
+        public static GfDebugResult SimulateBattle(string encounterId = "", int fights = 80, long seed = 42)
+        {
+            var dir = Path.Combine(Application.dataPath, "..", "Temp", "gf-battle");
+            Directory.CreateDirectory(dir);
+            var stamp = System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
+
+            if (string.IsNullOrWhiteSpace(encounterId))
+            {
+                var chapter = EncounterBattleSim.SimulateChapterCurve(Math.Max(20, fights), seed);
+                var csvPath = Path.GetFullPath(Path.Combine(dir, "chapter-" + stamp + ".csv"));
+                var mdPath = Path.GetFullPath(Path.Combine(dir, "chapter-" + stamp + ".md"));
+                File.WriteAllText(csvPath, chapter.Csv);
+                File.WriteAllText(mdPath, chapter.Markdown);
+                return GfDebugResult.Ok(
+                    chapter.TargetsOk ? "Chapter battle curve OK." : "Chapter battle curve needs tune.",
+                    new Dictionary<string, object>
+                    {
+                        ["mode"] = "chapter",
+                        ["targetsOk"] = chapter.TargetsOk,
+                        ["csvPath"] = csvPath,
+                        ["markdownPath"] = mdPath,
+                        ["markdown"] = chapter.Markdown,
+                        ["rowCount"] = chapter.Rows.Count
+                    });
+            }
+
+            var batch = EncounterBattleSim.SimulateEncounter(encounterId.Trim(), fights, seed);
+            var oneCsv = Path.GetFullPath(Path.Combine(dir, encounterId.Trim() + "-" + stamp + ".csv"));
+            var oneMd = Path.GetFullPath(Path.Combine(dir, encounterId.Trim() + "-" + stamp + ".md"));
+            File.WriteAllText(oneCsv, batch.Report.Csv);
+            File.WriteAllText(oneMd, batch.Report.Markdown + "\n\nencounter=" + batch.EncounterId
+                + " stage=" + batch.StageType
+                + " rec=" + batch.RecommendedPower
+                + " player=" + batch.PlayerPower);
+            return GfDebugResult.Ok("Battle sim " + encounterId + " winRate="
+                + (batch.Report.WinRate * 100f).ToString("0.0") + "%.",
+                new Dictionary<string, object>
+                {
+                    ["mode"] = "encounter",
+                    ["encounterId"] = batch.EncounterId,
+                    ["stageType"] = batch.StageType.ToString(),
+                    ["recommendedPower"] = batch.RecommendedPower,
+                    ["playerPower"] = batch.PlayerPower,
+                    ["winRate"] = batch.Report.WinRate,
+                    ["avgRounds"] = batch.Report.AvgRounds,
+                    ["csvPath"] = oneCsv,
+                    ["markdownPath"] = oneMd,
+                    ["markdown"] = batch.Report.Markdown
+                });
         }
     }
 

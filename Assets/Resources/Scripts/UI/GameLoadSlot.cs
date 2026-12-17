@@ -1,3 +1,5 @@
+using System.IO;
+using Assets.Resources.Scripts.Economy.Domain;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,8 +30,31 @@ namespace Assets.Resources.Scripts.UI
             playerEntity = player;
             Debug.Log("Set player: " + player.playerName + " Level: " + player.level + " Tier: " + player.tier + " Date: " + player.saveDate);
             SetPlayerText(player.level.ToString(), player.playerName, player.saveDate);
-            ImageUtil.LoadSprite(portraitImage, DataUtil.Instance.GetPlayerAvatarPath(player.playerID));
+            if (portraitImage != null)
+                portraitImage.sprite = LoadAvatar(player);
             tierImage.sprite = ImageUtil.GetSpriteByName(ImageUtil.badgeImagePath, player.tier.ToString());
+        }
+
+        private static bool warnedAvatarFallback;
+
+        /// <summary>Save's avatar.png when usable, else the default portrait (bust if one exists).</summary>
+        private static Sprite LoadAvatar(PlayerEntity player)
+        {
+            string saved = DataUtil.Instance != null ? DataUtil.Instance.GetPlayerAvatarPath(player.playerID) : null;
+            string key = SaveSlotDisplayRules.ResolveAvatarKey(saved, SaveSlotDisplayRules.DefaultAvatarKey, File.Exists);
+            Sprite sprite = SaveSlotDisplayRules.IsFileAvatar(key)
+                ? ImageUtil.LoadSpriteFromFile(key)
+                : UnityEngine.Resources.Load<Sprite>(ImageUtil.characterImagePath + key);
+            if (sprite != null)
+                return SaveSlotDisplayRules.IsFileAvatar(key) ? sprite : Nexus.GfPortraitCrop.DedicatedBust(sprite) ?? sprite;
+
+            if (!warnedAvatarFallback)
+            {
+                warnedAvatarFallback = true;
+                Debug.LogWarning($"[SAVE] Slot avatar '{key}' could not be loaded; using the default portrait.");
+            }
+            var fallback = ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, SaveSlotDisplayRules.DefaultAvatarKey);
+            return Nexus.GfPortraitCrop.DedicatedBust(fallback) ?? fallback;
         }
 
         public void SetPlayerText(string level, string name, string date)
@@ -42,7 +67,7 @@ namespace Assets.Resources.Scripts.UI
         public void SetFocus(bool focus)
         {
             isFocused = focus;
-            transform.localScale = isFocused ? focusedScale : defaultScale;
+            Nexus.GfLoadSlotSkin.SetSelected(this, focus);
         }
 
         public void OnPointerClick(PointerEventData eventData)

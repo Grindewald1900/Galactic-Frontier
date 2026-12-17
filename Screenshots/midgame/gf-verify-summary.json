@@ -1,0 +1,47 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "midgame",
+    "recompile":  {
+                      "skipped":  true
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"642cd503-cdf7-4245-82bf-11eb99069c79\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "battle:enc_mid_static",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\01-battle-enc_mid_static.png",
+                       "encounterId":  "enc_mid_static",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   },
+                   {
+                       "spec":  "battle:enc_mid_signal",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\02-battle-enc_mid_signal.png",
+                       "encounterId":  "enc_mid_signal",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\01-battle-enc_mid_static.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\midgame\\02-battle-enc_mid_signal.png"
+              ],
+    "ok":  true
+}

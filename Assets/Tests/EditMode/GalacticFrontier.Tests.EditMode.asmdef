@@ -4,6 +4,8 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
         "GalacticFrontier.BattleDomain",
         "GalacticFrontier.DeckDomain",
         "GalacticFrontier.WorldDomain",

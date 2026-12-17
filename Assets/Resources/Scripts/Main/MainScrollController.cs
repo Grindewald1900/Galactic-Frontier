@@ -56,14 +56,15 @@ namespace Assets.Resources.Scripts.Main
 
         void OnEnable()
         {
-            GameStatusManager.Instance.CurrentScene = CurrentScene.MAIN_SCENE;
+            if (GameStatusManager.Instance != null)
+                GameStatusManager.Instance.CurrentScene = CurrentScene.MAIN_SCENE;
         }
 
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (GameStatusManager.Instance.IsDrawingCard) return;
+                if (GameStatusManager.Instance == null || GameStatusManager.Instance.IsDrawingCard) return;
                 if (selectedIndex == (int)CurrentScene.DRAWCARDS_MENU)
                     ShowPanel(CurrentScene.SETTINGS_MENU);
             }

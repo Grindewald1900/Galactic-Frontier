@@ -33,6 +33,15 @@ namespace Assets.Resources.Scripts.UI.Nexus
             text.overflowMode = TextOverflowModes.Ellipsis;
         }
 
+        /// <summary>True when <see cref="TryDraw"/> would draw a banner for this screen (used to reserve space).</summary>
+        public static bool IsVisibleFor(AppScreen currentScreen)
+        {
+            if (OnboardingService.IsChainComplete)
+                return false;
+            var step = OnboardingService.ActiveStep;
+            return step != null && Matches(step.targetScreen, currentScreen);
+        }
+
         private static bool Matches(string targetScreen, AppScreen current) =>
             targetScreen switch
             {

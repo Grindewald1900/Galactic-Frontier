@@ -19,7 +19,12 @@ namespace Assets.Resources.Scripts.Quest
     /// <summary>Unified MVP quest façade (doc 25). Owns quests.json and mirrors onboarding/chapter saves.</summary>
     public static class QuestService
     {
+        public static event System.Action TrackingChanged;
         public const int MaxActiveLoops = QuestPacingRules.MaxActiveLoops;
+        /// <summary>P1 gate: when true, live board is v2 (<see cref="Board"/>). Default true (§4.6 / R13).</summary>
+        public static bool UseV2 { get; set; } = true;
+        /// <summary>Live <see cref="IQuestBoard"/> when <see cref="UseV2"/>; otherwise null.</summary>
+        public static IQuestBoard Board => UseV2 ? QuestServiceV2.Board : null;
         public static QuestState State { get; private set; }
         public static bool IsLoaded => State != null;
         private static string boundPlayerId;
@@ -30,6 +35,14 @@ namespace Assets.Resources.Scripts.Quest
         {
             State = null;
             boundPlayerId = null;
+            QuestServiceV2.Clear();
+        }
+
+        public static void Tick()
+        {
+            if (!UseV2) return;
+            if (!QuestServiceV2.IsLoaded && State == null) return;
+            QuestServiceV2.Tick();
         }
 
         public static void EnsureLoaded(DataUtil dataUtil = null)
@@ -46,6 +59,8 @@ namespace Assets.Resources.Scripts.Quest
             if (State != null)
             {
                 PushLegacyViews();
+                if (UseV2 && !QuestServiceV2.IsLoaded)
+                    QuestServiceV2.EnsureLoaded(util);
                 return;
             }
 
@@ -60,14 +75,16 @@ namespace Assets.Resources.Scripts.Quest
                 else
                 {
                     State = MigrateFromLegacy(util) ?? CreateDefault();
-                    util?.SaveQuestState(State, touchMeta: false);
+                    if (!UseV2)
+                        util?.SaveQuestState(State, touchMeta: false);
                 }
 
                 boundPlayerId = playerId;
                 if (util != null && State.onboardingComplete && !HasAnyStoryProgress() && !State.chapterSkipped)
                 {
                     SkipChapterForLegacySave();
-                    util.SaveQuestState(State, touchMeta: false);
+                    if (!UseV2)
+                        util.SaveQuestState(State, touchMeta: false);
                 }
             }
             finally
@@ -75,11 +92,19 @@ namespace Assets.Resources.Scripts.Quest
                 loading = false;
             }
 
-            Evaluate(persist: true);
+            if (UseV2)
+                QuestServiceV2.EnsureLoaded(util);
+            else
+                Evaluate(persist: true);
         }
 
         public static void Save(DataUtil dataUtil = null)
         {
+            if (UseV2)
+            {
+                QuestServiceV2.Save(dataUtil);
+                return;
+            }
             if (State == null || saving) return;
             saving = true;
             try
@@ -104,6 +129,13 @@ namespace Assets.Resources.Scripts.Quest
         public static void Evaluate(bool persist = true)
         {
             EnsureLoaded();
+            if (UseV2)
+            {
+                if (State != null)
+                    QuestServiceV2.SyncFlagsFrom(State);
+                QuestServiceV2.RefreshAllStatic();
+                return;
+            }
             if (State == null) return;
             State.flags ??= new QuestFlags();
             bool changed = false;
@@ -166,39 +198,111 @@ namespace Assets.Resources.Scripts.Quest
         {
             EnsureLoaded();
             Evaluate(persist: false);
+            return GetTrackedViews();
+        }
+
+        public static List<QuestView> GetTrackedViews()
+        {
+            EnsureLoaded();
+            bool changed = PruneTracked();
+            if (changed) Save();
             var list = new List<QuestView>();
-            AddIfCurrent(list, QuestType.Story);
-            var ship = GetActiveWithoutEvaluate(QuestType.Ship);
-            if (ship != null)
-                list.Add(ship);
-            else
-                AddIfCurrent(list, QuestType.Expedition);
-            if (!State.onboardingComplete)
-                AddIfCurrent(list, QuestType.Onboarding);
-            foreach (var id in State.activeLoopIds ?? new List<string>())
+            foreach (var id in State?.trackedIds ?? new List<string>())
             {
                 var def = QuestCatalog.Get(id);
-                if (def != null)
-                    list.Add(BuildView(def));
+                if (def != null) list.Add(BuildView(def));
             }
-
             return list;
         }
 
-        public static bool HasPlayedDialogue(string dialogueId) =>
-            State?.playedDialogueIds != null
-            && !string.IsNullOrEmpty(dialogueId)
-            && State.playedDialogueIds.Contains(dialogueId);
+        public static bool IsTracked(string questId) => State?.trackedIds?.Contains(questId) == true;
+
+        public static QuestCommandResult TryTrack(string questId) => SetTracked(questId, true);
+        public static QuestCommandResult TryUntrack(string questId) => SetTracked(questId, false);
+        public static QuestCommandResult TryToggleTracked(string questId) => SetTracked(questId, !IsTracked(questId));
+
+        private static QuestCommandResult SetTracked(string questId, bool track)
+        {
+            EnsureLoaded();
+            Evaluate(persist: false);
+            var def = QuestCatalog.Get(questId);
+            if (def == null) return QuestCommandResult.Fail("Unknown quest.");
+            var result = track
+                ? QuestTrackingRules.TryTrack(State, def, BuildView(def).Status)
+                : QuestTrackingRules.TryUntrack(State, questId);
+            if (result.Success)
+            {
+                Save();
+                TrackingChanged?.Invoke();
+            }
+            return result;
+        }
+
+        private static bool PruneTracked()
+        {
+            return QuestTrackingRules.PruneTracked(State, id =>
+            {
+                var def = QuestCatalog.Get(id);
+                return def != null && QuestTrackingRules.IsTrackable(def, BuildView(def).Status);
+            });
+        }
+
+        /// <summary>Onboarding step folded under the current story row (checkbox), if any.</summary>
+        public static QuestView GetAbsorbedOnboarding()
+        {
+            EnsureLoaded();
+            Evaluate(persist: false);
+            if (State == null || State.onboardingComplete) return null;
+            if (FirstActionable(QuestType.Story) == null) return null;
+            return FirstActionable(QuestType.Onboarding);
+        }
+
+        public static bool HasPlayedDialogue(string dialogueId)
+        {
+            if (UseV2)
+            {
+                EnsureLoaded();
+                return QuestServiceV2.HasPlayedDialogue(dialogueId);
+            }
+            return State?.playedDialogueIds != null
+                && !string.IsNullOrEmpty(dialogueId)
+                && State.playedDialogueIds.Contains(dialogueId);
+        }
 
         public static void MarkDialoguePlayed(string dialogueId)
         {
             EnsureLoaded();
+            if (UseV2)
+            {
+                QuestServiceV2.MarkDialoguePlayed(dialogueId);
+                if (State != null)
+                {
+                    State.playedDialogueIds ??= new List<string>();
+                    if (!string.IsNullOrEmpty(dialogueId) && !State.playedDialogueIds.Contains(dialogueId))
+                        State.playedDialogueIds.Add(dialogueId);
+                }
+                return;
+            }
             if (State == null || string.IsNullOrEmpty(dialogueId)) return;
             if (State.playedDialogueIds == null)
                 State.playedDialogueIds = new List<string>();
             if (State.playedDialogueIds.Contains(dialogueId)) return;
             State.playedDialogueIds.Add(dialogueId);
             Save();
+        }
+
+        /// <summary>Dual-write in-memory v1 flags, then MarkDirty for v2 (or Save when UseV2 is off).</summary>
+        private static void CommitNotify(string domain, bool evaluate = false)
+        {
+            if (UseV2)
+            {
+                if (State != null)
+                    QuestServiceV2.SyncFlagsFrom(State);
+                QuestEvents.MarkDirty(domain);
+                return;
+            }
+            if (evaluate) Evaluate(persist: true);
+            else Save();
         }
 
         public static QuestCommandResult TryClaim(string questId, bool playDialogues = true)
@@ -255,6 +359,7 @@ namespace Assets.Resources.Scripts.Quest
 
             RefreshActivePointers();
             RefreshActiveLoops();
+            bool trackingChanged = PruneTracked();
             if (playDialogues)
             {
                 PlayDialogue(def.dialogueIdOnClaim);
@@ -265,6 +370,7 @@ namespace Assets.Resources.Scripts.Quest
             }
 
             Save();
+            if (trackingChanged) TrackingChanged?.Invoke();
             if (def.type == QuestType.Onboarding)
             {
                 FeatureUnlockService.Evaluate();
@@ -281,7 +387,7 @@ namespace Assets.Resources.Scripts.Quest
             EnsureLoaded();
             if (State.flags.formationReady) return;
             State.flags.formationReady = true;
-            Save();
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
         }
 
         public static void NotifyFirstBattleWon()
@@ -289,7 +395,7 @@ namespace Assets.Resources.Scripts.Quest
             EnsureLoaded();
             if (State.flags.firstBattleWon) return;
             State.flags.firstBattleWon = true;
-            Save();
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
         }
 
         public static void NotifyGatherProgress()
@@ -297,7 +403,7 @@ namespace Assets.Resources.Scripts.Quest
             EnsureLoaded();
             if (State.flags.gatherStartedOrLooted) return;
             State.flags.gatherStartedOrLooted = true;
-            Save();
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
         }
 
         public static void NotifyGatherCycle(string nodeId, int cycles = 1)
@@ -315,8 +421,9 @@ namespace Assets.Resources.Scripts.Quest
                 if (QuestRules.IsTriggered(State, def))
                     QuestRules.AddLoopCount(State, def.questId, cycles);
             }
-
-            Save();
+            if (UseV2)
+                QuestServiceV2.BumpGather(nodeId, cycles);
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
         }
 
         public static void NotifyFarmVictory(string regionId, int cycles = 1)
@@ -330,8 +437,9 @@ namespace Assets.Resources.Scripts.Quest
                 if (QuestRules.IsTriggered(State, def))
                     QuestRules.AddLoopCount(State, def.questId, cycles);
             }
-
-            Save();
+            if (UseV2)
+                QuestServiceV2.BumpFarm(regionId, cycles);
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
         }
 
         public static void NotifyCraftedOnce(string outputDefId = "")
@@ -343,7 +451,9 @@ namespace Assets.Resources.Scripts.Quest
             var craft = QuestCatalog.Get(QuestIds.LpCraftRepair);
             if (craft != null && outputDefId == EconomyConstants.RepairKitDefId && QuestRules.IsTriggered(State, craft))
                 QuestRules.AddLoopCount(State, craft.questId, 1);
-            Save();
+            if (UseV2)
+                QuestServiceV2.BumpCraft(outputDefId, 1);
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
         }
 
         public static void NotifyShopTraded()
@@ -353,7 +463,9 @@ namespace Assets.Resources.Scripts.Quest
             var shop = QuestCatalog.Get(QuestIds.LpShop);
             if (shop != null && QuestRules.IsTriggered(State, shop))
                 QuestRules.AddLoopCount(State, shop.questId, 1);
-            Save();
+            if (UseV2)
+                QuestServiceV2.BumpTrades(1);
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
         }
 
         public static void NotifyPrologueWon()
@@ -362,7 +474,7 @@ namespace Assets.Resources.Scripts.Quest
             if (State.flags.prologueWon) return;
             State.flags.prologueWon = true;
             // Progress accepts the next quest here. The prologue reward stays on TryClaim.
-            Evaluate(persist: true);
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest, evaluate: true);
         }
 
         /// <summary>
@@ -379,14 +491,14 @@ namespace Assets.Resources.Scripts.Quest
             if (!State.flags.formationLessonSeen)
             {
                 State.flags.formationLessonSeen = true;
-                Save();
+                CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
             }
 
             return Assets.Resources.Scripts.UI.Nexus.UiText.BattleLogFormationBad;
         }
 
-        /// <summary>Counts only a player assign of Cole into the front row after the formation battle hint.</summary>
-        public static void NotifyColePlacedInFront(string cardId, System.Collections.Generic.IList<Assets.Resources.Scripts.Entity.CardEntity> cards)
+        /// <summary>Counts only a player assign of Cole into the back row after the formation battle hint.</summary>
+        public static void NotifyColePlacedInBack(string cardId, System.Collections.Generic.IList<Assets.Resources.Scripts.Entity.CardEntity> cards)
         {
             EnsureLoaded();
             if (State?.flags == null || string.IsNullOrEmpty(cardId)) return;
@@ -409,11 +521,17 @@ namespace Assets.Resources.Scripts.Quest
 
             if (entity == null || entity.characterName != Assets.Resources.Scripts.CharacterPanel.CharacterName.Cole)
                 return;
+            if (!QuestRules.MeetsFormationLayout(cards))
+                return;
 
             State.flags.coleFrontAdjusted = true;
             State.flags.chapterFormationReady = true;
-            Evaluate(persist: true);
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest, evaluate: true);
         }
+
+        /// <summary>Legacy name for <see cref="NotifyColePlacedInBack"/>.</summary>
+        public static void NotifyColePlacedInFront(string cardId, System.Collections.Generic.IList<Assets.Resources.Scripts.Entity.CardEntity> cards) =>
+            NotifyColePlacedInBack(cardId, cards);
 
         public static string LocalizedHint(QuestDef def)
         {
@@ -422,11 +540,11 @@ namespace Assets.Resources.Scripts.Quest
             {
                 if (State.flags.formationLessonSeen)
                     return Assets.Resources.Scripts.UI.Nexus.UiText.T(
-                        "The fight showed this lineup cannot hold. Move Cole to the front row.",
-                        "这场战斗说明当前阵容站不住。把科尔调到前排。");
+                        "Asra holds the front. Station Cole in the back row so he can strike their rear.",
+                        "阿斯拉守前排。把科尔编到后排，让他去打敌方后排。");
                 return Assets.Resources.Scripts.UI.Nexus.UiText.T(
-                    "Asra is in the back row. Fight once and see why this lineup fails.",
-                    "阿斯拉在后排。先打一场，看清这套阵容为什么不行。");
+                    "Asra is already in the front. Fight once, then station Cole in the back row.",
+                    "阿斯拉已在前排。先打一场，再把科尔编到后排。");
             }
 
             return Assets.Resources.Scripts.UI.Nexus.UiText.T(def.hintEn ?? "", def.hintZh ?? "");
@@ -470,7 +588,7 @@ namespace Assets.Resources.Scripts.Quest
         {
             EnsureLoaded();
             State.flags.emergencyRecruitDone = true;
-            Save();
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
         }
 
         public static void NotifyOuterCleanupWon()
@@ -478,21 +596,21 @@ namespace Assets.Resources.Scripts.Quest
             EnsureLoaded();
             State.flags.outerCleanupWon = true;
             State.flags.firstBattleWon = true;
-            Save();
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainWorld);
         }
 
         public static void NotifyMiningSpurWon()
         {
             EnsureLoaded();
             State.flags.miningSpurWon = true;
-            Save();
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainWorld);
         }
 
         public static void NotifyMiningSignalScanned()
         {
             EnsureLoaded();
             State.flags.miningSignalScanned = true;
-            Save();
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainGrid);
         }
 
         public static void NotifyRegionVictory(string regionId)
@@ -505,14 +623,114 @@ namespace Assets.Resources.Scripts.Quest
                 State.flags.miningSpurWon = true;
             if (regionId == WorldConstants.FrontierBossId)
                 State.flags.frontierBossWon = true;
-            Evaluate(persist: true);
+            if (regionId == WorldConstants.AbyssalEdgeId)
+                State.flags.abyssEdgeWon = true;
+            if (regionId == WorldConstants.QuantumRiftId)
+            {
+                State.flags.riftBeaconRestored = true;
+                if (string.IsNullOrEmpty(State.routeChoice))
+                    State.routeChoice = "rift";
+                State.flags.routeChoiceMade = true;
+            }
+            if (regionId == WorldConstants.ConvoyLaneId && string.IsNullOrEmpty(State.routeChoice))
+            {
+                State.routeChoice = "convoy";
+                State.flags.routeChoiceMade = true;
+            }
+            if (regionId == WorldConstants.MiningSpurId && string.IsNullOrEmpty(State.routeChoice))
+            {
+                State.routeChoice = "mining";
+                State.flags.routeChoiceMade = true;
+            }
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainWorld, evaluate: true);
         }
 
         public static void NotifyPendingLootClaimed()
         {
             EnsureLoaded();
             State.flags.pendingLootClaimed = true;
-            Save();
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainIdle);
+        }
+
+        public static void NotifyProductionLineBuilt()
+        {
+            EnsureLoaded();
+            State.flags.productionLineBuilt = true;
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainLine);
+        }
+
+        public static void NotifyMidLineTierUpgraded()
+        {
+            EnsureLoaded();
+            State.flags.midLineTierUpgraded = true;
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainLine);
+        }
+
+        public static void NotifyMidStaticCleared()
+        {
+            EnsureLoaded();
+            State.flags.midStaticCleared = true;
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
+        }
+
+        public static void NotifyMidModulesPushed()
+        {
+            EnsureLoaded();
+            State.flags.midModulesPushed = true;
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainShip);
+        }
+
+        public static void NotifyMidRationPrepped()
+        {
+            EnsureLoaded();
+            State.flags.midRationPrepped = true;
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
+        }
+
+        public static void NotifyRareStocked()
+        {
+            EnsureLoaded();
+            State.flags.rareStocked = true;
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainInventory);
+        }
+
+        public static void NotifyMidOverchargeCleared()
+        {
+            EnsureLoaded();
+            State.flags.midOverchargeCleared = true;
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
+        }
+
+        public static void NotifyMidEchoCleared()
+        {
+            EnsureLoaded();
+            State.flags.midEchoCleared = true;
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
+        }
+
+        public static void NotifySecondSignalHeard()
+        {
+            EnsureLoaded();
+            State.flags.secondSignalHeard = true;
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
+        }
+
+        /// <summary>Maps encounter clears that are not region-bound (Ch5–6 residual fights).</summary>
+        public static void NotifyEncounterVictory(string encounterId)
+        {
+            EnsureLoaded();
+            if (string.IsNullOrEmpty(encounterId)) return;
+            if (encounterId == "enc_mid_static")
+                State.flags.midStaticCleared = true;
+            else if (encounterId == "enc_mid_overcharge")
+                State.flags.midOverchargeCleared = true;
+            else if (encounterId == "enc_mid_echo")
+                State.flags.midEchoCleared = true;
+            else if (encounterId == "enc_mid_signal")
+                State.flags.secondSignalHeard = true;
+            if (UseV2)
+                QuestServiceV2.BumpEncounterWins(encounterId, 1);
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest, evaluate: true);
         }
 
         public static bool TryChooseRoute(string route)
@@ -522,7 +740,7 @@ namespace Assets.Resources.Scripts.Quest
             if (!QuestRules.BothRoutesFogged()) return false;
             State.routeChoice = route;
             State.flags.routeChoiceMade = true;
-            Save();
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
             return true;
         }
 
@@ -530,7 +748,14 @@ namespace Assets.Resources.Scripts.Quest
         {
             EnsureLoaded();
             AddUnique(State.completedGuideIds, guideId);
-            Save();
+            if (UseV2 && QuestServiceV2.IsLoaded)
+            {
+                QuestServiceV2.State.completedGuideIds ??= new List<string>();
+                if (!string.IsNullOrEmpty(guideId) && !QuestServiceV2.State.completedGuideIds.Contains(guideId))
+                    QuestServiceV2.State.completedGuideIds.Add(guideId);
+                QuestServiceV2.Save();
+            }
+            else Save();
         }
 
         public static void MarkStrategyCompareShown()
@@ -538,7 +763,7 @@ namespace Assets.Resources.Scripts.Quest
             EnsureLoaded();
             if (State.flags.strategyCompareShown) return;
             State.flags.strategyCompareShown = true;
-            Save();
+            CommitNotify(Assets.Resources.Scripts.Quest.Domain.Cond.CondDict.DomainQuest);
         }
 
         public static bool IsGuideComplete(string guideId) =>
@@ -782,6 +1007,9 @@ namespace Assets.Resources.Scripts.Quest
                 case QuestIds.ObCraft:
                     State.flags.craftedOnce = true;
                     break;
+                case QuestIds.ObNpcShop:
+                    State.flags.shopTradedOnce = true;
+                    break;
             }
         }
 
@@ -862,6 +1090,7 @@ namespace Assets.Resources.Scripts.Quest
             state.completedIds ??= new List<string>();
             state.completedGuideIds ??= new List<string>();
             state.playedDialogueIds ??= new List<string>();
+            state.trackedIds ??= new List<string>();
             state.loops ??= new List<QuestLoopProgress>();
             state.activeLoopIds ??= new List<string>();
             state.flags ??= new QuestFlags();

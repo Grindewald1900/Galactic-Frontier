@@ -113,18 +113,36 @@ namespace Assets.Resources.Scripts.World.Domain
             return WorldCommandResult.Ok();
         }
 
+        /// <summary>Module levels at/above this pay a nav-shard tax (mirrors MidgameEconomyRules).</summary>
+        public const int ModuleNavShardMinLevel = 4;
+
         public static int ScrapCostForModule(string moduleId, int nextLevel)
         {
             var def = ShipModuleCatalog.Get(moduleId);
             if (def == null) return 0;
-            return def.scrapCostPerLevel * Math.Max(1, nextLevel);
+            // Midgame steepen: after Lv3, multiply scrap by 1.5 rounded up.
+            int baseCost = def.scrapCostPerLevel * Math.Max(1, nextLevel);
+            if (nextLevel >= ModuleNavShardMinLevel)
+                baseCost = (baseCost * 3 + 1) / 2;
+            return baseCost;
         }
 
         public static int CreditCostForModule(string moduleId, int nextLevel)
         {
             var def = ShipModuleCatalog.Get(moduleId);
             if (def == null) return 0;
-            return def.creditCostPerLevel * Math.Max(1, nextLevel);
+            int baseCost = def.creditCostPerLevel * Math.Max(1, nextLevel);
+            if (nextLevel >= ModuleNavShardMinLevel)
+                baseCost = (baseCost * 3 + 1) / 2;
+            return baseCost;
+        }
+
+        public static int NavShardCostForModule(int nextLevel)
+        {
+            if (nextLevel < ModuleNavShardMinLevel) return 0;
+            if (nextLevel >= 8) return 3;
+            if (nextLevel >= 6) return 2;
+            return 1;
         }
 
         public static int ScrapCostForShipLevel(int nextLevel) => 10 * Math.Max(1, nextLevel);

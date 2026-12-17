@@ -55,10 +55,21 @@ namespace Assets.Resources.Scripts.World.Domain
         {
             if (config?.prereqRegionIds == null || config.prereqRegionIds.Length == 0)
                 return true;
+
+            if (config.prereqAny)
+            {
+                foreach (var prereq in config.prereqRegionIds)
+                {
+                    if (IsRegionCleared(world, prereq))
+                        return true;
+                }
+
+                return false;
+            }
+
             foreach (var prereq in config.prereqRegionIds)
             {
-                var rt = FindRuntime(world, prereq);
-                if (rt == null || !rt.cleared)
+                if (!IsRegionCleared(world, prereq))
                     return false;
             }
 

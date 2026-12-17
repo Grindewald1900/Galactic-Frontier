@@ -135,7 +135,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             box.GetComponent<Image>().raycastTarget = true;
 
             var iconName = ItemFactory.ResolveIcon(def?.icon);
-            var sprite = ImageUtil.GetSpriteByName(ImageUtil.itemImagePath, iconName ?? "Steel");
+            var sprite = PlaceholderIcons.ItemSprite(iconName ?? "Steel");
             NexusUiFactory.CreateIcon(
                 box.transform, "Icon", sprite,
                 new Vector2(10f, 6f), new Vector2(40f, 40f), Color.white);

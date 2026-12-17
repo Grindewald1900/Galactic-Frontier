@@ -57,6 +57,7 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public List<string> playedDialogueIds = new List<string>();
         public List<QuestLoopProgress> loops = new List<QuestLoopProgress>();
         public List<string> activeLoopIds = new List<string>();
+        public List<string> trackedIds = new List<string>();
         public string activeOnboardingId = "ob_formation";
         public string activeStoryId = "ch1_prologue";
         public string routeChoice = "";
@@ -80,7 +81,10 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public bool chapterFormationReady;
         /// <summary>Player has entered a battle while Patchwork Fleet was the current story quest.</summary>
         public bool formationLessonSeen;
-        /// <summary>Player moved Cole into the front row after <see cref="formationLessonSeen"/>.</summary>
+        /// <summary>
+        /// Player stationed Cole in the back row after <see cref="formationLessonSeen"/>.
+        /// Field name kept for save compatibility; meaning is back-row (assassin) placement.
+        /// </summary>
         public bool coleFrontAdjusted;
         public bool outerCleanupWon;
         public bool miningSignalScanned;
@@ -89,8 +93,30 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public bool gatherCycleSettled;
         public bool heldRepairKit;
         public bool routeChoiceMade;
+        /// <summary>CH-08: Quantum Rift beacon restored (single mid-game spatial goal; replaces fake route fork).</summary>
+        public bool riftBeaconRestored;
         public bool pendingLootClaimed;
         public bool frontierBossWon;
+        /// <summary>CH-12: cleared Abyssal Edge stage 1 (or equivalent).</summary>
+        public bool abyssEdgeWon;
+        /// <summary>CH-14: at least one automated production line built.</summary>
+        public bool productionLineBuilt;
+        /// <summary>CH-15: any production line reached tier 2+.</summary>
+        public bool midLineTierUpgraded;
+        /// <summary>CH-16: cleared enc_mid_static (industrial elite).</summary>
+        public bool midStaticCleared;
+        /// <summary>CH-17: midgame module-level push satisfied.</summary>
+        public bool midModulesPushed;
+        /// <summary>CH-18: used a field ration for sortie prep.</summary>
+        public bool midRationPrepped;
+        /// <summary>CH-19: rare nav-shard stockpile met.</summary>
+        public bool rareStocked;
+        /// <summary>CH-20: cleared enc_mid_overcharge (industrial overload elite).</summary>
+        public bool midOverchargeCleared;
+        /// <summary>CH-21: cleared enc_mid_echo (signal-scout pack).</summary>
+        public bool midEchoCleared;
+        /// <summary>CH-22: second-frontier signal narrative beat.</summary>
+        public bool secondSignalHeard;
     }
 
     public sealed class QuestDef
@@ -99,12 +125,19 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public string displayId;
         public QuestType type;
         public int order;
+        /// <summary>Story chapter bucket: 1 launch, 2 workshop, 3 fork, 4 mesh, 5 industry, 6 signal. 0 = not chapter-scoped.</summary>
+        public int chapterGroup;
         public string titleEn;
         public string titleZh;
         public string hintEn;
         public string hintZh;
+        /// <summary>One-line teaching intent shown under the primary tracker goal.</summary>
+        public string teachingIntentEn = "";
+        public string teachingIntentZh = "";
         public string targetScreen;
         public string[] dependsOn;
+        /// <summary>When true, any one dependsOn quest satisfies the gate (branch merge).</summary>
+        public bool dependsOnAny;
         public string regionId = "";
         public string bodyId = "";
         public int ring;
@@ -157,6 +190,22 @@ namespace Assets.Resources.Scripts.Quest.Domain
         public const string ChTwoRoutes = "ch1_two_routes";
         public const string ChExpeditionPrep = "ch1_expedition_prep";
         public const string ChOpenTheLock = "ch1_open_the_lock";
+
+        // Chapter 4 — mesh convergence (full)
+        public const string ChSecondSpur = "ch4_second_spur";
+        public const string ChAbyssEdge = "ch4_abyss_edge";
+        public const string ChAbyssBeacon = "ch4_abyss_beacon";
+        public const string ChLineOnline = "ch4_line_online";
+        // Chapter 5 — industry (complete)
+        public const string ChLineTier = "ch5_line_tier";
+        public const string ChStaticClear = "ch5_static_clear";
+        public const string ChModulePush = "ch5_module_push";
+        public const string ChRationPrep = "ch5_ration_prep";
+        // Chapter 6 — second frontier signal (complete)
+        public const string ChRareStock = "ch6_rare_stock";
+        public const string ChOverchargeClear = "ch6_overcharge_clear";
+        public const string ChEchoScout = "ch6_echo_scout";
+        public const string ChSecondSignal = "ch6_second_signal";
 
         public const string ExOuterR1 = "ex_outer_r1";
         public const string ExOuterR2 = "ex_outer_r2";

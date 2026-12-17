@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.CharacterPanel;
@@ -25,6 +26,17 @@ namespace Assets.Resources.Scripts.Quest
         public static bool DependsMet(QuestState state, QuestDef def)
         {
             if (def?.dependsOn == null || def.dependsOn.Length == 0) return true;
+            if (def.dependsOnAny)
+            {
+                foreach (var id in def.dependsOn)
+                {
+                    if (PrerequisiteSatisfied(state, id))
+                        return true;
+                }
+
+                return false;
+            }
+
             foreach (var id in def.dependsOn)
             {
                 if (!PrerequisiteSatisfied(state, id))
@@ -37,6 +49,28 @@ namespace Assets.Resources.Scripts.Quest
         /// <summary>
         /// Accepts the next quest once the prerequisite is done. Claiming its reward is separate.
         /// </summary>
+        public const int MidModuleLevelTarget = QuestTuning.MidModuleLevelTarget;
+        public const int RareStockMin = QuestTuning.RareStockMin;
+
+        /// <summary>True when any mid-game fork lane (Mining / Convoy / Rift) is finished.</summary>
+        public static bool MidLaneBeaconOrExpeditionDone(QuestState state) =>
+            BeaconRestored(WorldConstants.MiningSpurId)
+            || BeaconRestored(WorldConstants.ConvoyLaneId)
+            || BeaconRestored(WorldConstants.QuantumRiftId)
+            || IsClaimed(state, QuestIds.ExMiningR3)
+            || IsClaimed(state, QuestIds.ExConvoyR3)
+            || IsClaimed(state, QuestIds.ExRiftR3);
+
+        /// <summary>How many mid-lane beacons (Mining / Convoy / Rift) are restored.</summary>
+        public static int MidLaneBeaconCount()
+        {
+            int n = 0;
+            if (BeaconRestored(WorldConstants.MiningSpurId)) n++;
+            if (BeaconRestored(WorldConstants.ConvoyLaneId)) n++;
+            if (BeaconRestored(WorldConstants.QuantumRiftId)) n++;
+            return n;
+        }
+
         public static bool PrerequisiteSatisfied(QuestState state, string questId)
         {
             if (IsClaimed(state, questId)) return true;
@@ -72,9 +106,24 @@ namespace Assets.Resources.Scripts.Quest
                         QuestIds.ChMiningSpur => f.miningSpurWon || StageAtLeast(WorldConstants.MiningSpurId, 1),
                         QuestIds.ChIdleGather => f.gatherCycleSettled,
                         QuestIds.ChHullLeak => f.craftedOnce && (f.heldRepairKit || HasItem(EconomyConstants.RepairKitDefId)),
-                        QuestIds.ChTwoRoutes => f.routeChoiceMade && BothRoutesFogged(),
-                        QuestIds.ChExpeditionPrep => f.pendingLootClaimed && (HasTwoUnlockedDecks() || ShipMeetsRegion(WorldConstants.QuantumRiftId)),
+                        QuestIds.ChTwoRoutes => f.riftBeaconRestored || BeaconRestored(WorldConstants.QuantumRiftId)
+                            || BeaconRestored(WorldConstants.MiningSpurId)
+                            || BeaconRestored(WorldConstants.ConvoyLaneId),
+                        QuestIds.ChExpeditionPrep => f.pendingLootClaimed && HasExpeditionSupplies() && f.shopTradedOnce,
                         QuestIds.ChOpenTheLock => f.frontierBossWon || BeaconRestored(WorldConstants.FrontierBossId),
+                        QuestIds.ChSecondSpur => MidLaneBeaconCount() >= 2,
+                        QuestIds.ChAbyssEdge => f.abyssEdgeWon || StageAtLeast(WorldConstants.AbyssalEdgeId, 1),
+                        QuestIds.ChAbyssBeacon => BeaconRestored(WorldConstants.AbyssalEdgeId)
+                            || IsClaimed(state, QuestIds.ExAbyssR3),
+                        QuestIds.ChLineOnline => f.productionLineBuilt || HasBuiltProductionLine(),
+                        QuestIds.ChLineTier => f.midLineTierUpgraded || HasProductionLineTierAtLeast(2),
+                        QuestIds.ChStaticClear => f.midStaticCleared,
+                        QuestIds.ChModulePush => f.midModulesPushed || ShipModuleLevelSum() >= MidModuleLevelTarget,
+                        QuestIds.ChRationPrep => f.midRationPrepped,
+                        QuestIds.ChRareStock => f.rareStocked || CountItem(EconomyConstants.NavShardDefId) >= RareStockMin,
+                        QuestIds.ChOverchargeClear => f.midOverchargeCleared,
+                        QuestIds.ChEchoScout => f.midEchoCleared,
+                        QuestIds.ChSecondSignal => f.secondSignalHeard,
                         _ => QuestFlagRules.IsStoryFlagMet(f, def.questId)
                     };
                 case QuestType.Expedition:
@@ -101,7 +150,7 @@ namespace Assets.Resources.Scripts.Quest
                     if (def.questId == QuestIds.ChIdleGather)
                         return StageAtLeast(WorldConstants.OuterBeltId, 2) || StageAtLeast(WorldConstants.MiningSpurId, 2);
                     if (def.questId == QuestIds.ChOpenTheLock)
-                        return BeaconRestored(WorldConstants.ConvoyLaneId) || IsClaimed(state, QuestIds.ExConvoyR3);
+                        return MidLaneBeaconOrExpeditionDone(state);
                     return true;
                 case QuestType.Expedition:
                     return CanChallenge(def.regionId) || StageAtLeast(def.regionId, 1) || BeaconRestored(def.regionId);
@@ -197,15 +246,75 @@ namespace Assets.Resources.Scripts.Quest
             return n >= 2;
         }
 
-        /// <summary>Front row is slot 0–1. Used by the formation lesson; quest completion also requires the post-lesson flag.</summary>
-        public static bool ColeInFrontRow(IList<CardEntity> cards)
+        /// <summary>CH-09 supply prep: stock kits beyond the starter cache, or raise cargo capacity.</summary>
+        public const int ExpeditionPrepRepairKitMin = QuestTuning.ExpeditionPrepRepairKitMin;
+
+        public static bool HasExpeditionSupplies() =>
+            CountItem(EconomyConstants.RepairKitDefId) >= ExpeditionPrepRepairKitMin
+            || ShipCargoModuleLevel() >= 1;
+
+        public static int CountItem(string defId)
+        {
+            if (string.IsNullOrEmpty(defId)) return 0;
+            var items = ProductionService.GetLocalItems();
+            if (items == null) return 0;
+            return InventoryRules.CountOf(ItemFactory.ToStacks(items), defId, 1);
+        }
+
+        public static int ShipCargoModuleLevel()
+        {
+            ShipService.EnsureReady();
+            return ShipService.GetModuleLevel("mod_cargo");
+        }
+
+        public static int ShipModuleLevelSum()
+        {
+            ShipService.EnsureReady();
+            var ship = ShipService.State;
+            if (ship?.modules == null) return 0;
+            int sum = 0;
+            foreach (var m in ship.modules)
+            {
+                if (m != null)
+                    sum += Math.Max(0, m.level);
+            }
+
+            return sum;
+        }
+
+        public static bool HasBuiltProductionLine()
+        {
+            ProductionLineService.EnsureLoaded();
+            foreach (var line in ProductionLineService.Lines)
+            {
+                if (line != null && line.built)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public static bool HasProductionLineTierAtLeast(int tier)
+        {
+            if (tier <= 0) return true;
+            ProductionLineService.EnsureLoaded();
+            foreach (var line in ProductionLineService.Lines)
+            {
+                if (line != null && line.built && line.tier >= tier)
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Front row is slot 0–1; back row is 2–4. Formation lesson wants Asra front + Cole back.</summary>
+        public static bool ColeInBackRow(IList<CardEntity> cards)
         {
             if (!DeckService.IsLoaded) return false;
             var deck = DeckService.GetActiveCombatDeck();
             if (deck?.slotCardIds == null) return false;
-            for (int i = 0; i < deck.slotCardIds.Length; i++)
+            for (int i = 2; i < deck.slotCardIds.Length; i++)
             {
-                if (i >= 2) break;
                 var id = deck.slotCardIds[i];
                 if (string.IsNullOrEmpty(id)) continue;
                 var entity = FindCard(cards, id);
@@ -216,15 +325,27 @@ namespace Assets.Resources.Scripts.Quest
             return false;
         }
 
-        public static bool MeetsFormationLayout(IList<CardEntity> cards) => ColeInFrontRow(cards);
-
-        public static bool HasItem(string defId)
+        public static bool AsraInFrontRow(IList<CardEntity> cards)
         {
-            if (string.IsNullOrEmpty(defId)) return false;
-            var items = ProductionService.GetLocalItems();
-            if (items == null) return false;
-            return InventoryRules.CountOf(ItemFactory.ToStacks(items), defId, 1) > 0;
+            if (!DeckService.IsLoaded) return false;
+            var deck = DeckService.GetActiveCombatDeck();
+            if (deck?.slotCardIds == null) return false;
+            for (int i = 0; i < deck.slotCardIds.Length && i < 2; i++)
+            {
+                var id = deck.slotCardIds[i];
+                if (string.IsNullOrEmpty(id)) continue;
+                var entity = FindCard(cards, id);
+                if (entity != null && entity.characterName == CharacterName.Asra)
+                    return true;
+            }
+
+            return false;
         }
+
+        public static bool MeetsFormationLayout(IList<CardEntity> cards) =>
+            AsraInFrontRow(cards) && ColeInBackRow(cards);
+
+        public static bool HasItem(string defId) => CountItem(defId) > 0;
 
         public static bool StageAtLeast(string regionId, int stage)
         {

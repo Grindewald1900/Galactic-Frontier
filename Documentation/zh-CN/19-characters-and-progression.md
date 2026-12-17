@@ -4,6 +4,7 @@
 > 由原 `27-gacha-and-progression` + `30-character-roster-and-lore` + `31-card-energy-rank` 合并。
 > 相位人员档案叙事见 `03-worldbuilding.md` §6。
 > 状态见 [PRODUCT-STATUS.md](PRODUCT-STATUS.md)。
+> 变更：2026-12-10 按手绘立绘修正 Magki、Ibalon 的外观与性别描述（Yi 决定）；新增 Luna 可抽角色卡设计，见 [31](31-longterm-economy-and-equipment.md) §9.4。
 > 变更：v1.1 拍板 **三层自动成长**（舰长等级 / 卡牌战斗等级 / 五项专业技能 + F–S 能级上限）；禁止再加独立「卡牌总等级」或「人物等级」。
 
 ---
@@ -411,13 +412,13 @@ if pityCounter >= pityThreshold: next pull uses filtered tier table (≥ pityMin
 | # | CharacterName | 中文 | 职业 | 阵营 | 技能模板 | 批次 |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | Asra | 阿斯拉 | 机械师 | 边境卫队 | BurnStrike | 核心 |
-| 2 | Magki | 玛吉 | 异变体 | 裂隙商盟 | StunFront | 核心 |
+| 2 | Magki | 玛吉 | 异变体 | 裂隙商盟 | StunFront | 核心（女，按手绘） |
 | 3 | Sernia | 瑟妮娅 | 术士 | 裂隙商盟 | FreezeBlast | 核心 |
 | 4 | Vex | 维克斯 | 机械师 | 边境卫队 | BurnStrike | P5.1a |
 | 5 | Nyx | 尼克斯 | 刺客 | 裂隙商盟 | BurnStrike | P5.1a |
 | 6 | Rynn | 瑞恩 | 药剂师 | 边境卫队 | BurnStrike | P5.1a |
 | 7 | Kael | 凯尔 | 战士 | 边境卫队 | StunFront | P5.1a |
-| 8 | Ibalon | 伊巴隆 | 战士 | 边境卫队 | StunFront | P5.1a |
+| 8 | Ibalon | 伊巴隆 | 战士 | 边境卫队 | StunFront | P5.1a（女，按手绘） |
 | 9 | Groth | 格罗斯 | 异变体 | 裂隙商盟 | StunFront | P5.1a |
 | 10 | Lyra | 莱拉 | 术士 | 边境卫队 | FreezeBlast | P5.1a |
 | 11 | Orin | 奥林 | 术士 | 裂隙商盟 | FreezeBlast | P5.1a |
@@ -514,7 +515,7 @@ if pityCounter >= pityThreshold: next pull uses filtered tier table (≥ pityMin
 
 #### 4.2 职业固有专长（characterExpertises）
 
-生成时按职业写入（值在稀有度区间内随机，见 `GetExpertiseValue`）：
+角色套装专精按职业写入，值为 `CardBalanceRules.ExpertiseMidpoint` **确定性中点**（不再随机）；抽出卡额外专精仍用 `GetExpertiseValue` 随机区间。战力预算与卡牌数值表见 [27-card-balance.md](27-card-balance.md)。
 
 | 职业 | 专长 1 | 专长 2 | 专长 3 |
 | --- | --- | --- | --- |
@@ -578,10 +579,11 @@ if pityCounter >= pityThreshold: next pull uses filtered tier table (≥ pityMin
 | 职业 / 阵营 | 异变体 / 裂隙商盟 |
 | 模板 | StunFront |
 | 定位 | 前排硬控；眩晕开团 |
-| 一句话 | 被熵雾改写神经的商盟打手，拳头比合约更有信用。 |
+| 一句话 | 被熵雾改写身体的商盟打手，拳头比合约更有信用。 |
+| 外观（按手绘 02-Magki） | 女性；红色姬发式长发，龙角，恶魔般的眼睛（X 形瞳孔），尖牙，红色指甲，恶魔翼，眼下有痣 |
 
 **背景**  
-玛吉原是矿脉支线的契约劳工。一次裂隙渗漏让他的皮肤与骨骼发生不可逆异化——痛觉钝化、力量暴涨，也被人称作「怪物」。商盟收留了他：只要还能打，就有口粮。他很少说话，只记仇与账。有人说他的眩晕冲击来自颅内不断回响的航网崩塌噪声。
+玛吉原是矿脉支线的契约劳工。一次裂隙渗漏让她的皮肤与骨骼发生不可逆异化——痛觉钝化、力量暴涨，头上长出龙角，背后生出恶魔般的双翼，也被人称作「怪物」。商盟收留了她：只要还能打，就有口粮。她很少说话，只记仇与账。有人说她的眩晕冲击来自颅内不断回响的航网崩塌噪声。
 
 **技能**
 
@@ -643,7 +645,8 @@ if pityCounter >= pityThreshold: next pull uses filtered tier table (≥ pityMin
 
 #### 7.5 Ibalon · 伊巴隆（战士 / 卫队 / Stun）
 
-凯尔的同期，更莽、更吵。喜欢把敌人砸进甲板再问姓名。  
+卫队的小见习兵，带着一只黑猫搭档；看着年纪小，出手却又快又狠，喜欢先把敌人打趴下再问姓名。  
+**外观（按手绘 04-Ibalon）**：女性；娇小，紫色短发，猫耳，白色与黑色的连帽外套配短裙，白袜黑靴，身边跟着一只戴项圈的黑猫。  
 **技能：** 铁肘开路 / 舰桥震荡 / 被动·蛮力（预留）。
 
 #### 7.6 Groth · 格罗斯（异变体 / 商盟 / Stun）

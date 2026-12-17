@@ -44,14 +44,19 @@ namespace Assets.Resources.Scripts.Main
             RemoveAllItems();
             playerEntities = DataUtil.Instance.LoadPlayerEntities();
             Debug.Log("Loading game... players: " + playerEntities.Count);
+            int index = 0;
             foreach (var player in playerEntities)
             {
-                AddItem(player);
+                AddItem(player, index++);
             }
+            GfLoadPanelSkin.RefreshEmptyState(transform, items.Count == 0);
             EnsureDeleteButton();
             RefreshDeleteButton();
             InitFocus();
         }
+
+        public bool HasSelection => currentIndex >= 0 && currentIndex < items.Count
+            && items[currentIndex] != null && items[currentIndex].playerEntity != null;
 
         public void InitFocus()
         {
@@ -91,11 +96,12 @@ namespace Assets.Resources.Scripts.Main
             RefreshDeleteButton();
         }
 
-        public void AddItem(PlayerEntity player)
+        public void AddItem(PlayerEntity player, int index = 0)
         {
             GameObject newItem = Instantiate(itemPrefab, contentParent);
             GameLoadSlot gameLoadSlot = newItem.GetComponent<GameLoadSlot>();
             gameLoadSlot.SetPlayer(player);
+            GfLoadSlotSkin.Apply(gameLoadSlot, index);
             items.Add(gameLoadSlot);
         }
 
@@ -131,7 +137,7 @@ namespace Assets.Resources.Scripts.Main
 
             deleteButton = NexusUiFactory.CreateButton(
                 transform, "Delete Save", UiText.LoadDelete,
-                new Vector2(0f, 20f), new Vector2(220f, 44f),
+                new Vector2(0f, 20f), new Vector2(200f, 48f),
                 PromptDeleteSelected,
                 NexusTheme.WithAlpha(NexusTheme.Red, 0.18f), NexusTheme.Red, 14f);
             var rect = deleteButton.GetComponent<RectTransform>();

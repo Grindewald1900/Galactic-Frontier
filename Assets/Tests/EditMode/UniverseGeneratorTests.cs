@@ -55,6 +55,31 @@ namespace GalacticFrontier.Tests.EditMode
         }
 
         [Test]
+        public void GeneratedUniverse_KeepsNormalFillersUnderCap()
+        {
+            for (int seed = 1; seed <= 16; seed++)
+            {
+                var universe = UniverseGenerator.Generate(seed);
+                int generated = 0;
+                int normals = 0;
+                foreach (var s in universe.sectors)
+                {
+                    if (s == null) continue;
+                    if (s.kind is UniverseSectorKind.Birth or UniverseSectorKind.Nexus)
+                        continue;
+                    generated++;
+                    if (s.kind == UniverseSectorKind.Normal)
+                        normals++;
+                }
+
+                Assert.Greater(generated, 0, "seed " + seed);
+                float ratio = normals / (float)generated;
+                Assert.LessOrEqual(ratio, 0.40f + 0.001f,
+                    $"seed {seed}: Normal ratio {ratio:0.00} ({normals}/{generated})");
+            }
+        }
+
+        [Test]
         public void FromPlayerId_IsDeterministicAndNonZero()
         {
             int once = UniverseSeedUtil.FromPlayerId("pilot_001");

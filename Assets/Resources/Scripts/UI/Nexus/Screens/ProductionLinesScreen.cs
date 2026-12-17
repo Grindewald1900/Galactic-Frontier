@@ -267,7 +267,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         {
             if (def.buildCost == null) return Array.Empty<RecipeInput>();
             var mult = Mathf.Max(1, tier);
-            var result = new RecipeInput[def.buildCost.Length];
+            int shards = MidgameEconomyRules.NavShardCostForLineUpgrade(tier);
+            var result = new RecipeInput[def.buildCost.Length + (shards > 0 ? 1 : 0)];
             for (var i = 0; i < def.buildCost.Length; i++)
             {
                 result[i] = new RecipeInput
@@ -275,6 +276,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     itemDefId = def.buildCost[i].itemDefId,
                     quantity = def.buildCost[i].quantity * mult,
                     minQuality = def.buildCost[i].minQuality
+                };
+            }
+
+            if (shards > 0)
+            {
+                result[def.buildCost.Length] = new RecipeInput
+                {
+                    itemDefId = EconomyConstants.NavShardDefId,
+                    quantity = shards,
+                    minQuality = 1
                 };
             }
 

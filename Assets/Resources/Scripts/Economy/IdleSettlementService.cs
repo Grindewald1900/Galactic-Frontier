@@ -124,7 +124,10 @@ namespace Assets.Resources.Scripts.Economy
             State.pendingLoot = remaining;
             Save();
             if (claimed.Count > 0)
+            {
+                FarmWearService.ResetAfterService(CardListManager.Instance?.cardEntities);
                 QuestService.NotifyPendingLootClaimed();
+            }
             return remaining.Count == 0
                 ? EconomyCommandResult.Ok()
                 : EconomyCommandResult.Fail("Warehouse full; some loot remains pending.");
@@ -201,7 +204,10 @@ namespace Assets.Resources.Scripts.Economy
             Save();
 
             if (collected.Count > 0)
+            {
+                FarmWearService.ResetAfterService(CardListManager.Instance?.cardEntities);
                 ResumeStalledGatherDecks();
+            }
 
             return remaining.Count == 0
                 ? EconomyCommandResult.Ok()
@@ -244,12 +250,12 @@ namespace Assets.Resources.Scripts.Economy
                 Math.Max(1, DataUtil.Instance?.currentPlayer?.level ?? 1));
             var effective = Math.Min(elapsedSeconds, cap);
             var yield = OfflineRules.YieldRatio(effective, cap);
+            var xpSeconds = OfflineXpRules.EffectiveSeconds(effective);
 
             ProductionService.SettleManualOffline(effective, yield);
 
             if (!DeckService.IsLoaded) return;
             State.lastProgressNotes = new List<OfflineProgressNote>();
-            var busyIds = ProgressionService.BusyCardIds();
             ProgressionService.BeginGrant();
             foreach (var deck in DeckService.GetBusyDecks())
             {
@@ -277,37 +283,71 @@ namespace Assets.Resources.Scripts.Economy
                         members, ProfessionSkill.Gather, node?.requiredSkillLevel ?? 1, seconds);
                     if ((node?.riskLevel ?? 1) >= 2)
                         ProgressionService.GrantCombatToParty(
-                            members, null, ProgressionCatalog.DangerousGatherCombatXp * cycles);
+                            members, null, ProgressionCatalog.DangerousGatherCombatXp
+                                * (float)(xpSeconds / Math.Max(1, node?.cycleSeconds ?? EconomyConstants.GatherCycleSeconds)));
                     ProgressionService.GrantCommander(ProgressionCatalog.CommanderGatherXp * cycles);
                 }
                 else if (deck.action.actionType == DeckActionType.AutoCombat)
                 {
                     cycle = EconomyConstants.OnlineFarmCycleSeconds;
                     var cycles = (int)(effective / Math.Max(1, cycle));
+                    var xpCycles = (float)(xpSeconds / Math.Max(1, cycle));
                     if (cycles <= 0) continue;
                     DurabilityService.ApplyCombatWearToEquipped(cards);
                     var qty = OfflineRules.ScaleReward(World.Domain.WorldConstants.FarmLootQuantity * cycles, yield);
                     if (qty > 0)
                         EnqueueLoot(EconomyConstants.ScrapDefId, EconomyConstants.DefaultQuality, qty, false, 0);
                     ProgressionService.GrantCombatToParty(
-                        members, null, ProgressionCatalog.FarmCombatXpPerCycle * cycles);
+                            members, null, ProgressionCatalog.FarmCombatXpPerCycle * xpCycles,
+                            deck.action.targetId);
                     ProgressionService.GrantCommander(ProgressionCatalog.CommanderFarmXp * cycles);
                     if (cycles > 0 && !string.IsNullOrEmpty(deck.action.targetId))
                         QuestService.NotifyFarmVictory(deck.action.targetId, cycles);
                 }
-            }
-
-            var farmCycles = (int)(effective / Math.Max(1, EconomyConstants.OnlineFarmCycleSeconds));
-            if (farmCycles > 0)
-            {
-                ProgressionService.GrantIdleCombat(
-                    cards,
-                    busyIds,
-                    ProgressionCatalog.FarmCombatXpPerCycle * farmCycles);
+                else if (deck.action.actionType == DeckActionType.Train)
+                {
+                    cycle = EconomyConstants.OnlineFarmCycleSeconds;
+                    var cycles = (float)(xpSeconds / Math.Max(1, cycle));
+                    if (cycles <= 0f) continue;
+                    // Train shares the same farm window but deliberately produces no battle/loot.
+                    ProgressionService.GrantCombatToParty(
+                        members, null, ProgressionCatalog.FarmCombatXpPerCycle * cycles,
+                        deck.action.targetId);
+                    GrantTrainingOffline(deck, cards, xpSeconds, cycle);
+                }
             }
 
             ProgressionService.EndGrant(presentUi: false);
             State.lastProgressNotes = ProgressionService.TakeNotes();
+        }
+
+        private static void GrantTrainingOffline(
+            DeckEntity deck, IList<CardEntity> cards, double effectiveXpSeconds, int cycleSeconds)
+        {
+            if (deck?.action == null || deck.action.actionType != DeckActionType.Train)
+                return;
+            if (deck.trainingCardIds == null || deck.trainingCardIds.Count == 0)
+                return;
+            var trainees = new List<CardEntity>();
+            foreach (var id in deck.trainingCardIds)
+            {
+                if (string.IsNullOrEmpty(id) || cards == null) continue;
+                foreach (var card in cards)
+                {
+                    if (card != null && card.id == id)
+                    {
+                        trainees.Add(card);
+                        break;
+                    }
+                }
+            }
+
+            var xpCycles = (float)(effectiveXpSeconds / Math.Max(1, cycleSeconds));
+            ProgressionService.GrantCombatToParty(
+                trainees,
+                null,
+                ProgressionCatalog.FarmCombatXpPerCycle * xpCycles * OfflineXpRules.TrainingShare,
+                deck.action.targetId);
         }
 
         public static void EnqueuePending(string defId, int qty, int quality, string source = "")

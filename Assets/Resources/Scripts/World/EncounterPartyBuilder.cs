@@ -38,7 +38,7 @@ namespace Assets.Resources.Scripts.World
                 var entity = new CardEntity()
                     .SetCardName(resolved.DisplayNameEn)
                     .SetCharacterName(skill)
-                    .SetCharacterTier(encounter.isBoss ? CharacterTier.TierA : CharacterTier.TierC)
+                    .SetCharacterTier(EnemyTier(encounter))
                     .SetLevel(resolved.Level)
                     .SetExp(0f)
                     .SetAttack(resolved.Attack)
@@ -51,7 +51,12 @@ namespace Assets.Resources.Scripts.World
                     .SetEnergyGenerateRate((int)resolved.Energy)
                     .SetSpeed(resolved.Speed)
                     .SetId(resolved.ProfileId + "@" + encounter.encounterId + "#" + i);
-                entity.portraitKey = EnemyCatalog.PlaceholderSprite;
+                entity.portraitKey = EnemyCatalog.PortraitKeyFor(
+                    resolved.Role,
+                    encounter.isBoss,
+                    null,
+                    encounter.encounterId,
+                    resolved.ProfileId);
                 entity.enemyProfileId = resolved.ProfileId;
                 entity.enemyPhaseIndex = 0;
                 result.Add(entity);
@@ -63,6 +68,15 @@ namespace Assets.Resources.Scripts.World
             }
 
             return result;
+        }
+
+        /// <summary>Card tier (background / badge / glow) by stage: boss A, elite B, normal C.</summary>
+        private static CharacterTier EnemyTier(EncounterConfig encounter)
+        {
+            var stage = EnemyTierRules.InferStageType(encounter);
+            var name = Assets.Resources.Scripts.Economy.Domain.EnemyCardArtRules.TierNameForStage(
+                encounter.isBoss || stage == BattleStageType.Boss, stage == BattleStageType.Elite);
+            return Enum.TryParse(name, out CharacterTier tier) ? tier : CharacterTier.TierC;
         }
 
         private static CharacterName ParseSkill(string skillKey)

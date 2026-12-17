@@ -97,10 +97,10 @@ namespace GalacticFrontier.Tests.EditMode
         public void BossVictory_SetsBossDefeated()
         {
             var world = WorldRules.CreateNewPlayerWorld();
+            // Outer → Mining fork → Abyss merge is enough; Convoy is the parallel fork.
             string[] chain =
             {
-                WorldConstants.OuterBeltId, WorldConstants.MiningSpurId, WorldConstants.QuantumRiftId,
-                WorldConstants.AbyssalEdgeId, WorldConstants.ConvoyLaneId
+                WorldConstants.OuterBeltId, WorldConstants.MiningSpurId, WorldConstants.AbyssalEdgeId
             };
             foreach (var id in chain)
                 Assert.IsTrue(WorldRules.CompleteCampaign(world, id, 1).Success);
@@ -109,6 +109,35 @@ namespace GalacticFrontier.Tests.EditMode
             Assert.IsTrue(WorldRules.IsSectorComplete(world));
             var view = WorldRules.BuildView(world, ShipRules.CreateStarterShip(), WorldConstants.FrontierBossId);
             Assert.AreEqual(RegionProgressState.BossDefeated, view.Progress);
+        }
+
+        [Test]
+        public void RegionPrereqs_ForkAfterOuter_AndMergeWithAny()
+        {
+            var mining = RegionCatalog.Get(WorldConstants.MiningSpurId);
+            var convoy = RegionCatalog.Get(WorldConstants.ConvoyLaneId);
+            var rift = RegionCatalog.Get(WorldConstants.QuantumRiftId);
+            var abyss = RegionCatalog.Get(WorldConstants.AbyssalEdgeId);
+            var anchor = RegionCatalog.Get(WorldConstants.FrontierBossId);
+
+            CollectionAssert.AreEqual(new[] { WorldConstants.OuterBeltId }, mining.prereqRegionIds);
+            CollectionAssert.AreEqual(new[] { WorldConstants.OuterBeltId }, convoy.prereqRegionIds);
+            CollectionAssert.AreEqual(new[] { WorldConstants.OuterBeltId }, rift.prereqRegionIds);
+            Assert.IsTrue(abyss.prereqAny);
+            CollectionAssert.Contains(abyss.prereqRegionIds, WorldConstants.MiningSpurId);
+            CollectionAssert.Contains(abyss.prereqRegionIds, WorldConstants.QuantumRiftId);
+            Assert.IsTrue(anchor.prereqAny);
+
+            var world = WorldRules.CreateNewPlayerWorld();
+            Assert.IsFalse(WorldRules.PrerequisitesCleared(world, abyss));
+            Assert.IsTrue(WorldRules.CompleteCampaign(world, WorldConstants.OuterBeltId, 1).Success);
+            Assert.IsTrue(WorldRules.CompleteCampaign(world, WorldConstants.MiningSpurId, 1).Success);
+            Assert.IsTrue(WorldRules.PrerequisitesCleared(world, abyss),
+                "Abyss should unlock after Mining alone (OR merge).");
+            Assert.IsFalse(WorldRules.PrerequisitesCleared(world, anchor));
+            Assert.IsTrue(WorldRules.CompleteCampaign(world, WorldConstants.AbyssalEdgeId, 1).Success);
+            Assert.IsTrue(WorldRules.PrerequisitesCleared(world, anchor),
+                "Anchor should unlock after Abyss alone (OR merge with Convoy).");
         }
 
         [Test]
@@ -136,6 +165,34 @@ namespace GalacticFrontier.Tests.EditMode
             var view = WorldRules.BuildView(world, ship, WorldConstants.MiningSpurId);
             Assert.IsFalse(view.CanEnter);
             Assert.Greater(view.ShipGaps.Count, 0);
+        }
+
+        [Test]
+        public void ConvoyFork_OpensAfterOuterWithModestShip()
+        {
+            var world = WorldRules.CreateNewPlayerWorld();
+            Assert.IsTrue(WorldRules.CompleteCampaign(world, WorldConstants.OuterBeltId, 1).Success);
+
+            var ship = ShipRules.CreateStarterShip();
+            Assert.IsTrue(ShipRules.TryUpgradeShipLevel(ship).Success);
+            Assert.IsTrue(ShipRules.TryUpgradeModule(ship, "mod_propulsion").Success);
+            Assert.IsTrue(ShipRules.TryUpgradeModule(ship, "mod_cargo").Success);
+            Assert.IsTrue(ShipRules.TryUpgradeModule(ship, "mod_armor").Success);
+            Assert.IsTrue(ShipRules.TryUpgradeModule(ship, "mod_scanner").Success);
+            Assert.IsTrue(ShipRules.TryUpgradeModule(ship, "mod_life_support").Success);
+
+            var convoy = WorldRules.BuildView(world, ship, WorldConstants.ConvoyLaneId);
+            Assert.AreEqual(RegionProgressState.Challengeable, convoy.Progress, string.Join("; ", convoy.ShipGaps));
+            Assert.IsTrue(convoy.CanEnter);
+
+            var gate = RegionCatalog.Get(WorldConstants.ConvoyLaneId).shipGate;
+            Assert.AreEqual(2, gate.level);
+            Assert.AreEqual(2, gate.cargo);
+            Assert.LessOrEqual(gate.range, 2);
+            Assert.AreEqual(0, gate.entropyResist, "Trade fork should not require entropy shield.");
+            Assert.Less(
+                EncounterBattleSim.RecommendedPlayerPower("enc_convoy_main"),
+                EncounterBattleSim.RecommendedPlayerPower("enc_abyss_main"));
         }
     }
 }

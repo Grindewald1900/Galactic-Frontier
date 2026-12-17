@@ -40,7 +40,56 @@ namespace Assets.Resources.Scripts.World.Domain
                     AddIssue(result, "birth_difficulty", "Birth difficulty too high.");
             }
 
+            ValidateKindMix(universe, result);
             return result;
+        }
+
+        /// <summary>
+        /// Meaningful-choice mix for generated (non-pinned) sectors — reduces empty Normal fillers.
+        /// </summary>
+        private static void ValidateKindMix(GeneratedUniverse universe, UniverseValidationResult result)
+        {
+            int generated = 0;
+            int normals = 0;
+            int resource = 0;
+            int relic = 0;
+            int entropy = 0;
+            int special = 0;
+            int faction = 0;
+            foreach (var s in universe.sectors)
+            {
+                if (s == null) continue;
+                if (s.kind is UniverseSectorKind.Birth or UniverseSectorKind.Nexus)
+                    continue;
+                generated++;
+                switch (s.kind)
+                {
+                    case UniverseSectorKind.Normal: normals++; break;
+                    case UniverseSectorKind.Resource: resource++; break;
+                    case UniverseSectorKind.Relic: relic++; break;
+                    case UniverseSectorKind.EntropyHazard: entropy++; break;
+                    case UniverseSectorKind.Special: special++; break;
+                    case UniverseSectorKind.FactionCore: faction++; break;
+                }
+            }
+
+            if (generated <= 0) return;
+
+            float normalRatio = normals / (float)generated;
+            if (normalRatio > 0.40f + 0.001f)
+                AddIssue(result, "too_many_normal",
+                    $"Normal filler ratio {normalRatio:0.00} exceeds 0.40 ({normals}/{generated}).");
+
+            if (resource < 1)
+                AddIssue(result, "missing_resource", "Need at least one Resource sector.");
+            if (relic < 1)
+                AddIssue(result, "missing_relic", "Need at least one Relic sector.");
+            if (entropy < 1)
+                AddIssue(result, "missing_entropy", "Need at least one EntropyHazard sector.");
+            if (special < 1)
+                AddIssue(result, "missing_special", "Need at least one Special (relay/trade) sector.");
+            if (faction < 1)
+                AddIssue(result, "missing_faction", "Need at least one FactionCore sector.");
         }
 
         public static bool TryRepair(GeneratedUniverse universe)

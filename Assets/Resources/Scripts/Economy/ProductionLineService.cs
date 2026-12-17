@@ -137,6 +137,7 @@ namespace Assets.Resources.Scripts.Economy
             line.built = true;
             line.tier = Mathf.Max(1, line.tier);
             IdleSettlementService.Save();
+            Assets.Resources.Scripts.Quest.QuestService.NotifyProductionLineBuilt();
             Debug.Log($"[LINE] built {lineId}");
             return EconomyCommandResult.Ok();
         }
@@ -191,7 +192,7 @@ namespace Assets.Resources.Scripts.Economy
             if (line.tier >= def.tierCap)
                 return EconomyCommandResult.Fail("Line already at max tier.");
 
-            var cost = new RecipeDef { inputs = ScaleCost(def.buildCost, line.tier) };
+            var cost = new RecipeDef { inputs = ScaleCostWithNavShards(def.buildCost, line.tier) };
             if (!ProductionService.CanAfford(cost))
                 return EconomyCommandResult.Fail("Missing materials to upgrade.");
             if (!ProductionService.TryConsumeRecipeBatch(cost))
@@ -199,6 +200,8 @@ namespace Assets.Resources.Scripts.Economy
 
             line.tier += 1;
             IdleSettlementService.Save();
+            if (line.tier >= 2)
+                Assets.Resources.Scripts.Quest.QuestService.NotifyMidLineTierUpgraded();
             Debug.Log($"[LINE] {lineId} -> T{line.tier}");
             return EconomyCommandResult.Ok();
         }
@@ -551,6 +554,24 @@ namespace Assets.Resources.Scripts.Economy
             }
 
             return result;
+        }
+
+        /// <summary>Build-cost × tier plus midgame nav-shard tax for T2+ upgrades.</summary>
+        private static RecipeInput[] ScaleCostWithNavShards(RecipeInput[] baseCost, int currentTier)
+        {
+            var scaled = ScaleCost(baseCost, Mathf.Max(1, currentTier));
+            int shards = MidgameEconomyRules.NavShardCostForLineUpgrade(currentTier);
+            if (shards <= 0) return scaled;
+            var withShard = new RecipeInput[scaled.Length + 1];
+            for (var i = 0; i < scaled.Length; i++)
+                withShard[i] = scaled[i];
+            withShard[scaled.Length] = new RecipeInput
+            {
+                itemDefId = EconomyConstants.NavShardDefId,
+                quantity = shards,
+                minQuality = 1
+            };
+            return withShard;
         }
 
         private static int ModuleLevel(string moduleId)

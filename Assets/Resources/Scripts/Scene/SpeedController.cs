@@ -14,8 +14,35 @@ public class SpeedController : MonoBehaviour
     // 当前的速度索引，初始为0，对应1倍速
     private int currentSpeedIndex = 0;
 
+    /// <summary>Live battle speed controller (the top-bar 1X/2X toggle drives it).</summary>
+    public static SpeedController Instance { get; private set; }
+
+    public float CurrentSpeed => speeds[currentSpeedIndex];
+
+    void Awake()
+    {
+        Instance = this;
+    }
+
+    /// <summary>Sets one of the defined speeds (falls back to 1x) and updates the label.</summary>
+    public void SetSpeed(float speed)
+    {
+        int index = 0;
+        for (int i = 0; i < speeds.Length; i++)
+        {
+            if (Mathf.Approximately(speeds[i], speed))
+                index = i;
+        }
+
+        currentSpeedIndex = index;
+        Time.timeScale = speeds[currentSpeedIndex];
+        UpdateButtonText();
+    }
+
     void Start()
     {
+        // Settings → Gameplay: default battle speed (1x / 2x).
+        SetSpeed(Assets.Resources.Scripts.UI.Nexus.GfGameSettings.BattleSpeed);
         // 初始化全局游戏速度
         Time.timeScale = speeds[currentSpeedIndex];
 
@@ -31,6 +58,8 @@ public class SpeedController : MonoBehaviour
     // 战斗倍速只作用于战斗场景，离开时恢复全局速度
     void OnDestroy()
     {
+        if (Instance == this)
+            Instance = null;
         Time.timeScale = 1f;
     }
 

@@ -115,6 +115,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Ellipsis;
             text.raycastTarget = false;
+            GfScaledText.Attach(text, fontSize);
             return text;
         }
 
@@ -127,8 +128,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
             UnityAction onClick,
             Color? color = null,
             Color? labelColor = null,
-            float fontSize = 16f)
+            float fontSize = -1f)
         {
+            if (fontSize < 0f)
+                fontSize = NexusTheme.FontButton;
             var buttonObject = CreateBox(
                 parent,
                 name,
@@ -140,6 +143,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             image.raycastTarget = true;
 
             var button = buttonObject.AddComponent<Button>();
+            button.targetGraphic = image;
             var colors = button.colors;
             colors.normalColor = color ?? NexusTheme.SurfaceRaised;
             colors.highlightedColor = NexusTheme.SurfaceHover;
@@ -179,8 +183,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
             Vector2 size,
             UnityAction onClick,
             NexusButtonRole role,
-            float fontSize = 14f)
+            float fontSize = -1f)
         {
+            if (fontSize < 0f)
+                fontSize = NexusTheme.FontButtonSmall;
             var button = CreateButton(parent, name, label, position, size, onClick,
                 NexusTheme.SurfaceRaised, NexusTheme.Text, fontSize);
             NexusButtonStyles.Apply(button, button.GetComponent<Image>(),

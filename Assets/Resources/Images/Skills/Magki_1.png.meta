@@ -134,7 +134,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Magki_1_0: -7814445930925336423
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -159,14 +159,21 @@ namespace Assets.Resources.Scripts.ChapterQuest
             return false;
         }
 
-        public static bool PrepareStarterFleet()
+        public static bool PrepareStarterFleet() => PrepareStarterFleet(out _);
+
+        /// <summary>Same as <see cref="PrepareStarterFleet()"/>, with the reason when it fails.</summary>
+        public static bool PrepareStarterFleet(out string reason)
         {
+            reason = null;
             GameSaveService.PushImmediate();
             try
             {
                 EnsureStarterCards();
                 if (DataUtil.Instance == null || CardListManager.Instance == null)
+                {
+                    reason = "card managers not ready (CardListManager lives in MainScene)";
                     return false;
+                }
 
                 DeckService.EnsureLoaded(DataUtil.Instance, CardListManager.Instance.cardEntities);
                 AssignStarterLineup();
@@ -175,7 +182,10 @@ namespace Assets.Resources.Scripts.ChapterQuest
                 var deck = DeckService.GetActiveCombatDeck();
                 int members = deck?.MemberCount ?? 0;
                 if (members < 1)
+                {
+                    reason = "combat deck has no members";
                     Debug.LogError("[CHAPTER] PrepareStarterFleet: combat deck has no members.");
+                }
                 else
                     Debug.Log($"[CHAPTER] Starter fleet ready ({members} members).");
                 return members >= 1;
@@ -186,12 +196,16 @@ namespace Assets.Resources.Scripts.ChapterQuest
             }
         }
 
-        public static void StartPrologueBattle()
+        public static void StartPrologueBattle() => TryStartPrologueBattle(out _);
+
+        /// <summary>Starts the prologue battle; false (with the reason) when the starter fleet is not ready.</summary>
+        public static bool TryStartPrologueBattle(out string reason)
         {
-            if (!PrepareStarterFleet())
+            if (!PrepareStarterFleet(out reason))
             {
-                Debug.LogError("[CHAPTER] Cannot start prologue battle without a starter fleet.");
-                return;
+                reason = "Cannot start prologue battle without a starter fleet: " + (reason ?? "unknown");
+                Debug.LogError("[CHAPTER] " + reason);
+                return false;
             }
 
             BattleController.PendingBattleTargetId = PrologueRegionId;
@@ -208,6 +222,7 @@ namespace Assets.Resources.Scripts.ChapterQuest
             BackgroundBattleHost.Ensure().ReleasePresentation();
 
             LoadingOverlay.LoadScene(nameof(SceneLoader.SceneName.BattleScene));
+            return true;
         }
 
         public static void EnsureStarterCards()
@@ -296,10 +311,10 @@ namespace Assets.Resources.Scripts.ChapterQuest
                 }
             }
 
-            // Asra starts in the back row so recruiting Cole does not finish Patchwork Fleet.
-            // Front row (0–1) stays empty until the player moves Cole forward after the lesson battle.
-            PlaceStarter(cards, CharacterName.Asra, 2);
-            PlaceStarter(cards, CharacterName.Magki, 3);
+            // Asra holds the front; rear slots stay open so Patchwork Fleet only completes
+            // after the player stations Cole in the back row (assassin role).
+            PlaceStarter(cards, CharacterName.Asra, 0);
+            PlaceStarter(cards, CharacterName.Magki, 1);
             PlaceStarter(cards, CharacterName.Sernia, 4);
         }
 
@@ -322,7 +337,9 @@ namespace Assets.Resources.Scripts.ChapterQuest
                 Debug.LogError("[CHAPTER] Missing character template: " + name);
                 return;
             }
-            var entity = CardDataManager.Instance.GetGachaCardEntity(character);
+            // Capture mode only: fixed per-character tier roll (null rng = normal random roll).
+            var entity = CardDataManager.Instance.GetGachaCardEntity(
+                character, false, CaptureDeterminism.StarterTierRng(name.ToString()));
             if (entity == null)
             {
                 Debug.LogError("[CHAPTER] Failed to create starter card: " + name);

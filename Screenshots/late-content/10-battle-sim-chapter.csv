@@ -1,0 +1,15 @@
+encounterId,regionId,stage,recPower,playerPower,fights,winRate,avgRounds,avgPlayerDmg,avgEnemyDmg,p10,p50,p90,target,delta
+enc_outer_main,sec01_outer_belt,Normal,487,487,80,0.8625,12.35,178.9,101.8,167.6,180.8,189.5,0.85,0.0125
+enc_outer_s5,sec01_outer_belt,Elite,1024,1024,80,0.55,14.69,387.1,215.2,352.2,397.5,410.5,0.6,-0.05
+enc_outer_boss,sec01_outer_belt,Boss,733,733,80,0.4125,15.08,338.5,129.6,279.1,351.7,382.4,0.4,0.0125
+enc_mining_main,sec01_mining_spur,Normal,628,628,80,0.8375,13.53,253.3,129,242.5,256.9,267.9,0.85,-0.0125
+enc_mining_s5,sec01_mining_spur,Elite,1185,1185,80,0.6875,14.29,483.6,193,432.3,496.1,512.9,0.6,0.0875
+enc_mining_boss,sec01_mining_spur,Boss,839,839,80,0.375,15.18,384.9,151.4,316.9,399.3,437.3,0.4,-0.025
+enc_rift_main,sec01_quantum_rift,Normal,1181,1181,80,0.85,13.39,433.6,193.2,416.4,437.5,452.6,0.85,0
+enc_rift_s7,sec01_quantum_rift,Elite,1290,1290,80,0.7125,13.93,456,236.6,396.5,470.3,486.6,0.6,0.1125
+enc_frontier_boss,sec01_frontier_boss,Boss,1059,1059,80,0.375,15.18,481.2,193.2,396.3,499.3,546.9,0.4,-0.025
+enc_mid_patrol,sec01_frontier_boss,Normal,1348,1348,80,0.85,12.63,476.4,226.7,457.1,481.3,496.7,0.85,0
+enc_mid_static,sec01_frontier_boss,Elite,1571,1571,80,0.5875,14.53,618.8,284.2,552.8,635.5,654.7,0.6,-0.0125
+enc_mid_overcharge,sec01_frontier_boss,Elite,1514,1514,80,0.65,14.41,544.7,385,473.4,566.3,580.1,0.6,0.05
+enc_mid_echo,sec01_frontier_boss,Normal,1449,1449,80,0.85,13.03,533.4,242.4,501.2,541.6,560.3,0.85,0
+enc_mid_signal,sec01_frontier_boss,Boss,2081,2081,80,0.3875,15.5,945.6,308.6,807.9,976.2,1020.5,0.4,-0.0125

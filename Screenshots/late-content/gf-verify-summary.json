@@ -1,0 +1,74 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "late-content",
+    "recompile":  {
+                      "exitCode":  0,
+                      "errors":  [
+
+                                 ],
+                      "failed":  false
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"351c6af3-2ff1-4d1a-8f5f-50cc3b22a3cb\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "battle:enc_mid_patrol",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\01-battle-enc_mid_patrol.png",
+                       "encounterId":  "enc_mid_patrol",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   },
+                   {
+                       "spec":  "battle:enc_mid_overcharge",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\02-battle-enc_mid_overcharge.png",
+                       "encounterId":  "enc_mid_overcharge",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   },
+                   {
+                       "spec":  "battle:enc_mid_echo",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\03-battle-enc_mid_echo.png",
+                       "encounterId":  "enc_mid_echo",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   },
+                   {
+                       "spec":  "battle:enc_mid_signal",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\04-battle-enc_mid_signal.png",
+                       "encounterId":  "enc_mid_signal",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\01-battle-enc_mid_patrol.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\02-battle-enc_mid_overcharge.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\03-battle-enc_mid_echo.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\late-content\\04-battle-enc_mid_signal.png"
+              ],
+    "ok":  true,
+    "visualDiff":  {
+                       "skipped":  true
+                   }
+}

@@ -1,5 +1,7 @@
-using Assets.Resources.Scripts.Deck.Domain;
+﻿using Assets.Resources.Scripts.Deck.Domain;
 using Assets.Resources.Scripts.Economy.Domain;
+using Assets.Resources.Scripts.CharacterPanel;
+using Assets.Resources.Scripts.Entity;
 using Assets.Resources.Scripts.World.Domain;
 using Assets.Scripts.Utils;
 
@@ -17,13 +19,56 @@ namespace Assets.Resources.Scripts.UI.Nexus
         private static string F(string id, params object[] args) => LocalizationUtil.Format(id, args);
 
         /// <summary>Localized item display name from <see cref="ItemDef"/>.</summary>
-        public static string ItemName(ItemDef def) =>
-            def == null ? "" : T(def.displayNameEn, def.displayNameZh);
+        public static string ItemName(ItemDef def)
+        {
+            if (def == null) return "";
+            if (def.itemDefId == "outfit_luna_s1")
+                return G("character.luna.outfit.s1.name");
+            return T(def.displayNameEn, def.displayNameZh);
+        }
+
+        /// <summary>Localized character identity used by roster, formation, and draw results.</summary>
+        public static string CharacterDisplayName(CharacterName name) => name == CharacterName.Luna
+            ? G("character.luna.name")
+            : name.ToString();
+
+        public static string CharacterTitle(CharacterName name) => name == CharacterName.Luna
+            ? G("character.luna.title")
+            : "";
+
+        public static string CharacterDescription(CharacterName name) => name == CharacterName.Luna
+            ? G("character.luna.description")
+            : "";
+
+        public static string CharacterFaction(CharacterName name) => name == CharacterName.Luna
+            ? G("character.luna.faction")
+            : T(Assets.Resources.Scripts.Characters.CharacterFactionCatalog.LabelEn(name), Assets.Resources.Scripts.Characters.CharacterFactionCatalog.LabelZh(name));
+
+        public static string CharacterSkillName(CharacterName name, string skill) => name == CharacterName.Luna
+            ? G("character.luna.skill." + skill + ".name")
+            : skill;
+
+        public static string CharacterSkillDescription(CharacterName name, string skill) => name == CharacterName.Luna
+            ? G("character.luna.skill." + skill + ".description")
+            : "";
+
+        public static string CardDisplayName(CardEntity card)
+        {
+            if (card == null) return "";
+            if (card.characterName == CharacterName.Luna &&
+                (string.IsNullOrEmpty(card.cardName) || card.cardName == CharacterName.Luna.ToString()))
+                return CharacterDisplayName(card.characterName);
+            return string.IsNullOrEmpty(card.cardName)
+                ? CharacterDisplayName(card.characterName)
+                : card.cardName;
+        }
 
         /// <summary>Localized item lore / usage description from <see cref="ItemDef"/>.</summary>
         public static string ItemDescription(ItemDef def)
         {
             if (def == null) return "";
+            if (def.itemDefId == "outfit_luna_s1")
+                return G("character.luna.outfit.s1.description");
             var en = def.descriptionEn ?? "";
             var zh = string.IsNullOrEmpty(def.descriptionZh) ? en : def.descriptionZh;
             return T(en, zh);
@@ -42,11 +87,26 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string InventoryTabEquipment => G("ui.inventory.tab_equipment");
         public static string InventoryTabMaterial => G("ui.inventory.tab_material");
         public static string InventoryTabConsumable => G("ui.inventory.tab_consumable");
+        public static string InventoryTabOutfit => G("ui.inventory.tab_outfit");
         public static string InventoryQualityAll => G("ui.inventory.quality_all");
         public static string InventoryEmpty => G("ui.inventory.empty");
         public static string InventoryQty(int quality, int qty) => F("ui.inventory.qty", quality, qty);
         public static string InventoryQtyOnly(int qty) => F("ui.inventory.qty_only", qty);
         public static string InventoryHintHover => G("ui.inventory.hint_hover");
+        public static string OutfitUse => G("ui.outfit.use");
+        public static string OutfitDismantle => G("ui.outfit.dismantle");
+        public static string OutfitPickerTitle => G("ui.outfit.picker_title");
+        public static string OutfitEquip => G("ui.outfit.equip");
+        public static string OutfitUnequip => G("ui.outfit.unequip");
+        public static string OutfitLocked => G("ui.outfit.locked");
+        public static string OutfitEquipped => G("ui.outfit.equipped");
+        public static string OutfitBonus(string text) => F("ui.outfit.bonus", text);
+        public static string OutfitPortraitFallback => G("ui.outfit.portrait_fallback");
+        public static string TailorShopTitle => G("ui.tailor.title");
+        public static string TailorShopHint => G("ui.tailor.hint");
+        public static string TailorStock(int week, int tickets) => F("ui.tailor.stock", week, tickets);
+        public static string TailorBuy => G("ui.tailor.buy");
+        public static string TailorCost(int vouchers, int credits) => F("ui.tailor.cost", vouchers, credits);
 
         public static string ItemCategoryLabel(ItemCategory category) => category switch
         {
@@ -55,6 +115,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             ItemCategory.Consumable => G("ui.item.cat_consumable"),
             ItemCategory.Equipment => G("ui.item.cat_equipment"),
             ItemCategory.ShipModule => G("ui.item.cat_ship_module"),
+            ItemCategory.Outfit => G("ui.item.cat_outfit"),
             _ => G("ui.item.cat_material")
         };
 
@@ -91,10 +152,50 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string StatusShortcuts => G("ui.status.shortcuts");
         public static string StatusVersion => G("ui.status.version");
         public static string MainMenuTagline => G("ui.main.tagline");
+        public static string MainMenuNewGame => G("ui.main.new_game");
+        public static string MainMenuLoad => G("ui.main.load");
+        public static string MainMenuSettings => G("ui.main.settings");
+        public static string MainMenuQuit => G("ui.main.quit");
         public static string LoadDelete => G("ui.load.delete");
         public static string LoadDeleteConfirm => G("ui.load.delete_confirm");
         public static string LoadDeleteConfirmTitle => G("ui.load.delete_confirm_title");
         public static string LoadDeleteConfirmBody(string playerName) => F("ui.load.delete_confirm_body", playerName);
+
+        public static string LoadPanelTitle => G("ui.load.panel_title");
+        public static string LoadPanelHint => G("ui.load.panel_hint");
+        public static string LoadEnterGame => G("ui.load.enter");
+        public static string LoadEmpty => G("ui.load.empty");
+        public static string LoadLastSaved(string when) => F("ui.load.last_saved", when);
+        public static string LoadLastPlayed(string when) => F("ui.load.last_played", when);
+        public static string LoadSlotLevel(int level) => F("ui.load.slot_level", level);
+
+        // System settings overlay
+        public static string SystemSettingsTitle => G("ui.system_settings.title");
+        public static string SystemSettingsBack => G("ui.system_settings.back");
+        public static string SystemSettingsOpen => G("ui.system_settings.open");
+        public static string SettingsDisplay => G("ui.system_settings.display");
+        public static string SettingsWindowMode => G("ui.system_settings.window_mode");
+        public static string SettingsFullscreen => G("ui.system_settings.fullscreen");
+        public static string SettingsWindowed => G("ui.system_settings.windowed");
+        public static string SettingsResolution => G("ui.system_settings.resolution");
+        public static string SettingsVSync => G("ui.system_settings.vsync");
+        public static string SettingsFrameCap => G("ui.system_settings.frame_cap");
+        public static string SettingsUnlimited => G("ui.system_settings.unlimited");
+        public static string SettingsDisplayEditorNote => G("ui.system_settings.display_editor_note");
+        public static string SettingsAudio => G("ui.system_settings.audio");
+        public static string SettingsMasterVolume => G("ui.system_settings.master_volume");
+        public static string SettingsMusicVolume => G("ui.system_settings.music_volume");
+        public static string SettingsSfxVolume => G("ui.system_settings.sfx_volume");
+        public static string SettingsGameplay => G("ui.system_settings.gameplay");
+        public static string SettingsBattleSpeed => G("ui.system_settings.battle_speed");
+        public static string SettingsBattleSpeedHint => G("ui.system_settings.battle_speed_hint");
+        public static string SettingsDamageNumbers => G("ui.system_settings.damage_numbers");
+        public static string SettingsReducedMotion => G("ui.system_settings.reduced_motion");
+        public static string SettingsReducedMotionHint => G("ui.system_settings.reduced_motion_hint");
+        public static string SettingsInterface => G("ui.system_settings.interface");
+        public static string SettingsTextSize => G("ui.system_settings.text_size");
+        public static string SettingsOn => G("ui.common.on");
+        public static string SettingsOff => G("ui.common.off");
 
         // Reward popup
         public static string RewardTitle => G("ui.reward.title");
@@ -102,6 +203,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string RewardEmpty => G("ui.reward.empty");
         public static string RewardConfirm => G("ui.reward.confirm");
         public static string RewardDismissHint => G("ui.reward.dismiss_hint");
+        public static string RewardQuantityPrefix => G("ui.reward.quantity_prefix");
         public static string GotIt => G("ui.common.got_it");
         public static string Later => G("ui.common.later");
         public static string NotificationIdle => G("ui.notify.idle");
@@ -143,6 +245,17 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string ProfileFrameUnlockedNotify(string name) => F("ui.frame.unlocked_notify", name);
         public static string GameSaved => G("ui.settings.game_saved");
         public static string AutosaveLabel => G("ui.settings.autosave");
+        public static string BattleVisualSection => G("ui.settings.battle_visual");
+        public static string BattleVisualHint => G("ui.settings.battle_visual_hint");
+        public static string BattleVisualPreview => G("ui.settings.battle_visual_preview");
+        public static string BattleBlurLabel => G("ui.settings.battle_blur");
+        public static string BattleBlurOff => G("ui.settings.battle_blur_off");
+        public static string BattleBlurLight => G("ui.settings.battle_blur_light");
+        public static string BattleBlurMedium => G("ui.settings.battle_blur_medium");
+        public static string BattleBlurStrong => G("ui.settings.battle_blur_strong");
+        public static string BattleDimLabel => G("ui.settings.battle_dim");
+        public static string BattleVisualReset => G("ui.settings.battle_visual_reset");
+        public static string BattleVisualDefaults(string blur, int dimPercent) => F("ui.settings.battle_visual_defaults", blur, dimPercent);
         public static string AutosaveHint => G("ui.settings.autosave_hint");
         public static string AutosaveManual => G("ui.settings.autosave_manual");
         public static string Autosave1m => G("ui.settings.autosave_1m");
@@ -254,6 +367,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string ExploreRecPower(int power) => F("ui.explore.rec_power", power);
         public static string ExploreMapLabel => G("ui.explore.map_label");
         public static string ExploreUniverseLabel => G("ui.explore.universe_label");
+        public static string ExploreResetView => G("ui.explore.reset_view");
+        public static string ExploreUniverseView => G("ui.explore.universe_view");
         public static string ExploreZoomOut => G("ui.explore.zoom_out");
         public static string ExploreZoomIn => G("ui.explore.zoom_in");
         public static string ExploreZoomScale(float zoom, bool universe) => universe
@@ -409,6 +524,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string ActiveCombatBadge => G("ui.formation.combat_badge");
         public static string DeckLocked => G("ui.common.locked");
         public static string DeckListHeader => G("ui.formation.deck_slots");
+        public static string StartTraining => G("ui.formation.start_training");
+        public static string TrainingSelect(int selected, int capacity) => F("ui.formation.training_select", selected, capacity);
+        public static string TrainingHint => G("ui.formation.training_hint");
+        public static string TrainingOccupation => G("ui.occupation.training");
         public static string AddUnit => G("ui.formation.add");
         public static string JoinDeck => G("ui.formation.join");
         public static string LeaveDeck => G("ui.formation.leave");
@@ -443,6 +562,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             "Manufacture" => G("ui.deck.action_manufacture"),
             "Research" => G("ui.deck.action_research"),
             "Transit" => G("ui.deck.action_transit"),
+            "Train" => G("ui.deck.action_train"),
             "None" => G("ui.deck.idle"),
             _ => actionType
         };
@@ -549,6 +669,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             "Manufacturing" => G("ui.occupation.manufacturing"),
             "Researching" => G("ui.occupation.researching"),
             "InTransit" => G("ui.occupation.in_transit"),
+            "Training" => G("ui.occupation.training"),
             _ => ""
         };
         public static string DeckPurposeLabel(string purpose) => purpose switch
@@ -641,6 +762,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
         // Settings
         public static string SettingsTitle => G("ui.settings.title");
         public static string SettingsHint => G("ui.settings.hint");
+        public static string SettingsFontScale => G("ui.settings.font_scale");
+        public static string SettingsFontScaleHint => G("ui.settings.font_scale_hint");
+        public static string SettingsFontScaleDefault => G("ui.settings.font_scale_default");
         public static string SaveCardData => G("ui.settings.save_cards");
         public static string ClearCardsDebug => G("ui.settings.clear_cards");
         public static string ReturnMainMenu => G("ui.settings.return_menu");
@@ -734,7 +858,19 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string BattleSpectateNext => G("ui.battle.spectate_next");
         public static string ReturnToBridge => G("ui.battle.return_bridge");
         public static string BattleFlee => G("ui.battle.flee");
+        public static string BattleContinue => G("ui.battle.continue");
+        public static string BattleReturn => G("ui.battle.return");
+        public static string BattleTeamAlly => G("ui.battle.team_ally");
+        public static string BattleTeamEnemy => G("ui.battle.team_enemy");
+        public static string BattleWinRateEstimate => G("ui.battle.winrate_estimate");
+        public static string BattleWinRateVictory => G("ui.battle.winrate_victory");
+        public static string BattleWinRateDefeat => G("ui.battle.winrate_defeat");
+        public static string BattleIntentIdle => G("ui.battle.intent_idle");
+        public static string BattleIntentSpecial(int n) => F("ui.battle.intent_special", n);
+        public static string BattleEnergyReady(int n) => F("ui.battle.energy_ready", n);
         public static string BattleStatusHint => G("ui.battle.status_hint");
+        public static string BattleStartTitle => G("ui.battle.start_title");
+        public static string BattleStartSubtitle => G("ui.battle.start_subtitle");
         public static string BattleLogHeader => G("ui.battle.log_header");
         public static string BattleLogStart => G("ui.battle.log_start");
         public static string BattleLogRound(int round) => F("ui.battle.log_round", round);
@@ -755,15 +891,60 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string StatusCruiseActive => G("ui.status.cruise_active");
         public static string StatusCruiseIdle => G("ui.status.cruise_idle");
         public static string QuestTrackerTitle => G("ui.quest.tracker_title");
+        public static string QuestPrimaryGoal => T("Current Main Goal", "当前主目标");
         public static string QuestNextGoalTitle => G("ui.quest.next_goal_title");
         public static string QuestNextGoalSteps => G("ui.quest.next_goal_steps");
         public static string QuestStepActive => G("ui.quest.step_active");
         public static string QuestStepDone => G("ui.quest.step_done");
         public static string QuestStepLocked => G("ui.quest.step_locked");
         public static string QuestClaim => G("ui.quest.claim");
+        public static string QuestTrack => G("ui.quest.track");
+        public static string QuestUntrack => G("ui.quest.untrack");
+        public static string QuestTrackFull => G("ui.quest.track_full");
+        public static string QuestRewardsLabel => G("ui.quest.rewards_label");
+        public static string QuestTrackerExplore => G("ui.quest.tracker_explore");
+        public static string QuestTrackerHint => G("ui.quest.tracker_hint");
         public static string QuestGo => G("ui.quest.go");
+        public static string QuestAccept => G("ui.quest.accept");
+        public static string QuestLaunch => G("ui.quest.launch");
+        public static string QuestBoardLineDone => G("ui.quest_board.line_done");
+        public static string QuestBoardLineTodo => G("ui.quest_board.line_todo");
+        public static string QuestStartPrologue => G("ui.quest.start_prologue");
+        public static string QuestTrackAfterAccept => G("ui.quest.track_after_accept");
+        public static string QuestQueuedHint(int n) => F("ui.quest.queued_hint", n);
+        public static string QuestClaimedSection(int n) => F("ui.quest.claimed_section", n);
+        public static string QuestRepeatable(int k) => F("ui.quest.repeatable", k);
+        public static string QuestNewBadge => G("ui.quest.new_badge");
+        public static string QuestTurnInShort(string item, int need, int held) =>
+            F("ui.quest.turn_in_short", item, need, held);
+        public static string QuestPinOffMap => G("ui.quest.pin_off_map");
+        public static string QuestCategoryMain => G("ui.quest.cat_main");
+        public static string QuestCategoryProduction => G("ui.quest.cat_production");
+        public static string QuestCategoryGathering => G("ui.quest.cat_gathering");
+        public static string QuestCategoryExploration => G("ui.quest.cat_exploration");
+        public static string QuestCategoryNpc => G("ui.quest.cat_npc");
+        public static string BridgeQuestClaimable(int n) => F("ui.bridge.quest_claimable", n);
+        public static string BridgeCurrentMain => G("ui.bridge.current_main");
         public static string QuestToggle => G("ui.quest.toggle");
         public static string QuestChapterTitle => G("ui.quest.chapter_title");
+        /// <summary>Story tab title for a chapter page (doc 25 §1.1–1.2: 1 launch … 6 signal).</summary>
+        public static string QuestChapterTitleFor(int chapter) => chapter switch
+        {
+            1 => QuestChapterTitle,
+            2 => G("ui.quest.chapter_title_2"),
+            3 => G("ui.quest.chapter_title_3"),
+            4 => G("ui.quest.chapter_title_4"),
+            5 => G("ui.quest.chapter_title_5"),
+            6 => G("ui.quest.chapter_title_6"),
+            _ => F("ui.quest.chapter_title_n", chapter)
+        };
+        public static string QuestChapterShort(int chapter) => chapter switch
+        {
+            >= 1 and <= 6 => G("ui.quest.chapter_short_" + chapter),
+            _ => F("ui.quest.chapter_short_n", chapter)
+        };
+        public static string QuestChapterChip(string chapter, int claimed, int total) =>
+            F("ui.quest.chapter_chip", chapter, claimed, total);
         public static string QuestOnboardingTitle => G("ui.quest.onboarding_title");
         public static string QuestExpeditionTitle => G("ui.quest.expedition_title");
         public static string QuestShipTitle => G("ui.quest.ship_title");
@@ -772,6 +953,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string QuestTrackerEmpty => G("ui.quest.tracker_empty");
         public static string QuestLoopProgress(int current, int target) =>
             F("ui.quest.loop_progress", current, target);
+        public static string QuestExpeditionProgress(string region, int cleared, int total) =>
+            T($"{region} {cleared}/{total}", $"{region} {cleared}/{total}");
         public static string QuestRouteHint => G("ui.quest.route_hint");
         public static string QuestRouteConvoy => G("ui.quest.route_convoy");
         public static string QuestRouteRift => G("ui.quest.route_rift");
@@ -870,11 +1053,17 @@ namespace Assets.Resources.Scripts.UI.Nexus
         public static string StoredXpHint(float stored) => F("ui.progress.stored_xp", stored);
         public static string CraftReqLine(string skill, int required, int best) =>
             F("ui.progress.craft_req", skill, required, best);
+        public static string EquipmentBlueprintRequired => G("ui.equip.blueprint_required");
+        public static string EquipmentNpcSummary(string names) => F("ui.equip.npc_summary", names);
+        public static string EquipmentDropFeedback(string summary) => F("ui.equip.drop_feedback", summary);
         public static string TeamPowerLine(float power) => F("ui.progress.team_power", power);
         public static string GatherReqLine(string skill, int required, int best) =>
             F("ui.progress.gather_req", ProfessionSkillShort(skill), required, best);
         public static string CombatXpLabel => G("ui.progress.combat_xp");
         public static string CombatLevelLabel => G("ui.progress.combat_level");
+        public static string DetailGrowth => G("ui.formation.growth");
+        public static string DetailSkillSlotHint => G("ui.formation.skill_slot_hint");
+        public static string DetailExpertiseSlotHint => G("ui.formation.expertise_slot_hint");
         public static string CommanderXpLabel => G("ui.progress.commander_xp");
         public static string CommanderLvXp(int level, float current, float needed) =>
             F("ui.progress.commander_lv_xp", level, current, needed);
@@ -920,3 +1109,4 @@ namespace Assets.Resources.Scripts.UI.Nexus
         };
     }
 }
+

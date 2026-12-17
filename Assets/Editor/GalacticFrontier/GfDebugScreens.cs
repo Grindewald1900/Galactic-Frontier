@@ -33,6 +33,10 @@ namespace GalacticFrontier.DebugTools
     {
         public const string ShotFolderName = "gf-ui-shots";
 
+        /// <summary>Optional encounter override for <c>capture_screen battle</c> when not already in BattleScene.</summary>
+        static string PendingBattleEncounterId = "";
+        static string PendingBattleRegionId = "";
+
         const int SameSceneSteps = 90;
         const int SceneChangeSteps = 600;
 
@@ -41,7 +45,8 @@ namespace GalacticFrontier.DebugTools
             Nexus,
             RecruitResult,
             Battle,
-            BattleReport
+            BattleReport,
+            MainMenu
         }
 
         sealed class ScreenDef
@@ -74,9 +79,11 @@ namespace GalacticFrontier.DebugTools
             new ScreenDef { Id = "production_lines", Nav = AppScreen.ProductionLines, Marker = "Production Lines Screen", Kind = ScreenKind.Nexus },
             new ScreenDef { Id = "debug", Nav = AppScreen.Debug, Marker = "Debug Screen", Kind = ScreenKind.Nexus },
             new ScreenDef { Id = "battle", Marker = "Battle Chrome", Kind = ScreenKind.Battle,
-                Note = "Loads BattleScene through the prologue battle entry (enc_prologue_sweep)." },
+                Note = "If already in BattleScene with Battle Chrome, captures in place; else jumps an encounter (default prologue, or --encounter-id)." },
             new ScreenDef { Id = "battle_report", Marker = "ReportPanel", Kind = ScreenKind.BattleReport,
-                Note = "Shows the existing BattleScene ReportPanel and BattleReportManager summary. Does not grant rewards." }
+                Note = "Shows the existing BattleScene ReportPanel and BattleReportManager summary. Does not grant rewards." },
+            new ScreenDef { Id = "mainmenu", Marker = "App Main Menu Branding", Kind = ScreenKind.MainMenu,
+                Note = "Loads MainMenuScene. No sandbox player required." }
         };
 
         static readonly Dictionary<string, string> Aliases = new Dictionary<string, string>
@@ -89,43 +96,87 @@ namespace GalacticFrontier.DebugTools
             ["gacha"] = "recruit",
             ["gacha_result"] = "recruit_result",
             ["report"] = "battle_report",
-            ["settlement"] = "battle_report"
+            ["settlement"] = "battle_report",
+            ["main"] = "mainmenu",
+            ["menu"] = "mainmenu",
+            ["main_menu"] = "mainmenu"
         };
 
         public static GfDebugResult OpenScreen(string screenId)
         {
-            var error = RequirePlayer(out var data);
-            if (error != null)
-                return FailScreen(screenId, error);
-            error = RefuseOfficial(data);
-            if (error != null)
-                return FailScreen(screenId, error);
+            if (!TryResolve(screenId, out var spec, out var resolveError))
+                return FailScreen(screenId, resolveError, CatalogData(screenId));
 
-            if (!TryResolve(screenId, out var spec, out error))
-                return FailScreen(screenId, error, CatalogData(screenId));
+            // Main menu is the entry scene — no sandbox player binding required.
+            if (spec.Kind != ScreenKind.MainMenu)
+            {
+                var error = RequirePlayer(out var data);
+                if (error != null)
+                    return FailScreen(screenId, error);
+                error = RefuseOfficial(data);
+                if (error != null)
+                    return FailScreen(screenId, error);
+            }
 
             try
             {
-                error = spec.Kind switch
+                string openError = spec.Kind switch
                 {
                     ScreenKind.Battle => OpenBattle(),
                     ScreenKind.BattleReport => OpenBattleReport(),
                     ScreenKind.RecruitResult => OpenRecruitResult(),
+                    ScreenKind.MainMenu => OpenMainMenu(),
                     _ => OpenNexus(spec)
                 };
+                if (openError != null)
+                    return FailScreen(spec.Id, openError);
             }
             catch (Exception ex)
             {
                 return FailScreen(spec.Id, ex.GetType().Name + ": " + ex.Message);
             }
 
-            if (error != null)
-                return FailScreen(spec.Id, error);
             return OkScreen(spec, "Opened " + spec.Id + ".");
         }
 
-        public static GfDebugResult CaptureScreen(string screenId, int width, int height)
+        static string OpenMainMenu()
         {
+            if (!EditorApplication.isPlaying)
+                return "Play Mode is required to open the main menu.";
+
+            string scene = SceneManager.GetActiveScene().name;
+            if (scene != nameof(SceneLoader.SceneName.MainMenuScene))
+            {
+                LoadingOverlay.LoadScene(nameof(SceneLoader.SceneName.MainMenuScene));
+                var waited = Pump(SceneChangeSteps, () =>
+                    SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.MainMenuScene)
+                    && MarkerVisible("App Main Menu Branding")
+                    && !LoadingCoverVisible());
+                if (waited != null)
+                    return "MainMenuScene did not show branding. " + waited;
+            }
+            else
+            {
+                // Re-apply skin if branding already exists (idempotent).
+                MainMenuSkin.Apply();
+                var waited = Pump(SameSceneSteps, () =>
+                    MarkerVisible("App Main Menu Branding") || MarkerVisible("Main Menu Skin"));
+                if (waited != null)
+                    return "Main menu markers missing. " + waited;
+            }
+
+            SettlePage();
+            if (!MarkerVisible("App Main Menu Branding") && !MarkerVisible("Main Menu Skin"))
+                return "Main menu branding/skin was not visible.";
+            return null;
+        }
+
+        public static GfDebugResult CaptureScreen(
+            string screenId, int width, int height, string encounterId = "", string regionId = "", string battleLog = "")
+        {
+            battleLog = (battleLog ?? "").Trim().ToLowerInvariant();
+            if (battleLog.Length > 0 && battleLog != "open" && battleLog != "closed")
+                return FailScreen(screenId, "battle-log must be open, closed, or empty.");
             if ((width > 0) != (height > 0))
                 return FailScreen(screenId, "Pass both width and height, or neither.");
             if (width < 0 || height < 0)
@@ -133,9 +184,19 @@ namespace GalacticFrontier.DebugTools
             if (width > 4096 || height > 4096)
                 return FailScreen(screenId, "width and height must be 4096 or less.");
 
-            var opened = OpenScreen(screenId);
-            if (!opened.Success)
-                return opened;
+            PendingBattleEncounterId = encounterId ?? "";
+            PendingBattleRegionId = regionId ?? "";
+            try
+            {
+                var opened = OpenScreen(screenId);
+                if (!opened.Success)
+                    return opened;
+            }
+            finally
+            {
+                PendingBattleEncounterId = "";
+                PendingBattleRegionId = "";
+            }
 
             string sizeNote = null;
             if (width > 0 && height > 0)
@@ -144,6 +205,17 @@ namespace GalacticFrontier.DebugTools
                 var pumped = Advance(8);
                 if (pumped != null && sizeNote == null)
                     sizeNote = pumped;
+            }
+
+            if (battleLog.Length > 0)
+            {
+                var chrome = Assets.Resources.Scripts.UI.Nexus.BattleChrome.Instance;
+                if (chrome == null)
+                    return FailScreen(CanonicalId(screenId), "battle-log needs the battle chrome (screen-id=battle).");
+                chrome.SetLogOpen(battleLog == "open", instant: true, remember: false);
+                var relaid = Advance(4);
+                if (relaid != null)
+                    return FailScreen(CanonicalId(screenId), relaid);
             }
 
             ClearTransientOverlays();
@@ -162,6 +234,8 @@ namespace GalacticFrontier.DebugTools
             data["width"] = texW;
             data["height"] = texH;
             data["capture"] = "ScreenCapture.CaptureScreenshotAsTexture";
+            if (battleLog.Length > 0)
+                data["battleLog"] = battleLog;
             if (!string.IsNullOrEmpty(sizeNote))
                 data["gameViewSizeNote"] = sizeNote;
             return GfDebugResult.Ok("Captured " + data["screen_id"] + ".", data);
@@ -205,7 +279,23 @@ namespace GalacticFrontier.DebugTools
             SettlePage();
             if (!MarkerVisible(spec.Marker))
                 return spec.Marker + " was covered or destroyed after opening.";
+            // Midgame story lists are long; scroll to the bottom so Active CH-11+ rows are in frame.
+            if (spec.Id == "missions" || spec.Id == "bridge")
+                ScrollVerticalListsToBottom();
             return null;
+        }
+
+        static void ScrollVerticalListsToBottom()
+        {
+            var scrolls = UnityEngine.Object.FindObjectsByType<ScrollRect>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            foreach (var scroll in scrolls)
+            {
+                if (scroll == null || !scroll.vertical) continue;
+                Canvas.ForceUpdateCanvases();
+                scroll.verticalNormalizedPosition = 0f;
+            }
+
+            SettlePage();
         }
 
         static string OpenRecruitResult()
@@ -244,27 +334,48 @@ namespace GalacticFrontier.DebugTools
 
         static string OpenBattle()
         {
-            if (MarkerVisible("Battle Chrome") && !LoadingCoverVisible()
-                && SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.BattleScene))
+            // Already fighting: capture in place — do not force prologue re-entry. With an explicit
+            // --encounter-id the battle on screen must be that encounter; otherwise jump (and fail if the jump
+            // fails) instead of saving the previous battle under the wrong name.
+            var requested = (PendingBattleEncounterId ?? "").Trim();
+            var current = CurrentBattleEncounterId();
+            bool inBattle = MarkerVisible("Battle Chrome") && !LoadingCoverVisible()
+                && SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.BattleScene);
+            if (inBattle && (requested.Length == 0 || requested == current))
             {
                 SettlePage();
                 return MarkerVisible("Battle Chrome") ? null : "Battle Chrome disappeared.";
             }
 
-            var jump = JumpToBattle(ChapterQuestService.PrologueEncounterId, "");
+            var encounter = string.IsNullOrWhiteSpace(PendingBattleEncounterId)
+                ? ChapterQuestService.PrologueEncounterId
+                : PendingBattleEncounterId.Trim();
+            var region = PendingBattleRegionId ?? "";
+            var jump = JumpToBattle(encounter, region);
             if (!jump.Success)
                 return jump.Message;
 
             var waited = Pump(SceneChangeSteps, () =>
                 MarkerVisible("Battle Chrome")
                 && SceneManager.GetActiveScene().name == nameof(SceneLoader.SceneName.BattleScene)
-                && !LoadingCoverVisible());
+                && !LoadingCoverVisible()
+                && CurrentBattleEncounterId() == encounter);
             if (waited != null)
-                return "Battle scene did not show Battle Chrome. " + waited;
+                return "Battle scene for " + encounter + " did not show Battle Chrome (on screen: '"
+                       + CurrentBattleEncounterId() + "'). " + waited;
             SettlePage();
             if (!MarkerVisible("Battle Chrome"))
                 return "Battle Chrome was not visible after the loading cover cleared.";
             return null;
+        }
+
+        /// <summary>Encounter id of the battle currently loaded (pending launch or live session).</summary>
+        static string CurrentBattleEncounterId()
+        {
+            var id = BattleController.PendingEncounterId;
+            if (string.IsNullOrEmpty(id))
+                id = LiveBattleSession.EncounterId;
+            return id ?? "";
         }
 
         static string OpenBattleReport()
@@ -301,6 +412,8 @@ namespace GalacticFrontier.DebugTools
             BattleReportManager.Instance.RefreshChart(ChartType.pInjuryChart, cards);
             BattleReportManager.Instance.RefreshChart(ChartType.pHealChart, cards);
             BattleReportManager.Instance.ShowSummary(summary ?? "");
+            BattleReportManager.Instance.ShowBreakdown(cards);
+            BattleReportSkin.Apply(battle.reportPanel, battle.LastOutcome);
 
             var waited = Pump(SameSceneSteps, () =>
                 battle.reportPanel.activeInHierarchy && !LoadingCoverVisible());

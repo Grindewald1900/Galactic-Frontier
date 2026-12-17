@@ -11,6 +11,7 @@ using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Quest.Domain;
 using Assets.Resources.Scripts.Unlock;
 using Assets.Resources.Scripts.Utils;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.World;
 using Assets.Resources.Scripts.World.Domain;
 using TMPro;
@@ -24,15 +25,29 @@ namespace Assets.Resources.Scripts.UI.Nexus
     /// </summary>
     internal sealed class BridgeScreen
     {
+        // Page a3e0a58f layout: 32 px page padding, 16 px column gutter, content starts at y 88
+        // (event banner removed, Yi decision 5).
+        private const float LeftX = NexusTheme.PagePad;          // 32
+        private const float LeftW = 1040f;
+        private const float RightX = LeftX + LeftW + NexusTheme.SpaceLg; // 1088
+        private const float RightW = 678f;
+        private const float ContentTop = 88f;
+        private const float DeckY = ContentTop;
+        private const float DeckH = 160f;
+        private const float CarouselY = DeckY + DeckH + NexusTheme.SpaceLg;           // 264
+        private const float CarouselH = FleetCardLayoutRules.CarouselHeight;          // 176
+        private const float SectorsY = CarouselY + CarouselH + NexusTheme.SpaceLg;    // 456
+
         private readonly Transform root;
         private readonly System.Action openFormation;
         private readonly System.Action openExplore;
         private readonly System.Action openShip;
         private readonly System.Action<AppScreen> navigate;
         private BridgeLogCategory? logFilter;
-        private QuestType? boardType;
-        private CommanderGoalService.QuestBoardStatusFilter boardStatus = CommanderGoalService.QuestBoardStatusFilter.All;
-        private string selectedQuestId = "";
+        private bool quietBoard;
+        /// <summary>In-place category list on Bridge (null = compact headline view).</summary>
+        private QuestCategory? selectedCategory;
+        private readonly HashSet<string> expandedQuestIds = new HashSet<string>();
 
         private BridgeScreen(
             Transform root,
@@ -69,10 +84,29 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var screen = new BridgeScreen(
                 root.transform, openFormation, openExplore, openShip, navigate);
             screen.Rebuild();
+            QuestBoardUi.Bind(root, () =>
+            {
+                if (screen.quietBoard || !screen.Root.activeInHierarchy)
+                    return;
+                screen.Rebuild();
+            });
             return screen;
         }
 
         public void Rebuild()
+        {
+            quietBoard = true;
+            try
+            {
+                RebuildInner();
+            }
+            finally
+            {
+                quietBoard = false;
+            }
+        }
+
+        private void RebuildInner()
         {
             ClearDynamicChildren(root);
 
@@ -85,15 +119,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 IdleSettlementService.EnsureLoaded(DataUtil.Instance);
                 OnboardingService.EnsureLoaded(DataUtil.Instance);
                 FeatureUnlockService.EnsureLoaded(DataUtil.Instance);
+                QuestService.EnsureLoaded(DataUtil.Instance);
             }
 
             NexusUiFactory.CreateText(
                 root,
                 "Title",
                 UiText.BridgeTitle,
-                new Vector2(28f, 16f),
+                new Vector2(NexusTheme.PagePad, NexusTheme.SpaceLg),
                 new Vector2(520f, 36f),
-                22f,
+                NexusTheme.FontPageTitle,
                 NexusTheme.Text,
                 TextAlignmentOptions.Left,
                 FontStyles.Bold);
@@ -103,34 +138,11 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 root,
                 "Subtitle",
                 UiText.BridgeSubtitle(commander),
-                new Vector2(28f, 52f),
+                new Vector2(NexusTheme.PagePad, 52f),
                 new Vector2(720f, 22f),
-                12f,
+                NexusTheme.FontBodySmall,
                 NexusTheme.MutedText);
 
-            GameObject banner = NexusUiFactory.CreateBox(
-                root,
-                "Event Banner",
-                new Vector2(28f, 76f),
-                new Vector2(1740f, 40f),
-                NexusTheme.WithAlpha(NexusTheme.Gold, 0.08f),
-                NexusTheme.WithAlpha(NexusTheme.Gold, 0.25f));
-            NexusUiFactory.CreateIcon(
-                banner.transform,
-                "Icon",
-                NexusCardVisual.UiIcon("Battle"),
-                new Vector2(12f, 8f),
-                new Vector2(28f, 28f),
-                NexusTheme.Gold);
-            var bannerText = NexusUiFactory.CreateText(
-                banner.transform,
-                "Text",
-                UiText.BridgeBanner,
-                new Vector2(48f, 12f),
-                new Vector2(1600f, 22f),
-                13f,
-                NexusTheme.Gold);
-            bannerText.textWrappingMode = TextWrappingModes.NoWrap;
 
             int power = NexusProgressUi.ActiveCombatPower();
             int progress = WorldService.State?.explorationProgress
@@ -142,9 +154,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
             BuildActiveFleet(all);
             BuildFleetCarousel();
             BuildCommanderGoal();
-            BuildPendingLoot();
+            bool listOpen = selectedCategory.HasValue;
+            if (!listOpen)
+            {
+                BuildPendingLoot();
+                BuildLog(inLine, cards, progress, power);
+            }
             BuildSectors();
-            BuildLog(inLine, cards, progress, power);
 
             string opsHint = WorldService.IsSectorComplete()
                 ? UiText.SectorComplete
@@ -153,163 +169,157 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 root,
                 "OpsHint",
                 opsHint,
-                new Vector2(28f, 868f),
+                new Vector2(LeftX, 812f),
                 new Vector2(1740f, 28f),
                 11f,
                 NexusTheme.DimText);
         }
 
+        /// <summary>P1 U3: category tabs + in-place quest list (no AppScreen.Missions jump).</summary>
         private void BuildCommanderGoal()
         {
-            var headline = CommanderGoalService.CurrentStoryHeadline();
-            var visible = CommanderGoalService.ListBoard(boardType, boardStatus);
-            EnsureBoardSelection(visible, headline.QuestId);
-            QuestView selected = FindBoardQuest(visible, selectedQuestId);
-            int claimable = CountClaimable(visible);
+            var board = QuestBoardUi.Resolve();
+            board.RefreshAll();
 
+            bool listOpen = selectedCategory.HasValue;
+            float panelH = listOpen ? 720f : 300f;
             GameObject panel = NexusUiFactory.CreateBox(
                 root, "Commander Goal",
-                new Vector2(1090f, 128f), new Vector2(678f, 300f),
+                new Vector2(RightX, ContentTop), new Vector2(RightW, panelH),
                 NexusTheme.Surface, NexusTheme.BorderSoft);
 
-            // The bridge content sits beside the left nav, so the card's right edge
-            // can fall outside a 1920-wide game view. Keep text and buttons inside
-            // the visible span; the card chrome stays aligned with the loot panel.
-            const float contentW = 580f;
+            const float contentW = 640f;
             NexusUiFactory.CreateText(
                 panel.transform, "GoalHead", UiText.BridgeCommanderGoal,
-                new Vector2(12f, 6f), new Vector2(contentW, 16f), 11f, NexusTheme.MutedText);
-            NexusUiFactory.CreateText(
-                panel.transform, "GoalTitle", headline.Title,
-                new Vector2(12f, 22f), new Vector2(contentW, 20f), 15f, NexusTheme.Gold,
-                TextAlignmentOptions.Left, FontStyles.Bold);
+                new Vector2(NexusTheme.SpaceMd, NexusTheme.SpaceXs), new Vector2(contentW, 16f),
+                NexusTheme.FontCaption, NexusTheme.MutedText);
 
-            DrawBoardChips(panel.transform, 12f, 46f, TypeChips());
-            DrawBoardChips(panel.transform, 12f, 72f, StatusChips());
-
-            var content = CreateBoardScroll(panel.transform, new Vector2(12f, 98f), new Vector2(contentW, 158f));
-            if (visible.Count == 0)
+            float entryY = 28f;
+            float entryX = NexusTheme.SpaceMd;
+            foreach (var cat in QuestBoardUi.Categories)
             {
-                string empty = boardStatus == CommanderGoalService.QuestBoardStatusFilter.InProgress
-                    ? UiText.QuestTrackerEmpty
-                    : UiText.BridgeQuestFilterEmpty;
-                NexusUiFactory.CreateText(
-                    panel.transform, "BoardEmpty", empty,
-                    new Vector2(20f, 112f), new Vector2(560f, 36f), 12f, NexusTheme.MutedText);
-            }
-            else
-            {
-                const float rowH = 34f;
-                for (int i = 0; i < visible.Count; i++)
-                    DrawBoardRow(content, visible[i], i * rowH, contentW - 8f, visible[i].Def.questId == selectedQuestId);
-                var contentRect = content.GetComponent<RectTransform>();
-                contentRect.sizeDelta = new Vector2(0f, visible.Count * rowH);
-            }
-
-            bool canGo = selected != null && selected.Status != QuestStatus.Claimed
-                && (selected.Def.questId == QuestIds.ChPrologue || !string.IsNullOrEmpty(QuestService.TargetScreen(selected.Def)));
-            var go = NexusUiFactory.CreateRoleButton(
-                panel.transform, "BoardGo", UiText.QuestGo,
-                new Vector2(12f, 262f), new Vector2(120f, 30f),
-                () => GoToQuest(selected),
-                canGo ? NexusButtonRole.Primary : NexusButtonRole.Disabled, 12f);
-            go.interactable = canGo;
-
-            bool canClaim = selected != null && selected.CanClaim;
-            var claim = NexusUiFactory.CreateRoleButton(
-                panel.transform, "BoardClaim", UiText.QuestClaim,
-                new Vector2(140f, 262f), new Vector2(100f, 30f),
-                () => ClaimQuest(selected),
-                canClaim ? NexusButtonRole.Confirm : NexusButtonRole.Disabled, 12f);
-            claim.interactable = canClaim;
-
-            var claimAll = NexusUiFactory.CreateRoleButton(
-                panel.transform, "BoardClaimAll", UiText.MissionsClaimTab,
-                new Vector2(372f, 262f), new Vector2(196f, 30f),
-                () => ClaimVisible(visible),
-                claimable > 0 ? NexusButtonRole.Confirm : NexusButtonRole.Disabled, 12f);
-            claimAll.interactable = claimable > 0;
-        }
-
-        private struct BoardChip
-        {
-            public string Name;
-            public string Label;
-            public bool On;
-            public System.Action Click;
-        }
-
-        private BoardChip[] TypeChips()
-        {
-            return new[]
-            {
-                Chip("TypeAll", UiText.BridgeQuestFilterAll, boardType == null, () => boardType = null),
-                Chip("TypeStory", UiText.BridgeQuestFilterStory, boardType == QuestType.Story, () => boardType = QuestType.Story),
-                Chip("TypeTeach", UiText.QuestOnboardingTitle, boardType == QuestType.Onboarding, () => boardType = QuestType.Onboarding),
-                Chip("TypeExpedition", UiText.QuestExpeditionTitle, boardType == QuestType.Expedition, () => boardType = QuestType.Expedition),
-                Chip("TypeShip", UiText.QuestShipTitle, boardType == QuestType.Ship, () => boardType = QuestType.Ship),
-                Chip("TypeLoop", UiText.QuestLoopTitle, boardType == QuestType.Loop, () => boardType = QuestType.Loop)
-            };
-        }
-
-        private BoardChip[] StatusChips()
-        {
-            return new[]
-            {
-                Chip("StatusAll", UiText.BridgeQuestFilterAll, boardStatus == CommanderGoalService.QuestBoardStatusFilter.All, () => boardStatus = CommanderGoalService.QuestBoardStatusFilter.All),
-                Chip("StatusActive", UiText.MissionsStatusActive, boardStatus == CommanderGoalService.QuestBoardStatusFilter.InProgress, () => boardStatus = CommanderGoalService.QuestBoardStatusFilter.InProgress),
-                Chip("StatusReady", UiText.BridgeQuestStatusReady, boardStatus == CommanderGoalService.QuestBoardStatusFilter.Ready, () => boardStatus = CommanderGoalService.QuestBoardStatusFilter.Ready),
-                Chip("StatusDone", UiText.MissionsStatusDone, boardStatus == CommanderGoalService.QuestBoardStatusFilter.Claimed, () => boardStatus = CommanderGoalService.QuestBoardStatusFilter.Claimed)
-            };
-        }
-
-        private static BoardChip Chip(string name, string label, bool on, System.Action click) =>
-            new BoardChip { Name = name, Label = label, On = on, Click = click };
-
-        private void DrawBoardChips(Transform parent, float x, float y, BoardChip[] chips)
-        {
-            float cursor = x;
-            for (int i = 0; i < chips.Length; i++)
-            {
-                var chip = chips[i];
-                float width = ChipWidth(chip.Label);
-                var captured = chip.Click;
-                var button = NexusUiFactory.CreateButton(
-                    parent, chip.Name, chip.Label,
-                    new Vector2(cursor, y), new Vector2(width, 22f),
+                var view = board.GetCategory(cat);
+                var captured = cat;
+                bool locked = view == null || !view.Visible;
+                bool selected = selectedCategory.HasValue && selectedCategory.Value == cat;
+                var color = NexusTheme.QuestCategoryColor(cat);
+                string label = QuestBoardUi.CategoryLabel(cat);
+                string claimable = view != null && view.Completable > 0
+                    ? "  " + UiText.BridgeQuestClaimable(view.Completable)
+                    : "";
+                var btn = NexusUiFactory.CreateButton(
+                    panel.transform, "Cat_" + cat, label + claimable,
+                    new Vector2(entryX, entryY), new Vector2(108f, 36f),
                     () =>
                     {
-                        captured?.Invoke();
+                        if (locked) return;
+                        if (selectedCategory.HasValue && selectedCategory.Value == captured)
+                        {
+                            selectedCategory = null;
+                        }
+                        else
+                        {
+                            selectedCategory = captured;
+                            board.MarkCategorySeen(captured);
+                        }
                         Rebuild();
                     },
-                    chip.On ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.28f) : NexusTheme.SurfaceRaised,
-                    chip.On ? NexusTheme.Gold : NexusTheme.MutedText,
+                    selected
+                        ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.28f)
+                        : NexusTheme.WithAlpha(color, 0.18f),
+                    selected ? NexusTheme.Gold : color,
                     11f);
-                if (chip.On)
-                    button.GetComponent<Image>().color = NexusTheme.WithAlpha(NexusTheme.Gold, 0.28f);
-                cursor += width + 4f;
+                btn.interactable = !locked;
+                if (locked)
+                    btn.GetComponentInChildren<TextMeshProUGUI>().color = NexusTheme.DimText;
+                if (selected)
+                    btn.GetComponent<Image>().color = NexusTheme.WithAlpha(NexusTheme.Gold, 0.28f);
+                if (view != null && view.RedDot)
+                    DrawBridgeRedDot(btn.transform);
+                entryX += 112f;
+                if (entryX > contentW)
+                {
+                    entryX = NexusTheme.SpaceMd;
+                    entryY += 42f;
+                }
             }
+
+            if (listOpen)
+            {
+                DrawInPlaceQuestList(panel.transform, board, selectedCategory.Value, entryY + 48f, panelH);
+                return;
+            }
+
+            var headline = board.GetMainHeadline();
+            NexusUiFactory.CreateText(
+                panel.transform, "MainHead", UiText.BridgeCurrentMain,
+                new Vector2(NexusTheme.SpaceMd, 120f), new Vector2(contentW, 16f),
+                NexusTheme.FontCaption, NexusTheme.MutedText);
+
+            if (headline == null)
+            {
+                NexusUiFactory.CreateText(
+                    panel.transform, "MainEmpty", UiText.BridgeQuestFilterEmpty,
+                    new Vector2(NexusTheme.SpaceMd, 144f), new Vector2(contentW, 40f),
+                    13f, NexusTheme.MutedText);
+                return;
+            }
+
+            NexusUiFactory.CreateText(
+                panel.transform, "MainTitle",
+                headline.DisplayId + "  " + headline.Title,
+                new Vector2(NexusTheme.SpaceMd, 144f), new Vector2(contentW, 28f),
+                NexusTheme.FontGoalTitle, NexusTheme.Gold,
+                TextAlignmentOptions.Left, FontStyles.Bold);
+
+            string progress = QuestBoardUi.ProgressLine(headline);
+            if (!string.IsNullOrEmpty(progress))
+            {
+                NexusUiFactory.CreateText(
+                    panel.transform, "MainProgress", progress,
+                    new Vector2(NexusTheme.SpaceMd, 178f), new Vector2(contentW, 36f),
+                    NexusTheme.FontNextStep, NexusTheme.Cyan);
+            }
+
+            string actionLabel = QuestBoardUi.PrimaryActionLabel(headline);
+            bool canAct = headline.Lifecycle == QuestLifecycle.Active
+                || (headline.Lifecycle == QuestLifecycle.Completable && headline.CanClaim)
+                || (headline.Lifecycle == QuestLifecycle.Available && headline.CanAccept);
+            var action = NexusUiFactory.CreateRoleButton(
+                panel.transform, "MainAction", actionLabel,
+                new Vector2(NexusTheme.SpaceMd, 250f), new Vector2(160f, 30f),
+                () => RunHeadlineAction(board, headline),
+                canAct ? NexusButtonRole.Primary : NexusButtonRole.Disabled, 12f);
+            action.interactable = canAct;
         }
 
-        private static float ChipWidth(string label)
+        private void DrawInPlaceQuestList(
+            Transform panel,
+            IQuestBoard board,
+            QuestCategory category,
+            float listTopY,
+            float panelH)
         {
-            int chars = string.IsNullOrEmpty(label) ? 2 : label.Length;
-            return Mathf.Clamp(chars * 13f + 16f, 52f, 132f);
-        }
+            var view = board.GetCategory(category);
+            var layout = QuestBoardUiRules.Layout(view);
+            float listH = Mathf.Max(120f, panelH - listTopY - 12f);
 
-        private static Transform CreateBoardScroll(Transform parent, Vector2 position, Vector2 size)
-        {
-            var viewport = new GameObject("QuestScroll", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
-            viewport.transform.SetParent(parent, false);
+            var viewport = new GameObject(
+                "QuestListViewport",
+                typeof(RectTransform),
+                typeof(Image),
+                typeof(RectMask2D),
+                typeof(ScrollRect));
+            viewport.transform.SetParent(panel, false);
             var viewportRect = viewport.GetComponent<RectTransform>();
             viewportRect.anchorMin = new Vector2(0f, 1f);
             viewportRect.anchorMax = new Vector2(0f, 1f);
             viewportRect.pivot = new Vector2(0f, 1f);
-            viewportRect.anchoredPosition = new Vector2(position.x, -position.y);
-            viewportRect.sizeDelta = size;
-            var image = viewport.GetComponent<Image>();
-            image.color = new Color(0f, 0f, 0f, 0.01f);
-            image.raycastTarget = true;
+            viewportRect.anchoredPosition = new Vector2(NexusTheme.SpaceMd, -listTopY);
+            viewportRect.sizeDelta = new Vector2(650f, listH);
+            var vpImg = viewport.GetComponent<Image>();
+            vpImg.color = new Color(0f, 0f, 0f, 0.01f);
+            vpImg.raycastTarget = true;
 
             var content = new GameObject("Content", typeof(RectTransform));
             content.transform.SetParent(viewport.transform, false);
@@ -318,180 +328,173 @@ namespace Assets.Resources.Scripts.UI.Nexus
             contentRect.anchorMax = new Vector2(1f, 1f);
             contentRect.pivot = new Vector2(0f, 1f);
             contentRect.anchoredPosition = Vector2.zero;
-            contentRect.sizeDelta = new Vector2(0f, size.y);
 
+            var cards = new List<QuestCardView>();
+            if (layout.Claimable != null) cards.AddRange(layout.Claimable);
+            if (layout.Active != null) cards.AddRange(layout.Active);
+            if (layout.Available != null) cards.AddRange(layout.Available);
+
+            float y = 0f;
+            if (cards.Count == 0)
+            {
+                NexusUiFactory.CreateText(
+                    content.transform, "Empty",
+                    UiText.MissionsTabEmpty(QuestBoardUi.CategoryLabel(category)),
+                    new Vector2(8f, 8f), new Vector2(620f, 40f),
+                    13f, NexusTheme.MutedText);
+                y = 48f;
+            }
+            else
+            {
+                for (int i = 0; i < cards.Count; i++)
+                {
+                    float used = DrawBridgeQuestListItem(
+                        content.transform, board, cards[i], y, 620f);
+                    y += used + 8f;
+                }
+            }
+
+            contentRect.sizeDelta = new Vector2(0f, Mathf.Max(listH, y + 8f));
             var scroll = viewport.GetComponent<ScrollRect>();
             scroll.content = contentRect;
             scroll.viewport = viewportRect;
             scroll.horizontal = false;
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 24f;
-            return content.transform;
+            scroll.scrollSensitivity = 28f;
         }
 
-        private void DrawBoardRow(Transform parent, QuestView view, float y, float width, bool selected)
+        private float DrawBridgeQuestListItem(
+            Transform parent,
+            IQuestBoard board,
+            QuestCardView card,
+            float y,
+            float width)
         {
-            if (view?.Def == null) return;
-            var def = view.Def;
-            string title = UiText.T(def.titleEn, def.titleZh);
-            string status = BoardStatusLabel(view);
-            var bg = selected
-                ? NexusTheme.WithAlpha(NexusTheme.Gold, 0.22f)
-                : view.Status == QuestStatus.Ready
-                    ? NexusTheme.WithAlpha(NexusTheme.Green, 0.14f)
-                    : NexusTheme.SurfaceRaised;
-            string questId = def.questId;
-            var row = NexusUiFactory.CreateBox(
-                parent, "Quest " + questId,
-                new Vector2(0f, y), new Vector2(width, 32f),
-                bg, selected ? NexusTheme.Gold : NexusTheme.BorderSoft);
-            var rowImage = row.GetComponent<Image>();
-            rowImage.raycastTarget = true;
-            var button = row.AddComponent<Button>();
-            button.targetGraphic = rowImage;
-            button.onClick.AddListener(() =>
-            {
-                selectedQuestId = questId;
-                Rebuild();
-            });
+            bool expanded = QuestListItemUiRules.IsExpanded(expandedQuestIds, card.Id);
+            bool showRewards = expanded && QuestRewardDisplayRules.Build(card.Rewards).Count > 0;
+            float height = expanded ? (showRewards ? 178f : 150f) : 72f;
+            GameObject row = NexusUiFactory.CreateBox(
+                parent, "Q_" + card.Id,
+                new Vector2(0f, y), new Vector2(width, height),
+                NexusTheme.SurfaceRaised, NexusTheme.BorderSoft);
+            // CreateBox uses top-left style via negative Y; Scroll content uses top-down y positive from top.
+            var rowRt = row.GetComponent<RectTransform>();
+            rowRt.anchorMin = new Vector2(0f, 1f);
+            rowRt.anchorMax = new Vector2(0f, 1f);
+            rowRt.pivot = new Vector2(0f, 1f);
+            rowRt.anchoredPosition = new Vector2(0f, -y);
+            rowRt.sizeDelta = new Vector2(width, height);
 
             NexusUiFactory.CreateText(
                 row.transform, "Title",
-                def.displayId + "  " + title,
-                new Vector2(8f, 6f), new Vector2(width - 150f, 20f), 12f, NexusTheme.Text,
-                TextAlignmentOptions.Left, FontStyles.Bold);
-            NexusUiFactory.CreateText(
-                row.transform, "Status", status,
-                new Vector2(width - 136f, 6f), new Vector2(124f, 20f), 11f,
-                view.Status == QuestStatus.Ready ? NexusTheme.Green : NexusTheme.MutedText,
-                TextAlignmentOptions.Right);
-        }
+                card.DisplayId + "  " + card.Title,
+                new Vector2(10f, 6f), new Vector2(width - 180f, 22f),
+                13f, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
 
-        private static string BoardStatusLabel(QuestView view)
-        {
-            if (view.Status == QuestStatus.Claimed) return UiText.MissionsStatusDone;
-            if (view.Status == QuestStatus.Ready) return UiText.QuestStepReady;
-            if (view.Def.type == QuestType.Loop && view.LoopTarget > 0)
-                return UiText.QuestLoopProgress(view.LoopCount, view.LoopTarget);
-            return UiText.MissionsStatusActive;
-        }
-
-        private void EnsureBoardSelection(List<QuestView> visible, string storyId)
-        {
-            if (visible == null || visible.Count == 0)
+            string compact = QuestBoardUi.ProgressLine(card);
+            if (!string.IsNullOrEmpty(compact))
             {
-                selectedQuestId = "";
+                NexusUiFactory.CreateText(
+                    row.transform, "CompactProgress", TruncateBridge(compact, 56),
+                    new Vector2(10f, 30f), new Vector2(width - 180f, 20f),
+                    11f, NexusTheme.Cyan);
+            }
+
+            var expandHit = NexusUiFactory.CreateBox(
+                row.transform, "ExpandHit",
+                new Vector2(width - 152f, 12f), new Vector2(24f, 24f),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.03f), NexusTheme.WithAlpha(NexusTheme.Cyan, 0.18f));
+            expandHit.GetComponent<Image>().raycastTarget = true;
+            QuestBoardUi.DrawExpandChevron(expandHit.transform, "Chevron", new Vector2(2f, 2f), expanded);
+            string questId = card.Id;
+            var expandBtn = expandHit.AddComponent<Button>();
+            expandBtn.targetGraphic = expandHit.GetComponent<Image>();
+            expandBtn.onClick.AddListener(() =>
+            {
+                QuestListItemUiRules.ToggleExpanded(expandedQuestIds, questId);
+                Rebuild();
+            });
+
+            NexusUiFactory.CreateRoleButton(
+                row.transform, "Track", UiText.QuestTrack,
+                new Vector2(width - 124f, 10f), new Vector2(116f, 28f),
+                () =>
+                {
+                    QuestBoardUi.TrackAndGo(board, card, navigate);
+                    Rebuild();
+                },
+                NexusButtonRole.Confirm, 11f);
+
+            if (expanded)
+            {
+                QuestBoardUi.DrawProgressRows(
+                    row.transform, card,
+                    new Vector2(10f, 54f), width - 24f,
+                    11f, NexusTheme.QuestCardBodyText);
+                if (showRewards)
+                {
+                    QuestBoardUi.DrawRewardRow(
+                        row.transform, card, new Vector2(10f, height - 56f), width - 24f,
+                        11f, NexusTheme.DimText, NexusTheme.Gold);
+                }
+                if (!string.IsNullOrEmpty(card.Summary))
+                {
+                    NexusUiFactory.CreateText(
+                        row.transform, "Summary", TruncateBridge(card.Summary, 72),
+                        new Vector2(10f, height - 28f), new Vector2(width - 24f, 20f),
+                        11f, NexusTheme.DimText);
+                }
+            }
+
+            return height;
+        }
+
+        private static string TruncateBridge(string text, int max)
+        {
+            if (string.IsNullOrEmpty(text) || text.Length <= max) return text ?? "";
+            return text.Substring(0, max - 1) + "…";
+        }
+
+        private static void DrawBridgeRedDot(Transform parent)
+        {
+            var go = new GameObject("RedDot", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(-6f, -6f);
+            rt.sizeDelta = new Vector2(10f, 10f);
+            go.GetComponent<Image>().color = NexusTheme.Red;
+            go.GetComponent<Image>().raycastTarget = false;
+        }
+
+        private void RunHeadlineAction(IQuestBoard board, QuestCardView card)
+        {
+            if (card == null) return;
+            if (card.Lifecycle == QuestLifecycle.Available && card.CanAccept)
+            {
+                board.TryAccept(card.Id);
+                Rebuild();
+                return;
+            }
+            if (card.Lifecycle == QuestLifecycle.Completable && card.CanClaim)
+            {
+                var r = board.TryClaim(card.Id);
+                QuestBoardUi.ShowClaimFeedback(r, card);
+                Rebuild();
                 return;
             }
 
-            if (FindBoardQuest(visible, selectedQuestId) != null)
-                return;
-            if (FindBoardQuest(visible, storyId) != null)
+            QuestBoardUi.GoToQuest(card, screen =>
             {
-                selectedQuestId = storyId;
-                return;
-            }
-
-            selectedQuestId = visible[0].Def.questId;
+                if (navigate != null)
+                    navigate(screen);
+                else if (screen == AppScreen.Battle)
+                    openExplore?.Invoke();
+            });
         }
 
-        private static QuestView FindBoardQuest(List<QuestView> visible, string questId)
-        {
-            if (visible == null || string.IsNullOrEmpty(questId)) return null;
-            foreach (var view in visible)
-            {
-                if (view?.Def != null && view.Def.questId == questId)
-                    return view;
-            }
-
-            return null;
-        }
-
-        private static int CountClaimable(List<QuestView> visible)
-        {
-            int count = 0;
-            if (visible == null) return 0;
-            foreach (var view in visible)
-            {
-                if (view != null && view.CanClaim)
-                    count++;
-            }
-
-            return count;
-        }
-
-        private void GoToQuest(QuestView view)
-        {
-            if (view?.Def == null || view.Status == QuestStatus.Claimed) return;
-            if (view.Def.questId == QuestIds.ChPrologue && view.Status == QuestStatus.Active)
-            {
-                ChapterQuestService.StartPrologueBattle();
-                return;
-            }
-
-            var target = MapQuestTarget(QuestService.TargetScreen(view.Def));
-            if (navigate != null)
-                navigate(target);
-            else if (target == AppScreen.Formation)
-                openFormation?.Invoke();
-            else if (target == AppScreen.Battle)
-                openExplore?.Invoke();
-            else if (target == AppScreen.Ship)
-                openShip?.Invoke();
-        }
-
-        private void ClaimQuest(QuestView view)
-        {
-            if (view?.Def == null || !view.CanClaim) return;
-            var result = QuestService.TryClaim(view.Def.questId);
-            if (!result.Success && !string.IsNullOrEmpty(result.Message))
-                NexusSnackbar.Show(result.Message);
-            Rebuild();
-        }
-
-        private void ClaimVisible(List<QuestView> visible)
-        {
-            var ids = new List<string>();
-            foreach (var view in visible)
-            {
-                if (view?.Def != null && view.CanClaim)
-                    ids.Add(view.Def.questId);
-            }
-
-            if (ids.Count == 0)
-            {
-                NexusSnackbar.Show(UiText.MissionsClaimTabEmpty);
-                return;
-            }
-
-            int before = CurrencyService.Credits;
-            int claimed = 0;
-            foreach (var id in ids)
-            {
-                if (QuestService.TryClaim(id).Success)
-                    claimed++;
-            }
-
-            int delta = CurrencyService.Credits - before;
-            NexusSnackbar.Show(claimed > 0
-                ? UiText.MissionsClaimTabResult(claimed, delta)
-                : UiText.MissionsClaimTabEmpty);
-            Rebuild();
-        }
-
-        private static AppScreen MapQuestTarget(string targetScreen) =>
-            targetScreen switch
-            {
-                "Formation" => AppScreen.Formation,
-                "Battle" => AppScreen.Battle,
-                "Recruit" => AppScreen.Recruit,
-                "Crafting" => AppScreen.Crafting,
-                "Market" => AppScreen.Market,
-                "Ship" => AppScreen.Ship,
-                "Inventory" => AppScreen.Inventory,
-                _ => AppScreen.Bridge
-            };
 
         private void BuildCtas()
         {
@@ -500,11 +503,12 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private void BuildActiveFleet(List<CardEntity> all)
         {
+            // Two-row layout (前排 A B / 后排 C D E); taller so slots are not clipped.
             GameObject fleet = NexusUiFactory.CreateBox(
                 root,
                 "Fleet",
-                new Vector2(28f, 128f),
-                new Vector2(1040f, 200f),
+                new Vector2(LeftX, DeckY),
+                new Vector2(LeftW, DeckH),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);
             var combat = DeckService.GetActiveCombatDeck();
@@ -515,89 +519,83 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 fleet.transform,
                 "Heading",
                 heading,
-                new Vector2(20f, 12f),
-                new Vector2(700f, 28f),
-                16f,
+                new Vector2(NexusTheme.SpaceLg, NexusTheme.SpaceSm),
+                new Vector2(640f, 24f),
+                15f,
                 NexusTheme.Text,
                 TextAlignmentOptions.Left,
                 FontStyles.Bold);
-            NexusUiFactory.CreateText(
+
+            // Open Formation from header/hint only — whole panel must not steal slot drags.
+            var editHint = NexusUiFactory.CreateButton(
                 fleet.transform,
                 "EditHint",
                 UiText.EditFormationHint,
-                new Vector2(760f, 14f),
-                new Vector2(260f, 24f),
-                12f,
+                new Vector2(LeftW - 280f - NexusTheme.SpaceLg, NexusTheme.SpaceXs),
+                new Vector2(280f, 28f),
+                () => openFormation?.Invoke(),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.14f),
                 NexusTheme.Cyan,
-                TextAlignmentOptions.Right);
+                12f);
 
-            var fleetImage = fleet.GetComponent<Image>();
-            fleetImage.raycastTarget = true;
-            var fleetButton = fleet.AddComponent<Button>();
-            var fleetColors = fleetButton.colors;
-            fleetColors.normalColor = NexusTheme.Surface;
-            fleetColors.highlightedColor = NexusTheme.SurfaceHover;
-            fleetColors.pressedColor = NexusTheme.SurfaceRaised;
-            fleetColors.selectedColor = NexusTheme.SurfaceHover;
-            fleetColors.colorMultiplier = 1f;
-            fleetButton.colors = fleetColors;
-            fleetButton.onClick.AddListener(() => openFormation?.Invoke());
+            string[] labels = UiText.FormationSlotLabels;
+            const float innerW = LeftW - NexusTheme.SpaceLg * 2f;
+            const float labelY = 36f;
+            const float slotY = 54f;
+            float slotW = DeckSlotLayoutRules.SlotWidth(innerW);
+            float slotH = DeckSlotLayoutRules.SlotHeight;
+            float dividerX = NexusTheme.SpaceLg + DeckSlotLayoutRules.DividerX(innerW);
+            NexusUiFactory.CreateBox(fleet.transform, "RowDivider", new Vector2(dividerX, slotY - 2f), new Vector2(1f, slotH + 4f), NexusTheme.BorderSoft, NexusTheme.BorderSoft);
 
-            const float slotW = 150f;
-            const float slotH = 148f;
-            const float gap = 20f;
-            float x = 20f;
+            NexusUiFactory.CreateText(
+                fleet.transform, "FrontLabel", UiText.FormationFrontRow,
+                new Vector2(NexusTheme.SpaceLg + DeckSlotLayoutRules.SlotX(innerW, 0), labelY), new Vector2(240f, 16f),
+                11f, NexusTheme.Cyan);
+            NexusUiFactory.CreateText(
+                fleet.transform, "BackLabel", UiText.FormationBackRow,
+                new Vector2(NexusTheme.SpaceLg + DeckSlotLayoutRules.SlotX(innerW, 2), labelY), new Vector2(360f, 16f),
+                11f, NexusTheme.Cyan);
+
             for (int i = 0; i < DeckConstants.SlotsPerDeck; i++)
             {
+                float sx = NexusTheme.SpaceLg + DeckSlotLayoutRules.SlotX(innerW, i);
+                int slotIndex = i;
+
                 CardEntity entity = combat != null
                     ? DeckService.FindMemberInSlot(combat.deckId, i, all)
                     : null;
-                if (entity != null)
-                {
-                    string footer = $"Lv.{entity.Level} · {UiText.SlotLabel(i + 1)}";
-                    NexusCardVisual.CreatePortraitCard(
-                        fleet.transform,
-                        $"Unit {i}",
-                        entity,
-                        new Vector2(x, 36f),
-                        new Vector2(slotW, slotH),
-                        footer);
-                }
-                else
-                {
-                    GameObject empty = NexusUiFactory.CreateBox(
-                        fleet.transform,
-                        $"Empty {i}",
-                        new Vector2(x, 36f),
-                        new Vector2(slotW, slotH),
-                        NexusTheme.WithAlpha(NexusTheme.SurfaceRaised, 0.55f),
-                        NexusTheme.BorderSoft);
-                    var emptyImg = empty.GetComponent<Image>();
-                    emptyImg.raycastTarget = true;
-                    var emptyBtn = empty.AddComponent<Button>();
-                    emptyBtn.onClick.AddListener(() => openFormation?.Invoke());
-                    NexusUiFactory.CreateText(
-                        empty.transform,
-                        "Slot",
-                        UiText.SlotLabel(i + 1),
-                        new Vector2(8f, 12f),
-                        new Vector2(slotW - 16f, 20f),
-                        11f,
-                        NexusTheme.DimText,
-                        TextAlignmentOptions.Center);
-                    NexusUiFactory.CreateText(
-                        empty.transform,
-                        "Plus",
-                        UiText.BridgeEmptySlot,
-                        new Vector2(8f, slotH * 0.5f - 12f),
-                        new Vector2(slotW - 16f, 28f),
-                        13f,
-                        NexusTheme.Cyan,
-                        TextAlignmentOptions.Center,
-                        FontStyles.Bold);
-                }
 
-                x += slotW + gap;
+                GameObject slotGo = GfDeckSlotView.Create(
+                    fleet.transform,
+                    entity != null ? $"Unit {i}" : $"Empty {i}",
+                    new Vector2(sx, slotY),
+                    slotW,
+                    entity,
+                    labels[Mathf.Min(i, labels.Length - 1)],
+                    selected: false,
+                    emptyLabel: UiText.BridgeEmptySlot);
+
+                var slotImg = slotGo.GetComponent<Image>();
+                slotImg.raycastTarget = true;
+                var drag = slotGo.AddComponent<DeckSlotDragDrop>();
+                drag.SlotIndex = slotIndex;
+                drag.CanEdit = () =>
+                {
+                    var deck = DeckService.GetActiveCombatDeck();
+                    return deck != null && deck.unlocked && !deck.IsActionBusy;
+                };
+                drag.OnBusy = () => NexusSnackbar.Show(UiText.DeckBusyHint);
+                drag.OnSwapRequested = (a, b) =>
+                {
+                    var result = DeckService.TrySwapActiveCombat(a, b, all);
+                    if (!result.Success)
+                    {
+                        NexusSnackbar.Show(UiText.DeckCommandMessage(result));
+                        return false;
+                    }
+                    return true;
+                };
+                drag.OnChanged = () => Rebuild();
             }
         }
 
@@ -606,8 +604,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GameObject ops = NexusUiFactory.CreateBox(
                 root,
                 "FleetCarousel",
-                new Vector2(28f, 360f),
-                new Vector2(1040f, 140f),
+                new Vector2(LeftX, CarouselY),
+                new Vector2(LeftW, CarouselH),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);
             NexusUiFactory.CreateText(
@@ -626,8 +624,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var viewportRect = viewport.GetComponent<RectTransform>();
             viewportRect.anchorMin = new Vector2(0f, 0f);
             viewportRect.anchorMax = new Vector2(1f, 1f);
-            viewportRect.offsetMin = new Vector2(12f, 8f);
-            viewportRect.offsetMax = new Vector2(-12f, -32f);
+            viewportRect.offsetMin = new Vector2(NexusTheme.SpaceLg, NexusTheme.SpaceLg);
+            viewportRect.offsetMax = new Vector2(-NexusTheme.SpaceLg, -40f);
             var viewportImage = viewport.GetComponent<Image>();
             viewportImage.color = new Color(0f, 0f, 0f, 0.01f);
             viewportImage.raycastTarget = true;
@@ -640,13 +638,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
             contentRect.pivot = new Vector2(0f, 0.5f);
             contentRect.anchoredPosition = Vector2.zero;
 
-            const float cardW = 280f;
-            const float cardH = 92f;
+            const float cardW = FleetCardLayoutRules.FlagshipWidth;
+            const float cardH = FleetCardLayoutRules.CardHeight;
             const float gap = 12f;
             DrawFlagshipCard(content.transform, 0f, cardW, cardH);
-            DrawBerthCard(content.transform, cardW + gap, cardW, cardH);
+            DrawBerthCard(content.transform, cardW + gap, FleetCardLayoutRules.BerthWidth, cardH);
 
-            contentRect.sizeDelta = new Vector2(cardW * 2f + gap + 8f, 0f);
+            contentRect.sizeDelta = new Vector2(cardW + FleetCardLayoutRules.BerthWidth + gap + 8f, 0f);
 
             var scroll = viewport.GetComponent<ScrollRect>();
             scroll.content = contentRect;
@@ -692,55 +690,64 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     FeatureUnlockUi.ShowLocked(AppScreen.Ship);
             });
 
+            // 64 px round ship badge on the left, content column on the right.
+            const float badge = 64f;
+            var badgeGo = NexusUiFactory.CreateIcon(
+                card.transform, "Icon", NexusCardVisual.UiIcon("circle"),
+                new Vector2(NexusTheme.SpaceLg, (height - badge) * 0.5f), new Vector2(badge, badge),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.14f));
             NexusUiFactory.CreateIcon(
-                card.transform,
-                "Icon",
-                NexusCardVisual.UiIcon("World"),
-                new Vector2(10f, 18f),
-                new Vector2(36f, 36f),
-                NexusTheme.Cyan);
-            NexusUiFactory.CreateText(
-                card.transform,
-                "Name",
-                shipName,
-                new Vector2(54f, 8f),
-                new Vector2(width - 64f, 22f),
-                13f,
-                NexusTheme.Text,
-                TextAlignmentOptions.Left,
-                FontStyles.Bold);
-            NexusUiFactory.CreateText(
-                card.transform,
-                "Deck",
-                UiText.FleetDeckLabel(deckName),
-                new Vector2(54f, 32f),
-                new Vector2(width - 64f, 18f),
-                11f,
-                NexusTheme.MutedText);
-            NexusUiFactory.CreateText(
-                card.transform,
-                "Status",
-                status,
-                new Vector2(54f, 52f),
-                new Vector2(width - 64f, 18f),
-                11f,
-                combat != null && combat.IsActionBusy ? NexusTheme.Cyan : NexusTheme.Green);
+                badgeGo.transform, "Ship", NexusCardVisual.UiIcon("World"),
+                new Vector2(14f, 14f), new Vector2(36f, 36f), NexusTheme.Cyan);
 
-            float fill = combat != null && combat.IsActionBusy ? 0.65f : 0f;
+            float cx = NexusTheme.SpaceLg + badge + NexusTheme.SpaceLg;
+            float cw = width - cx - NexusTheme.SpaceLg;
+            bool busy = combat != null && combat.IsActionBusy;
+            var nameText = NexusUiFactory.CreateText(
+                card.transform, "Name", shipName,
+                new Vector2(cx, FleetCardLayoutRules.NameY - 4f), new Vector2(cw - 132f, 32f),
+                17f, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
+            nameText.overflowMode = TextOverflowModes.Ellipsis;
+
+            // Status pill, top-right.
+            float pillW = 116f;
+            var pill = NexusUiFactory.CreateBox(
+                card.transform, "StatusPill",
+                new Vector2(width - pillW - NexusTheme.SpaceLg, FleetCardLayoutRules.NameY), new Vector2(pillW, 22f),
+                NexusTheme.WithAlpha(busy ? NexusTheme.Cyan : NexusTheme.Green, 0.16f));
+            var pillText = NexusUiFactory.CreateText(
+                pill.transform, "Status", status,
+                Vector2.zero, new Vector2(pillW, 22f), 11f, busy ? NexusTheme.Cyan : NexusTheme.Green,
+                TextAlignmentOptions.Center, FontStyles.Bold);
+            pillText.overflowMode = TextOverflowModes.Ellipsis;
+
+            NexusUiFactory.CreateText(
+                card.transform, "Deck", UiText.FleetDeckLabel(deckName),
+                new Vector2(cx, FleetCardLayoutRules.DeckY), new Vector2(cw, FleetCardLayoutRules.DeckH),
+                12f, NexusTheme.MutedText);
+
+            // Capacity chip row: one cell per deck slot, filled = occupied.
+            int members = combat != null ? combat.MemberCount : 0;
+            float cell = 22f;
+            for (int i = 0; i < DeckConstants.SlotsPerDeck; i++)
+            {
+                NexusUiFactory.CreateBox(
+                    card.transform, "Cap" + i,
+                    new Vector2(cx + i * (cell + 6f), FleetCardLayoutRules.StatusY), new Vector2(cell, 8f),
+                    i < members ? NexusTheme.Cyan : NexusTheme.WithAlpha(NexusTheme.Border, 0.6f));
+            }
+
+            float fill = busy ? 0.65f : 0f;
             GameObject barBg = NexusUiFactory.CreateBox(
-                card.transform,
-                "BarBg",
-                new Vector2(12f, height - 14f),
-                new Vector2(width - 24f, 6f),
+                card.transform, "BarBg",
+                new Vector2(cx, FleetCardLayoutRules.BarY), new Vector2(cw, FleetCardLayoutRules.BarH),
                 NexusTheme.WithAlpha(NexusTheme.Border, 0.5f));
             barBg.GetComponent<Image>().raycastTarget = false;
             if (fill > 0f)
             {
                 GameObject bar = NexusUiFactory.CreateBox(
-                    card.transform,
-                    "Bar",
-                    new Vector2(12f, height - 14f),
-                    new Vector2((width - 24f) * fill, 6f),
+                    card.transform, "Bar",
+                    new Vector2(cx, FleetCardLayoutRules.BarY), new Vector2(cw * fill, FleetCardLayoutRules.BarH),
                     NexusTheme.Cyan);
                 bar.GetComponent<Image>().raycastTarget = false;
             }
@@ -765,24 +772,23 @@ namespace Assets.Resources.Scripts.UI.Nexus
             var button = card.AddComponent<Button>();
             button.onClick.AddListener(() => NexusSnackbar.Show(UiText.FleetBerthHint));
 
+            const float badge = 48f;
+            var plus = NexusUiFactory.CreateIcon(
+                card.transform, "PlusRing", NexusCardVisual.UiIcon("circle"),
+                new Vector2(NexusTheme.SpaceLg, (height - badge) * 0.5f), new Vector2(badge, badge),
+                NexusTheme.WithAlpha(NexusTheme.Cyan, 0.10f));
             NexusUiFactory.CreateText(
-                card.transform,
-                "Title",
-                UiText.FleetBerthLocked,
-                new Vector2(16f, 20f),
-                new Vector2(width - 32f, 24f),
-                14f,
-                NexusTheme.MutedText,
-                TextAlignmentOptions.Left,
-                FontStyles.Bold);
+                plus.transform, "Plus", "+",
+                Vector2.zero, new Vector2(badge, badge), 26f, NexusTheme.Cyan, TextAlignmentOptions.Center);
+            float cx = NexusTheme.SpaceLg + badge + NexusTheme.SpaceLg;
+            NexusUiFactory.CreateText(
+                card.transform, "Title", UiText.FleetBerthLocked,
+                new Vector2(cx, 24f), new Vector2(width - cx - NexusTheme.SpaceLg, 24f),
+                15f, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
             var hint = NexusUiFactory.CreateText(
-                card.transform,
-                "Hint",
-                UiText.FleetBerthHint,
-                new Vector2(16f, 48f),
-                new Vector2(width - 32f, 36f),
-                11f,
-                NexusTheme.DimText);
+                card.transform, "Hint", UiText.FleetBerthHint,
+                new Vector2(cx, 52f), new Vector2(width - cx - NexusTheme.SpaceLg, 40f),
+                12f, NexusTheme.DimText);
             hint.textWrappingMode = TextWrappingModes.Normal;
         }
 
@@ -792,7 +798,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GameObject box = NexusUiFactory.CreateBox(
                 root,
                 "PendingLoot",
-                new Vector2(1090f, 440f),
+                new Vector2(RightX, ContentTop + 312f),
                 new Vector2(678f, 100f),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);
@@ -848,8 +854,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GameObject sectors = NexusUiFactory.CreateBox(
                 root,
                 "Sectors",
-                new Vector2(28f, 512f),
-                new Vector2(1040f, 340f),
+                new Vector2(LeftX, SectorsY),
+                new Vector2(LeftW, 332f),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);
             NexusUiFactory.CreateText(
@@ -956,8 +962,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
                         TextAlignmentOptions.Center);
                 }
 
-                if (locked)
+                if (!locked)
                 {
+                    GfUiScreenMotion.UnlockPop(cell.transform);
+                    GfUiEffect.ApplySelectedOutline(cellImage, false);
+                }
+                else
+                {
+                    GfUiEffect.ApplyGrayscale(cellImage, true);
                     Sprite lockSprite = NexusCardVisual.UiIcon("Lock");
                     if (lockSprite != null)
                     {
@@ -1043,7 +1055,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             GameObject log = NexusUiFactory.CreateBox(
                 root,
                 "Log",
-                new Vector2(1090f, 552f),
+                new Vector2(RightX, ContentTop + 424f),
                 new Vector2(678f, 300f),
                 NexusTheme.Surface,
                 NexusTheme.BorderSoft);

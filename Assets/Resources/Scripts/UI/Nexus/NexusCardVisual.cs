@@ -1,5 +1,6 @@
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.Entity;
+using Assets.Resources.Scripts.Economy;
 using Assets.Resources.Scripts.Utils;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,7 +20,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (!string.IsNullOrEmpty(entity.portraitKey))
                 return ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, entity.portraitKey);
 
-            return ImageUtil.GetSpriteByName(
+            var key = OutfitService.ResolvePortraitKey(entity.characterName.ToString());
+            var outfit = ImageUtil.GetSpriteByName(ImageUtil.characterImagePath, key);
+            return outfit ?? ImageUtil.GetSpriteByName(
                 ImageUtil.characterImagePath,
                 entity.characterName + "_01");
         }
@@ -39,9 +42,13 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (entity == null || entity.CharacterTier == CharacterTier.None)
                 return null;
 
-            return ImageUtil.GetSpriteByName(
+            var legacy = ImageUtil.GetSpriteByName(
                 ImageUtil.badgeImagePath,
                 entity.CharacterTier.ToString());
+            var placeholder = PlaceholderIcons.TierBadge(entity.CharacterTier.ToString());
+            if (legacy != null && legacy.name != "Default" && !legacy.name.Contains("Default"))
+                return legacy;
+            return placeholder ?? legacy;
         }
 
         public static Sprite PlanetSprite(int index)
@@ -110,7 +117,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
 
             string title = entity != null
-                ? (string.IsNullOrEmpty(entity.cardName) ? entity.characterName.ToString() : entity.cardName)
+                ? UiText.CardDisplayName(entity)
                 : "?";
             NexusUiFactory.CreateText(
                 card.transform,
@@ -134,6 +141,10 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     11f,
                     NexusTheme.Cyan);
             }
+
+            var frameImg = card.transform.Find("Frame")?.GetComponent<Image>();
+            if (frameImg != null && entity != null)
+                GfUiEffect.ApplyRarityGlow(frameImg, entity.CharacterTier);
 
             return card;
         }

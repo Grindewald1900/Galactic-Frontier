@@ -13,6 +13,7 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public string descriptionEn = "";
         public string descriptionZh = "";
         public ItemCategory category = ItemCategory.Material;
+        public ResourceTier resourceTier = ResourceTier.None;
         public string icon = "Steel";
         public int maxStack = 999;
         public bool stackable = true;
@@ -117,6 +118,8 @@ namespace Assets.Resources.Scripts.Economy.Domain
         public string productionDeckId = "";
         /// <summary>Single fleet-free manual craft job. Only one item can be crafted at a time.</summary>
         public ManualCraftJob manualCraftJob;
+        /// <summary>Field-ration sortie prep charges (+ATK next battle). See <see cref="ConsumableRules"/>.</summary>
+        public int sortiePrepCharges;
     }
 
     [Serializable]

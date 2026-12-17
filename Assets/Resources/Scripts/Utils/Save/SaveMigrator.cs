@@ -75,6 +75,12 @@ namespace Assets.Resources.Scripts.Utils.Save
                             version = 5;
                             meta = dataUtil.LoadMetaFromDirectory(playerSavePath);
                             break;
+                        case 5:
+                            if (!Migrate5To6(dataUtil, playerSavePath, meta))
+                                return SaveEnsureResult.Fail("Migration 5→6 failed (facility item ids).");
+                            version = 6;
+                            meta = dataUtil.LoadMetaFromDirectory(playerSavePath);
+                            break;
                         default:
                             return SaveEnsureResult.Fail($"No migrator registered for saveVersion {version}.");
                     }
@@ -303,6 +309,70 @@ namespace Assets.Resources.Scripts.Utils.Save
             if (string.IsNullOrEmpty(meta.appVersion))
                 meta.appVersion = Application.version;
 
+            return dataUtil.WriteMetaToDirectory(playerSavePath, meta);
+        }
+
+        /// <summary>Remaps inventory/pending-loot facility items mod_* → fac_* (ship modules stay mod_*).</summary>
+        private static bool Migrate5To6(DataUtil dataUtil, string playerSavePath, SaveMeta existingMeta)
+        {
+            var localPath = Combine(playerSavePath, DefaultProperty.INVENTORY_LOCAL);
+            var remotePath = Combine(playerSavePath, DefaultProperty.INVENTORY_REMOTE);
+
+            if (File.Exists(localPath))
+            {
+                var local = dataUtil.ReadItemListFile(localPath) ?? new List<ItemEntity>();
+                foreach (var item in local)
+                {
+                    if (item == null) continue;
+                    item.itemDefId = FacilityItemIds.Migrate(item.itemDefId);
+                    ItemFactory.NormalizeLegacy(item);
+                }
+
+                if (!dataUtil.WriteItemListFile(localPath, local))
+                    return false;
+            }
+
+            if (File.Exists(remotePath))
+            {
+                var remote = dataUtil.ReadItemListFile(remotePath) ?? new List<ItemEntity>();
+                foreach (var item in remote)
+                {
+                    if (item == null) continue;
+                    item.itemDefId = FacilityItemIds.Migrate(item.itemDefId);
+                    ItemFactory.NormalizeLegacy(item);
+                }
+
+                if (!dataUtil.WriteItemListFile(remotePath, remote))
+                    return false;
+            }
+
+            var idle = dataUtil.ReadIdleStateFromDirectory(playerSavePath);
+            if (idle?.pendingLoot != null)
+            {
+                var changed = false;
+                foreach (var entry in idle.pendingLoot)
+                {
+                    if (entry == null || string.IsNullOrEmpty(entry.itemDefId)) continue;
+                    var mapped = FacilityItemIds.Migrate(entry.itemDefId);
+                    if (mapped == entry.itemDefId) continue;
+                    entry.itemDefId = mapped;
+                    changed = true;
+                }
+
+                if (changed && !dataUtil.WriteIdleStateToDirectory(playerSavePath, idle))
+                    return false;
+            }
+
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var meta = existingMeta ?? new SaveMeta();
+            meta.saveVersion = SaveVersion.FacilityItemIds;
+            if (meta.createdAtUtc <= 0)
+                meta.createdAtUtc = now;
+            meta.lastSavedAtUtc = now;
+            if (string.IsNullOrEmpty(meta.appVersion))
+                meta.appVersion = Application.version;
+
+            Debug.Log("[SAVE] Migration 5→6 remapped facility item ids to fac_*.");
             return dataUtil.WriteMetaToDirectory(playerSavePath, meta);
         }
 

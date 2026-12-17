@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Assets.Resources.Scripts.Battle.Domain;
 using Assets.Resources.Scripts.Cards;
 using Assets.Resources.Scripts.CharacterPanel;
+using Assets.Resources.Scripts.Economy;
+using Assets.Resources.Scripts.Economy.Domain;
 using Assets.Resources.Scripts.Progression.Domain;
 using Assets.Resources.Scripts.Props;
 using Assets.Resources.Scripts.Utils;
@@ -54,7 +57,13 @@ namespace Assets.Resources.Scripts.Entity
         public EnergyRankKind EnergyRank
         {
             get => ProgressionRules.ClampRank((EnergyRankKind)energyRank);
-            set => energyRank = (int)ProgressionRules.ClampRank(value);
+            set
+            {
+                var next = (int)ProgressionRules.ClampRank(value);
+                if (next == energyRank) return;
+                energyRank = next;
+                CalculatePower();
+            }
         }
 
         public int Level
@@ -335,6 +344,54 @@ namespace Assets.Resources.Scripts.Entity
                 RefreshBaseAttributes();
         }
 
+        /// <summary>
+        /// Refreshes a battle snapshot from its persistent card without touching transient battle
+        /// attributes or the current HP/energy held by the Card view.
+        /// </summary>
+        public void ApplyProgressionFrom(CardEntity source)
+        {
+            if (source == null || ReferenceEquals(this, source)) return;
+
+            energyRank = source.energyRank;
+            storedCombatXp = source.storedCombatXp;
+            gatherSkill = source.gatherSkill;
+            craftSkill = source.craftSkill;
+            scanSkill = source.scanSkill;
+            navSkill = source.navSkill;
+            logisticsSkill = source.logisticsSkill;
+            gatherXp = source.gatherXp;
+            craftXp = source.craftXp;
+            scanXp = source.scanXp;
+            navXp = source.navXp;
+            logisticsXp = source.logisticsXp;
+            storedGatherXp = source.storedGatherXp;
+            storedCraftXp = source.storedCraftXp;
+            storedScanXp = source.storedScanXp;
+            storedNavXp = source.storedNavXp;
+            storedLogisticsXp = source.storedLogisticsXp;
+            craftSpec = source.craftSpec;
+            gatherSpec = source.gatherSpec;
+            expToLevelUp = source.expToLevelUp;
+            characterTier = source.characterTier;
+            health = source.health;
+            attack = source.attack;
+            defense = source.defense;
+            accuracy = source.accuracy;
+            dodge = source.dodge;
+            critical = source.critical;
+            criticalDamage = source.criticalDamage;
+            damageReduction = source.damageReduction;
+            energyGenerateRate = source.energyGenerateRate;
+            speed = source.speed;
+            currentExp = source.currentExp;
+            level = source.level;
+            evolutionPending = source.evolutionPending;
+            maxEnergy = source.maxEnergy;
+            maxAttack = source.maxAttack;
+            score = source.score;
+            CalculatePower();
+        }
+
         private void ApplyCombatState(CombatXpState state)
         {
             level = state.Level;
@@ -452,8 +509,6 @@ namespace Assets.Resources.Scripts.Entity
             if (navSkill < 1) navSkill = 1;
             if (logisticsSkill < 1) logisticsSkill = 1;
             EnergyRank = EnergyRank;
-            while (level > ProgressionRules.CombatCap(EnergyRank) && EnergyRank < EnergyRankKind.S)
-                EnergyRank = ProgressionRules.NextRank(EnergyRank);
             if (level < 1) level = 1;
 
             var beforeLevel = level;
@@ -471,8 +526,6 @@ namespace Assets.Resources.Scripts.Entity
             currentExp = combat.CurrentXp;
             expToLevelUp = combat.ExpToNext;
             storedCombatXp = combat.StoredXp;
-            while (level > ProgressionRules.CombatCap(EnergyRank) && EnergyRank < EnergyRankKind.S)
-                EnergyRank = ProgressionRules.NextRank(EnergyRank);
             evolutionPending = level >= ProgressionRules.CombatCap(EnergyRank) && EnergyRank < EnergyRankKind.S;
 
             foreach (var skill in new[]
@@ -516,13 +569,32 @@ namespace Assets.Resources.Scripts.Entity
             }
         }
 
+        /// <summary>Post-payment half of an energy-rank breakthrough: new rank, banked XP settled, stats recomputed.</summary>
+        public void ApplyRankAscension(EnergyRankKind to)
+        {
+            EnergyRank = to;
+            DumpStoredCombatXp();
+            DumpStoredProfessionXp();
+            EnsureProgressionDefaults();
+            RefreshBaseAttributes();
+        }
+
         public void RefreshBaseAttributes()
         {
-            var mgr = CardDataManager.Instance;
-            if (mgr == null) return;
-            var attrEntity = mgr.GetBaseAttrEntitiy(Math.Max(1, Level));
+            var attrEntity = CardDataManager.Instance?.GetBaseAttrEntitiy(Math.Max(1, Level));
             if (attrEntity == null)
             {
+                var curve = CardBalanceRules.BaseAtLevel(Level);
+                health = curve.Health;
+                attack = curve.Attack;
+                defense = curve.Defense;
+                accuracy = curve.Accuracy;
+                dodge = curve.Dodge;
+                critical = curve.Critical;
+                criticalDamage = curve.CriticalDamage;
+                damageReduction = curve.DamageReduction;
+                energyGenerateRate = curve.EnergyRate;
+                speed = curve.Speed;
                 CalculatePower();
                 return;
             }
@@ -547,13 +619,28 @@ namespace Assets.Resources.Scripts.Entity
         /// </summary>
         private void CalculatePower()
         {
-            power = (GetPanelHealth() * 1f) + (GetPanelAttack() * 5f) + (GetPanelDefense() * 5f)
-            + (GetPanelAccuracy() * 1f) + (GetPanelDodge() * 1f) + (GetPanelCritical() * 1f)
-            + (GetPanelCritialDamage() * 1f) + (GetPanelDMGReduction() * 1f) + (GetPanelEnergyRate() * 1f)
-            + (GetPanelSpeed() * 1f);
+            EquipmentV2Service.EnsureLoaded();
+            var gear = EquipmentCombatRules.ForCard(
+                id, ItemFactory.ToStacks(ProductionService.GetLocalItems()));
+            power = CombatPowerRules.Score(
+                GetPanelHealth() + gear.hp,
+                GetPanelAttack() + gear.attack,
+                GetPanelDefense() + gear.defense,
+                GetPanelSpeed() + gear.speed,
+                GetPanelAccuracy() + gear.accuracy,
+                GetPanelDodge() + gear.dodge,
+                GetPanelCritical() + gear.critical,
+                GetPanelCritialDamage() + gear.criticalDamage,
+                GetPanelDMGReduction() + gear.damageReduction,
+                GetPanelEnergyRate() + gear.energyRate);
             OnDataChanged?.Invoke();
             if (persistSuppress == 0)
                 DataUtil.Instance?.SaveCardData(CardListManager.Instance?.cardEntities);
+        }
+
+        public void RefreshDerivedStats()
+        {
+            CalculatePower();
         }
 
         public void UpgradeCard()
@@ -707,18 +794,23 @@ namespace Assets.Resources.Scripts.Entity
 
         public float GetPanelHealth()
         {
-            return health * characterAttrs[Status.AttributeType.Health] * panelAttrs[Status.AttributeType.Health];
+            var value = health * characterAttrs[Status.AttributeType.Health] * panelAttrs[Status.AttributeType.Health] * RankAttrMul;
+            return OutfitService.ApplyPanelStat(value, characterName.ToString(), "hp");
         }
 
         public float GetPanelAttack()
         {
-            return attack * characterAttrs[Status.AttributeType.Attack] * panelAttrs[Status.AttributeType.Attack];
+            var value = attack * characterAttrs[Status.AttributeType.Attack] * panelAttrs[Status.AttributeType.Attack] * RankAttrMul;
+            return OutfitService.ApplyPanelStat(value, characterName.ToString(), "attack");
         }
 
         public float GetPanelDefense()
         {
-            return defense * characterAttrs[Status.AttributeType.Defense] * panelAttrs[Status.AttributeType.Defense];
+            var value = defense * characterAttrs[Status.AttributeType.Defense] * panelAttrs[Status.AttributeType.Defense] * RankAttrMul;
+            return OutfitService.ApplyPanelStat(value, characterName.ToString(), "defense");
         }
+
+        private float RankAttrMul => ProgressionRules.RankAttrMultiplier(EnergyRank);
 
         public float GetPanelAccuracy()
         {
@@ -752,7 +844,8 @@ namespace Assets.Resources.Scripts.Entity
 
         public float GetPanelSpeed()
         {
-            return speed * characterAttrs[Status.AttributeType.Speed] * panelAttrs[Status.AttributeType.Speed];
+            var value = speed * characterAttrs[Status.AttributeType.Speed] * panelAttrs[Status.AttributeType.Speed];
+            return OutfitService.ApplyPanelStat(value, characterName.ToString(), "speed");
         }
 
         public float GetBattleHealth()

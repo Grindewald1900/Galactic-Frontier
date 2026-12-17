@@ -5,8 +5,8 @@
 > **实现与验收状态**见 [PRODUCT-STATUS.md](PRODUCT-STATUS.md)；本文仅描述规则与设计标准。  
 > 上级约束：`02-core-product-design.md`、`03-worldbuilding.md`  
 > 关联：`13-region-and-ship.md`（区域战斗门）、`14-idle-and-offline.md`、`15-economy.md`、`16-market-and-card-trade.md`、`17-sector-and-onboarding.md`、`18-online-and-play-modes.md`、`21-fleet-factions-and-exploration.md`、**`23-procedural-universe-generation.md`（宇宙层生成管线）**、`22-ux-loop-and-ia.md`  
-> 更新日期：2026-09-07  
-> 变更：v0.4 每个星图节点从「一场战斗即通关」升级为短篇远征章节（§17）；v0.3 对齐程序生成航网（固定骨架 + 种子随机 + 验证器，见 `23`）；v0.2 拍板两层航网、五种通航状态、环带+网状路线。M2 域内雏形已按本文落地（见 §12.2）。
+> 更新日期：2026-11-14  
+> 变更：v0.5 map-levels——第七前沿 POI 分布（商店/资源带/事件/遗迹/虫洞）写入 §2.3；区域战役阶段表对齐代码；地图校验/PNG 报告见 `23` §13 与 `tools/gf-cli-debug.md`。v0.4 短篇远征；v0.3 程序生成航网；v0.2 两层航网。
 
 ---
 
@@ -113,6 +113,36 @@ flowchart LR
 | 地点内容 | Region / 节点远征 | — | 短篇远征（§17）+ 采集 / 驻留挂机 |
 
 **与现 MVP：** 第七前沿 6 个 `regionId` 落在同一星域内部网上。线性前置可作「推荐航线」；物理上允许先扫到后区坐标，开战仍受 `13` 硬门限制。
+
+### 2.3 第七前沿：有意义的侧向选择（map-levels）
+
+**开战推荐前置（真分叉）**（见 `RegionCatalog`）：外缘完成后，**矿脉 / 护航 / 裂隙**三路并行可选；**深渊**在矿脉或裂隙任一路通关后汇合；**边境锚点**在深渊或护航任一路后可挑战。星图**空间边**（外缘港邻接矿脉/护航/裂隙）与 POI 侧点共同支撑这条分叉，不再假装线性硬门。
+
+| 兴趣点 | 类型 | 挂靠战斗锚点 | 设计意图 |
+| --- | --- | --- | --- |
+| `poi_trade_post` | Shop | 外缘港 | 首个阵营商店，航标恢复后出现 |
+| `poi_scrap_belt` | Belt | 矿脉支线 | 资源带侧点，对应「资源点」选择 |
+| `poi_mine_flare` | Event | 矿脉支线 | 钻机信号事件 |
+| `poi_wanderer` | Npc | 护航航道 | 流浪商人 |
+| `poi_convoy_depot` | Shop | 护航航道 | 中段补给站 |
+| `poi_signal_anomaly` | Event | 量子裂隙 | 裂隙异常事件 |
+| `poi_rift_gate` | Wormhole | 量子裂隙 | 危险捷径边 |
+| `poi_abyss_relic` | Relic | 深渊边界 | 遗迹侧点 |
+
+POI 仅在挂靠锚点达到 **Stable（航标恢复）** 后显示（`GridVisibility.IsPoiOnMap`）。校验：`gf validate_map` / `MapDesignValidator`。
+
+**区域战役阶段（代码权威 `NodeCampaignCatalog`）：**
+
+| 区域 | 总场次 | 普通 | 精英 | Boss | 与 §17.3 档位 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 外缘港 | 6 | 4 | 1 | 1 | 外缘普通 |
+| 矿脉支线 | 6 | 4 | 1 | 1 | 外缘普通 |
+| 量子裂隙 | 8 | 6 | 1 | 1 | 中层危险 |
+| 深渊边界 | 8 | 6 | 1 | 1 | 中层危险 |
+| 护航航道 | 7 | 5 | 1 | 1 | 边境 |
+| 边境锚点 | 8 | 5 | 2 | 1 | 边境顶点（双精英） |
+
+推荐战力数字由 `EncounterBattleSim.RecommendedPlayerPower` 校准，不在本文重写；胜率带见战斗模拟器 / `28-enemy-design.md`。
 
 ---
 
@@ -573,7 +603,7 @@ stateDiagram-v2
 
 后期 Boss 可分为两个阶段，但不要做成两个完全独立的 Boss 关卡。例如：第一阶段摧毁旗舰护盾 → 中途允许一次战术调整 → 第二阶段攻击旗舰核心。
 
-第七前沿首版：外缘港按外缘普通节点（6 场）制作样板；矿脉支线、护航航道等在样板验收后再套用对应档。
+第七前沿（2026-11 已落地）：外缘/矿脉 6；护航 7；裂隙/深渊/锚点 8（锚点 2 精英）。详见 §2.3 表。样板节奏仍以外缘港为准。
 
 ### 17.4 战斗进度在 UI 中的表现
 

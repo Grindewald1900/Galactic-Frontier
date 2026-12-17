@@ -10,6 +10,7 @@ using Assets.Resources.Scripts.Utils;
 using Assets.Resources.Scripts.Utils.DebugTools;
 using Assets.Resources.Scripts.World;
 using Assets.Resources.Scripts.ChapterQuest;
+using Assets.Resources.Scripts.Quest;
 using Assets.Resources.Scripts.Dialogue;
 using Assets.Resources.Scripts.Cosmetics;
 using Assets.Resources.Scripts.Onboarding;
@@ -100,6 +101,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             FeatureUnlockService.UnlocksChanged += OnUnlocksChanged;
             AvatarFrameService.UnlocksChanged += OnUnlocksChanged;
             ProgressionService.ProgressChanged += OnProgressChanged;
+            QuestService.TrackingChanged += OnTrackingChanged;
             ProductionService.WarehouseChanged += OnWarehouseChanged;
             BackgroundBattleHost.FinishedTick += OnBackgroundBattleFinished;
             if (DebugModeController.Instance != null)
@@ -129,12 +131,14 @@ namespace Assets.Resources.Scripts.UI.Nexus
                         WorldService.EnsureLoaded(DataUtil.Instance);
                         ShipService.EnsureLoaded(DataUtil.Instance);
                         IdleSettlementService.EnsureLoaded(DataUtil.Instance);
+                        Assets.Resources.Scripts.Quest.QuestService.EnsureLoaded(DataUtil.Instance);
                         OnboardingService.EnsureLoaded(DataUtil.Instance);
                         ChapterQuestService.EnsureLoaded(DataUtil.Instance);
                         FeatureUnlockService.EnsureLoaded(DataUtil.Instance);
                         AvatarFrameService.EnsurePlayer();
                         AvatarFrameService.Evaluate();
                         Assets.Resources.Scripts.Gacha.GachaService.EnsureLoaded(DataUtil.Instance);
+                        OutfitService.EnsureLoaded(DataUtil.Instance);
                         IdleSettlementService.OnAppResume(CardListManager.Instance?.cardEntities);
                     }
                     AppScreen initial = PendingScreen;
@@ -175,12 +179,19 @@ namespace Assets.Resources.Scripts.UI.Nexus
             FeatureUnlockService.UnlocksChanged -= OnUnlocksChanged;
             AvatarFrameService.UnlocksChanged -= OnUnlocksChanged;
             ProgressionService.ProgressChanged -= OnProgressChanged;
+            QuestService.TrackingChanged -= OnTrackingChanged;
             ProductionService.WarehouseChanged -= OnWarehouseChanged;
             BackgroundBattleHost.FinishedTick -= OnBackgroundBattleFinished;
             if (DebugModeController.Instance != null)
                 DebugModeController.Instance.Changed -= OnDebugModeChanged;
             if (Instance == this)
                 Instance = null;
+        }
+
+        private void OnTrackingChanged()
+        {
+            if (exploreScreen != null && exploreScreen.Root.activeInHierarchy)
+                exploreScreen.Rebuild();
         }
 
         private void OnDebugModeChanged(bool enabled)
@@ -311,6 +322,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
             if (!mainReady)
                 return;
 
+            Assets.Resources.Scripts.Quest.QuestService.Tick();
+
             if (Input.GetKeyDown(KeyCode.F1)) Navigate(AppScreen.Bridge);
             else if (Input.GetKeyDown(KeyCode.F2)) Navigate(AppScreen.Battle);
             else if (Input.GetKeyDown(KeyCode.F3)) Navigate(AppScreen.Formation);
@@ -364,6 +377,7 @@ namespace Assets.Resources.Scripts.UI.Nexus
             }
 
             ModuleUpgradePopup.Close();
+            bool pageChanged = activeScreen != screen;
             activeScreen = screen;
             SetActiveNavigation(screen);
             SetBreadcrumb(screen);
@@ -398,6 +412,8 @@ namespace Assets.Resources.Scripts.UI.Nexus
                     FeatureUnlockUi.PresentPending(ShowScreen);
                     TutorialGuideService.PresentForScreen(activeScreen, this);
                 }
+                if (pageChanged && contentHost != null && contentHost.gameObject.activeInHierarchy)
+                    GfUiMotionDirector.PlayPageTransition(contentHost);
                 return;
             }
 
@@ -525,6 +541,9 @@ namespace Assets.Resources.Scripts.UI.Nexus
                 FeatureUnlockUi.PresentPending(ShowScreen);
                 TutorialGuideService.PresentForScreen(activeScreen, this);
             }
+
+            if (pageChanged && contentHost != null && contentHost.gameObject.activeInHierarchy)
+                GfUiMotionDirector.PlayPageTransition(contentHost);
         }
 
         private void HideNativeRoots()
@@ -1510,12 +1529,16 @@ namespace Assets.Resources.Scripts.UI.Nexus
 
         private void BuildMainMenuBranding()
         {
+            MainMenuSkin.Apply();
+
             Canvas canvas = NexusUiFactory.CreateCanvas("App Main Menu Branding", 40, false);
             canvas.transform.SetParent(transform, false);
             menuBrandRoot = canvas.transform;
-            NexusUiFactory.CreateText(canvas.transform, "Brand Title", UiText.BrandTitle, new Vector2(116f, 104f), new Vector2(700f, 90f), 58f, NexusTheme.Gold, TextAlignmentOptions.Left, FontStyles.Bold);
-            NexusUiFactory.CreateText(canvas.transform, "Brand Title Alt", UiText.BrandTitleAlt, new Vector2(122f, 194f), new Vector2(760f, 42f), 24f, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
-            NexusUiFactory.CreateText(canvas.transform, "Build", UiText.MainMenuTagline, new Vector2(122f, 244f), new Vector2(760f, 28f), 12f, NexusTheme.MutedText);
+            float left = Assets.Resources.Scripts.Economy.Domain.UiChromeRules.BrandLeft;
+            float top = Assets.Resources.Scripts.Economy.Domain.UiChromeRules.BrandTop;
+            NexusUiFactory.CreateText(canvas.transform, "Brand Title", UiText.BrandTitle, new Vector2(left, top), new Vector2(700f, 90f), NexusTheme.FontHero, NexusTheme.Gold, TextAlignmentOptions.Left, FontStyles.Bold);
+            NexusUiFactory.CreateText(canvas.transform, "Brand Title Alt", UiText.BrandTitleAlt, new Vector2(left + 6f, top + 90f), new Vector2(760f, 42f), NexusTheme.FontPageTitle, NexusTheme.Text, TextAlignmentOptions.Left, FontStyles.Bold);
+            NexusUiFactory.CreateText(canvas.transform, "Build", UiText.MainMenuTagline, new Vector2(left + 6f, top + 140f), new Vector2(760f, 28f), NexusTheme.FontBodySmall, NexusTheme.MutedText);
         }
 
         internal Button TryGetGroupNavButton(NavGroup group) =>

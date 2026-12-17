@@ -55,12 +55,12 @@ namespace GalacticFrontier.DebugTools
         public static object HandleCommand(JObject @params) => GfDebugMcp.Call(GfDebugSession.NewPlayer);
     }
 
-    [McpForUnityTool("gf_jump_quest", Description = "Make a catalog quest the current target. Prerequisites are completed and claimed through QuestService. The target itself is not claimed.")]
+    [McpForUnityTool("gf_jump_quest", Description = "Make a quest the current target. v1 ids are completed and claimed through QuestService; v2 ids (Quests.json) claim their trigger chain on the v2 board. The target itself is not claimed.")]
     public static class GfJumpQuestTool
     {
         public class Parameters
         {
-            [ToolParameter("Quest id, for example ch1_recruit_cole.", Required = true)]
+            [ToolParameter("Quest id or displayId: v1 (ch1_recruit_cole) or v2 (m13_static_sweep).", Required = true)]
             public string quest_id { get; set; }
         }
 
@@ -203,6 +203,26 @@ namespace GalacticFrontier.DebugTools
 
         [MenuItem("Tools/Galactic Frontier/Debug/New Player (Sandbox)")]
         public static void MenuNewPlayer() => Debug.Log(JsonConvert.SerializeObject(GfDebugSession.NewPlayer(), Formatting.Indented));
+
+        [MenuItem("Tools/Galactic Frontier/Debug/Validate Quest Catalog")]
+        public static void MenuValidateQuests() =>
+            Debug.Log(JsonConvert.SerializeObject(GfDebugSession.ValidateQuests(), Formatting.Indented));
+
+        [MenuItem("Tools/Galactic Frontier/Debug/Validate Economy")]
+        public static void MenuValidateEconomy() =>
+            Debug.Log(JsonConvert.SerializeObject(GfDebugSession.ValidateEconomy(), Formatting.Indented));
+
+        [MenuItem("Tools/Galactic Frontier/Debug/Validate Locales")]
+        public static void MenuValidateLocales() =>
+            Debug.Log(JsonConvert.SerializeObject(GfDebugSession.ValidateLocales(), Formatting.Indented));
+
+        [MenuItem("Tools/Galactic Frontier/Debug/Simulate Economy (6h)")]
+        public static void MenuSimulateEconomy() =>
+            Debug.Log(JsonConvert.SerializeObject(GfDebugSession.SimulateEconomy(6), Formatting.Indented));
+
+        [MenuItem("Tools/Galactic Frontier/Debug/Simulate Battle Curve")]
+        public static void MenuSimulateBattle() =>
+            Debug.Log(JsonConvert.SerializeObject(GfDebugSession.SimulateBattle("", 80, 42), Formatting.Indented));
 
         private void OnGUI()
         {

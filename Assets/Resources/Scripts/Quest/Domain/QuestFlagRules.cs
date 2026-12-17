@@ -30,9 +30,22 @@ namespace Assets.Resources.Scripts.Quest.Domain
                 QuestIds.ChMiningSpur => flags.miningSpurWon,
                 QuestIds.ChIdleGather => flags.gatherCycleSettled,
                 QuestIds.ChHullLeak => flags.craftedOnce && flags.heldRepairKit,
-                QuestIds.ChTwoRoutes => flags.routeChoiceMade,
-                QuestIds.ChExpeditionPrep => flags.pendingLootClaimed,
+                QuestIds.ChTwoRoutes => flags.riftBeaconRestored || flags.routeChoiceMade
+                    || flags.miningSpurWon,
+                QuestIds.ChExpeditionPrep => flags.pendingLootClaimed && flags.shopTradedOnce,
                 QuestIds.ChOpenTheLock => flags.frontierBossWon,
+                QuestIds.ChSecondSpur => false, // needs MidLaneBeaconCount via QuestRules
+                QuestIds.ChAbyssEdge => flags.abyssEdgeWon,
+                QuestIds.ChAbyssBeacon => false, // needs beacon via QuestRules
+                QuestIds.ChLineOnline => flags.productionLineBuilt,
+                QuestIds.ChLineTier => flags.midLineTierUpgraded,
+                QuestIds.ChStaticClear => flags.midStaticCleared,
+                QuestIds.ChModulePush => flags.midModulesPushed,
+                QuestIds.ChRationPrep => flags.midRationPrepped,
+                QuestIds.ChRareStock => flags.rareStocked,
+                QuestIds.ChOverchargeClear => flags.midOverchargeCleared,
+                QuestIds.ChEchoScout => flags.midEchoCleared,
+                QuestIds.ChSecondSignal => flags.secondSignalHeard,
                 _ => false
             };
         }

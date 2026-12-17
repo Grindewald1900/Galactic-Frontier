@@ -61,6 +61,15 @@ namespace Assets.Resources.Scripts.World.Domain
         private static List<StellarBodyDef> cachedPois;
         private static List<InnerEdgeDef> cachedPoiEdges;
 
+        /// <summary>Clears static caches (EditMode tests / map report regen).</summary>
+        public static void ResetCache()
+        {
+            cachedBodies = null;
+            cachedEdges = null;
+            cachedPois = null;
+            cachedPoiEdges = null;
+        }
+
         public static IReadOnlyList<StellarBodyDef> Bodies
         {
             get
@@ -223,25 +232,35 @@ namespace Assets.Resources.Scripts.World.Domain
             Edge("lane_haven_rift", "body_outer_haven", "body_quantum_rift", GridRouteTag.Rift, 0.62f, rift: true)
         };
 
-        // Points of interest wired onto the route network besides planets (doc 20 §2.2, doc 21 §6.3).
+        // Points of interest wired onto the route network (doc 20 §2.2 / map-levels).
+        // Spread Shop / Belt / Event / Relic / Wormhole across progression anchors so the
+        // star map offers meaningful side choices, not only combat nodes.
         private static List<StellarBodyDef> BuildPointsOfInterest() => new List<StellarBodyDef>
         {
-            Poi("poi_trade_post", 12f, 66f, "Trade Post", "贸易站", StellarBodyType.Shop),
-            Poi("poi_wanderer", 18f, 44f, "Wandering Merchant", "流浪商人", StellarBodyType.Npc),
-            Poi("poi_signal_anomaly", 66f, 74f, "Signal Anomaly", "信号异常", StellarBodyType.Event),
-            Poi("poi_rift_gate", 82f, 64f, "Unstable Wormhole", "不稳定虫洞", StellarBodyType.Wormhole)
+            Poi("poi_trade_post", 12f, 66f, "Trade Post", "贸易站", StellarBodyType.Shop, danger: 1),
+            Poi("poi_scrap_belt", 48f, 78f, "Scrap Belt", "废料带", StellarBodyType.Belt, danger: 1),
+            Poi("poi_mine_flare", 52f, 64f, "Drill Flare", "钻机信号", StellarBodyType.Event, danger: 2),
+            Poi("poi_wanderer", 18f, 44f, "Wandering Merchant", "流浪商人", StellarBodyType.Npc, danger: 2),
+            Poi("poi_convoy_depot", 22f, 52f, "Convoy Depot", "护航补给站", StellarBodyType.Shop, danger: 2),
+            Poi("poi_signal_anomaly", 66f, 74f, "Signal Anomaly", "信号异常", StellarBodyType.Event, danger: 3),
+            Poi("poi_rift_gate", 82f, 64f, "Unstable Wormhole", "不稳定虫洞", StellarBodyType.Wormhole, danger: 4),
+            Poi("poi_abyss_relic", 42f, 28f, "Abyssal Relic", "深渊遗迹", StellarBodyType.Relic, danger: 4)
         };
 
         private static List<InnerEdgeDef> BuildPoiEdges() => new List<InnerEdgeDef>
         {
             Edge("poi_lane_haven_trade", "body_outer_haven", "poi_trade_post", GridRouteTag.Trade, 0.10f),
+            Edge("poi_lane_mining_belt", "body_mining_spur", "poi_scrap_belt", GridRouteTag.Industry, 0.12f),
+            Edge("poi_lane_mining_flare", "body_mining_spur", "poi_mine_flare", GridRouteTag.Industry, 0.16f),
             Edge("poi_lane_convoy_wander", "body_convoy_lane", "poi_wanderer", GridRouteTag.Trade, 0.14f),
+            Edge("poi_lane_convoy_depot", "body_convoy_lane", "poi_convoy_depot", GridRouteTag.Trade, 0.12f),
             Edge("poi_lane_rift_event", "body_quantum_rift", "poi_signal_anomaly", GridRouteTag.Rift, 0.45f, rift: true),
-            Edge("poi_lane_rift_gate", "body_quantum_rift", "poi_rift_gate", GridRouteTag.Rift, 0.55f, rift: true)
+            Edge("poi_lane_rift_gate", "body_quantum_rift", "poi_rift_gate", GridRouteTag.Rift, 0.55f, rift: true),
+            Edge("poi_lane_abyss_relic", "body_abyssal_edge", "poi_abyss_relic", GridRouteTag.Industry, 0.28f)
         };
 
         private static StellarBodyDef Poi(
-            string id, float x, float y, string en, string zh, StellarBodyType type) =>
+            string id, float x, float y, string en, string zh, StellarBodyType type, int danger = 1) =>
             new StellarBodyDef
             {
                 bodyId = id,
@@ -253,9 +272,9 @@ namespace Assets.Resources.Scripts.World.Domain
                 bodyType = type,
                 regionIds = Array.Empty<string>(),
                 planetSpriteIndex = 0,
-                recommendedExpeditionLv = 1,
+                recommendedExpeditionLv = Math.Max(1, danger),
                 route = GridRouteTag.None,
-                danger = 1
+                danger = danger
             };
 
         private static StellarBodyDef Body(

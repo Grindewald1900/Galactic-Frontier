@@ -74,7 +74,11 @@ namespace GalacticFrontier.Tests.EditMode
         [Test]
         public void DifferentCardIdsSameTemplate_CanRunInParallel()
         {
+            // Doc 11 §4.2: different cardIds sharing a CharacterName template may run together.
+            // Clear leftover TwoDeckState members so ownership checks only see the two Asra instances.
             var state = TwoDeckState();
+            state.decks[0].slotCardIds = DeckEntity.CreateEmptySlots();
+            state.decks[1].slotCardIds = DeckEntity.CreateEmptySlots();
             state.decks[0].slotCardIds[0] = "asra-1";
             state.decks[1].slotCardIds[0] = "asra-2";
 
@@ -145,6 +149,74 @@ namespace GalacticFrontier.Tests.EditMode
             var rename = DeckRules.TryRename(state, state.decks[1].deckId, "Backup Alpha");
             Assert.IsTrue(rename.Success);
             Assert.AreEqual("Backup Alpha", state.decks[1].displayName);
+        }
+
+        [Test]
+        public void TrySwapSlots_SwapsTwoOccupied()
+        {
+            var state = TwoDeckState();
+            var id = state.decks[0].deckId;
+            Assert.IsTrue(DeckRules.TrySwapSlots(state, id, 0, 1).Success);
+            Assert.AreEqual("card-b", state.decks[0].slotCardIds[0]);
+            Assert.AreEqual("card-a", state.decks[0].slotCardIds[1]);
+        }
+
+        [Test]
+        public void TrySwapSlots_MoveToEmpty()
+        {
+            var state = TwoDeckState();
+            var id = state.decks[0].deckId;
+            Assert.IsTrue(DeckRules.TrySwapSlots(state, id, 0, 3).Success);
+            Assert.AreEqual("", state.decks[0].slotCardIds[0]);
+            Assert.AreEqual("card-b", state.decks[0].slotCardIds[1]);
+            Assert.AreEqual("card-a", state.decks[0].slotCardIds[3]);
+        }
+
+        [Test]
+        public void TrySwapSlots_SelfSwap_IsNoOpSuccess()
+        {
+            var state = TwoDeckState();
+            var id = state.decks[0].deckId;
+            Assert.IsTrue(DeckRules.TrySwapSlots(state, id, 1, 1).Success);
+            Assert.AreEqual("card-a", state.decks[0].slotCardIds[0]);
+            Assert.AreEqual("card-b", state.decks[0].slotCardIds[1]);
+        }
+
+        [Test]
+        public void TrySwapSlots_BusyLockedInvalid_Fail()
+        {
+            var state = TwoDeckState();
+            var id = state.decks[0].deckId;
+            Assert.IsTrue(DeckRules.TryStart(
+                state, id, DeckActionType.Gather, "n", 1, Owned("card-a", "card-b")).Success);
+            var busy = DeckRules.TrySwapSlots(state, id, 0, 1);
+            Assert.IsFalse(busy.Success);
+            Assert.AreEqual(DeckCommandError.DeckBusy, busy.Error);
+
+            state.decks[0].action.status = DeckActionStatus.Idle;
+            state.decks[2].unlocked = false;
+            var locked = DeckRules.TrySwapSlots(state, state.decks[2].deckId, 0, 1);
+            Assert.IsFalse(locked.Success);
+            Assert.AreEqual(DeckCommandError.DeckLocked, locked.Error);
+
+            var invalid = DeckRules.TrySwapSlots(state, id, 0, 9);
+            Assert.IsFalse(invalid.Success);
+            Assert.AreEqual(DeckCommandError.InvalidSlot, invalid.Error);
+        }
+
+        [Test]
+        public void FrontBackRow_Mapping()
+        {
+            Assert.IsTrue(DeckRules.IsFrontRow(0));
+            Assert.IsTrue(DeckRules.IsFrontRow(1));
+            Assert.IsFalse(DeckRules.IsFrontRow(2));
+            Assert.IsTrue(DeckRules.IsBackRow(2));
+            Assert.IsTrue(DeckRules.IsBackRow(3));
+            Assert.IsTrue(DeckRules.IsBackRow(4));
+            Assert.IsFalse(DeckRules.IsBackRow(0));
+            Assert.IsFalse(DeckRules.IsBackRow(1));
+            Assert.IsFalse(DeckRules.IsFrontRow(-1));
+            Assert.IsFalse(DeckRules.IsBackRow(5));
         }
     }
 }

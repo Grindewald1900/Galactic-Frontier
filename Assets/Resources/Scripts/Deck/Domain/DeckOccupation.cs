@@ -29,6 +29,7 @@ namespace Assets.Resources.Scripts.Deck.Domain
                 DeckActionType.Production => CardOccupationState.Manufacturing,
                 DeckActionType.Research => CardOccupationState.Researching,
                 DeckActionType.Transit => CardOccupationState.InTransit,
+                DeckActionType.Train => CardOccupationState.AutoCombat,
                 _ => CardOccupationState.Idle
             };
 
@@ -61,6 +62,15 @@ namespace Assets.Resources.Scripts.Deck.Domain
                         continue;
                     if (!map.ContainsKey(cardId))
                         map[cardId] = new CardOccupation(cardId, deck.deckId, occ);
+                }
+
+                if (deck.action.actionType == DeckActionType.Train && deck.trainingCardIds != null)
+                {
+                    foreach (var cardId in deck.trainingCardIds)
+                    {
+                        if (!string.IsNullOrEmpty(cardId) && !map.ContainsKey(cardId))
+                            map[cardId] = new CardOccupation(cardId, deck.deckId, CardOccupationState.Training);
+                    }
                 }
             }
 

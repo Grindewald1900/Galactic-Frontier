@@ -1,0 +1,85 @@
+{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "feel-pass",
+    "recompile":  {
+                      "exitCode":  0,
+                      "errors":  [
+
+                                 ],
+                      "failed":  false
+                  },
+    "tests":  {
+                  "skipped":  true
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"1d17cf2c-4317-4e64-9665-39735f039558\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "battle:enc_prologue_sweep",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\feel-pass\\01-battle-enc_prologue_sweep.png",
+                       "encounterId":  "enc_prologue_sweep",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   },
+                   {
+                       "spec":  "screen:formation",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\feel-pass\\02-screen-formation.png"
+                   },
+                   {
+                       "spec":  "screen:explore",
+                       "kind":  "screen",
+                       "exitCode":  6,
+                       "path":  null
+                   },
+                   {
+                       "spec":  "screen:missions",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\feel-pass\\04-screen-missions.png"
+                   },
+                   {
+                       "spec":  "screen:mainmenu",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\feel-pass\\05-screen-mainmenu.png"
+                   },
+                   {
+                       "spec":  "screen:inventory",
+                       "kind":  "screen",
+                       "exitCode":  6,
+                       "path":  null
+                   },
+                   {
+                       "spec":  "screen:battle_report",
+                       "kind":  "screen",
+                       "exitCode":  6,
+                       "path":  null
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\feel-pass\\01-battle-enc_prologue_sweep.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\feel-pass\\02-screen-formation.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\feel-pass\\04-screen-missions.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\feel-pass\\05-screen-mainmenu.png"
+              ],
+    "ok":  false,
+    "visualDiff":  {
+                       "exitCode":  0,
+                       "outDir":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\diff\\feel-pass",
+                       "report":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\diff\\feel-pass\\report.json"
+                   }
+}

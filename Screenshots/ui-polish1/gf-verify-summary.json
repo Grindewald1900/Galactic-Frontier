@@ -1,0 +1,102 @@
+﻿{
+    "project":  "J:\\Unity3d\\Projects\\Galactic Frontier",
+    "label":  "ui-polish1",
+    "recompile":  {
+                      "exitCode":  0,
+                      "errors":  [
+
+                                 ],
+                      "failed":  false
+                  },
+    "tests":  {
+                  "total":  229,
+                  "exitCode":  0,
+                  "failed":  0,
+                  "passed":  229
+              },
+    "playmode":  {
+                     "startExit":  0,
+                     "framesAdvanced":  true
+                 },
+    "scenes":  [
+                   {
+                       "step":  "new_player",
+                       "raw":  "{\"success\":true,\"message\":\"Created a sandbox player and started loading MainScene.\",\"data\":{\"playerId\":\"5b31297e-c804-437f-844f-dcd221aa0256\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\",\"sandbox\":true,\"scene\":\"MainScene\"}}",
+                       "exitCode":  0
+                   },
+                   {
+                       "spec":  "quest:CH-16",
+                       "kind":  "quest",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\01-quest-ch5_static_clear.png",
+                       "questId":  "ch5_static_clear",
+                       "jumpExit":  0,
+                       "jumpRaw":  "{\"success\":true,\"message\":\"Quest is the current target.\",\"data\":{\"questId\":\"ch5_static_clear\",\"titleEn\":\"Static Sweep\",\"titleZh\":\"静电清扫\",\"status\":\"Active\",\"conditionsMet\":false,\"claimed\":false,\"isCurrentTarget\":true,\"activeStoryId\":\"ch5_static_clear\",\"activeOnboardingId\":\"ob_formation\",\"claimedPrerequisites\":[\"ch1_prologue\",\"ch1_recruit_cole\",\"ch1_formation\",\"ch1_outer_cleanup\",\"ch1_scan_signal\",\"ch1_mining_spur\",\"ch1_idle_gather\",\"ch1_hull_leak\",\"ch1_two_routes\",\"ch1_expedition_prep\",\"ch1_open_the_lock\",\"ch4_second_spur\",\"ch4_abyss_edge\",\"ch4_abyss_beacon\",\"ch4_line_online\",\"ch5_line_tier\"]}}",
+                       "captureRaw":  "{\"success\":true,\"message\":\"Captured missions.\",\"data\":{\"success\":true,\"screen_id\":\"missions\",\"scene\":\"MainScene\",\"savePath\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-debug-saves\\\\5b31297e-c804-437f-844f-dcd221aa0256\",\"sandbox\":true,\"officialSaveUntouched\":true,\"marker\":\"Missions Screen\",\"path\":\"J:\\\\Unity3d\\\\Projects\\\\Galactic Frontier\\\\Temp\\\\gf-ui-shots\\\\missions-20261115-230813-928.png\",\"width\":1600,\"height\":900,\"capture\":\"ScreenCapture.CaptureScreenshotAsTexture\"}}"
+                   },
+                   {
+                       "spec":  "battle:enc_prologue_sweep",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\02-battle-enc_prologue_sweep.png",
+                       "encounterId":  "enc_prologue_sweep",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   },
+                   {
+                       "spec":  "battle:enc_mid_static",
+                       "kind":  "battle",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\03-battle-enc_mid_static.png",
+                       "encounterId":  "enc_mid_static",
+                       "regionId":  "",
+                       "jumpExit":  0
+                   },
+                   {
+                       "spec":  "screen:characters",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\04-screen-characters.png"
+                   },
+                   {
+                       "spec":  "screen:cards",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\05-screen-cards.png"
+                   },
+                   {
+                       "spec":  "screen:formation",
+                       "kind":  "screen",
+                       "exitCode":  0,
+                       "path":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\06-screen-formation.png"
+                   }
+               ],
+    "consoleErrors":  [
+
+                      ],
+    "shots":  [
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\01-quest-ch5_static_clear.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\02-battle-enc_prologue_sweep.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\03-battle-enc_mid_static.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\04-screen-characters.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\05-screen-cards.png",
+                  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\ui-polish1\\06-screen-formation.png"
+              ],
+    "ok":  true,
+    "visualDiff":  {
+                       "exitCode":  0,
+                       "baselineSets":  [
+
+                                        ],
+                       "outDir":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\diff\\ui-polish1",
+                       "report":  "J:\\Unity3d\\Projects\\Galactic Frontier\\Screenshots\\diff\\ui-polish1\\report.json",
+                       "compared":  5,
+                       "passed":  3,
+                       "failed":  2,
+                       "sizeMismatch":  0,
+                       "failures":  [
+                                        "battle-enc_prologue_sweep.png vs 02-battle-enc_prologue_sweep.png: fail 5.204577%",
+                                        "cards.png vs 05-screen-cards.png: fail 16.953056%"
+                                    ]
+                   }
+}

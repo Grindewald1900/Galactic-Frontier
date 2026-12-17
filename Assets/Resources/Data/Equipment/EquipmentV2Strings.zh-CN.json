@@ -1,0 +1,17 @@
+{
+  "ui.equip.ascend": "进阶",
+  "ui.equip.ascend_missing": "材料或信用不足",
+  "ui.equip.blueprint_required": "需要先学会图纸",
+  "ui.equip.blueprint_learned": "已学会图纸：{0}",
+  "ui.equip.fragment_combine": "合成图纸（{0}/{1}）",
+  "ui.equip.level_cap": "已达等级上限，经验已储存",
+  "ui.equip.npc_unlocked": "解锁 NPC：{0}",
+  "npc.npc_rivet": "铆钉",
+  "npc.npc_cobalt_claw": "钴爪",
+  "item.eq_rail_rifle": "磁轨步枪",
+  "item.eq_arc_focus": "电弧法器",
+  "item.eq_vial_launcher": "药剂发射器",
+  "item.eq_grav_hammer": "重力锤",
+  "item.eq_plated_suit": "板甲战衣",
+  "item.eq_crit_chip": "暴击芯片"
+}

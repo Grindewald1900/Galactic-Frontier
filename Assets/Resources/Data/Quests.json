@@ -1,0 +1,4418 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026.11-p1",
+  "quests": [
+    {
+      "id": "m01_runaway_return",
+      "displayId": "M-01",
+      "category": "Main",
+      "chapter": 1,
+      "titleKey": "quest.m01_runaway_return.title",
+      "summaryKey": "quest.m01_runaway_return.summary",
+      "name": "失控的返航",
+      "summary": "击退清扫无人机、在外缘港停靠，并确认首支编队已就位。",
+      "trigger": "true",
+      "goal": "flag.prologueWon && (flag.formationReady || deck.hasMember)",
+      "priority": 1000,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 120,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_prologue"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_recruit_ticket",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "ch1_prologue"
+        },
+        {
+          "kind": "credits",
+          "credits": 50,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ob_formation"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_luna_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_luna_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_prologue"
+        },
+        {
+          "type": "legacyClaim",
+          "id": "ob_formation"
+        },
+        {
+          "type": "dialogue",
+          "id": "ch1_prologue_clear"
+        }
+      ],
+      "dialogueOnAccept": "ch1_wake",
+      "dialogueOnClaim": "ch1_prologue_clear",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_outer_haven"
+      },
+      "legacyIds": [
+        "ch1_prologue",
+        "ob_formation"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m02_personnel_beacon",
+      "displayId": "M-02",
+      "category": "Main",
+      "chapter": 1,
+      "titleKey": "quest.m02_personnel_beacon.title",
+      "summaryKey": "quest.m02_personnel_beacon.summary",
+      "name": "失效的人员信标",
+      "summary": "使用紧急招募，首抽必得科尔，补齐后排刺客位。",
+      "trigger": "quest.claimed('m01_runaway_return')",
+      "goal": "flag.emergencyRecruitDone || card.owns('Cole')",
+      "priority": 990,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 80,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_recruit_cole"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_cole_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_cole_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_recruit_cole"
+        }
+      ],
+      "dialogueOnAccept": "ch1_mita_recruit",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [
+        "ch1_recruit_cole"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m03_patchwork_fleet",
+      "displayId": "M-03",
+      "category": "Main",
+      "chapter": 1,
+      "titleKey": "quest.m03_patchwork_fleet.title",
+      "summaryKey": "quest.m03_patchwork_fleet.summary",
+      "name": "拼凑出的舰队",
+      "summary": "阿斯拉站前排打一场，再把科尔编到后排。",
+      "trigger": "quest.claimed('m02_personnel_beacon')",
+      "goal": "flag.chapterFormationReady || flag.coleFrontAdjusted",
+      "priority": 980,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 100,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_formation"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_formation"
+        },
+        {
+          "type": "legacyGate",
+          "id": "ob_formation"
+        }
+      ],
+      "dialogueOnAccept": "ch1_asra_formation",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_outer_haven"
+      },
+      "legacyIds": [
+        "ch1_formation"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m04_outer_cleanup",
+      "displayId": "M-04",
+      "category": "Main",
+      "chapter": 1,
+      "titleKey": "quest.m04_outer_cleanup.title",
+      "summaryKey": "quest.m04_outer_cleanup.summary",
+      "name": "外缘港清理令",
+      "summary": "用调整后的编队赢下外缘带区域战（手动挑战，挂机不算）。",
+      "trigger": "quest.claimed('m03_patchwork_fleet')",
+      "goal": "flag.firstBattleWon && (flag.outerCleanupWon || region.beacon('sec01_outer_belt') || region.stage('sec01_outer_belt') >= 1)",
+      "priority": 970,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 150,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_outer_cleanup"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 15,
+          "quality": 2,
+          "sourceLegacyId": "ch1_outer_cleanup"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_repair_parts",
+          "quantity": 3,
+          "quality": 2,
+          "sourceLegacyId": "ch1_outer_cleanup"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 10,
+          "quality": 2,
+          "sourceLegacyId": "ob_first_battle"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_dax_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_dax_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_outer_cleanup"
+        },
+        {
+          "type": "legacyClaim",
+          "id": "ob_first_battle"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_outer_haven"
+      },
+      "legacyIds": [
+        "ch1_outer_cleanup",
+        "ob_first_battle"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m05_scan_signal",
+      "displayId": "M-05",
+      "category": "Main",
+      "chapter": 2,
+      "titleKey": "quest.m05_scan_signal.title",
+      "summaryKey": "quest.m05_scan_signal.summary",
+      "name": "熵雾中的周期信号",
+      "summary": "在星图探测矿脉支线信号，至少达到雾锁。",
+      "trigger": "quest.claimed('m04_outer_cleanup')",
+      "goal": "flag.miningSignalScanned || body.state('body_mining_spur') >= Fogged",
+      "priority": 960,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 80,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_scan_signal"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_scan_signal"
+        }
+      ],
+      "dialogueOnAccept": "ch1_sernia_signal",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_mining_spur"
+      },
+      "legacyIds": [
+        "ch1_scan_signal"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m06_mining_spur",
+      "displayId": "M-06",
+      "category": "Main",
+      "chapter": 2,
+      "titleKey": "quest.m06_mining_spur.title",
+      "summaryKey": "quest.m06_mining_spur.summary",
+      "name": "无人矿场",
+      "summary": "清剿矿脉支线第 1 阶段，发挥玛吉破甲优势。",
+      "trigger": "quest.claimed('m05_scan_signal')",
+      "goal": "flag.miningSpurWon || region.stage('sec01_mining_spur') >= 1",
+      "priority": 950,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 200,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_mining_spur"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_iron_ore",
+          "quantity": 20,
+          "quality": 2,
+          "sourceLegacyId": "ch1_mining_spur"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 10,
+          "quality": 2,
+          "sourceLegacyId": "ch1_mining_spur"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_mining_spur"
+        }
+      ],
+      "dialogueOnAccept": "ch1_magki_armor",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_mining_spur"
+      },
+      "legacyIds": [
+        "ch1_mining_spur"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m07_pick_a_spur",
+      "displayId": "M-07",
+      "category": "Main",
+      "chapter": 3,
+      "titleKey": "quest.m07_pick_a_spur.title",
+      "summaryKey": "quest.m07_pick_a_spur.summary",
+      "name": "选择航线",
+      "summary": "任选矿脉 / 护航 / 裂隙之一恢复航标（真分叉，之后汇合）。",
+      "trigger": "quest.claimed('p02_hull_leak')",
+      "goal": "flag.riftBeaconRestored || region.beacon('sec01_mining_spur') || region.beacon('sec01_convoy_lane') || region.beacon('sec01_quantum_rift')",
+      "priority": 940,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 120,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_two_routes"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 4,
+          "quality": 2,
+          "sourceLegacyId": "ch1_two_routes"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_pike_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_pike_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_two_routes"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_convoy_lane"
+      },
+      "legacyIds": [
+        "ch1_two_routes"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m08_expedition_prep",
+      "displayId": "M-08",
+      "category": "Main",
+      "chapter": 3,
+      "titleKey": "quest.m08_expedition_prep.title",
+      "summaryKey": "quest.m08_expedition_prep.summary",
+      "name": "为远征准备补给",
+      "summary": "维修包≥3 或货舱 Lv.1，领取一次挂机待领，并在星港交易一次。",
+      "trigger": "quest.claimed('m07_pick_a_spur')",
+      "goal": "(flag.pendingLootClaimed || (idle.pendingCount == 0 && stat.farm('*') + stat.gather('*') >= 1)) && (item.count('con_repair_kit') >= 3 || ship.module('mod_cargo') >= 1) && flag.shopTradedOnce",
+      "priority": 930,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 150,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_expedition_prep"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 20,
+          "quality": 2,
+          "sourceLegacyId": "ch1_expedition_prep"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_alloy_plate",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ch1_expedition_prep"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_kael_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_kael_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_expedition_prep"
+        },
+        {
+          "type": "legacyGate",
+          "id": "ob_npc_shop"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [
+        "ch1_expedition_prep"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m09_open_the_lock",
+      "displayId": "M-09",
+      "category": "Main",
+      "chapter": 3,
+      "titleKey": "quest.m09_open_the_lock.title",
+      "summaryKey": "quest.m09_open_the_lock.summary",
+      "name": "你打开了一道锁",
+      "summary": "击败边境锚点 Boss，恢复航标。",
+      "trigger": "quest.claimed('m08_expedition_prep') && countTrue(region.beacon('sec01_mining_spur'), region.beacon('sec01_convoy_lane'), region.beacon('sec01_quantum_rift')) >= 1",
+      "goal": "flag.frontierBossWon || region.beacon('sec01_frontier_boss')",
+      "priority": 920,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 400,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_open_the_lock"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_recruit_ticket",
+          "quantity": 2,
+          "quality": 1,
+          "sourceLegacyId": "ch1_open_the_lock"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_open_the_lock"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_frontier_anchor"
+      },
+      "legacyIds": [
+        "ch1_open_the_lock"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m10_second_spur",
+      "displayId": "M-10",
+      "category": "Main",
+      "chapter": 4,
+      "titleKey": "quest.m10_second_spur.title",
+      "summaryKey": "quest.m10_second_spur.summary",
+      "name": "另一条航线",
+      "summary": "在已选航线之外，再恢复一条中段航标。",
+      "trigger": "quest.claimed('m09_open_the_lock')",
+      "goal": "countTrue(region.beacon('sec01_mining_spur'), region.beacon('sec01_convoy_lane'), region.beacon('sec01_quantum_rift')) >= 2",
+      "priority": 910,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 180,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch4_second_spur"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 6,
+          "quality": 2,
+          "sourceLegacyId": "ch4_second_spur"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch4_second_spur"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_quantum_rift"
+      },
+      "legacyIds": [
+        "ch4_second_spur"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m11_abyss_edge",
+      "displayId": "M-11",
+      "category": "Main",
+      "chapter": 4,
+      "titleKey": "quest.m11_abyss_edge.title",
+      "summaryKey": "quest.m11_abyss_edge.summary",
+      "name": "深渊边界",
+      "summary": "清剿深渊边界第 1 阶段，进入汇合航道。",
+      "trigger": "quest.claimed('m10_second_spur')",
+      "goal": "flag.abyssEdgeWon || region.stage('sec01_abyssal_edge') >= 1",
+      "priority": 900,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 200,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch4_abyss_edge"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 25,
+          "quality": 2,
+          "sourceLegacyId": "ch4_abyss_edge"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_groth_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_groth_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch4_abyss_edge"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_abyssal_edge"
+      },
+      "legacyIds": [
+        "ch4_abyss_edge"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m12_pressure_beacon",
+      "displayId": "M-12",
+      "category": "Main",
+      "chapter": 4,
+      "titleKey": "quest.m12_pressure_beacon.title",
+      "summaryKey": "quest.m12_pressure_beacon.summary",
+      "name": "高压航标",
+      "summary": "恢复深渊航标，完成中段汇合。",
+      "trigger": "quest.claimed('m11_abyss_edge')",
+      "goal": "region.beacon('sec01_abyssal_edge')",
+      "priority": 890,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 280,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch4_abyss_beacon"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_alloy_plate",
+          "quantity": 4,
+          "quality": 2,
+          "sourceLegacyId": "ch4_abyss_beacon"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_nav_shard",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ch4_abyss_beacon"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch4_abyss_beacon"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_abyssal_edge"
+      },
+      "legacyIds": [
+        "ch4_abyss_beacon"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "m13_static_sweep",
+      "displayId": "M-13",
+      "category": "Main",
+      "chapter": 5,
+      "titleKey": "quest.m13_static_sweep.title",
+      "summaryKey": "quest.m13_static_sweep.summary",
+      "name": "静电清扫",
+      "summary": "清剿残存的静电场编队（enc_mid_static）。",
+      "trigger": "quest.claimed('p07_line_tier')",
+      "goal": "flag.midStaticCleared",
+      "priority": 880,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 280,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch5_static_clear"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 30,
+          "quality": 2,
+          "sourceLegacyId": "ch5_static_clear"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 4,
+          "quality": 2,
+          "sourceLegacyId": "ch5_static_clear"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_draven_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_draven_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch5_static_clear"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "launchEncounter",
+        "regionId": "sec01_frontier_boss",
+        "encounterId": "enc_mid_static"
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_frontier_anchor"
+      },
+      "legacyIds": [
+        "ch5_static_clear"
+      ],
+      "p1Status": "P1-Adapted",
+      "featureGate": ""
+    },
+    {
+      "id": "m14_overcharge_pack",
+      "displayId": "M-14",
+      "category": "Main",
+      "chapter": 6,
+      "titleKey": "quest.m14_overcharge_pack.title",
+      "summaryKey": "quest.m14_overcharge_pack.summary",
+      "name": "过载编队",
+      "summary": "击败工业残存航道的过载编队（enc_mid_overcharge）。",
+      "trigger": "quest.claimed('g16_rare_stockpile')",
+      "goal": "flag.midOverchargeCleared",
+      "priority": 870,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 320,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch6_overcharge_clear"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_nav_shard",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ch6_overcharge_clear"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 25,
+          "quality": 2,
+          "sourceLegacyId": "ch6_overcharge_clear"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch6_overcharge_clear"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "launchEncounter",
+        "regionId": "sec01_frontier_boss",
+        "encounterId": "enc_mid_overcharge"
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_frontier_anchor"
+      },
+      "legacyIds": [
+        "ch6_overcharge_clear"
+      ],
+      "p1Status": "P1-Adapted",
+      "featureGate": ""
+    },
+    {
+      "id": "m15_echo_scout",
+      "displayId": "M-15",
+      "category": "Main",
+      "chapter": 6,
+      "titleKey": "quest.m15_echo_scout.title",
+      "summaryKey": "quest.m15_echo_scout.summary",
+      "name": "回声侦察",
+      "summary": "清剿尾随第二前沿脉冲的回声侦察编队（enc_mid_echo）。",
+      "trigger": "quest.claimed('m14_overcharge_pack')",
+      "goal": "flag.midEchoCleared",
+      "priority": 860,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 360,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch6_echo_scout"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 8,
+          "quality": 2,
+          "sourceLegacyId": "ch6_echo_scout"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_field_ration",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ch6_echo_scout"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_ash_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_ash_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch6_echo_scout"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "launchEncounter",
+        "regionId": "sec01_frontier_boss",
+        "encounterId": "enc_mid_echo"
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_frontier_anchor"
+      },
+      "legacyIds": [
+        "ch6_echo_scout"
+      ],
+      "p1Status": "P1-Adapted",
+      "featureGate": ""
+    },
+    {
+      "id": "m16_second_signal",
+      "displayId": "M-16",
+      "category": "Main",
+      "chapter": 6,
+      "titleKey": "quest.m16_second_signal.title",
+      "summaryKey": "quest.m16_second_signal.summary",
+      "name": "第二前沿信号",
+      "summary": "通关 enc_mid_signal，听见第二前沿拦截——叙事收束。",
+      "trigger": "quest.claimed('m15_echo_scout')",
+      "goal": "flag.secondSignalHeard",
+      "priority": 850,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 500,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch6_second_signal"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_recruit_ticket",
+          "quantity": 2,
+          "quality": 1,
+          "sourceLegacyId": "ch6_second_signal"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_nav_shard",
+          "quantity": 3,
+          "quality": 2,
+          "sourceLegacyId": "ch6_second_signal"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_thorn_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_thorn_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch6_second_signal"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "launchEncounter",
+        "regionId": "sec01_frontier_boss",
+        "encounterId": "enc_mid_signal"
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_frontier_anchor"
+      },
+      "legacyIds": [
+        "ch6_second_signal"
+      ],
+      "p1Status": "P1-Adapted",
+      "featureGate": ""
+    },
+    {
+      "id": "p01_first_craft",
+      "displayId": "P-01",
+      "category": "Production",
+      "chapter": 0,
+      "titleKey": "quest.p01_first_craft.title",
+      "summaryKey": "quest.p01_first_craft.summary",
+      "name": "完成一次制造",
+      "summary": "打开制造并成功开始一次配方（废料+零件做出维修包）。",
+      "trigger": "feature.unlocked('feat_crafting')",
+      "goal": "flag.craftedOnce",
+      "priority": 800,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_repair_kit",
+          "quantity": 1,
+          "quality": 2,
+          "sourceLegacyId": "ob_craft"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ob_craft"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [
+        "ob_craft"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p02_hull_leak",
+      "displayId": "P-02",
+      "category": "Production",
+      "chapter": 2,
+      "titleKey": "quest.p02_hull_leak.title",
+      "summaryKey": "quest.p02_hull_leak.summary",
+      "name": "舰体仍在漏气",
+      "summary": "制造 1 个维修包并留在仓库。",
+      "trigger": "quest.claimed('g02_let_machines_work')",
+      "goal": "flag.craftedOnce && (flag.heldRepairKit || item.count('con_repair_kit') >= 1)",
+      "priority": 790,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 100,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_hull_leak"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_repair_kit",
+          "quantity": 1,
+          "quality": 2,
+          "sourceLegacyId": "ch1_hull_leak"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_hull_leak"
+        },
+        {
+          "type": "legacyGate",
+          "id": "ob_craft"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [
+        "ch1_hull_leak"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p03_stock_repair_kits",
+      "displayId": "P-03",
+      "category": "Production",
+      "chapter": 0,
+      "titleKey": "quest.p03_stock_repair_kits.title",
+      "summaryKey": "quest.p03_stock_repair_kits.summary",
+      "name": "补齐维修包",
+      "summary": "再制造 1 个维修包（材料循环）。",
+      "trigger": "quest.claimed('p01_first_craft')",
+      "goal": "qc.craft('con_repair_kit') >= 1",
+      "priority": 500,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 6,
+          "quality": 2,
+          "sourceLegacyId": "lp_craft_repair"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_craft_repair"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [
+        "lp_craft_repair"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p04_stamp_alloy",
+      "displayId": "P-04",
+      "category": "Production",
+      "chapter": 0,
+      "titleKey": "quest.p04_stamp_alloy.title",
+      "summaryKey": "quest.p04_stamp_alloy.summary",
+      "name": "冲压合金板",
+      "summary": "用铁矿+废料冲压一块合金板（rcp_stamp_alloy）。",
+      "trigger": "quest.claimed('p01_first_craft')",
+      "goal": "stat.craft('mat_alloy_plate') >= 1",
+      "priority": 720,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 40,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p05_salvage_parts",
+      "displayId": "P-05",
+      "category": "Production",
+      "chapter": 0,
+      "titleKey": "quest.p05_salvage_parts.title",
+      "summaryKey": "quest.p05_salvage_parts.summary",
+      "name": "拆解维修零件",
+      "summary": "把废料拆成维修零件（rcp_salvage_parts）。",
+      "trigger": "quest.claimed('p01_first_craft')",
+      "goal": "stat.craft('mat_repair_parts') >= 1",
+      "priority": 710,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 30,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p06_line_online",
+      "displayId": "P-06",
+      "category": "Production",
+      "chapter": 4,
+      "titleKey": "quest.p06_line_online.title",
+      "summaryKey": "quest.p06_line_online.summary",
+      "name": "港口产线",
+      "summary": "在港口工坊建造任意一条自动化产线。",
+      "trigger": "quest.claimed('m12_pressure_beacon')",
+      "goal": "flag.productionLineBuilt || line.anyBuilt",
+      "priority": 780,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 220,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch4_line_online"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_repair_parts",
+          "quantity": 10,
+          "quality": 2,
+          "sourceLegacyId": "ch4_line_online"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_repair_kit",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ch4_line_online"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch4_line_online"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [
+        "ch4_line_online"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p07_line_tier",
+      "displayId": "P-07",
+      "category": "Production",
+      "chapter": 5,
+      "titleKey": "quest.p07_line_tier.title",
+      "summaryKey": "quest.p07_line_tier.summary",
+      "name": "产线升阶",
+      "summary": "将任一已建产线升到 T2。",
+      "trigger": "quest.claimed('p06_line_online')",
+      "goal": "flag.midLineTierUpgraded || line.maxTier >= 2",
+      "priority": 770,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 250,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch5_line_tier"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_nav_shard",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ch5_line_tier"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_field_ration",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ch5_line_tier"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch5_line_tier"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [
+        "ch5_line_tier"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p08_three_lines",
+      "displayId": "P-08",
+      "category": "Production",
+      "chapter": 0,
+      "titleKey": "quest.p08_three_lines.title",
+      "summaryKey": "quest.p08_three_lines.summary",
+      "name": "三线齐备",
+      "summary": "冶金、反应堆、合成三条产线全部建成。",
+      "trigger": "quest.claimed('p06_line_online')",
+      "goal": "line.builtCount >= 3",
+      "priority": 700,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 200,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p09_module_push",
+      "displayId": "P-09",
+      "category": "Production",
+      "chapter": 5,
+      "titleKey": "quest.p09_module_push.title",
+      "summaryKey": "quest.p09_module_push.summary",
+      "name": "舰装加压",
+      "summary": "舰船模块等级合计提升到至少 10。",
+      "trigger": "quest.claimed('m13_static_sweep')",
+      "goal": "flag.midModulesPushed || ship.moduleSum >= 10",
+      "priority": 760,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 300,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch5_module_push"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 40,
+          "quality": 2,
+          "sourceLegacyId": "ch5_module_push"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_repair_kit",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ch5_module_push"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch5_module_push"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [
+        "ch5_module_push"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p10_sortie_rations",
+      "displayId": "P-10",
+      "category": "Production",
+      "chapter": 5,
+      "titleKey": "quest.p10_sortie_rations.title",
+      "summaryKey": "quest.p10_sortie_rations.summary",
+      "name": "出航口粮",
+      "summary": "从仓库使用一份军粮，为下一场战斗叠加出击准备 ATK。",
+      "trigger": "quest.claimed('p09_module_push')",
+      "goal": "flag.midRationPrepped",
+      "priority": 750,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 220,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch5_ration_prep"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_field_ration",
+          "quantity": 3,
+          "quality": 2,
+          "sourceLegacyId": "ch5_ration_prep"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_repair_parts",
+          "quantity": 6,
+          "quality": 2,
+          "sourceLegacyId": "ch5_ration_prep"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch5_ration_prep"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [
+        "ch5_ration_prep"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p11_three_chains",
+      "displayId": "P-11",
+      "category": "Production",
+      "chapter": 0,
+      "titleKey": "quest.p11_three_chains.title",
+      "summaryKey": "quest.p11_three_chains.summary",
+      "name": "三链起步",
+      "summary": "各做一次精炼锭、充能核心、合成网。",
+      "trigger": "quest.claimed('p04_stamp_alloy') && region.gatherUnlocked('sec01_mining_spur')",
+      "goal": "stat.craft('int_refined_ingot') >= 1 && stat.craft('int_charged_core') >= 1 && stat.craft('int_synth_mesh') >= 1",
+      "priority": 690,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 150,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "p12_precision_gear",
+      "displayId": "P-12",
+      "category": "Production",
+      "chapter": 0,
+      "titleKey": "quest.p12_precision_gear.title",
+      "summaryKey": "quest.p12_precision_gear.summary",
+      "name": "精工装备",
+      "summary": "手工打造一件脉冲步枪、合成斗篷或等离子刃。",
+      "trigger": "ship.module('mod_reactor') >= 1 || ship.module('mod_synth') >= 2",
+      "goal": "stat.craft('eq_pulse_rifle') + stat.craft('eq_synth_cloak') + stat.craft('eq_plasma_blade') >= 1",
+      "priority": 680,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 200,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g01_start_gathering",
+      "displayId": "G-01",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g01_start_gathering.title",
+      "summaryKey": "quest.g01_start_gathering.summary",
+      "name": "开始采集",
+      "summary": "在星图开始一次采集行动。",
+      "trigger": "flag.firstBattleWon",
+      "goal": "flag.gatherStartedOrLooted",
+      "priority": 800,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_iron_ore",
+          "quantity": 6,
+          "quality": 2,
+          "sourceLegacyId": "ob_gather"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ob_gather"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_outer_haven"
+      },
+      "legacyIds": [
+        "ob_gather"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g02_let_machines_work",
+      "displayId": "G-02",
+      "category": "Gathering",
+      "chapter": 2,
+      "titleKey": "quest.g02_let_machines_work.title",
+      "summaryKey": "quest.g02_let_machines_work.summary",
+      "name": "让机器替我们工作",
+      "summary": "在已解锁采集的节点完成至少一个采集周期。",
+      "trigger": "quest.claimed('m06_mining_spur') && (region.stage('sec01_outer_belt') >= 2 || region.stage('sec01_mining_spur') >= 2)",
+      "goal": "flag.gatherCycleSettled",
+      "priority": 790,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 80,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch1_idle_gather"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_iron_ore",
+          "quantity": 8,
+          "quality": 2,
+          "sourceLegacyId": "ch1_idle_gather"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_repair_parts",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ch1_idle_gather"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch1_idle_gather"
+        },
+        {
+          "type": "legacyGate",
+          "id": "ob_gather"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_outer_haven"
+      },
+      "legacyIds": [
+        "ch1_idle_gather"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g03_outer_iron",
+      "displayId": "G-03",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g03_outer_iron.title",
+      "summaryKey": "quest.g03_outer_iron.summary",
+      "name": "外缘铁矿",
+      "summary": "在 node_outer_iron 完成 3 个采集周期。",
+      "trigger": "region.gatherUnlocked('sec01_outer_belt')",
+      "goal": "qc.gather('node_outer_iron') >= 3",
+      "priority": 500,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_iron_ore",
+          "quantity": 9,
+          "quality": 2,
+          "sourceLegacyId": "lp_gather_outer"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_gather_outer"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_outer_haven"
+      },
+      "legacyIds": [
+        "lp_gather_outer"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g04_dual_gather_shift",
+      "displayId": "G-04",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g04_dual_gather_shift.title",
+      "summaryKey": "quest.g04_dual_gather_shift.summary",
+      "name": "双采值班",
+      "summary": "矿脉支线任一采集点（node_spur_crystal / node_spur_fungal）完成 3 个周期。",
+      "trigger": "region.gatherUnlocked('sec01_mining_spur')",
+      "goal": "qc.gatherIn('sec01_mining_spur') >= 3",
+      "priority": 500,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_crystal_sand",
+          "quantity": 9,
+          "quality": 2,
+          "sourceLegacyId": "lp_gather_mining"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_gather_mining"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_mining_spur"
+      },
+      "legacyIds": [
+        "lp_gather_mining"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g05_fog_harvest",
+      "displayId": "G-05",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g05_fog_harvest.title",
+      "summaryKey": "quest.g05_fog_harvest.summary",
+      "name": "雾中取能",
+      "summary": "在 node_rift_energy 完成 3 个采集周期。",
+      "trigger": "region.gatherUnlocked('sec01_quantum_rift')",
+      "goal": "qc.gather('node_rift_energy') >= 3",
+      "priority": 500,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 6,
+          "quality": 2,
+          "sourceLegacyId": "lp_gather_rift"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_gather_rift"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_quantum_rift"
+      },
+      "legacyIds": [
+        "lp_gather_rift"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g06_high_pressure_scrap",
+      "displayId": "G-06",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g06_high_pressure_scrap.title",
+      "summaryKey": "quest.g06_high_pressure_scrap.summary",
+      "name": "高压废料",
+      "summary": "在 node_abyss_scrap 完成 3 个采集周期。",
+      "trigger": "region.gatherUnlocked('sec01_abyssal_edge')",
+      "goal": "qc.gather('node_abyss_scrap') >= 3",
+      "priority": 500,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 15,
+          "quality": 2,
+          "sourceLegacyId": "lp_gather_abyss"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_gather_abyss"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_abyssal_edge"
+      },
+      "legacyIds": [
+        "lp_gather_abyss"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g07_biofiber_run",
+      "displayId": "G-07",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g07_biofiber_run.title",
+      "summaryKey": "quest.g07_biofiber_run.summary",
+      "name": "生物纤维",
+      "summary": "在 node_convoy_bio 完成 3 个采集周期。",
+      "trigger": "region.gatherUnlocked('sec01_convoy_lane')",
+      "goal": "qc.gather('node_convoy_bio') >= 3",
+      "priority": 500,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_biofiber",
+          "quantity": 8,
+          "quality": 2,
+          "sourceLegacyId": "lp_gather_convoy"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_gather_convoy"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_convoy_lane"
+      },
+      "legacyIds": [
+        "lp_gather_convoy"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g08_sweep_debris",
+      "displayId": "G-08",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g08_sweep_debris.title",
+      "summaryKey": "quest.g08_sweep_debris.summary",
+      "name": "清扫残骸",
+      "summary": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。",
+      "trigger": "region.farmUnlocked('sec01_outer_belt')",
+      "goal": "qc.farm('sec01_outer_belt') >= 3",
+      "priority": 480,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 30,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "lp_farm_outer"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 8,
+          "quality": 2,
+          "sourceLegacyId": "lp_farm_outer"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_farm_outer"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_outer_haven"
+      },
+      "legacyIds": [
+        "lp_farm_outer"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g09_spur_sweep",
+      "displayId": "G-09",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g09_spur_sweep.title",
+      "summaryKey": "quest.g09_spur_sweep.summary",
+      "name": "矿脉清扫",
+      "summary": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。",
+      "trigger": "region.farmUnlocked('sec01_mining_spur')",
+      "goal": "qc.farm('sec01_mining_spur') >= 3",
+      "priority": 480,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 40,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "lp_farm_mining"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 10,
+          "quality": 2,
+          "sourceLegacyId": "lp_farm_mining"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_farm_mining"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_mining_spur"
+      },
+      "legacyIds": [
+        "lp_farm_mining"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g10_rift_echoes",
+      "displayId": "G-10",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g10_rift_echoes.title",
+      "summaryKey": "quest.g10_rift_echoes.summary",
+      "name": "裂隙残响",
+      "summary": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。",
+      "trigger": "region.farmUnlocked('sec01_quantum_rift')",
+      "goal": "qc.farm('sec01_quantum_rift') >= 3",
+      "priority": 480,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 55,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "lp_farm_rift"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 4,
+          "quality": 2,
+          "sourceLegacyId": "lp_farm_rift"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_farm_rift"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_quantum_rift"
+      },
+      "legacyIds": [
+        "lp_farm_rift"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g11_abyssal_drift",
+      "displayId": "G-11",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g11_abyssal_drift.title",
+      "summaryKey": "quest.g11_abyssal_drift.summary",
+      "name": "深渊漂流",
+      "summary": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。",
+      "trigger": "region.farmUnlocked('sec01_abyssal_edge')",
+      "goal": "qc.farm('sec01_abyssal_edge') >= 3",
+      "priority": 480,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 70,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "lp_farm_abyss"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 14,
+          "quality": 2,
+          "sourceLegacyId": "lp_farm_abyss"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_farm_abyss"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_abyssal_edge"
+      },
+      "legacyIds": [
+        "lp_farm_abyss"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g12_convoy_sweep",
+      "displayId": "G-12",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g12_convoy_sweep.title",
+      "summaryKey": "quest.g12_convoy_sweep.summary",
+      "name": "护航清扫",
+      "summary": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。",
+      "trigger": "region.farmUnlocked('sec01_convoy_lane')",
+      "goal": "qc.farm('sec01_convoy_lane') >= 3",
+      "priority": 480,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 100,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "lp_farm_convoy"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_farm_convoy"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_convoy_lane"
+      },
+      "legacyIds": [
+        "lp_farm_convoy"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g13_anchor_debris",
+      "displayId": "G-13",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g13_anchor_debris.title",
+      "summaryKey": "quest.g13_anchor_debris.summary",
+      "name": "锚点残骸带",
+      "summary": "该区域挂机清扫胜利 3 次（在线 / 离线 / 观战结算均计）。",
+      "trigger": "region.farmUnlocked('sec01_frontier_boss')",
+      "goal": "qc.farm('sec01_frontier_boss') >= 3",
+      "priority": 480,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 90,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "lp_farm_anchor"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 16,
+          "quality": 2,
+          "sourceLegacyId": "lp_farm_anchor"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_farm_anchor"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_frontier_anchor"
+      },
+      "legacyIds": [
+        "lp_farm_anchor"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g14_spur_dual_sample",
+      "displayId": "G-14",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g14_spur_dual_sample.title",
+      "summaryKey": "quest.g14_spur_dual_sample.summary",
+      "name": "矿刺双采",
+      "summary": "晶砂和菌毯两个采集点各完成 1 个周期（需采集职业 Lv5 带队）。",
+      "trigger": "region.gatherUnlocked('sec01_mining_spur')",
+      "goal": "stat.gather('node_spur_crystal') >= 1 && stat.gather('node_spur_fungal') >= 1",
+      "priority": 600,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 80,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_mining_spur"
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g15_drill_test",
+      "displayId": "G-15",
+      "category": "Gathering",
+      "chapter": 0,
+      "titleKey": "quest.g15_drill_test.title",
+      "summaryKey": "quest.g15_drill_test.summary",
+      "name": "采集钻试车",
+      "summary": "装备采集钻后完成 3 个采集周期。",
+      "trigger": "item.count('eq_gather_drill') >= 1",
+      "goal": "item.equipped('eq_gather_drill') >= 1 && qc.gather('*') >= 3",
+      "priority": 590,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 100,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "g16_rare_stockpile",
+      "displayId": "G-16",
+      "category": "Gathering",
+      "chapter": 6,
+      "titleKey": "quest.g16_rare_stockpile.title",
+      "summaryKey": "quest.g16_rare_stockpile.summary",
+      "name": "稀有囤积",
+      "summary": "仓库持有至少 5 个航网残片。",
+      "trigger": "quest.claimed('p10_sortie_rations')",
+      "goal": "flag.rareStocked || item.count('mat_nav_shard') >= 5",
+      "priority": 780,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 350,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ch6_rare_stock"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_alloy_plate",
+          "quantity": 6,
+          "quality": 2,
+          "sourceLegacyId": "ch6_rare_stock"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_repair_kit",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ch6_rare_stock"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ch6_rare_stock"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_abyssal_edge"
+      },
+      "legacyIds": [
+        "ch6_rare_stock"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e01_outer_foothold",
+      "displayId": "E-01",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e01_outer_foothold.title",
+      "summaryKey": "quest.e01_outer_foothold.summary",
+      "name": "外缘立足",
+      "summary": "残骸中的采集权 + 航道驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。",
+      "trigger": "quest.claimed('m04_outer_cleanup') || region.stage('sec01_outer_belt') >= 1",
+      "goal": "region.stage('sec01_outer_belt') >= 3",
+      "priority": 650,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 40,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_outer_r1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_iron_ore",
+          "quantity": 8,
+          "quality": 2,
+          "sourceLegacyId": "ex_outer_r1"
+        },
+        {
+          "kind": "credits",
+          "credits": 50,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_outer_r2"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 12,
+          "quality": 2,
+          "sourceLegacyId": "ex_outer_r2"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_outer_r1"
+        },
+        {
+          "type": "legacyClaim",
+          "id": "ex_outer_r2"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_outer_haven"
+      },
+      "legacyIds": [
+        "ex_outer_r1",
+        "ex_outer_r2"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e02_outer_beacon",
+      "displayId": "E-02",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e02_outer_beacon.title",
+      "summaryKey": "quest.e02_outer_beacon.summary",
+      "name": "修复外缘航标",
+      "summary": "修复外缘航标：通关全部阶段并恢复航标。",
+      "trigger": "quest.claimed('e01_outer_foothold') || region.beacon('sec01_outer_belt')",
+      "goal": "region.beacon('sec01_outer_belt') || region.stage('sec01_outer_belt') >= region.stageCount('sec01_outer_belt')",
+      "priority": 645,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 120,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_outer_r3"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_recruit_ticket",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "ex_outer_r3"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_outer_r3"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_outer_haven"
+      },
+      "legacyIds": [
+        "ex_outer_r3"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e03_mining_foothold",
+      "displayId": "E-03",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e03_mining_foothold.title",
+      "summaryKey": "quest.e03_mining_foothold.summary",
+      "name": "矿脉立足",
+      "summary": "矿口采集权 + 矿道驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。",
+      "trigger": "region.canChallenge('sec01_mining_spur') || region.stage('sec01_mining_spur') >= 1",
+      "goal": "region.stage('sec01_mining_spur') >= 3",
+      "priority": 640,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 50,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_mining_r1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_iron_ore",
+          "quantity": 10,
+          "quality": 2,
+          "sourceLegacyId": "ex_mining_r1"
+        },
+        {
+          "kind": "credits",
+          "credits": 60,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_mining_r2"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 16,
+          "quality": 2,
+          "sourceLegacyId": "ex_mining_r2"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_mining_r1"
+        },
+        {
+          "type": "legacyClaim",
+          "id": "ex_mining_r2"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_mining_spur"
+      },
+      "legacyIds": [
+        "ex_mining_r1",
+        "ex_mining_r2"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e04_mining_beacon",
+      "displayId": "E-04",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e04_mining_beacon.title",
+      "summaryKey": "quest.e04_mining_beacon.summary",
+      "name": "修复矿脉航标",
+      "summary": "修复矿脉航标：通关全部阶段并恢复航标。",
+      "trigger": "quest.claimed('e03_mining_foothold') || region.beacon('sec01_mining_spur')",
+      "goal": "region.beacon('sec01_mining_spur') || region.stage('sec01_mining_spur') >= region.stageCount('sec01_mining_spur')",
+      "priority": 635,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 160,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_mining_r3"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 12,
+          "quality": 2,
+          "sourceLegacyId": "ex_mining_r3"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_mining_r3"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_mining_spur"
+      },
+      "legacyIds": [
+        "ex_mining_r3"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e05_rift_foothold",
+      "displayId": "E-05",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e05_rift_foothold.title",
+      "summaryKey": "quest.e05_rift_foothold.summary",
+      "name": "裂隙立足",
+      "summary": "雾中采集权 + 裂隙驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。",
+      "trigger": "region.stage('sec01_quantum_rift') >= 1 || (quest.claimed('p02_hull_leak') && region.canChallenge('sec01_quantum_rift'))",
+      "goal": "region.stage('sec01_quantum_rift') >= 3",
+      "priority": 630,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 70,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_rift_r1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 6,
+          "quality": 2,
+          "sourceLegacyId": "ex_rift_r1"
+        },
+        {
+          "kind": "credits",
+          "credits": 80,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_rift_r2"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 8,
+          "quality": 2,
+          "sourceLegacyId": "ex_rift_r2"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_rift_r1"
+        },
+        {
+          "type": "legacyClaim",
+          "id": "ex_rift_r2"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_quantum_rift"
+      },
+      "legacyIds": [
+        "ex_rift_r1",
+        "ex_rift_r2"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e06_rift_beacon",
+      "displayId": "E-06",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e06_rift_beacon.title",
+      "summaryKey": "quest.e06_rift_beacon.summary",
+      "name": "修复裂隙航标",
+      "summary": "修复裂隙航标：通关全部阶段并恢复航标。",
+      "trigger": "quest.claimed('e05_rift_foothold') || region.beacon('sec01_quantum_rift')",
+      "goal": "region.beacon('sec01_quantum_rift') || region.stage('sec01_quantum_rift') >= region.stageCount('sec01_quantum_rift')",
+      "priority": 625,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 200,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_rift_r3"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 8,
+          "quality": 2,
+          "sourceLegacyId": "ex_rift_r3"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_rift_r3"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_quantum_rift"
+      },
+      "legacyIds": [
+        "ex_rift_r3"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e07_convoy_foothold",
+      "displayId": "E-07",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e07_convoy_foothold.title",
+      "summaryKey": "quest.e07_convoy_foothold.summary",
+      "name": "护航立足",
+      "summary": "航道采集权 + 护航驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。",
+      "trigger": "region.stage('sec01_convoy_lane') >= 1 || (quest.claimed('p02_hull_leak') && region.canChallenge('sec01_convoy_lane'))",
+      "goal": "region.stage('sec01_convoy_lane') >= 3",
+      "priority": 620,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 90,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_convoy_r1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_biofiber",
+          "quantity": 8,
+          "quality": 2,
+          "sourceLegacyId": "ex_convoy_r1"
+        },
+        {
+          "kind": "credits",
+          "credits": 140,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_convoy_r2"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_convoy_r1"
+        },
+        {
+          "type": "legacyClaim",
+          "id": "ex_convoy_r2"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_convoy_lane"
+      },
+      "legacyIds": [
+        "ex_convoy_r1",
+        "ex_convoy_r2"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e08_convoy_beacon",
+      "displayId": "E-08",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e08_convoy_beacon.title",
+      "summaryKey": "quest.e08_convoy_beacon.summary",
+      "name": "修复护航航标",
+      "summary": "修复护航航标：通关全部阶段并恢复航标。",
+      "trigger": "quest.claimed('e07_convoy_foothold') || region.beacon('sec01_convoy_lane')",
+      "goal": "region.beacon('sec01_convoy_lane') || region.stage('sec01_convoy_lane') >= region.stageCount('sec01_convoy_lane')",
+      "priority": 615,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 280,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_convoy_r3"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_recruit_ticket",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "ex_convoy_r3"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_convoy_r3"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_convoy_lane"
+      },
+      "legacyIds": [
+        "ex_convoy_r3"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e09_abyss_foothold",
+      "displayId": "E-09",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e09_abyss_foothold.title",
+      "summaryKey": "quest.e09_abyss_foothold.summary",
+      "name": "深渊立足",
+      "summary": "边界废料权 + 深渊驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。",
+      "trigger": "region.canChallenge('sec01_abyssal_edge') || region.stage('sec01_abyssal_edge') >= 1",
+      "goal": "region.stage('sec01_abyssal_edge') >= 3",
+      "priority": 610,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 80,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_abyss_r1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 20,
+          "quality": 2,
+          "sourceLegacyId": "ex_abyss_r1"
+        },
+        {
+          "kind": "credits",
+          "credits": 90,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_abyss_r2"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_repair_kit",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "ex_abyss_r2"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_abyss_r1"
+        },
+        {
+          "type": "legacyClaim",
+          "id": "ex_abyss_r2"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_abyssal_edge"
+      },
+      "legacyIds": [
+        "ex_abyss_r1",
+        "ex_abyss_r2"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e10_abyss_beacon",
+      "displayId": "E-10",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e10_abyss_beacon.title",
+      "summaryKey": "quest.e10_abyss_beacon.summary",
+      "name": "修复深渊航标",
+      "summary": "修复深渊航标：通关全部阶段并恢复航标。",
+      "trigger": "quest.claimed('e09_abyss_foothold') || region.beacon('sec01_abyssal_edge')",
+      "goal": "region.beacon('sec01_abyssal_edge') || region.stage('sec01_abyssal_edge') >= region.stageCount('sec01_abyssal_edge')",
+      "priority": 605,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 240,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_abyss_r3"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 8,
+          "quality": 2,
+          "sourceLegacyId": "ex_abyss_r3"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_abyss_r3"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_abyssal_edge"
+      },
+      "legacyIds": [
+        "ex_abyss_r3"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e11_anchor_foothold",
+      "displayId": "E-11",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e11_anchor_foothold.title",
+      "summaryKey": "quest.e11_anchor_foothold.summary",
+      "name": "锚点立足",
+      "summary": "锚点外围 + 锚点驻留：推进到该节点第 3 阶段，打开采集与战斗挂机。",
+      "trigger": "region.canChallenge('sec01_frontier_boss') || region.stage('sec01_frontier_boss') >= 1",
+      "goal": "region.stage('sec01_frontier_boss') >= 3",
+      "priority": 600,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 100,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_anchor_r1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 10,
+          "quality": 2,
+          "sourceLegacyId": "ex_anchor_r1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_iron_ore",
+          "quantity": 6,
+          "quality": 2,
+          "sourceLegacyId": "ex_anchor_r1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 4,
+          "quality": 2,
+          "sourceLegacyId": "ex_anchor_r1"
+        },
+        {
+          "kind": "credits",
+          "credits": 120,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_anchor_r2"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_repair_kit",
+          "quantity": 3,
+          "quality": 2,
+          "sourceLegacyId": "ex_anchor_r2"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_anchor_r1"
+        },
+        {
+          "type": "legacyClaim",
+          "id": "ex_anchor_r2"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_frontier_anchor"
+      },
+      "legacyIds": [
+        "ex_anchor_r1",
+        "ex_anchor_r2"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e12_anchor_beacon",
+      "displayId": "E-12",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e12_anchor_beacon.title",
+      "summaryKey": "quest.e12_anchor_beacon.summary",
+      "name": "重启边境锚点",
+      "summary": "重启边境锚点：通关全部阶段并恢复航标。",
+      "trigger": "quest.claimed('e11_anchor_foothold') || region.beacon('sec01_frontier_boss')",
+      "goal": "region.beacon('sec01_frontier_boss') || region.stage('sec01_frontier_boss') >= region.stageCount('sec01_frontier_boss')",
+      "priority": 595,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 200,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ex_anchor_r3"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_scrap",
+          "quantity": 30,
+          "quality": 2,
+          "sourceLegacyId": "ex_anchor_r3"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ex_anchor_r3"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_frontier_anchor"
+      },
+      "legacyIds": [
+        "ex_anchor_r3"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e13_lock_signals",
+      "displayId": "E-13",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e13_lock_signals.title",
+      "summaryKey": "quest.e13_lock_signals.summary",
+      "name": "锁定信号",
+      "summary": "用探测把雾锁信号逐一锁定，让 4 个天体进入「已定位」。",
+      "trigger": "quest.claimed('m05_scan_signal')",
+      "goal": "bodies.atLeast(Located) >= 4",
+      "priority": 620,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 60,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e14_chart_half",
+      "displayId": "E-14",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e14_chart_half.title",
+      "summaryKey": "quest.e14_chart_half.summary",
+      "name": "航网测绘 I",
+      "summary": "星域探索度达到 50%。",
+      "trigger": "body.state('body_outer_haven') >= Stable",
+      "goal": "explore.progress >= 50",
+      "priority": 610,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 120,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e15_tend_lanes",
+      "displayId": "E-15",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e15_tend_lanes.title",
+      "summaryKey": "quest.e15_tend_lanes.summary",
+      "name": "养航线",
+      "summary": "让 4 条航道达到「稳定」。",
+      "trigger": "lanes.stableCount >= 1",
+      "goal": "lanes.stableCount >= 4",
+      "priority": 600,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 150,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e16_full_survey",
+      "displayId": "E-16",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e16_full_survey.title",
+      "summaryKey": "quest.e16_full_survey.summary",
+      "name": "全域测绘",
+      "summary": "星域探索度达到 100%。",
+      "trigger": "quest.claimed('e14_chart_half')",
+      "goal": "explore.progress >= 100",
+      "priority": 590,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 300,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_nav_shard",
+          "quantity": 1,
+          "quality": 2,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "e17_drill_flare",
+      "displayId": "E-17",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e17_drill_flare.title",
+      "summaryKey": "quest.e17_drill_flare.summary",
+      "name": "钻机信号调查",
+      "summary": "调查钻机信号事件。",
+      "trigger": "body.onMap('poi_mine_flare') && feature.flag('poi_investigate')",
+      "goal": "poi.investigated('poi_mine_flare')",
+      "priority": 400,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "poi",
+        "id": "poi_mine_flare"
+      },
+      "legacyIds": [],
+      "p1Status": "P2-Reserved",
+      "featureGate": "poi_investigate"
+    },
+    {
+      "id": "e18_anomaly_wormhole",
+      "displayId": "E-18",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e18_anomaly_wormhole.title",
+      "summaryKey": "quest.e18_anomaly_wormhole.summary",
+      "name": "信号异常与虫洞",
+      "summary": "调查信号异常，标定不稳定虫洞。",
+      "trigger": "body.onMap('poi_signal_anomaly') && body.onMap('poi_rift_gate') && feature.flag('poi_investigate')",
+      "goal": "poi.investigated('poi_signal_anomaly') && poi.investigated('poi_rift_gate')",
+      "priority": 400,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "poi",
+        "id": "poi_signal_anomaly"
+      },
+      "legacyIds": [],
+      "p1Status": "P2-Reserved",
+      "featureGate": "poi_investigate"
+    },
+    {
+      "id": "e19_abyss_relic",
+      "displayId": "E-19",
+      "category": "Exploration",
+      "chapter": 0,
+      "titleKey": "quest.e19_abyss_relic.title",
+      "summaryKey": "quest.e19_abyss_relic.summary",
+      "name": "深渊遗迹",
+      "summary": "调查深渊遗迹，获取蓝图或剧情碎片。",
+      "trigger": "body.onMap('poi_abyss_relic') && feature.flag('poi_investigate')",
+      "goal": "poi.investigated('poi_abyss_relic')",
+      "priority": 400,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "poi",
+        "id": "poi_abyss_relic"
+      },
+      "legacyIds": [],
+      "p1Status": "P2-Reserved",
+      "featureGate": "poi_investigate"
+    },
+    {
+      "id": "n01_starport_trade",
+      "displayId": "N-01",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n01_starport_trade.title",
+      "summaryKey": "quest.n01_starport_trade.summary",
+      "name": "星港购或售",
+      "summary": "在星港 NPC 商店（shop_starport）完成一次购买或出售。",
+      "trigger": "feature.unlocked('feat_market')",
+      "goal": "flag.shopTradedOnce",
+      "priority": 800,
+      "autoAccept": true,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 100,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "ob_npc_shop"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "ob_npc_shop"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "poi",
+        "id": "poi_trade_post"
+      },
+      "legacyIds": [
+        "ob_npc_shop"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "n02_starport_resupply",
+      "displayId": "N-02",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n02_starport_resupply.title",
+      "summaryKey": "quest.n02_starport_resupply.summary",
+      "name": "星港补给",
+      "summary": "在星港买卖一次。",
+      "trigger": "quest.claimed('n01_starport_trade')",
+      "goal": "qc.trades() >= 1",
+      "priority": 500,
+      "autoAccept": false,
+      "repeatable": true,
+      "cooldownSeconds": 0,
+      "resetPolicy": "onClaim",
+      "maxClaims": 0,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 25,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "lp_shop_restock"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "lp_shop_restock"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "poi",
+        "id": "poi_trade_post"
+      },
+      "legacyIds": [
+        "lp_shop_restock"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "n03_wanderer_chart",
+      "displayId": "N-03",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n03_wanderer_chart.title",
+      "summaryKey": "quest.n03_wanderer_chart.summary",
+      "name": "流浪商人的海图",
+      "summary": "在流浪商人处购入星域海图（60 信用点）。",
+      "trigger": "body.onMap('poi_wanderer')",
+      "goal": "chart.owned",
+      "priority": 650,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 40,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "poi",
+        "id": "poi_wanderer"
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "n04_pin_the_range",
+      "displayId": "N-04",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n04_pin_the_range.title",
+      "summaryKey": "quest.n04_pin_the_range.summary",
+      "name": "弥塔工程委托 · 把航程钉住",
+      "summary": "满足 sec01_mining_spur 的舰船门槛（RegionConfig.shipGate）。",
+      "trigger": "quest.claimed('m05_scan_signal') && body.onMap('body_mining_spur')",
+      "goal": "ship.meetsRegion('sec01_mining_spur')",
+      "priority": 620,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 40,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "sh_range_cargo"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "sh_range_cargo"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_mining_spur"
+      },
+      "legacyIds": [
+        "sh_range_cargo"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "n05_hold_the_phase",
+      "displayId": "N-05",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n05_hold_the_phase.title",
+      "summaryKey": "quest.n05_hold_the_phase.summary",
+      "name": "弥塔工程委托 · 抗住相位干扰",
+      "summary": "满足 sec01_quantum_rift 的舰船门槛（RegionConfig.shipGate）。",
+      "trigger": "quest.claimed('p02_hull_leak') && body.onMap('body_quantum_rift')",
+      "goal": "ship.meetsRegion('sec01_quantum_rift')",
+      "priority": 615,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 80,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "sh_rift_gate"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 4,
+          "quality": 2,
+          "sourceLegacyId": "sh_rift_gate"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "sh_rift_gate"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_quantum_rift"
+      },
+      "legacyIds": [
+        "sh_rift_gate"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "n06_brace_the_hull",
+      "displayId": "N-06",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n06_brace_the_hull.title",
+      "summaryKey": "quest.n06_brace_the_hull.summary",
+      "name": "弥塔工程委托 · 加固船体",
+      "summary": "满足 sec01_abyssal_edge 的舰船门槛（RegionConfig.shipGate）。",
+      "trigger": "(region.beacon('sec01_mining_spur') || region.beacon('sec01_quantum_rift')) && body.onMap('body_abyssal_edge')",
+      "goal": "ship.meetsRegion('sec01_abyssal_edge')",
+      "priority": 610,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 100,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "sh_abyss_gate"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "con_repair_kit",
+          "quantity": 2,
+          "quality": 2,
+          "sourceLegacyId": "sh_abyss_gate"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "sh_abyss_gate"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_abyssal_edge"
+      },
+      "legacyIds": [
+        "sh_abyss_gate"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "n07_full_spectrum",
+      "displayId": "N-07",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n07_full_spectrum.title",
+      "summaryKey": "quest.n07_full_spectrum.summary",
+      "name": "弥塔工程委托 · 全谱适航",
+      "summary": "满足 sec01_frontier_boss 的舰船门槛（RegionConfig.shipGate）。",
+      "trigger": "(region.beacon('sec01_abyssal_edge') || region.beacon('sec01_convoy_lane')) && body.onMap('body_frontier_anchor')",
+      "goal": "ship.meetsRegion('sec01_frontier_boss')",
+      "priority": 605,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 150,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": "sh_anchor_gate"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [
+        {
+          "type": "legacyClaim",
+          "id": "sh_anchor_gate"
+        }
+      ],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_frontier_anchor"
+      },
+      "legacyIds": [
+        "sh_anchor_gate"
+      ],
+      "p1Status": "P1-Ready",
+      "featureGate": ""
+    },
+    {
+      "id": "n08_asra_weld_mesh",
+      "displayId": "N-08",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n08_asra_weld_mesh.title",
+      "summaryKey": "quest.n08_asra_weld_mesh.summary",
+      "name": "阿斯拉：焊接航网",
+      "summary": "阿斯拉需要合金板加固前排护盾支架——接取后新冲压 4 块合金板并交付 4 块。",
+      "trigger": "deck.hasCharacter('Asra') && region.beacon('sec01_mining_spur') && quest.claimed('p04_stamp_alloy')",
+      "goal": "qc.craft('mat_alloy_plate') >= 4 && item.count('mat_alloy_plate') >= 4",
+      "priority": 560,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 180,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_repair_parts",
+          "quantity": 4,
+          "quality": 2,
+          "sourceLegacyId": ""
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_asra_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_asra_s1"
+        }
+      ],
+      "turnIn": [
+        {
+          "itemDefId": "mat_alloy_plate",
+          "quantity": 4,
+          "minQuality": 1
+        }
+      ],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Adapted",
+      "featureGate": ""
+    },
+    {
+      "id": "n09_sernia_echo",
+      "displayId": "N-09",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n09_sernia_echo.title",
+      "summaryKey": "quest.n09_sernia_echo.summary",
+      "name": "瑟妮娅：残响",
+      "summary": "瑟妮娅想近距离记录裂隙残响——带她稳定量子裂隙并把扫描阵列升到 2 级。",
+      "trigger": "card.owns('Sernia') && region.stage('sec01_quantum_rift') >= 1",
+      "goal": "deck.hasCharacter('Sernia') && body.state('body_quantum_rift') >= Stable && ship.module('mod_scanner') >= 2",
+      "priority": 550,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 180,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_energy_cell",
+          "quantity": 6,
+          "quality": 2,
+          "sourceLegacyId": ""
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_sernia_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_sernia_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "body",
+        "id": "body_quantum_rift"
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Adapted",
+      "featureGate": ""
+    },
+    {
+      "id": "n10_magki_armor",
+      "displayId": "N-10",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n10_magki_armor.title",
+      "summaryKey": "quest.n10_magki_armor.summary",
+      "name": "玛吉：异变护甲",
+      "summary": "玛吉想试穿复合装甲——手工打造一件 eq_composite_armor。",
+      "trigger": "card.owns('Magki') && ship.module('mod_armor') >= 2",
+      "goal": "stat.craft('eq_composite_armor') >= 1",
+      "priority": 540,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "credits",
+          "credits": 200,
+          "itemDefId": "",
+          "quantity": 0,
+          "quality": 0,
+          "sourceLegacyId": ""
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "mat_alloy_plate",
+          "quantity": 3,
+          "quality": 2,
+          "sourceLegacyId": ""
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_magki_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_magki_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P1-Adapted",
+      "featureGate": ""
+    },
+    {
+      "id": "n11_guard_commission",
+      "displayId": "N-11",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n11_guard_commission.title",
+      "summaryKey": "quest.n11_guard_commission.summary",
+      "name": "边境卫队委托",
+      "summary": "阵营好感委托池（FactionA），P2 七阵营上线后启用。",
+      "trigger": "feature.flag('faction_affinity') && faction.affinity('FactionA') >= 1",
+      "goal": "faction.affinity('FactionA') >= 10",
+      "priority": 300,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_ibalon_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_ibalon_s1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_brann_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_brann_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P2-Reserved",
+      "featureGate": "faction_affinity"
+    },
+    {
+      "id": "n12_syndicate_commission",
+      "displayId": "N-12",
+      "category": "Npc",
+      "chapter": 0,
+      "titleKey": "quest.n12_syndicate_commission.title",
+      "summaryKey": "quest.n12_syndicate_commission.summary",
+      "name": "裂隙商盟委托",
+      "summary": "阵营好感委托池（FactionB），P2 七阵营上线后启用。",
+      "trigger": "feature.flag('faction_affinity') && faction.affinity('FactionB') >= 1",
+      "goal": "faction.affinity('FactionB') >= 10",
+      "priority": 300,
+      "autoAccept": false,
+      "repeatable": false,
+      "cooldownSeconds": 0,
+      "resetPolicy": "never",
+      "maxClaims": 1,
+      "rewards": [
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_vex_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_vex_s1"
+        },
+        {
+          "kind": "item",
+          "credits": 0,
+          "itemDefId": "outfit_seraph_s1",
+          "quantity": 1,
+          "quality": 1,
+          "sourceLegacyId": "outfit_seraph_s1"
+        }
+      ],
+      "turnIn": [],
+      "unlockEffects": [],
+      "dialogueOnAccept": "",
+      "dialogueOnClaim": "",
+      "action": {
+        "type": "",
+        "regionId": "",
+        "encounterId": ""
+      },
+      "pinTarget": {
+        "kind": "",
+        "id": ""
+      },
+      "legacyIds": [],
+      "p1Status": "P2-Reserved",
+      "featureGate": "faction_affinity"
+    }
+  ]
+}
